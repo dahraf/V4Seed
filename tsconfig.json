@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@noble/hashes/*.js": ["./vendor/noble-hashes/src/*.ts"],
+      "@noble/curves/*.js": ["./vendor/noble-curves/src/*.ts"],
+      "@scure/base": ["./vendor/scure-base/index.ts"],
+      "@scure/bip32": ["./vendor/scure-bip32/index.ts"],
+      "@scure/bip39": ["./vendor/scure-bip39/src/index.ts"],
+      "@scure/bip39/*.js": ["./vendor/scure-bip39/src/*.ts"]
+    }
+  }
+}

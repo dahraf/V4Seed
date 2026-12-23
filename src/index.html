@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmony Key Finder</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="net" role="status" aria-live="polite"><span id="net-text"></span></div>
+<main>
+  <header>
+    <h1 data-t="title"></h1>
+    <button type="button" id="lang" class="plain"></button>
+  </header>
+  <p data-t="intro"></p>
+  <noscript>This page needs JavaScript. It runs only on this device.</noscript>
+
+  <form id="form" autocomplete="off" novalidate>
+    <label for="target" data-t="targetLabel"></label>
+    <p class="hint" id="target-hint" data-t="targetHint"></p>
+    <input id="target" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="target-hint target-err">
+    <p class="err" id="target-err" role="alert"></p>
+
+    <label for="phrase" data-t="phraseLabel"></label>
+    <p class="hint" id="phrase-hint"></p>
+    <textarea id="phrase" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err"></textarea>
+    <p class="err" id="phrase-err" role="alert"></p>
+
+    <details>
+      <summary data-t="advanced"></summary>
+      <label for="path" data-t="pathLabel"></label>
+      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="path-err">
+      <p class="err" id="path-err" role="alert"></p>
+      <label for="pass" data-t="passLabel"></label>
+      <p class="hint" data-t="passHint"></p>
+      <input id="pass" dir="ltr" type="password" autocomplete="off">
+    </details>
+
+    <button type="submit" id="go" class="main"></button>
+    <button type="button" id="practice" class="plain" data-t="practice"></button>
+  </form>
+
+  <section id="result" tabindex="-1" hidden>
+    <h2 id="res-title"></h2>
+    <p id="res-text"></p>
+    <dl id="res-list"></dl>
+    <div id="key-box" hidden>
+      <button type="button" id="show" class="main" data-t="show"></button>
+      <output id="key" dir="ltr" hidden></output>
+      <button type="button" id="copy" class="main" data-t="copy" hidden></button>
+      <p id="key-note" class="hint" aria-live="polite"></p>
+    </div>
+  </section>
+  <button type="button" id="wipe" class="danger" data-t="wipe" hidden></button>
+  <footer><p data-t="footer"></p></footer>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
