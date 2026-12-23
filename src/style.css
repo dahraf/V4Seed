@@ -31,6 +31,7 @@ button,.main{font:inherit;font-weight:600;min-height:3rem;padding:.6rem 1rem;bor
 .main{display:block;width:100%;margin-top:1.5rem;border:0;background:var(--act);color:var(--on-act);text-align:center;text-decoration:none}
 button:disabled{opacity:.5;cursor:default}
 .second{border:1px solid var(--edge);background:none;color:var(--act)}
+a.second{display:block;padding:.75rem 1.25rem;border-radius:.5rem;text-align:center;text-decoration:none;font-weight:700}
 .quiet{white-space:nowrap}
 .quiet,.link{border:0;background:none;color:var(--act);padding:.4rem .6rem;min-height:2.75rem}
 .quiet[aria-pressed=true]{background:var(--tint)}

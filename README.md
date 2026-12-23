@@ -1,6 +1,6 @@
 # V4Seed
 
-> **Experimental (0.5).** No independent security review yet. Practice with the sample first, then try a small amount.
+> **Experimental (0.6).** No independent security review yet. Practice with the sample first, then try a small amount.
 >
 > **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
@@ -27,10 +27,10 @@ BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site 
 
 **With the Trust Wallet extension, on a computer.** If the wallet is not in the extension yet, enter its words there, not on the page. Turn other wallet extensions off, connect, and press Move next to a token. The page asks the extension for the signature, gets BNB Chain's approval and hands over the transaction. Trust Wallet says that its phone app cannot do this.
 
-**With the offline file, also on a phone:**
+**With the V4Seed tool and the internet off, also on a phone:**
 
 1. **Online**, on the page: enter the old `bnb1` address, choose a token and a BSC address **in your own wallet**, not at an exchange. Copy the request code.
-2. **Offline**, in `v4seed.html`: Expert tools, Move BEP2 tokens to BSC. Paste the code, compare the destination, enter the words and sign. Copy the answer code.
+2. Open the signing tool from the page, or the downloaded file (Expert tools, Move BEP2 tokens to BSC), and go **offline**. Paste the code, compare the destination, enter the words and sign. Copy the answer code, clear everything and close the tab.
 3. **Online** again: paste the answer code. The page gets the approval from BNB Chain and hands the transaction to your wallet. It must come from that same BSC address, which needs a little BNB.
 
 What the online page does and does not do:
@@ -45,6 +45,10 @@ The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BE
 
 ## Use it safely
 
+**Quick, without a download.** Open the [tool](https://dahraf.github.io/V4Seed/v4seed.html) in Chrome or Safari, not inside another app. Turn on airplane mode and turn Wi-Fi off; the fields unlock on the same page. When you are done, press **Clear everything**, close the tab, and only then go online. This way trusts the website at that moment: a hacked site could serve a copy that keeps your words and sends them once you are online. For large amounts use the file.
+
+**Safer, with a checked file:**
+
 1. Download `v4seed.html` and `SHA256SUMS`, and compare the hash (below).
 2. Open the file in a browser and press **Practice with a sample**.
 3. Turn on airplane mode. Secret fields stay locked until the browser reports that it is offline.
@@ -58,12 +62,12 @@ A second phone or computer, freshly reset, is the safest place.
 | macOS | `shasum -a 256 v4seed.html` |
 | Linux | `sha256sum -c SHA256SUMS` |
 
-A website copy is for introduction, practice and download only: every secret field stays locked there. `bun build.js` writes it to `site/`, and the `site` workflow publishes it to GitHub Pages when the owner starts it.
+`bun build.js` writes it to `site/`, and the `site` workflow publishes it to GitHub Pages when the owner starts it.
 
 ## What protects you
 
 - The Content Security Policy blocks fetch, images, frames, forms and any script other than the one in the file.
-- Secret fields are locked while you are online or when the page comes from a website.
+- Secret fields are locked while you are online. They never unlock inside another site's frame or on a copy served without https.
 - Going online, closing the page or ten idle minutes clears the secrets.
 - Private keys stay hidden until you ask. They enter the table or the CSV only if you tick the box for it.
 - Nothing is written to browser storage. The only file it can save is the CSV, when you press the button.
@@ -72,6 +76,7 @@ A website copy is for introduction, practice and download only: every secret fie
 ## What it cannot protect you from
 
 - Malware, a malicious keyboard, a clipboard reader or screen recording on your device.
+- A hacked website, if you use the quick way. The offline lock is part of the page, so a fake page would not keep it.
 - A modified copy of this file. Get it only from a source you trust, and check the hash.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
@@ -137,16 +142,20 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
 - **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.
 - **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
-- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا فایل آفلاین، و کلمات یا کلید وارد سایت نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
+- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا ابزار V4Seed بعد از قطع اینترنت، و کلمات یا کلید وارد صفحه آنلاین نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
-**روش استفاده امن**
+**راه سریع، بدون دانلود**
+
+[ابزار](https://dahraf.github.io/V4Seed/v4seed.html) را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. حالت پرواز را روشن و Wi-Fi را خاموش کنید تا کادرها باز شوند. بعد از کار «پاک کردن همه‌چیز» را بزنید، برگه را ببندید و بعد آنلاین شوید. اگر سایت هک شده باشد، نسخه تقلبی می‌تواند کلمات را نگه دارد و بعداً بفرستد؛ پس برای مبلغ زیاد فایل را بگیرید.
+
+**راه امن‌تر، با فایل بررسی‌شده**
 
 1. فایل `v4seed.html` را دانلود و هش آن را با `SHA256SUMS` مقایسه کنید.
 2. فایل را در مرورگر باز کنید و دکمه «تمرین با نمونه» را بزنید.
 3. حالت پرواز را روشن کنید. کادرهای راز فقط در حالت آفلاین باز می‌شوند.
 4. بعد از کار، «پاک کردن همه‌چیز» را بزنید، صفحه را ببندید و تاریخچه کلیپ‌بورد را پاک کنید.
 
-بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و در هیچ سایت یا Issues ننویسید.
+بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و تا وقتی آنلاین هستید در هیچ سایتی ننویسید. در Issues هرگز ننویسید.
 
 ۷۸ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. ۱۷۰ شبکه دیگر فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
 

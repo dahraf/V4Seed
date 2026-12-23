@@ -6,11 +6,12 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - No network code, analytics, storage, remote fonts or remote scripts. Do not loosen the CSP.
 - One exception: the online BEP2 page (`src/bep2-page.*`, published as `site/bep2.html`). It may reach only BNB Chain's recovery server and the visitor's own wallet. It must never ask for, accept or make words or private keys, and none of its network code may enter `v4seed.html`.
 - Do not write cryptography by hand. Use the files in `vendor/`, unmodified. Record tag and commit in `vendor/VERSIONS.txt` when updating them.
-- Real phrases stay locked while online or when the page is served over http(s).
+- Real phrases stay locked while online. They also stay locked inside a frame or on a copy served without https.
 - In "Find" and "Repair", show a key only when its address equals the address the user typed. In "Addresses" and "Tools" keys stay hidden until the user asks for them, with a warning, and private keys enter a table or CSV only by choice.
 - Never log secrets. Tests use public vectors only. Never commit a real phrase, key or a user's address.
 - Do not claim that the tool is guaranteed safe, official or audited.
-- Ship it as a downloaded file. A website copy may exist only for the introduction, practice with public data and the download. Never unlock real input there.
+- The downloaded file is the recommended way. The website copy may unlock real input only while the browser is offline, clears it when the connection returns, and must always say that a hacked website could defeat this.
+- Pin GitHub Actions to a full commit ID.
 - Every new network needs a published test vector in `test/vectors.js`. The networks taken from iancoleman/bip39 without one stay marked in the page as only compared with that tool.
 
 ## Commands

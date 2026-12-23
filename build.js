@@ -31,7 +31,7 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
   const t = (k) => (SITE[k] ?? TEXT[k])[i];
   const words = {
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
-    size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), steps: items(t('steps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
+    size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('steps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
     jobs: ['find', 'repair', 'create', 'keys', 'tools', 'tBep2'].map((k) => { const text = t(k === 'tBep2' ? 'bep2Short' : k + 'Text'); return `<div><dt>${t(k)}</dt><dd>${typeof text === 'function' ? text(number(NETWORKS.length)) : text}${k === 'tBep2' ? ` <a href="bep2.html${i ? '#en' : ''}">${t('bep2Open')}</a>` : ''}</dd></div>`; }).join(''),
   };
   writeFileSync(`${root}/site/${file}`, readFileSync(`${root}/src/site.html`, 'utf8').replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));

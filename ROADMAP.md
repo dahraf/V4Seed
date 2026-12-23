@@ -22,10 +22,14 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Introduction, practice and download pages in Persian and English, built into `site/`. Publishing is started by hand.
 - Offline signature for recovering BEP2 and BEP8 tokens (BEP-299), and `bnb1` addresses in every task.
 
-## 0.5 - current: online BEP2 page
+## 0.5 - done: online BEP2 page
 - Token list, approval, sending from the visitor's wallet and withdrawal after the lock. Signing with the Trust Wallet extension or in the offline file.
 
-## 0.6 - more proof and real devices
+## 0.6 - current: the website copy also works offline
+- Open the page, turn the internet off, and the fields unlock. No download needed. The checked file stays the safer way.
+- GitHub Actions pinned to exact commits.
+
+## 0.7 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

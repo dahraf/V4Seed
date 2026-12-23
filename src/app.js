@@ -3,6 +3,8 @@ import { TEXT } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 const hosted = /^https?:$/.test(location.protocol);
+// Another site must not show this page in a frame, and an unencrypted copy could have been changed on its way.
+const exposed = self !== top || (hosted && !isSecureContext);
 const JOBS = ['find', 'repair', 'create', 'keys', 'tools', 'trust'];
 const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'password'];
 const IDLE = 10 * 60 * 1000;
@@ -25,7 +27,7 @@ const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typ
 const list = (items) => items.join(lang === 'fa' ? '، ' : ', ');
 
 try { healthy = core.selfTest(); } catch { healthy = false; }
-const unlocked = () => healthy && !hosted && !navigator.onLine;
+const unlocked = () => healthy && !exposed && !navigator.onLine;
 const usable = () => healthy && (practice || unlocked());
 
 // ---------- small page helpers ----------
@@ -125,7 +127,7 @@ function render() {
   document.body.classList.toggle('home', view === 'home');
 
   $('net').className = !healthy ? 'bad' : unlocked() && !practice ? 'off' : '';
-  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : hosted ? 'hosted' : navigator.onLine ? 'online' : 'offline');
+  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('notice').textContent = notice ? t(notice) : '';
 
@@ -158,7 +160,7 @@ function drawSource() {
   $('phrase-extra').hidden = kind !== 'phrase';
   $('src-seed').hidden = kind !== 'seed';
   $('src-xkey').hidden = kind !== 'xkey';
-  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? 'locked' : view === 'repair' ? 'repairHint' : 'phraseHint');
+  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : 'locked') : view === 'repair' ? 'repairHint' : 'phraseHint');
   for (const id of ['pass', 'password']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
   drawTarget();
   drawWords();
@@ -885,7 +887,9 @@ addEventListener('pagehide', () => wipe());
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); }, true);
 setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && holdsSecret()) wipe('idle'); }, 15000);
 
+// v4seed.html#japanese starts with that word list, as in the older tool. The BEP2 page links to #bep2 or #bep2,en.
+const wanted = location.hash.slice(1).toLowerCase().split(',');
+if (wanted.includes('en')) lang = 'en';
+if (wanted.includes('bep2')) { view = 'tools'; document.querySelector('[name=tool][value=bep2]').checked = true; }
 render();
-// v4seed.html#japanese starts with that word list, as in the older tool.
-const wanted = location.hash.slice(1).toLowerCase();
-if (wanted in core.LANGUAGES) { $('word-lang').value = wanted; }
+for (const w of wanted) if (Object.hasOwn(core.LANGUAGES, w)) $('word-lang').value = w;
