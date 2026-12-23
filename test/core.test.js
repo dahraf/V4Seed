@@ -3,83 +3,140 @@ import * as c from '../src/core.js';
 import { HDKey } from '@scure/bip32';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import * as v from './vectors.js';
+import parity from './parity.json';
+import bip39 from './bip39.json';
+import entropy from './entropy.json';
 
-const at = (phrase, path, pass) => c.addressAt(c.openPhrase(phrase, pass), path);
-const ABANDON = 'abandon '.repeat(11) + 'about';
+const open = (phrase, pass) => c.treeFromSeed(c.phraseToSeed(phrase, pass));
+const net = c.findNetwork;
+const search = (tree, targets, options) => { let last = {}; const it = c.findAddress(tree, targets, options); for (;;) { const s = it.next(); if (s.done) return { match: s.value, ...last }; last = s.value; } };
 
 test('start-up self-test passes', () => expect(c.selfTest()).toBe(true));
-test('Trust Wallet Core vector, Harmony', () => expect(at(c.SAMPLE.phrase, "m/44'/1023'/0'/0/0")).toBe(c.parseAddress(c.SAMPLE.one)));
-test('well-known Ethereum vector', () => expect(at(ABANDON, "m/44'/60'/0'/0/0")).toBe('0x9858EfFD232B4033E47d90003D41EC34EcaEda94'));
-test('BIP39 passphrase changes the address', () => expect(at(ABANDON, "m/44'/60'/0'/0/0", 'x')).not.toBe(at(ABANDON, "m/44'/60'/0'/0/0")));
-test('key is the one Harmony hmy CLI exports', () => {
-  const r = c.openPhrase(c.SAMPLE.phrase);
-  expect(c.keyAt(r, "m/44'/1023'/0'/0/0", c.SAMPLE.harmony)).toBe('0x9a4c18e36900468f55c3cfde1c1864b681ab422455e693d271335f794dc4fb93');
+
+// ---------- networks ----------
+const trust = open(v.TRUST_PHRASE);
+for (const [id, form, path, address] of v.TRUST)
+  test(`Trust Wallet Core vector, ${id}`, () => {
+    const row = c.rowAt(trust, net(id), form, path);
+    if (['EOS', 'FIO'].includes(net(id).ticker)) return expect(row.publicKey).toBe(address);
+    const seen = c.recognize(address).find((x) => x.net === net(id) && x.form === form);
+    expect(seen?.address).toBe(row.address);
+  });
+test('each network is either checked with a published vector or marked as compared only', () => {
+  const published = new Set([...v.TRUST.map(([id]) => id), 'BTC Bitcoin Testnet']);
+  for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
+  for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
+  expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
 });
-test('no key is returned for a wrong address', () => {
-  const r = c.openPhrase(c.SAMPLE.phrase);
-  expect(() => c.keyAt(r, "m/44'/60'/0'/0/0", c.SAMPLE.harmony)).toThrow();
+test('all 205 networks give the same answers as iancoleman/bip39 0.5.6', () => {
+  const tree = open('abandon abandon ability');
+  const classic = c.NETWORKS.filter((n) => n.classic);
+  expect(classic.length).toBe(205);
+  let rows = 0;
+  for (const n of classic) {
+    const old = parity[n.id];
+    for (const [form, path, address, publicKey, privateKey] of old.rows) {
+      const row = c.rowAt(tree, n, form, path);
+      if (address && !['EOS', 'FIO'].includes(n.ticker)) expect([n.id, form, row.address]).toEqual([n.id, form, address]);
+      expect([n.id, row.publicKey]).toEqual([n.id, publicKey]);
+      if (privateKey) expect([n.id, row.privateKey]).toEqual([n.id, privateKey]);
+      rows++;
+    }
+    for (const [form, path, xprv, xpub] of old.keys ?? []) expect([n.id, form, c.extendedKeys(tree.root.derive(path), n, form)]).toEqual([n.id, form, { xprv, xpub }]);
+  }
+  expect(rows).toBeGreaterThan(250);
 });
-test('address parsing', () => {
-  expect(c.parseAddress('one1a50tun737ulcvwy0yvve0pvu5skq0kjargvhwe').toLowerCase()).toBe('0xed1ebe4fd1f73f86388f231997859ca42c07da5d');
-  expect(c.parseAddress('one1a50tun737ulcvwy0yvve0pvu5skq0kjargvhwf')).toBe(null);
-  expect(c.parseAddress(c.SAMPLE.harmony.toLowerCase())).toBe(c.SAMPLE.harmony);
-  expect(c.parseAddress(c.SAMPLE.harmony.replace('Ca7', 'ca7'))).toBe(null);
-  expect(c.parseAddress('0x1234')).toBe(null);
+test('Bitcoin Cash and SLP answers from the older tool\'s own tests', () => {
+  const tree = open('abandon abandon ability');
+  const row = (id, form, path) => c.rowAt(tree, net(id), form, path);
+  expect(row('BCH Bitcoin Cash', 'cashaddr', "m/44'/145'/0'/0/0").address).toBe('bitcoincash:qzlquk7w4hkudxypl4fgv8x279r754dkvur7jpcsps');
+  expect(row('BCH Bitcoin Cash', 'bitpay', "m/44'/145'/0'/0/0").address).toBe('CZnpA9HPmvhuhLLPWJP8rNDpLUYXy1LXFk');
+  expect(row('SLP Simple Ledger Protocol', 'cashaddr', "m/44'/245'/0'/0/0").address).toBe('simpleledger:qrtffz6ajfsn74gpur7y3epjquz42pvww5acewqmre');
+});
+test('BIP49, BIP84 and BIP86 vectors', () => {
+  const tree = open(v.ABANDON);
+  const tb = net('BTC Bitcoin Testnet');
+  const btc = net('BTC Bitcoin');
+  const wrapped = c.rowAt(tree, tb, 'wrapped', "m/49'/1'/0'/0/0");
+  expect([wrapped.address, wrapped.privateKey]).toEqual([v.BIP49.address, v.BIP49.wif]);
+  expect(c.extendedKeys(tree.root.derive("m/49'/1'/0'"), tb, 'wrapped').xpub).toBe(v.BIP49.xpub);
+  for (const [path, address, wif] of v.BIP84.rows) expect(c.rowAt(tree, btc, 'segwit', path)).toMatchObject({ address, privateKey: wif });
+  expect(c.extendedKeys(tree.root, btc, 'segwit').xprv).toBe(v.BIP84.root);
+  expect(c.extendedKeys(tree.root.derive("m/84'/0'/0'"), btc, 'segwit').xpub).toBe(v.BIP84.xpub);
+  for (const [path, address] of v.BIP86) expect(c.rowAt(tree, btc, 'taproot', path).address).toBe(address);
+});
+test('Stellar SEP-0005 vectors', () => {
+  const tree = open(v.SEP5.phrase);
+  for (const [path, address, privateKey] of v.SEP5.rows) expect(c.rowAt(tree, net('XLM Stellar'), 'legacy', path)).toMatchObject({ address, privateKey });
+});
+test('VeChain SDK vector, five addresses through the table', () => {
+  const tree = open(v.VECHAIN.phrase);
+  expect(c.tablePaths(v.VECHAIN.base, 0, 5, false).map((p) => c.rowAt(tree, net('VET VeChain'), 'legacy', p).address)).toEqual(v.VECHAIN.addresses);
+});
+test('well-known Ethereum vector and the key Harmony\'s hmy CLI exports', () => {
+  expect(c.rowAt(open(v.ABANDON), net('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0").address).toBe('0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+  expect(c.rowAt(trust, net('ONE Harmony'), 'legacy', "m/44'/1023'/0'/0/0").privateKey).toBe('0x9a4c18e36900468f55c3cfde1c1864b681ab422455e693d271335f794dc4fb93');
+});
+test('BIP32 vectors, custom and hardened paths', () => {
+  const tree = c.treeFromSeed(hexToBytes(v.BIP32.seed));
+  for (const [path, xprv] of Object.entries(v.BIP32.xprv))
+    expect(c.rowAt(tree, net('ETH Ethereum'), 'legacy', path).privateKey).toBe('0x' + bytesToHex(HDKey.fromExtendedKey(xprv).privateKey));
+});
+test('extended keys: read back, watch-only and damaged', () => {
+  const btc = net('BTC Bitcoin');
+  const pub = c.parseExtendedKey(v.BIP84.xpub, btc);
+  expect(pub.form).toBe('segwit');
+  const row = c.rowAt({ root: pub.node }, btc, 'segwit', 'm/0/0');
+  expect([row.address, row.privateKey]).toEqual([v.BIP84.rows[0][1], null]);
+  expect(() => c.rowAt({ root: pub.node }, btc, 'segwit', "m/0'/0")).toThrow();
+  expect(c.parseExtendedKey(v.BIP84.root, btc).node.privateKey.length).toBe(32);
+  expect(c.parseExtendedKey(v.BIP84.xpub.replace('Q2A', 'Q2B'), btc)).toBe(null);
+  expect(c.parseExtendedKey('xpub', btc)).toBe(null);
+});
+
+// ---------- phrases ----------
+test('BIP39 vectors in all ten languages', () => {
+  expect(Object.keys(bip39).sort()).toEqual(Object.keys(c.LANGUAGES).sort());
+  for (const [lang, rows] of Object.entries(bip39)) rows.forEach(([ent, phrase, seed], i) => {
+    expect(c.entropyToPhrase(hexToBytes(ent), lang).normalize('NFKD').replaceAll('\u3000', ' ')).toBe(phrase.normalize('NFKD').replaceAll('\u3000', ' '));
+    expect(bytesToHex(c.checkPhrase(phrase, lang).entropy)).toBe(ent);
+    if (i % 8 === 0) expect(bytesToHex(c.phraseToSeed(phrase, 'TREZOR'))).toBe(seed);
+  });
 });
 test('phrase checks', () => {
   expect(c.normalizePhrase('  Shoot\n island ')).toBe('shoot island');
   expect(c.checkPhrase('shoot islnd').badWords).toEqual([2]);
   expect(c.checkPhrase('shoot island').reason).toBe('count');
+  expect(c.checkPhrase('').reason).toBe('count');
   expect(c.checkPhrase('abandon '.repeat(12).trim()).reason).toBe('checksum');
-  expect(c.checkPhrase(c.SAMPLE.phrase).ok).toBe(true);
+  expect(c.checkPhrase(v.TRUST_PHRASE)).toMatchObject({ ok: true, lang: 'english', short: false });
+  expect(c.checkPhrase('abandon abandon ability').short).toBe(true);
 });
-test('path checks', () => {
-  for (const p of ["m/44'/1023'/0'/0/0", 'm/0']) expect(c.isValidPath(p)).toBe(true);
-  for (const p of ['m', '44/60', 'm/a', "m/2147483648'", 'm//0']) expect(c.isValidPath(p)).toBe(false);
-});
-
-for (const [name, path, address] of v.TRUST)
-  test(`Trust Wallet Core vector, ${name}`, () => {
-    expect(at(v.TRUST_PHRASE, path)).toBe(c.parseAddress(address));
-    expect(c.networkOf(path)).toBe(name);
-  });
-test('every network in the page has a published vector', () => {
-  expect(c.NETWORKS.map((n) => [n.name, `${c.basePath(n.type)}/0`])).toEqual(v.TRUST.map(([name, path]) => [name, path]));
-});
-test('VeChain SDK vector, five addresses through the table', () => {
-  const root = c.openPhrase(v.VECHAIN.phrase);
-  expect(c.tablePaths(v.VECHAIN.base, 0, 5, false).map((p) => c.addressAt(root, p))).toEqual(v.VECHAIN.addresses);
-});
-test('BIP32 vectors, custom and hardened paths', () => {
-  const root = HDKey.fromMasterSeed(hexToBytes(v.BIP32.seed));
-  for (const [path, xprv] of Object.entries(v.BIP32.xprv)) {
-    const wanted = HDKey.fromExtendedKey(xprv);
-    // keyAt throws unless the address matches, so this checks the key and the address together.
-    expect(c.keyAt(root, path, c.addressAt(root, path))).toBe('0x' + bytesToHex(wanted.privateKey));
+test('language detection and translation keep the entropy', () => {
+  for (const lang of Object.keys(c.LANGUAGES)) {
+    const other = c.translatePhrase(v.TRUST_PHRASE, lang);
+    expect(c.translatePhrase(other, 'english')).toBe(v.TRUST_PHRASE);
   }
-  expect(c.tablePaths('m', 0, 1, true)).toEqual(["m/0'"]);
-  expect(c.tablePaths("m/0'/1", 2, 1, true)).toEqual(["m/0'/1/2'"]);
-  expect(c.tablePaths("m/0'/1/2'/2", 1000000000, 1, false)).toEqual(["m/0'/1/2'/2/1000000000"]);
+  expect(c.detectLanguage('hola abdomen ábaco')).toBe('spanish');
 });
-test('ERC-1191 vectors: Rootstock spelling of an address is accepted', () => {
-  for (const a of v.ERC1191_ROOTSTOCK) {
-    expect(c.toChecksumAddress(a.slice(2), 30)).toBe(a);
-    expect(c.parseAddress(a)).toBe(c.toChecksumAddress(a.slice(2)));
+test('typed entropy and split cards match the older tool', () => {
+  const types = { 'base 6': 'base6', 'base 10': 'base10', hexadecimal: 'hex' };
+  for (const [type, text, words, phrase, cards] of entropy) {
+    const r = c.readEntropy(text, undefined, words);
+    expect([r.type, r.phrase]).toEqual([types[type] ?? type, phrase]);
+    expect(c.splitCards(phrase).map((x, i) => `Card ${i + 1}: ${x}`).join('\n')).toBe(cards.replaceAll('\r', ''));
   }
-  expect(c.parseAddress(v.ERC1191_ROOTSTOCK[0].replace('F', 'f'))).toBe(null);
+  expect(c.readEntropy('0'.repeat(128), 'binary').phrase).toBe(v.ABANDON);
+  expect(c.readEntropy('123', 'dice').phrase).toBe('');
+  expect(c.readEntropy('123', 'dice').weak).toBe(true);
 });
-test('table limits', () => {
-  for (const bad of [['x', 0, 5], ['m', -1, 5], ['m', 0, 0], ['m', 0, c.MAX_ROWS + 1], ['m', 1.5, 5], ['m', NaN, 5], ['m', 0x7fffffff, 2]])
-    expect(c.tablePaths(...bad, false)).toBe(null);
-  expect(c.tablePaths('m', 0x7fffffff, 1, true)).toEqual(["m/2147483647'"]);
+test('any two cards hold every word', () => {
+  const cards = c.splitCards(v.TRUST_PHRASE).map((x) => x.split(' '));
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(cards[a].map((w, i) => (w === 'XXXX' ? cards[b][i] : w)).join(' ')).toBe(v.TRUST_PHRASE);
 });
-test('CSV holds network, path and address only', () => {
-  const rows = v.TRUST.slice(1, 3).map(([, path, address]) => ({ path, address, key: 'secret' }));
-  expect(c.toCsv([...rows, { path: 'm/0', address: '0xabc' }])).toBe(
-    'network,path,address\r\n' +
-    "Ethereum,m/44'/60'/0'/0/0,0x8f348F300873Fd5DA36950B2aC75a26584584feE\r\n" +
-    "Ethereum Classic,m/44'/61'/0'/0/0,0x078bA3228F3E6C08bEEac9A005de0b7e7089aD1c\r\n" +
-    ',m/0,0xabc\r\n');
+test('new phrases are valid and differ', () => {
+  for (const n of [3, 12, 15, 18, 21, 24]) expect(c.checkPhrase(c.randomPhrase(n))).toMatchObject({ ok: true, count: n });
+  expect(c.randomPhrase(12)).not.toBe(c.randomPhrase(12));
 });
 test('word suggestions come from the list', () => {
   expect(c.suggestWords('isl')).toEqual(['island']);
@@ -88,25 +145,99 @@ test('word suggestions come from the list', () => {
   expect(c.suggestWords('burdne')[0]).toBe('burden');
   expect(c.suggestWords('kruel')[0]).toBe('cruel');
   for (const none of ['', 'a', 'qqqqqqqq', 'x'.repeat(500), 'جزیره']) expect(c.suggestWords(none)).toEqual([]);
-  expect(c.suggestWords('zo').every(c.isWord)).toBe(true);
-});
-test('typing mistakes', () => {
   expect(['about', 'abot', 'abuot', 'aboutt', 'abaut'].map((w) => c.typos(w, 'about'))).toEqual([0, 1, 1, 1, 1]);
-});
-test('word positions in raw text', () => {
   expect(c.splitWords(' Shoot\n islnd')).toEqual([{ word: 'shoot', start: 1, end: 6 }, { word: 'islnd', start: 8, end: 13 }]);
 });
-test('path spelling', () => {
+test('repair finds one missing, unknown, wrong, extra or swapped word', () => {
+  const w = v.TRUST_PHRASE.split(' ');
+  const finds = (words) => { for (const r of c.repairs(words.join(' '))) if (r.phrase === v.TRUST_PHRASE) return r; };
+  expect(finds(w.toSpliced(4, 1))).toMatchObject({ kind: 'missing', at: 5, word: 'burden' });
+  expect(finds(w.with(4, '?'))).toMatchObject({ kind: 'word', at: 5 });
+  expect(finds(w.with(4, 'burdne'))).toMatchObject({ kind: 'word', at: 5 });
+  expect(finds(w.with(7, 'zoo'))).toMatchObject({ kind: 'word', at: 8 });
+  expect(finds(w.toSpliced(3, 0, 'zoo'))).toMatchObject({ kind: 'extra', at: 4 });
+  expect(finds(w.with(2, w[9]).with(9, w[2]))).toMatchObject({ kind: 'swap', at: 3, with: 10 });
+  expect([...c.repairs(w.with(1, '?').with(2, '?').join(' '))]).toEqual([]);
+  for (const r of c.repairs(w.with(0, '?').join(' '))) expect(c.checkPhrase(r.phrase).ok).toBe(true);
+});
+
+// ---------- finding ----------
+test('damaged or unknown addresses are not recognized', () => {
+  for (const bad of ['', '0x1234', c.SAMPLE.harmony.replace('Ca7', 'ca7'), 'one1a50tun737ulcvwy0yvve0pvu5skq0kjargvhwf', 'bc1quvuarfksewfeuevuc6tn0kfyptgjvwsvrprk9e', '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3', v.TRUST_PHRASE])
+    expect([bad, c.recognize(bad).length]).toEqual([bad, 0]);
+});
+test('Rootstock spelling (ERC-1191) is accepted, a changed letter is not', () => {
+  for (const a of v.ERC1191_ROOTSTOCK) expect(c.recognize(a).find((x) => x.net.id === 'R-BTC RSK').address).toBe(a);
+  expect(c.recognize(v.ERC1191_ROOTSTOCK[0].replace('F', 'f'))).toEqual([]);
+});
+test('search finds addresses in usual and unusual places', () => {
+  const cases = [
+    ['BTC Bitcoin', 'segwit', "m/84'/0'/0'/0/7"], ['BTC Bitcoin', 'legacy', "m/0'/0'/3'"], ['BTC Bitcoin', 'taproot', "m/86'/0'/2'/0/0"],
+    ['BTC Bitcoin', 'wrapped', "m/49'/0'/0'/1/4"], ['ETH Ethereum', 'legacy', "m/44'/60'/0'/3"], ['ETH Ethereum', 'legacy', "m/44'/60'/4'/0/0"],
+    ['SOL Solana', 'legacy', "m/44'/501'/2'/0'"], ['SOL Solana', 'legacy', "m/44'/501'/0'"], ['LUNA Terra', 'legacy', "m/44'/118'/0'/0/0"], ['TRX Tron', 'legacy', "m/44'/195'/0'/0/2"],
+  ];
+  for (const [id, form, path] of cases) {
+    const { address } = c.rowAt(trust, net(id), form, path);
+    const { match } = search(trust, c.recognize(address));
+    expect([id, match && c.rowAt(trust, match.net, match.form, match.path).address]).toEqual([id, address]);
+  }
+});
+test('ONE sent to an Ethereum-format address is found on the Harmony path', () => {
+  expect(search(trust, c.recognize(c.SAMPLE.harmony)).match).toMatchObject({ path: "m/44'/1023'/0'/0/0", net: net('ONE Harmony') });
+  expect(search(trust, c.recognize(c.SAMPLE.one)).match.path).toBe("m/44'/1023'/0'/0/0");
+});
+test('a custom path is tried first and a foreign address is not found', () => {
+  const eth = net('ETH Ethereum');
+  const { address } = c.rowAt(trust, eth, 'legacy', "m/7'/8/9");
+  const targets = [{ net: eth, form: 'legacy', address }];
+  expect(search(trust, targets, { custom: "m/7'/8/9" }).match.checked).toBe(1);
+  expect(search(trust, targets).match).toBe(null);
+});
+
+// ---------- tools ----------
+test('BIP85 vectors', () => {
+  const root = HDKey.fromExtendedKey(v.BIP85.root);
+  for (const [app, options, wanted] of v.BIP85.outputs) expect(c.bip85(root, app, 0, options)).toBe(wanted);
+});
+for (const [password, locked, wif, compressed] of v.BIP38)
+  test(`BIP38 vector ${locked.slice(0, 8)}`, async () => {
+    const key = c.readKey(wif);
+    expect(key.compressed).toBe(compressed);
+    expect(await c.bip38Encrypt(key.priv, password, compressed)).toBe(locked);
+    const open = await c.bip38Decrypt(locked, password);
+    expect(c.writeWif(open.priv, open.compressed)).toBe(wif);
+  }, 60000);
+test('BIP38 refuses a wrong password and a damaged key', async () => {
+  await expect(c.bip38Decrypt(v.BIP38[3][1], 'nope')).rejects.toThrow('password');
+  await expect(c.bip38Decrypt('6P123', 'x')).rejects.toThrow('format');
+}, 60000);
+test('single keys as WIF or hex', () => {
+  expect(c.readKey('0x' + 'ff'.repeat(32))).toBe(null);
+  expect(c.readKey('0x' + '01'.repeat(32)).compressed).toBe(true);
+  expect(c.readKey(v.BIP38[3][2].replace('L4', 'L5'))).toBe(null);
+});
+
+// ---------- input and output ----------
+test('table limits', () => {
+  expect(c.tablePaths('m', 0, 1, true)).toEqual(["m/0'"]);
+  for (const bad of [['x', 0, 5], ['m', -1, 5], ['m', 0, 0], ['m', 0, c.MAX_ROWS + 1], ['m', 1.5, 5], ['m', NaN, 5], ['m', 0x7fffffff, 2]])
+    expect(c.tablePaths(...bad, false)).toBe(null);
+  expect(c.tablePaths('m', 0x7fffffff, 1, true)).toEqual(["m/2147483647'"]);
+});
+test('CSV holds private keys only when asked', () => {
+  const rows = [{ path: 'm/0', address: '0xabc', publicKey: '02', privateKey: 'secret' }];
+  expect(c.toCsv(rows, 'Ethereum')).toBe('network,path,address,public key\r\nEthereum,m/0,0xabc,02\r\n');
+  expect(c.toCsv(rows, 'A, "B"', true)).toBe('network,path,address,public key,private key\r\n"A, ""B""",m/0,0xabc,02,secret\r\n');
+});
+test('paths and numbers as people type them', () => {
   expect(c.normalizePath(' m/44h/60H/0’/0/1 ')).toBe("m/44'/60'/0'/0/1");
-});
-test('search order', () => {
-  expect(c.candidatePaths('').slice(0, 2)).toEqual(["m/44'/1023'/0'/0/0", "m/44'/60'/0'/0/0"]);
-  expect(c.candidatePaths('').some((p) => p.includes("/818'"))).toBe(false);
-  const all = c.candidatePaths('m/7', c.NETWORKS.map((n) => n.type));
-  expect(all[0]).toBe('m/7');
-  expect(all.slice(1, 14).every((p) => p.endsWith("'/0'/0/0"))).toBe(true);
-});
-test('numbers in three digit styles', () => {
+  for (const p of ["m/44'/1023'/0'/0/0", 'm/0']) expect(c.isValidPath(p)).toBe(true);
+  for (const p of ['m', '44/60', 'm/a', "m/2147483648'", 'm//0']) expect(c.isValidPath(p)).toBe(false);
   expect([' 20 ', '۲۰', '٢٠', '0'].map(c.parseNumber)).toEqual([20, 20, 20, 0]);
   for (const bad of ['', '-1', '1.5', '2e3', 'x']) expect(c.parseNumber(bad)).toBeNaN();
+});
+test('QR squares', () => {
+  const q = c.qr(c.SAMPLE.one);
+  expect(q.length).toBe(q[0].length);
+  expect(q.length).toBeGreaterThan(24);
 });

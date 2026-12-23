@@ -1,46 +1,50 @@
 # V4Seed
 
-> **Experimental (0.2).** No independent security review yet. Practice with the sample phrase first.
+> **Experimental (0.3).** No independent security review yet. Practice with the sample first, then try a small amount.
 >
-> **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است.
+> **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
-An offline, single-file page that works out the private key of a Harmony-path address (`m/44'/1023'/0'/0/0`) from your own recovery phrase.
+One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 247 networks. Persian and English, for phones, tablets and computers, light and dark.
 
-It is for people whose migrated ONE sits at an Ethereum address that their wallet does not show. Wallets such as Trust Wallet use coin type 1023 for Harmony and 60 for Ethereum, so one phrase gives two different addresses.
+**Unofficial. Not affiliated with any wallet or network. This project has not had an independent security audit.**
 
-**Unofficial. Not affiliated with Harmony or Trust Wallet. This project has not had an independent security audit.**
+## What it does
 
-## Use it
+| Task | What you get |
+| --- | --- |
+| **Find missing funds** | Type the address. The network is recognized, and the usual and older wallet paths are searched. The key is shown only if its address equals yours. |
+| **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
+| **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
+| **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV. Starts from words, a seed, an xprv, or an xpub (addresses only). |
+| **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 
-1. Download `v4seed.html` and check its SHA-256 against `SHA256SUMS`.
-2. Open the file in a browser and try the built-in sample phrase.
-3. Turn on airplane mode. The phrase field stays locked until the browser reports that it is offline.
-4. Enter the address that holds the tokens, then your phrase.
-5. If the address matches, show the key and import it into your wallet as an **Ethereum** private key.
-6. Clear the page, close it and clear your clipboard history.
+BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polkadot, TON, Algorand and Hedera are not included.
 
-A freshly reset spare phone is the safest place to do this. Your phrase controls all the coins in your wallet, not only ONE.
+## Use it safely
 
-## Simple and advanced modes
+1. Download `v4seed.html` and `SHA256SUMS`, and compare the hash (below).
+2. Open the file in a browser and press **Practice with a sample**.
+3. Turn on airplane mode. Secret fields stay locked until the browser reports that it is offline.
+4. Do your work, press **Clear everything**, close the page and clear your clipboard history.
 
-**Simple** asks only for the address and the phrase, and looks at the Harmony and Ethereum paths. While you type, both modes suggest words from the built-in BIP39 list and point out words that are not in it. Pick a suggestion only if it is the word on your own paper.
+A second phone or computer, freshly reset, is the safest place.
 
-**Advanced** adds:
+| System | Command |
+| --- | --- |
+| Windows | `certutil -hashfile v4seed.html SHA256` |
+| macOS | `shasum -a 256 v4seed.html` |
+| Linux | `sha256sum -c SHA256SUMS` |
 
-- Other networks with Ethereum-format addresses, each with its own coin type: Ethereum Classic (61), Rootstock (137), POA Network (178), IoTeX EVM (304), Theta (500), Smart Chain Legacy (714), VeChain (818), Callisto (820), Viction (889), ThunderCore (1001) and GoChain (6060). BNB Smart Chain, Polygon, Base and most others share the Ethereum address.
-- A custom path and an extra passphrase.
-- An address table for any BIP32 base path, with hardened addresses and CSV export. The table and the CSV hold addresses only, never private keys. The CSV does show that the addresses belong together, so keep it private.
-
-Going back to simple mode clears the advanced fields.
+If the file is ever put on a website, that copy is for practice and download only: every secret field stays locked there.
 
 ## What protects you
 
 - The Content Security Policy blocks fetch, images, frames, forms and any script other than the one in the file.
-- The page is locked for real phrases when it is opened from a website. Practice still works.
-- Going back online clears the phrase, the key and the address table.
-- A key is shown only if its address equals the address you typed.
-- Nothing is written to browser storage. The only file it can save is the address CSV, when you press the button.
-- A self-test runs each time the page opens.
+- Secret fields are locked while you are online or when the page comes from a website.
+- Going online, closing the page or ten idle minutes clears the secrets.
+- Private keys stay hidden until you ask. They enter the table or the CSV only if you tick the box for it.
+- Nothing is written to browser storage. The only file it can save is the CSV, when you press the button.
+- A self-test with four published answers runs each time the page opens. If it fails, the page stays locked.
 
 ## What it cannot protect you from
 
@@ -49,6 +53,16 @@ Going back to simple mode clears the advanced fields.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
 - A Content Security Policy does not stop a page from navigating to another address. This code never does so, and being offline is the real safeguard.
+
+## How the networks were checked
+
+- 77 of 247 networks have a published test vector, mostly from Trust Wallet Core. All 42 networks that are not in the older tool are among them.
+- The other 170 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
+- BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
+
+## Compared with iancoleman/bip39
+
+The networks, entropy rules and split cards follow that project, so old notes give the same result here. Different on purpose: nothing is calculated while you type, private keys are hidden at first, and BIP38 locks one key at a time instead of a whole table. For the Nano path, which that tool ignores, this one uses the standard `m/44'/165'/0'`.
 
 ## Build and test
 
@@ -66,16 +80,21 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 
 | File | Contents |
 | --- | --- |
-| `src/core.js` | Phrase, path, address and key functions |
-| `src/app.js` | The page: locking, wiping, texts |
-| `test/vectors.js` | Published test vectors, with the source file and commit of each |
-| `vendor/` | Unmodified files from noble and scure by Paul Miller. Tags and commits are in `vendor/VERSIONS.txt` |
+| `src/engine.js` | Keys, addresses and extended keys of every network |
+| `src/networks.js` | Network parameters |
+| `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
+| `src/search.js` | Recognizing an address and searching paths |
+| `src/tools.js` | BIP38 and BIP85 |
+| `src/core.js` | Input checks, CSV, QR, self-test |
+| `src/app.js`, `src/text.js` | The page and its texts |
+| `test/` | Published vectors, with source and commit, and the recorded answers of the older tool |
+| `vendor/` | Unmodified libraries. Tags and commits are in `vendor/VERSIONS.txt` |
 
 The noble and scure projects publish audit reports for earlier versions of their code. Those reports do not cover this project.
 
-## License
+## License and credits
 
-MIT. The libraries in `vendor/` keep their own MIT licenses.
+MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses.
 
 ---
 
@@ -83,16 +102,25 @@ MIT. The libraries in `vendor/` keep their own MIT licenses.
 
 ## راهنمای فارسی
 
-این صفحه آفلاین، کلید خصوصی آدرس Harmony را از عبارت بازیابی خودتان حساب می‌کند. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
+یک فایل آفلاین برای کار با کلمات بازیابی کیف پول. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
 
-1. فایل `v4seed.html` را دانلود و با مرورگر باز کنید.
-2. اول با عبارت نمونه تمرین کنید.
-3. حالت پرواز را روشن کنید و بعد آدرس و عبارت خودتان را بنویسید.
-4. اگر آدرس پیدا شد، کلید را در کیف پول با شبکه Ethereum وارد کنید.
-5. صفحه را پاک کنید، ببندید و تاریخچه کلیپ‌بورد را هم پاک کنید.
+**چه کارهایی می‌کند**
 
-حالت **ساده** فقط آدرس و عبارت را می‌خواهد. حالت **حرفه‌ای** شبکه‌های دیگر (مثل Ethereum Classic، VeChain و Viction)، مسیر دلخواه، رمز اضافه و جدول آدرس‌ها با خروجی CSV را هم دارد. جدول و فایل CSV کلید خصوصی ندارند.
+- **پیدا کردن دارایی گم‌شده:** آدرس را می‌نویسید و مسیرهای معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند.
+- **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا رمز اضافه را با کمک یک آدرس پیدا می‌کند.
+- **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
+- **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۷ شبکه.
+- **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
 
-بهترین جا برای این کار یک گوشی دوم ریست‌شده است. عبارت و کلیدتان را به هیچ‌کس ندهید و در Issues ننویسید.
+**روش استفاده امن**
+
+1. فایل `v4seed.html` را دانلود و هش آن را با `SHA256SUMS` مقایسه کنید.
+2. فایل را در مرورگر باز کنید و دکمه «تمرین با نمونه» را بزنید.
+3. حالت پرواز را روشن کنید. کادرهای راز فقط در حالت آفلاین باز می‌شوند.
+4. بعد از کار، «پاک کردن همه‌چیز» را بزنید، صفحه را ببندید و تاریخچه کلیپ‌بورد را پاک کنید.
+
+بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و در هیچ سایت یا Issues ننویسید.
+
+۷۷ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. ۱۷۰ شبکه دیگر فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
 
 </div>
