@@ -23,9 +23,13 @@ BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polk
 
 ## Recovering BEP2 and BEP8 tokens
 
-BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site in July 2026. V4Seed splits the work so that your words or key never enter an online page:
+BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site in July 2026. The [BEP2 page](https://dahraf.github.io/V4Seed/bep2.html) does the same job, and your words or key never enter it. There are two ways to sign.
 
-1. **Online**, on the [BEP2 page](https://dahraf.github.io/V4Seed/bep2.html): enter the old `bnb1` address, choose a token and a BSC address **in your own wallet**, not at an exchange. Copy the request code.
+**With the Trust Wallet extension, on a computer.** If the wallet is not in the extension yet, enter its words there, not on the page. Turn other wallet extensions off, connect, and press Move next to a token. The page asks the extension for the signature, gets BNB Chain's approval and hands over the transaction. Trust Wallet says that its phone app cannot do this.
+
+**With the offline file, also on a phone:**
+
+1. **Online**, on the page: enter the old `bnb1` address, choose a token and a BSC address **in your own wallet**, not at an exchange. Copy the request code.
 2. **Offline**, in `v4seed.html`: Expert tools, Move BEP2 tokens to BSC. Paste the code, compare the destination, enter the words and sign. Copy the answer code.
 3. **Online** again: paste the answer code. The page gets the approval from BNB Chain and hands the transaction to your wallet. It must come from that same BSC address, which needs a little BNB.
 
@@ -37,7 +41,7 @@ What the online page does and does not do:
 - It checks the signature, checks the server's proof against the root stored in the contract, and has the network test the transaction before the wallet sends it.
 - Approval and payment stay with BNB Chain. The token is locked for 7 days. The official guide gives about 30 days for the automatic payment. The contract also has a public function that pays a finished lock to its recipient, and the page offers it after the 7 days.
 
-The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-299.md) and the public contracts, and is tested with their data. BNB Chain's own worked example was approved by its server, and the network accepted the resulting transaction in a simulation. **No real recovery has been completed with V4Seed yet**, so try a low-value token first. The [official tool](https://github.com/bnb-chain/token-recover-self-service-tools) accepts the same public key and signature.
+The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-299.md) and the public contracts, and is tested with their data. BNB Chain's own worked example was approved by its server, and the network accepted the resulting transaction in a simulation. The Trust Wallet way was only tested with a stand-in for the extension. **No real recovery has been completed with V4Seed yet**, so try a low-value token first. The [official tool](https://github.com/bnb-chain/token-recover-self-service-tools) accepts the same public key and signature.
 
 ## Use it safely
 
@@ -133,7 +137,7 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
 - **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.
 - **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
-- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا فقط در فایل آفلاین ساخته می‌شود و کلمات یا کلید وارد سایت نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
+- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا فایل آفلاین، و کلمات یا کلید وارد سایت نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
 **روش استفاده امن**
 
