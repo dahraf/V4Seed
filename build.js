@@ -1,4 +1,4 @@
-// Usage: bun build.js   -> writes harmony-key-finder.html and SHA256SUMS
+// Usage: bun build.js   -> writes v4seed.html and SHA256SUMS
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -13,7 +13,7 @@ const html = readFileSync(`${root}/src/index.html`, 'utf8')
   .replace('%CSP%', () => csp)
   .replace('/*CSS*/', () => css)
   .replace('/*JS*/', () => js);
-writeFileSync(`${root}/harmony-key-finder.html`, html);
+writeFileSync(`${root}/v4seed.html`, html);
 const sum = createHash('sha256').update(html).digest('hex');
-writeFileSync(`${root}/SHA256SUMS`, `${sum}  harmony-key-finder.html\n`);
+writeFileSync(`${root}/SHA256SUMS`, `${sum}  v4seed.html\n`);
 console.log(sum, (html.length / 1024).toFixed(0) + ' KB');

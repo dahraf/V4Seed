@@ -1,4 +1,4 @@
-# Working on Harmony Key Finder
+# Working on V4Seed
 
 An offline, single-file page that finds the private key of an address from the user's own BIP39 phrase. Read README.md and ROADMAP.md first.
 
@@ -14,7 +14,7 @@ An offline, single-file page that finds the private key of an address from the u
 
 ## Commands
 - `bun test`
-- `bun build.js` rewrites `harmony-key-finder.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
+- `bun build.js` rewrites `v4seed.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
 
 ## Style
 - `src/core.js`: pure functions, no DOM. `src/app.js`: page only.

@@ -1,4 +1,4 @@
-# Harmony Key Finder
+# V4Seed
 
 An offline, single-file page that works out the private key of a Harmony-path address (`m/44'/1023'/0'/0/0`) from your own recovery phrase.
 
@@ -8,7 +8,7 @@ It is for people whose migrated ONE sits at an Ethereum address that their walle
 
 ## Use it
 
-1. Download `harmony-key-finder.html` and check its SHA-256 against `SHA256SUMS`.
+1. Download `v4seed.html` and check its SHA-256 against `SHA256SUMS`.
 2. Open the file in a browser and try the built-in sample phrase.
 3. Turn on airplane mode. The phrase field stays locked until the browser reports that it is offline.
 4. Enter the address that holds the tokens, then your phrase.
@@ -68,7 +68,7 @@ MIT. The libraries in `vendor/` keep their own MIT licenses.
 
 این صفحه آفلاین، کلید خصوصی آدرس Harmony را از عبارت بازیابی خودتان حساب می‌کند. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
 
-1. فایل `harmony-key-finder.html` را دانلود و با مرورگر باز کنید.
+1. فایل `v4seed.html` را دانلود و با مرورگر باز کنید.
 2. اول با عبارت نمونه تمرین کنید.
 3. حالت پرواز را روشن کنید و بعد آدرس و عبارت خودتان را بنویسید.
 4. اگر آدرس پیدا شد، کلید را در کیف پول با شبکه Ethereum وارد کنید.

@@ -18,4 +18,4 @@ jobs:
       - name: The committed file must match a fresh build
         run: |
           bun build.js
-          git diff --exit-code -- harmony-key-finder.html SHA256SUMS
+          git diff --exit-code -- v4seed.html SHA256SUMS

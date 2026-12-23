@@ -2,7 +2,7 @@ import * as core from './core.js';
 
 const TEXT = {
   fa: {
-    title: 'پیدا کردن کلید آدرس Harmony', other: 'English',
+    title: 'V4Seed', other: 'English',
     intro: 'اگر ONE شما به آدرسی روی اتریوم رفته که کیف پولتان نشان نمی‌دهد، این صفحه کلید خصوصی همان آدرس را از عبارت بازیابی خودتان حساب می‌کند.',
     online: 'اینترنت وصل است. حالت پرواز را روشن کنید.', offline: 'آفلاین هستید.', hosted: 'این صفحه از یک سایت باز شده. فایل را دانلود کنید و آفلاین باز کنید.', broken: 'خودآزمایی ناموفق بود. از این دستگاه استفاده نکنید.',
     targetLabel: 'آدرسی که توکن‌ها در آن هستند', targetHint: 'با 0x یا one1 شروع می‌شود.', targetErr: 'این آدرس درست نیست. آن را کامل کپی کنید.',
@@ -17,7 +17,7 @@ const TEXT = {
     footer: 'ابزار غیررسمی و متن‌باز. وابسته به Harmony یا Trust Wallet نیست. هیچ پشتیبانی واقعی عبارت بازیابی یا کلید شما را نمی‌خواهد.',
   },
   en: {
-    title: 'Harmony Key Finder', other: 'فارسی',
+    title: 'V4Seed', other: 'فارسی',
     intro: 'If your ONE went to an Ethereum address your wallet does not show, this page works out that address’s private key from your own recovery phrase.',
     online: 'You are online. Turn on airplane mode.', offline: 'You are offline.', hosted: 'This page was opened from a website. Download the file and open it offline.', broken: 'Self-test failed. Do not use this device.',
     targetLabel: 'Address that holds the tokens', targetHint: 'Starts with 0x or one1.', targetErr: 'This address is not valid. Copy the whole address.',
