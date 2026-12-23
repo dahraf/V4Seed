@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QTC6Fvp3iK7YxFnmOyLuZzkU+Ow0mFmjjwi8oyHMAlc='; style-src 'sha256-HShhxJcFgJVI9vISbWWEBQ9EmKPzvvzRPVjwnv50g7I='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZHs0DnX/sp586ljRuh3/CM4X+V8zvSDk1FjDtnnFnns='; style-src 'sha256-uJGiym+6RCeUAFEpORna0kHI8CpqVwN7dR19bMkNdpE='; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4Seed</title>
@@ -22,18 +22,39 @@ h2{font-size:1.25rem;line-height:1.4;margin:0 0 .5rem}
 p{margin:.5rem 0}
 label{display:block;font-weight:600;margin-top:1.5rem}
 .hint{color:var(--soft);font-size:.9375rem;margin:.15rem 0 .5rem}
-input,textarea{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--field);color:var(--ink);font:1rem/1.5 ui-monospace,"Roboto Mono",monospace;resize:vertical}
-input:disabled,textarea:disabled{opacity:.6}
+input,textarea,select{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--field);color:var(--ink);font:1rem/1.5 ui-monospace,"Roboto Mono",monospace;resize:vertical}
+input:disabled,textarea:disabled,select:disabled{opacity:.6}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .err{color:var(--bad);font-size:.9375rem;margin:.35rem 0 0}
 .err:empty{display:none}
-details{margin-top:1.5rem}
-summary{cursor:pointer;padding:.5rem 0;font-weight:600}
+input[type=radio],input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;flex:none;accent-color:var(--act)}
+select{min-height:3rem}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1.5rem 0 0;padding:0;border:0}
+legend{padding:0;margin-bottom:.35rem;font-weight:600}
+#modes label{display:flex;align-items:center;gap:.6rem;min-height:3rem;margin:0;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--field);cursor:pointer}
+#modes label:has(:checked){border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.chip{min-height:2.75rem;padding:.25rem .8rem;border:1px solid var(--act);background:var(--field);color:var(--act);font:1rem/1.5 ui-monospace,"Roboto Mono",monospace}
+#fix-list{list-style:none;margin:0;padding:0}
+#fix-list li{margin-top:.75rem}
+bdi{font-family:ui-monospace,"Roboto Mono",monospace;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:end}
+.check{display:flex;align-items:center;gap:.6rem;min-height:3rem;cursor:pointer}
+#table-form{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+#table-box{scroll-margin-top:4rem;margin-top:1.5rem}
+#table-box:focus{outline:0}
+table{width:100%;border-collapse:collapse}
+caption{text-align:start;font-weight:600;padding-bottom:.5rem;overflow-wrap:anywhere}
+th{text-align:start;font-size:.9375rem;color:var(--soft)}
+th,td{padding:.5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td{font:.9375rem/1.5 ui-monospace,"Roboto Mono",monospace;overflow-wrap:anywhere;user-select:all}
+th:first-child,td:first-child{width:1%;white-space:nowrap;padding-inline-end:1rem}
+html[dir=rtl] td{unicode-bidi:plaintext;text-align:right}
 button{font:inherit;font-weight:600;min-height:3rem;padding:.6rem 1rem;border-radius:.5rem;cursor:pointer}
 .main{display:block;width:100%;margin-top:1.25rem;border:0;background:var(--act);color:var(--on-act)}
 .main:disabled{opacity:.5;cursor:default}
 .plain{border:0;background:none;color:var(--act);text-decoration:underline;text-underline-offset:.25em}
-#practice{display:block;width:100%;margin-top:.25rem}
+#practice,.wide{display:block;width:100%;margin-top:.25rem}
 #lang{min-height:2.75rem;padding:.25rem .5rem;flex:none}
 .danger{display:block;width:100%;margin-top:1.25rem;border:2px solid var(--bad);background:none;color:var(--bad)}
 #result{scroll-margin-top:4rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}
@@ -56,6 +77,13 @@ footer{margin-top:2.5rem;color:var(--soft);font-size:.9375rem}
   <p data-t="intro"></p>
   <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 
+  <fieldset id="modes">
+    <legend data-t="mode"></legend>
+    <label><input type="radio" name="mode" value="simple" autocomplete="off" checked><span data-t="simple"></span></label>
+    <label><input type="radio" name="mode" value="advanced" autocomplete="off"><span data-t="advanced"></span></label>
+  </fieldset>
+  <p class="hint" id="mode-hint"></p>
+
   <form id="form" autocomplete="off" novalidate>
     <label for="target" data-t="targetLabel"></label>
     <p class="hint" id="target-hint" data-t="targetHint"></p>
@@ -65,17 +93,24 @@ footer{margin-top:2.5rem;color:var(--soft);font-size:.9375rem}
     <label for="phrase" data-t="phraseLabel"></label>
     <p class="hint" id="phrase-hint"></p>
     <textarea id="phrase" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err"></textarea>
+    <div id="words" class="chips" role="group" dir="ltr" hidden></div>
     <p class="err" id="phrase-err" role="alert"></p>
+    <div id="fixes" hidden>
+      <p class="hint" data-t="fixHint"></p>
+      <ul id="fix-list"></ul>
+    </div>
 
-    <details>
-      <summary data-t="advanced"></summary>
+    <div class="advanced" hidden>
+      <label for="network" data-t="networkLabel"></label>
+      <p class="hint" id="network-hint" data-t="networkHint"></p>
+      <select id="network" autocomplete="off" aria-describedby="network-hint"></select>
       <label for="path" data-t="pathLabel"></label>
-      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="path-err">
+      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="path-err">
       <p class="err" id="path-err" role="alert"></p>
       <label for="pass" data-t="passLabel"></label>
       <p class="hint" data-t="passHint"></p>
       <input id="pass" dir="ltr" type="password" autocomplete="off">
-    </details>
+    </div>
 
     <button type="submit" id="go" class="main"></button>
     <button type="button" id="practice" class="plain" data-t="practice"></button>
@@ -85,12 +120,39 @@ footer{margin-top:2.5rem;color:var(--soft);font-size:.9375rem}
     <h2 id="res-title"></h2>
     <p id="res-text"></p>
     <dl id="res-list"></dl>
+    <p id="res-more" data-t="moreHint" hidden></p>
     <div id="key-box" hidden>
       <button type="button" id="show" class="main" data-t="show"></button>
       <output id="key" dir="ltr" hidden></output>
       <button type="button" id="copy" class="main" data-t="copy" hidden></button>
       <p id="key-note" class="hint" aria-live="polite"></p>
     </div>
+  </section>
+  <form id="table-form" class="advanced" autocomplete="off" novalidate hidden>
+    <h2 data-t="tableTitle"></h2>
+    <p data-t="tableHint"></p>
+    <label for="base" data-t="baseLabel"></label>
+    <p class="hint" id="base-hint" data-t="baseHint"></p>
+    <input id="base" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="base-hint base-err">
+    <p class="err" id="base-err" role="alert"></p>
+    <div class="pair">
+      <div><label for="start" data-t="startLabel"></label><input id="start" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+      <div><label for="count" data-t="countLabel"></label><input id="count" dir="ltr" inputmode="numeric" value="10" autocomplete="off" aria-describedby="rows-err"></div>
+    </div>
+    <p class="err" id="rows-err" role="alert"></p>
+    <label class="check"><input type="checkbox" id="hardened" autocomplete="off"><span data-t="hardened"></span></label>
+    <button type="submit" id="make" class="main"></button>
+  </form>
+  <section id="table-box" tabindex="-1" hidden>
+    <table>
+      <caption id="table-caption"></caption>
+      <thead><tr><th scope="col" data-t="index"></th><th scope="col" data-t="address"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint" data-t="csvHint"></p>
+    <button type="button" id="csv" class="main" data-t="csv"></button>
+    <button type="button" id="csv-copy" class="plain wide" data-t="csvCopy"></button>
+    <p id="csv-note" class="hint" aria-live="polite"></p>
   </section>
   <button type="button" id="wipe" class="danger" data-t="wipe" hidden></button>
   <footer><p data-t="footer"></p></footer>
@@ -7996,10 +8058,27 @@ zoo`.split(`
     harmony: "0x526Ca7bB6c4102dB4E859d6E03E63deD0e529926",
     ethereum: "0x8f348F300873Fd5DA36950B2aC75a26584584feE"
   });
-  var COINS = Object.freeze([
+  var NETWORKS = Object.freeze([
     { name: "Harmony", type: 1023 },
-    { name: "Ethereum", type: 60 }
+    { name: "Ethereum", type: 60 },
+    { name: "Ethereum Classic", type: 61 },
+    { name: "VeChain", type: 818 },
+    { name: "Viction", type: 889 },
+    { name: "Rootstock", type: 137 },
+    { name: "Theta", type: 500 },
+    { name: "ThunderCore", type: 1001 },
+    { name: "Callisto", type: 820 },
+    { name: "GoChain", type: 6060 },
+    { name: "POA Network", type: 178 },
+    { name: "IoTeX EVM", type: 304 },
+    { name: "Smart Chain Legacy", type: 714 }
   ]);
+  var BASIC_TYPES = Object.freeze([1023, 60]);
+  var basePath = (type) => `m/44'/${type}'/0'/0`;
+  function networkOf(path) {
+    const type = Number(/^m\/44'\/(\d+)'/.exec(path)?.[1]);
+    return NETWORKS.find((n) => n.type === type)?.name ?? "";
+  }
   function normalizePhrase(text) {
     return text.normalize("NFKD").trim().toLowerCase().split(/\s+/).filter(Boolean).join(" ");
   }
@@ -8014,9 +8093,36 @@ zoo`.split(`
       return { ok: false, reason: "checksum", count: words.length, badWords };
     return { ok: true, count: words.length, badWords };
   }
-  function toChecksumAddress(hex40) {
+  function splitWords(text) {
+    return [...text.matchAll(/\S+/g)].map((m) => ({ word: normalizePhrase(m[0]), start: m.index, end: m.index + m[0].length }));
+  }
+  var isWord = (word) => wordlist.includes(word);
+  function typos(a, b) {
+    let before = [];
+    let last = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1;i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1;j <= b.length; j++) {
+        row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+          row[j] = Math.min(row[j], before[j - 2] + 1);
+      }
+      before = last;
+      last = row;
+    }
+    return last[b.length];
+  }
+  function suggestWords(text, limit = 6) {
+    if (text.length < 2 || text.length > 12)
+      return [];
+    const starts = wordlist.filter((w) => w.startsWith(text));
+    if (starts.length)
+      return starts.slice(0, limit);
+    return wordlist.map((w) => ({ w, d: typos(text, w) + (w[0] === text[0] ? 0 : 0.5) })).filter(({ d }) => d < (text.length < 4 ? 2 : 3)).sort((x, y) => x.d - y.d).slice(0, limit).map(({ w }) => w);
+  }
+  function toChecksumAddress(hex40, chainId) {
     const lower = hex40.toLowerCase();
-    const hash = bytesToHex(keccak_256(utf8ToBytes(lower)));
+    const hash = bytesToHex(keccak_256(utf8ToBytes(chainId ? `${chainId}0x${lower}` : lower)));
     let out = "0x";
     for (let i = 0;i < 40; i++)
       out += parseInt(hash[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i];
@@ -8028,7 +8134,7 @@ zoo`.split(`
       const body = s.slice(2);
       const sum = toChecksumAddress(body);
       const mixed = body !== body.toLowerCase() && body !== body.toUpperCase();
-      return mixed && sum !== s ? null : sum;
+      return mixed && s !== sum && s !== toChecksumAddress(body, 30) ? null : sum;
     }
     if (/^one1/i.test(s)) {
       try {
@@ -8042,6 +8148,13 @@ zoo`.split(`
   }
   function toOneAddress(address) {
     return bech32.encodeFromBytes("one", hexToBytes(address.slice(2)));
+  }
+  function parseNumber(text) {
+    const s = text.trim().replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15);
+    return /^\d{1,10}$/.test(s) ? Number(s) : NaN;
+  }
+  function normalizePath(text) {
+    return text.trim().replace(/[’‘`´′]/g, "'").replace(/(\d)[hH](?=\/|$)/g, "$1'");
   }
   function isValidPath(path) {
     return /^m(\/\d{1,10}'?){1,10}$/.test(path) && path.split("/").slice(1).every((p) => Number(p.replace("'", "")) < 2147483648);
@@ -8071,19 +8184,33 @@ zoo`.split(`
       throw new Error("address mismatch");
     return key;
   }
-  function candidatePaths(customPath) {
+  function candidatePaths(customPath, types = BASIC_TYPES) {
     const paths = customPath ? [customPath] : [];
-    for (const { type } of COINS)
-      paths.push(`m/44'/${type}'/0'/0/0`);
-    for (const { type } of COINS) {
+    for (const type of types)
+      paths.push(`${basePath(type)}/0`);
+    for (const type of types) {
       for (let i = 1;i < 20; i++)
-        paths.push(`m/44'/${type}'/0'/0/${i}`);
+        paths.push(`${basePath(type)}/${i}`);
       for (let a = 1;a < 10; a++)
         paths.push(`m/44'/${type}'/${a}'/0/0`);
       for (let i = 0;i < 5; i++)
         paths.push(`m/44'/${type}'/0'/${i}`);
     }
     return [...new Set(paths)];
+  }
+  var MAX_ROWS = 200;
+  function tablePaths(base, start, count, hardened) {
+    if (base !== "m" && !isValidPath(base))
+      return null;
+    if (!Number.isInteger(start) || start < 0 || !Number.isInteger(count) || count < 1 || count > MAX_ROWS)
+      return null;
+    if (start + count > 2147483648)
+      return null;
+    return Array.from({ length: count }, (_, i) => `${base}/${start + i}${hardened ? "'" : ""}`);
+  }
+  function toCsv(rows) {
+    return [["network", "path", "address"], ...rows.map((r) => [networkOf(r.path), r.path, r.address])].map((cells) => cells.join(",") + `\r
+`).join("");
   }
   function selfTest() {
     const root = openPhrase(SAMPLE.phrase);
@@ -8112,7 +8239,36 @@ zoo`.split(`
       count: (n) => `${n} کلمه نوشته شده. عبارت باید ۱۲، ۱۵، ۱۸، ۲۱ یا ۲۴ کلمه باشد.`,
       word: (l) => `املای این کلمه‌ها را بررسی کنید: شماره ${l.join("، ")}`,
       checksum: "همه کلمه‌ها معتبرند ولی با هم جور نیستند. ترتیب و املا را بررسی کنید.",
-      advanced: "تنظیمات بیشتر",
+      mode: "حالت",
+      simple: "ساده",
+      advanced: "حرفه‌ای",
+      simpleHint: "فقط آدرس و عبارت بازیابی. برای بیشتر کاربران همین کافی است.",
+      advancedHint: "شبکه‌های دیگر، مسیر دلخواه، رمز اضافه و جدول آدرس‌ها.",
+      wordsLabel: "پیشنهاد کلمه",
+      fixHint: "این کلمه‌ها در فهرست استاندارد نیستند. فقط کلمه‌ای را انتخاب کنید که روی کاغذ خودتان نوشته شده است.",
+      fixWord: (n) => `کلمه شماره ${n}: `,
+      noWord: "کلمه نزدیکی پیدا نشد.",
+      networkLabel: "شبکه",
+      networkHint: "BNB، Polygon، Base و بیشتر شبکه‌های مشابه همان آدرس Ethereum را دارند.",
+      allNetworks: "همه شبکه‌ها",
+      tableTitle: "جدول آدرس‌ها",
+      tableHint: "آدرس‌هایی را که عبارت شما می‌سازد پشت سر هم نشان می‌دهد. کلید خصوصی در جدول نیست.",
+      baseLabel: "مسیر پایه",
+      baseHint: "اگر خالی بماند، مسیر معمول شبکه انتخاب‌شده به کار می‌رود.",
+      baseErr: "مسیر پایه باید شبیه m/44'/60'/0'/0 باشد.",
+      startLabel: "از شماره",
+      countLabel: "تعداد",
+      rowsErr: `شماره شروع باید عدد صفر یا بیشتر و تعداد بین ۱ تا ${MAX_ROWS.toLocaleString("fa")} باشد.`,
+      hardened: "آدرس‌های سخت‌شده (hardened)",
+      make: "ساخت جدول",
+      index: "شماره",
+      caption: "مسیر پایه: ",
+      csv: "دانلود CSV",
+      csvCopy: "کپی CSV",
+      csvHint: "فایل CSV کلید ندارد، ولی نشان می‌دهد همه این آدرس‌ها مال یک نفر است. آن را منتشر نکنید.",
+      csvSaved: "اگر دانلود شروع نشد، از کپی CSV استفاده کنید.",
+      csvCopied: "جدول کپی شد.",
+      csvCopyFail: "کپی نشد. از دانلود CSV استفاده کنید.",
       pathLabel: "مسیر دلخواه",
       pathErr: "مسیر باید شبیه m/44'/1023'/0'/0/0 باشد.",
       passLabel: "رمز اضافه عبارت (passphrase)",
@@ -8124,8 +8280,9 @@ zoo`.split(`
       foundText: "کلید این آدرس از عبارت شما ساخته می‌شود.",
       address: "آدرس",
       path: "مسیر",
-      harmony: "آدرس Harmony این عبارت",
-      ethereum: "آدرس اتریوم این عبارت",
+      network: "شبکه",
+      addressOn: (n) => `آدرس ${n} این عبارت`,
+      moreHint: "اگر توکن‌ها روی شبکه دیگری هستند یا کیف پولتان رمز اضافه دارد، حالت حرفه‌ای را امتحان کنید.",
       none: "این آدرس پیدا نشد",
       noneText: (n) => `${n} مسیر بررسی شد. شاید آدرس مال عبارت دیگری باشد. این آدرس‌ها را با کیف پولتان مقایسه کنید:`,
       show: "نمایش کلید خصوصی",
@@ -8155,7 +8312,36 @@ zoo`.split(`
       count: (n) => `You entered ${n} words. A phrase has 12, 15, 18, 21 or 24.`,
       word: (l) => `Check the spelling of word ${l.join(", ")}.`,
       checksum: "Every word is valid, but they do not fit together. Check the order and spelling.",
-      advanced: "More options",
+      mode: "Mode",
+      simple: "Simple",
+      advanced: "Advanced",
+      simpleHint: "Only the address and the recovery phrase. Enough for most people.",
+      advancedHint: "Other networks, custom path, extra passphrase and an address table.",
+      wordsLabel: "Word suggestions",
+      fixHint: "These words are not in the standard list. Choose a word only if it is the one on your own paper.",
+      fixWord: (n) => `Word ${n}: `,
+      noWord: "No similar word found.",
+      networkLabel: "Network",
+      networkHint: "BNB, Polygon, Base and most similar networks share the Ethereum address.",
+      allNetworks: "All networks",
+      tableTitle: "Address table",
+      tableHint: "Lists the addresses your phrase produces, one after another. The table holds no private keys.",
+      baseLabel: "Base path",
+      baseHint: "Leave it empty to use the usual path of the chosen network.",
+      baseErr: "The base path should look like m/44'/60'/0'/0.",
+      startLabel: "First index",
+      countLabel: "How many",
+      rowsErr: `The first index must be 0 or more, and the number of rows 1 to ${MAX_ROWS}.`,
+      hardened: "Hardened addresses",
+      make: "Make the table",
+      index: "Index",
+      caption: "Base path: ",
+      csv: "Download CSV",
+      csvCopy: "Copy CSV",
+      csvHint: "The CSV file holds no keys, but it shows that all these addresses belong to one person. Do not publish it.",
+      csvSaved: "If the download did not start, use Copy CSV.",
+      csvCopied: "Table copied.",
+      csvCopyFail: "Could not copy. Use Download CSV.",
       pathLabel: "Custom path",
       pathErr: "The path should look like m/44'/1023'/0'/0/0.",
       passLabel: "Extra passphrase",
@@ -8167,8 +8353,9 @@ zoo`.split(`
       foundText: "Your phrase produces the key for this address.",
       address: "Address",
       path: "Path",
-      harmony: "Harmony address of this phrase",
-      ethereum: "Ethereum address of this phrase",
+      network: "Network",
+      addressOn: (n) => `${n} address of this phrase`,
+      moreHint: "If the tokens are on another network, or your wallet has an extra passphrase, try advanced mode.",
       none: "Address not found",
       noneText: (n) => `Checked ${n} paths. The address may belong to another phrase. Compare these with your wallet:`,
       show: "Show private key",
@@ -8186,7 +8373,10 @@ zoo`.split(`
   var lang = "fa";
   var healthy = false;
   var practice = false;
-  var busy = false;
+  var busy = "";
+  var advanced = false;
+  var typing = false;
+  var table = null;
   var run = 0;
   var result = null;
   var t = (k) => TEXT[lang][k];
@@ -8211,11 +8401,20 @@ zoo`.split(`
     $("phrase").readOnly = practice;
     $("pass").disabled = !usable || practice;
     $("phrase-hint").textContent = t(practice ? "phrasePractice" : usable ? "phraseHint" : "phraseLocked");
-    $("go").disabled = !usable || busy;
-    $("go").textContent = t(busy ? "busy" : "go");
+    $("go").disabled = !usable || !!busy;
+    $("go").textContent = t(busy === "find" ? "busy" : "go");
+    $("make").disabled = !usable || !!busy;
+    $("make").textContent = t(busy === "table" ? "busy" : "make");
+    $("mode-hint").textContent = t(advanced ? "advancedHint" : "simpleHint");
+    for (const el of document.querySelectorAll(".advanced"))
+      el.hidden = !advanced;
+    $("network").options[0].textContent = t("allNetworks");
+    $("base").placeholder = basePath(networkTypes()[0]);
     $("practice").hidden = practice || !healthy;
-    $("wipe").hidden = !(practice || result || $("phrase").value);
+    $("wipe").hidden = !(practice || result || table || $("phrase").value || $("pass").value);
+    renderWords();
     renderResult();
+    renderTable();
   }
   function row(label, value) {
     const dt = document.createElement("dt");
@@ -8228,69 +8427,159 @@ zoo`.split(`
     $("result").hidden = !result;
     $("res-list").replaceChildren();
     $("key-box").hidden = !result || !!result.none;
+    $("res-more").hidden = !result?.none || advanced;
     if (!result)
       return;
     $("res-title").textContent = t(result.none ? "none" : "found");
     $("res-text").textContent = result.none ? t("noneText")(result.count) : t("foundText");
     if (result.none) {
-      row(t("harmony"), result.harmony);
-      row(t("ethereum"), result.ethereum);
+      for (const [name, address] of result.rows)
+        row(t("addressOn")(name), address);
     } else {
+      const name = networkOf(result.path);
+      if (name)
+        row(t("network"), name);
       row(t("address"), result.address);
       row(t("path"), result.path);
     }
   }
+  function networkTypes() {
+    if (!advanced)
+      return BASIC_TYPES;
+    return $("network").value ? [Number($("network").value)] : NETWORKS.map((n) => n.type);
+  }
+  function chip(word, pick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip";
+    button.lang = "en";
+    button.textContent = word;
+    button.addEventListener("pointerdown", (e) => e.preventDefault());
+    button.addEventListener("click", pick);
+    return button;
+  }
+  function replaceWord({ start, end }, word) {
+    const box = $("phrase");
+    const current = typing && box.selectionStart >= start && box.selectionStart <= end;
+    const space = current && !/^\s/.test(box.value.slice(end)) ? " " : "";
+    box.setRangeText(word + space, start, end, current ? "end" : "preserve");
+    if (current && !space)
+      box.selectionStart = box.selectionEnd = start + word.length + 1;
+    if (current || document.activeElement !== box)
+      box.focus();
+    phraseChanged();
+  }
+  function renderWords() {
+    const box = $("phrase");
+    const words = practice || box.disabled ? [] : splitWords(box.value);
+    const at = typing ? words.findIndex((w) => box.selectionStart > w.start && box.selectionStart <= w.end) : -1;
+    const ideas = at < 0 ? [] : suggestWords(words[at].word).filter((w) => w !== words[at].word);
+    $("words").hidden = !ideas.length;
+    $("words").setAttribute("aria-label", t("wordsLabel"));
+    $("words").replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
+    const wrong = words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && !isWord(w.word)).slice(0, 3);
+    $("fixes").hidden = !wrong.length;
+    $("fix-list").replaceChildren(...wrong.map((w) => {
+      const item = document.createElement("li");
+      const typed = document.createElement("bdi");
+      typed.textContent = w.word;
+      const near = suggestWords(w.word, 4);
+      const list = document.createElement("div");
+      list.className = "chips";
+      list.dir = "ltr";
+      list.append(...near.map((x) => chip(x, () => replaceWord(w, x))));
+      item.append(t("fixWord")(w.i + 1), typed, near.length ? list : " - " + t("noWord"));
+      return item;
+    }));
+  }
+  function renderTable() {
+    $("table-box").hidden = !table || !advanced;
+    $("rows").replaceChildren();
+    if (!table)
+      return;
+    const base = document.createElement("bdi");
+    base.dir = "ltr";
+    base.textContent = table.base;
+    $("table-caption").replaceChildren(t("caption"), base);
+    for (const { path, address } of table.rows) {
+      const tr = document.createElement("tr");
+      for (const text of [path.slice(table.base.length + 1), address]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.append(td);
+      }
+      $("rows").append(tr);
+    }
+  }
   function clearResult() {
     run++;
-    busy = false;
+    busy = "";
+    table = null;
+    $("csv-note").textContent = "";
     result?.root?.wipePrivateData();
     result = null;
     $("key").textContent = "";
     $("key").hidden = $("copy").hidden = true;
     $("show").hidden = false;
     $("key-note").textContent = "";
-    for (const id of ["target-err", "phrase-err", "path-err"])
+    for (const id of ["target-err", "phrase-err", "path-err", "base-err", "rows-err"])
       $(id).textContent = "";
   }
   function wipe() {
     clearResult();
     practice = false;
-    for (const id of ["target", "phrase", "path", "pass"])
+    typing = false;
+    for (const id of ["target", "phrase", "path", "pass", "network", "base"])
       $(id).value = "";
+    $("start").value = "0";
+    $("count").value = "10";
+    $("hardened").checked = false;
     render();
   }
   function connectionChanged() {
-    if (!practice && navigator.onLine && ($("phrase").value || result)) {
+    if (!practice && navigator.onLine && ($("phrase").value || $("pass").value || result || table)) {
       wipe();
       $("phrase-err").textContent = t("wiped");
     }
     render();
+  }
+  function showPhraseError(phrase) {
+    const check = checkPhrase(phrase);
+    if (!check.ok)
+      $("phrase-err").textContent = check.reason === "checksum" ? t("checksum") : t(check.reason)(check.reason === "word" ? check.badWords : check.count);
+  }
+  var pause = () => new Promise((done) => setTimeout(done, 0));
+  function reveal(id) {
+    $(id).focus({ preventScroll: true });
+    $(id).scrollIntoView({ block: "start" });
   }
   async function search(event) {
     event.preventDefault();
     if (busy || !(practice || unlocked()))
       return render();
     clearResult();
+    typing = false;
     const phrase = normalizePhrase($("phrase").value);
     const expected = parseAddress($("target").value);
-    const custom = $("path").value.trim().replace(/[’‘`´′]/g, "'");
-    const check = checkPhrase(phrase);
+    const custom = advanced ? normalizePath($("path").value) : "";
     if (!expected)
       $("target-err").textContent = t("targetErr");
-    if (!check.ok)
-      $("phrase-err").textContent = check.reason === "checksum" ? t("checksum") : t(check.reason)(check.reason === "word" ? check.badWords : check.count);
+    showPhraseError(phrase);
     if (custom && !isValidPath(custom))
       $("path-err").textContent = t("pathErr");
     const bad = ["target", "phrase", "path"].find((id) => $(id + "-err").textContent);
     if (bad)
       return render(), $(bad).focus();
     const mine = run;
-    busy = true;
+    const types = networkTypes();
+    const passphrase = advanced ? $("pass").value : "";
+    busy = "find";
     render();
-    const pause = () => new Promise((done) => setTimeout(done, 0));
     await pause();
-    const root = openPhrase(phrase, $("pass").value);
-    const paths = candidatePaths(custom);
+    if (run !== mine)
+      return;
+    const root = openPhrase(phrase, passphrase);
+    const paths = candidatePaths(custom, types);
     let match = null;
     for (const path of paths) {
       if (addressAt(root, path) === expected) {
@@ -8301,29 +8590,106 @@ zoo`.split(`
       if (run !== mine)
         return root.wipePrivateData();
     }
-    busy = false;
+    busy = "";
     if (match)
       result = { root, path: match, address: expected };
     else {
-      result = { none: true, count: paths.length, harmony: addressAt(root, "m/44'/1023'/0'/0/0"), ethereum: addressAt(root, "m/44'/60'/0'/0/0") };
+      result = { none: true, count: paths.length, rows: [...new Set([...types.slice(0, 2), ...BASIC_TYPES])].map((type) => {
+        const path = `${basePath(type)}/0`;
+        return [networkOf(path), addressAt(root, path)];
+      }) };
       root.wipePrivateData();
     }
     render();
-    $("result").focus();
-    $("result").scrollIntoView({ block: "start" });
+    reveal("result");
   }
-  $("form").addEventListener("submit", search);
-  $("phrase").addEventListener("input", () => {
-    if (result || busy)
+  async function makeTable(event) {
+    event.preventDefault();
+    if (busy || !(practice || unlocked()))
+      return render();
+    clearResult();
+    typing = false;
+    const phrase = normalizePhrase($("phrase").value);
+    const base = normalizePath($("base").value) || basePath(networkTypes()[0]);
+    showPhraseError(phrase);
+    if (!tablePaths(base, 0, 1, false))
+      $("base-err").textContent = t("baseErr");
+    const paths = tablePaths(base, parseNumber($("start").value), parseNumber($("count").value), $("hardened").checked);
+    if (!paths && !$("base-err").textContent)
+      $("rows-err").textContent = t("rowsErr");
+    const bad = [["phrase", "phrase"], ["base", "base"], ["rows", "start"]].find(([id]) => $(id + "-err").textContent);
+    if (bad)
+      return render(), $(bad[1]).focus();
+    const mine = run;
+    const passphrase = $("pass").value;
+    busy = "table";
+    render();
+    await pause();
+    if (run !== mine)
+      return;
+    const root = openPhrase(phrase, passphrase);
+    const rows = [];
+    for (const path of paths) {
+      rows.push({ path, address: addressAt(root, path) });
+      await pause();
+      if (run !== mine)
+        return root.wipePrivateData();
+    }
+    root.wipePrivateData();
+    busy = "";
+    table = { base, rows };
+    render();
+    reveal("table-box");
+  }
+  function inputChanged() {
+    if (result || table || busy)
       clearResult();
     render();
-  });
-  $("target").addEventListener("input", () => {
-    if (result || busy) {
+  }
+  function phraseChanged() {
+    typing = true;
+    $("phrase-err").textContent = "";
+    inputChanged();
+  }
+  $("network").append(new Option("", ""));
+  for (const { name, type } of NETWORKS)
+    $("network").append(new Option(`${name} (${type})`, type));
+  $("table-form").addEventListener("submit", makeTable);
+  for (const id of ["target", "path", "pass", "network", "base", "start", "count", "hardened"])
+    $(id).addEventListener("input", inputChanged);
+  for (const radio of document.getElementsByName("mode")) {
+    radio.addEventListener("change", () => {
+      advanced = radio.value === "advanced";
+      if (!advanced)
+        for (const id of ["path", "pass", "network", "base"])
+          $(id).value = "";
       clearResult();
       render();
+    });
+  }
+  $("csv").addEventListener("click", () => {
+    if (!table)
+      return;
+    const url = URL.createObjectURL(new Blob([toCsv(table.rows)], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "v4seed-addresses.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e4);
+    $("csv-note").textContent = t("csvSaved");
+  });
+  $("csv-copy").addEventListener("click", async () => {
+    if (!table)
+      return;
+    try {
+      await navigator.clipboard.writeText(toCsv(table.rows));
+      $("csv-note").textContent = t("csvCopied");
+    } catch {
+      $("csv-note").textContent = t("csvCopyFail");
     }
   });
+  $("form").addEventListener("submit", search);
+  $("phrase").addEventListener("input", phraseChanged);
   $("wipe").addEventListener("click", wipe);
   $("lang").addEventListener("click", () => {
     lang = lang === "fa" ? "en" : "fa";

@@ -18,6 +18,13 @@
   <p data-t="intro"></p>
   <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 
+  <fieldset id="modes">
+    <legend data-t="mode"></legend>
+    <label><input type="radio" name="mode" value="simple" autocomplete="off" checked><span data-t="simple"></span></label>
+    <label><input type="radio" name="mode" value="advanced" autocomplete="off"><span data-t="advanced"></span></label>
+  </fieldset>
+  <p class="hint" id="mode-hint"></p>
+
   <form id="form" autocomplete="off" novalidate>
     <label for="target" data-t="targetLabel"></label>
     <p class="hint" id="target-hint" data-t="targetHint"></p>
@@ -27,17 +34,24 @@
     <label for="phrase" data-t="phraseLabel"></label>
     <p class="hint" id="phrase-hint"></p>
     <textarea id="phrase" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err"></textarea>
+    <div id="words" class="chips" role="group" dir="ltr" hidden></div>
     <p class="err" id="phrase-err" role="alert"></p>
+    <div id="fixes" hidden>
+      <p class="hint" data-t="fixHint"></p>
+      <ul id="fix-list"></ul>
+    </div>
 
-    <details>
-      <summary data-t="advanced"></summary>
+    <div class="advanced" hidden>
+      <label for="network" data-t="networkLabel"></label>
+      <p class="hint" id="network-hint" data-t="networkHint"></p>
+      <select id="network" autocomplete="off" aria-describedby="network-hint"></select>
       <label for="path" data-t="pathLabel"></label>
-      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="path-err">
+      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="path-err">
       <p class="err" id="path-err" role="alert"></p>
       <label for="pass" data-t="passLabel"></label>
       <p class="hint" data-t="passHint"></p>
       <input id="pass" dir="ltr" type="password" autocomplete="off">
-    </details>
+    </div>
 
     <button type="submit" id="go" class="main"></button>
     <button type="button" id="practice" class="plain" data-t="practice"></button>
@@ -47,12 +61,39 @@
     <h2 id="res-title"></h2>
     <p id="res-text"></p>
     <dl id="res-list"></dl>
+    <p id="res-more" data-t="moreHint" hidden></p>
     <div id="key-box" hidden>
       <button type="button" id="show" class="main" data-t="show"></button>
       <output id="key" dir="ltr" hidden></output>
       <button type="button" id="copy" class="main" data-t="copy" hidden></button>
       <p id="key-note" class="hint" aria-live="polite"></p>
     </div>
+  </section>
+  <form id="table-form" class="advanced" autocomplete="off" novalidate hidden>
+    <h2 data-t="tableTitle"></h2>
+    <p data-t="tableHint"></p>
+    <label for="base" data-t="baseLabel"></label>
+    <p class="hint" id="base-hint" data-t="baseHint"></p>
+    <input id="base" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="base-hint base-err">
+    <p class="err" id="base-err" role="alert"></p>
+    <div class="pair">
+      <div><label for="start" data-t="startLabel"></label><input id="start" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+      <div><label for="count" data-t="countLabel"></label><input id="count" dir="ltr" inputmode="numeric" value="10" autocomplete="off" aria-describedby="rows-err"></div>
+    </div>
+    <p class="err" id="rows-err" role="alert"></p>
+    <label class="check"><input type="checkbox" id="hardened" autocomplete="off"><span data-t="hardened"></span></label>
+    <button type="submit" id="make" class="main"></button>
+  </form>
+  <section id="table-box" tabindex="-1" hidden>
+    <table>
+      <caption id="table-caption"></caption>
+      <thead><tr><th scope="col" data-t="index"></th><th scope="col" data-t="address"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint" data-t="csvHint"></p>
+    <button type="button" id="csv" class="main" data-t="csv"></button>
+    <button type="button" id="csv-copy" class="plain wide" data-t="csvCopy"></button>
+    <p id="csv-note" class="hint" aria-live="polite"></p>
   </section>
   <button type="button" id="wipe" class="danger" data-t="wipe" hidden></button>
   <footer><p data-t="footer"></p></footer>

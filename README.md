@@ -1,6 +1,6 @@
 # V4Seed
 
-> **Experimental (0.1).** No independent security review yet. Practice with the sample phrase first.
+> **Experimental (0.2).** No independent security review yet. Practice with the sample phrase first.
 >
 > **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است.
 
@@ -21,13 +21,25 @@ It is for people whose migrated ONE sits at an Ethereum address that their walle
 
 A freshly reset spare phone is the safest place to do this. Your phrase controls all the coins in your wallet, not only ONE.
 
+## Simple and advanced modes
+
+**Simple** asks only for the address and the phrase, and looks at the Harmony and Ethereum paths. While you type, both modes suggest words from the built-in BIP39 list and point out words that are not in it. Pick a suggestion only if it is the word on your own paper.
+
+**Advanced** adds:
+
+- Other networks with Ethereum-format addresses, each with its own coin type: Ethereum Classic (61), Rootstock (137), POA Network (178), IoTeX EVM (304), Theta (500), Smart Chain Legacy (714), VeChain (818), Callisto (820), Viction (889), ThunderCore (1001) and GoChain (6060). BNB Smart Chain, Polygon, Base and most others share the Ethereum address.
+- A custom path and an extra passphrase.
+- An address table for any BIP32 base path, with hardened addresses and CSV export. The table and the CSV hold addresses only, never private keys. The CSV does show that the addresses belong together, so keep it private.
+
+Going back to simple mode clears the advanced fields.
+
 ## What protects you
 
 - The Content Security Policy blocks fetch, images, frames, forms and any script other than the one in the file.
 - The page is locked for real phrases when it is opened from a website. Practice still works.
-- Going back online clears the phrase and the key.
+- Going back online clears the phrase, the key and the address table.
 - A key is shown only if its address equals the address you typed.
-- Nothing is written to browser storage.
+- Nothing is written to browser storage. The only file it can save is the address CSV, when you press the button.
 - A self-test runs each time the page opens.
 
 ## What it cannot protect you from
@@ -56,6 +68,7 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | --- | --- |
 | `src/core.js` | Phrase, path, address and key functions |
 | `src/app.js` | The page: locking, wiping, texts |
+| `test/vectors.js` | Published test vectors, with the source file and commit of each |
 | `vendor/` | Unmodified files from noble and scure by Paul Miller. Tags and commits are in `vendor/VERSIONS.txt` |
 
 The noble and scure projects publish audit reports for earlier versions of their code. Those reports do not cover this project.
@@ -77,6 +90,8 @@ MIT. The libraries in `vendor/` keep their own MIT licenses.
 3. حالت پرواز را روشن کنید و بعد آدرس و عبارت خودتان را بنویسید.
 4. اگر آدرس پیدا شد، کلید را در کیف پول با شبکه Ethereum وارد کنید.
 5. صفحه را پاک کنید، ببندید و تاریخچه کلیپ‌بورد را هم پاک کنید.
+
+حالت **ساده** فقط آدرس و عبارت را می‌خواهد. حالت **حرفه‌ای** شبکه‌های دیگر (مثل Ethereum Classic، VeChain و Viction)، مسیر دلخواه، رمز اضافه و جدول آدرس‌ها با خروجی CSV را هم دارد. جدول و فایل CSV کلید خصوصی ندارند.
 
 بهترین جا برای این کار یک گوشی دوم ریست‌شده است. عبارت و کلیدتان را به هیچ‌کس ندهید و در Issues ننویسید.
 
