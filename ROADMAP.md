@@ -2,24 +2,29 @@
 
 Each stage ships only when its tests pass.
 
-## 0.1 - current
+## 0.1 - done
 Harmony and Ethereum paths, one file, Persian and English, offline lock.
 
 ## 0.2 - simple and advanced modes
-- Simple mode: address plus phrase. Advanced mode: everything below.
-- Word suggestions and spelling checks from the built-in list only.
+- Simple mode: address plus phrase. Advanced mode: networks, custom paths and the address table.
+- Word suggestions and spelling checks in both modes, from the built-in list only.
 - Ethereum-format networks: Ethereum Classic (61), VeChain (818), Viction (889) and others.
+- Not included: Wanchain. Trust Wallet Core has a vector, but how Wanchain's own wallets capitalize addresses is not confirmed yet.
 - Address table with custom BIP32 paths, hardened addresses and CSV export.
 
-## 0.3 - Bitcoin family
-- BIP44, 49, 84, 86 and 141, extended keys (xprv/xpub), WIF, BIP38, Litecoin, Dogecoin.
+## 0.3 - done: everything the original BIP39 tool does, and more
+- Six tasks instead of two modes, laid out for phones, tablets and computers.
+- All 205 networks of iancoleman/bip39 0.5.6 and 42 more, with extended keys, BIP38, BIP85, ten languages, entropy, QR and split cards.
+- Phrase repair, passphrase guesses, address recognition and a paper-copy quiz.
+- Not included: Cardano, Polkadot, TON, Algorand, Hedera, Wanchain, and BIP38 keys of the EC-multiply kind.
 
-## 0.4 - the rest of the original BIP39 tool's features
-- Generate a phrase, custom entropy, all ten phrase languages, BIP85, QR codes, split cards (with a clear warning that splitting this way weakens the phrase).
-- Tron, Cosmos-style networks, Solana and more.
-- Each network needs an official test vector before it appears in the page.
+## 0.4 - current: website copy and BEP2 recovery
+- Introduction, practice and download pages in Persian and English, built into `site/`. Publishing is started by hand.
+- Offline signature for recovering BEP2 and BEP8 tokens (BEP-299), and `bnb1` addresses in every task.
 
-## 0.5 - real devices
+## 0.5 - more proof and real devices
+- Published vectors for the 170 networks that are only compared with the older tool.
+- One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 
 ## 1.0 - public release

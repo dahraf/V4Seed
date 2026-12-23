@@ -1,0 +1,154 @@
+// Recognizing an address and finding the path that leads to it.
+import { base58, bech32, bech32m, createBase58check } from '@scure/base';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
+import { NETWORKS } from './networks.js';
+import { ALPHABETS, fillPath, formsOf, isEd25519, needsSeed, pathTemplate, rowAt, toChecksumAddress } from './engine.js';
+
+const check58 = createBase58check(sha256);
+const EVM = ['eth', 'rsk30', 'rsk31'];
+
+// A checksummed 0x address, or null. Accepts all-lower, all-upper, EIP-55 and Rootstock spelling.
+function readHex(text) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(text)) return null;
+  const body = text.slice(2);
+  const sum = toChecksumAddress(body);
+  const mixed = body !== body.toLowerCase() && body !== body.toUpperCase();
+  return mixed && ![sum, toChecksumAddress(body, 30), toChecksumAddress(body, 31)].includes(text) ? null : sum;
+}
+
+const attempt = (fn) => { try { return fn(); } catch { return null; } };
+
+// Networks and forms an address can belong to: [{ net, form, address }], address as rowAt writes it. Empty: not valid.
+export function recognize(text) {
+  const s = text.trim();
+  const found = [];
+  const add = (test, form, address = s) => { for (const net of NETWORKS) if (test(net)) found.push({ net, form: form ?? formsOf(net)[0], address }); };
+
+  const hex = readHex(s);
+  if (hex) {
+    for (const net of NETWORKS) if (EVM.includes(net.type)) found.push({ net, form: 'legacy', address: net.type === 'eth' ? hex : toChecksumAddress(hex.slice(2), Number(net.type.slice(3))) });
+    return found;
+  }
+  if (/^0x[0-9a-f]{64}$/i.test(s)) { add((n) => n.type === 'apt' || n.type === 'sui', null, s.toLowerCase()); return found; }
+  if (/^[0-9a-f]{64}$/i.test(s)) { add((n) => n.type === 'near', null, s.toLowerCase()); return found; }
+  if (/^hx[0-9a-f]{40}$/i.test(s)) { add((n) => n.type === 'icx', null, s.toLowerCase()); return found; }
+  if (/^G[A-Z2-7]{55}$/.test(s)) { add((n) => n.type === 'xlm'); return found; }
+  if (/^(nano|xrb)_[13][1-9a-z]{59}$/i.test(s)) { add((n) => n.type === 'nano', null, s.toLowerCase().replace(/^xrb/, 'nano')); return found; }
+  if (/^ZBC(_[A-Z2-7]{8}){7}$/.test(s)) { add((n) => n.type === 'zbc'); return found; }
+  if (/^f1[a-z2-7]{39}$/i.test(s)) { add((n) => n.type === 'fil', null, s.toLowerCase()); return found; }
+  if (/^((bitcoincash|simpleledger):)?[qp][02-9ac-hj-np-z]{41}$/i.test(s)) {
+    const body = s.toLowerCase().split(':').at(-1);
+    if (!/^simpleledger:/i.test(s)) add((n) => n.type === 'bch', 'cashaddr', `bitcoincash:${body}`);
+    if (!/^bitcoincash:/i.test(s)) add((n) => n.type === 'slp', 'cashaddr', `simpleledger:${body}`);
+    return found;
+  }
+  if (/^XWC/.test(s) && attempt(() => base58.decode(s.slice(3)).length === 25)) add((n) => n.type === 'xwc');
+
+  const low = s.toLowerCase();
+  const b32 = (s === low || s === s.toUpperCase()) && (attempt(() => bech32.decode(low, 120)) ?? attempt(() => bech32m.decode(low, 120)));
+  if (b32) {
+    for (const net of NETWORKS) {
+      if (net.hrp === b32.prefix || (net.type === 'hns' && b32.prefix === 'hs')) {
+        const size = attempt(() => bech32.fromWords(b32.words.slice(1)).length);
+        const form = b32.words[0] === 1 ? 'taproot' : size === 32 ? 'script' : net.type === 'hns' ? 'legacy' : 'segwit';
+        if (formsOf(net).includes(form)) found.push({ net, form, address: low });
+      } else if (['cosmos', 'ethbech'].includes(net.type) && net.args[0] === b32.prefix) found.push({ net, form: 'legacy', address: low });
+      else if ({ zil: 'zil', egld: 'erd' }[net.type] === b32.prefix) found.push({ net, form: 'legacy', address: low });
+    }
+    // Harmony writes the same address as one1... and 0x...
+    if (b32.prefix === 'one') {
+      const raw = attempt(() => bech32.fromWords(b32.words));
+      if (raw?.length === 20) add((n) => n.id === 'ONE Harmony', null, toChecksumAddress(bytesToHex(raw)));
+    }
+    return found;
+  }
+
+  const raw = attempt(() => base58.decode(s));
+  if (!raw) return found;
+  if (raw.length === 32) add((n) => n.type === 'sol');
+  const payload = attempt(() => check58.decode(s));
+  for (const net of NETWORKS) {
+    if (net.type !== 'btc' && net.type in ALPHABETS) {
+      const plain = attempt(() => check58.decode([...s].map((c) => ALPHABETS.btc[ALPHABETS[net.type].indexOf(c)]).join('')));
+      if (plain?.length === 21 && plain[0] === 0) found.push({ net, form: 'legacy', address: s });
+      continue;
+    }
+    // Groestlcoin and Nebulas use other checksums, so there only the prefix is compared.
+    const body = net.type === 'grs' ? raw.slice(0, -4) : payload;
+    const v = body && body.slice(0, -20).reduce((a, b) => a * 256 + b, 0);
+    if (net.type === 'nas' && raw.length === 26 && raw[0] === 0x19 && raw[1] === 0x57) found.push({ net, form: 'legacy', address: s });
+    if (!body || body.length < 21 || body.length > 23) continue;
+    const fits = { tron: 0x41, crw: 0x017507, ela: 0x21, neo: 0x17, xtz: 0x06a19f }[net.type];
+    if (fits !== undefined) { if (fits === v) found.push({ net, form: 'legacy', address: s }); continue; }
+    if (!net.v) continue;
+    if (net.type === 'bch' && v === 28) found.push({ net, form: 'bitpay', address: s });
+    if (v === net.v[0]) found.push({ net, form: 'legacy', address: s });
+    if (net.hrp && v === (net.wrapped ?? net.v[1])) found.push({ net, form: 'wrapped', address: s });
+    if (net.Z && v === net.v[1]) found.push({ net, form: 'wrappedScript', address: s });
+  }
+  return found;
+}
+
+// Where wallets put addresses, most likely first. Each item: { path, wallet }.
+export function likelyPaths(net, form, deep = false) {
+  const out = [];
+  const put = (path, wallet) => out.push({ path, wallet });
+  const many = deep ? 100 : 20;
+  const accounts = deep ? 20 : 10;
+  const main = pathTemplate(net, form);
+  if (isEd25519(net)) {
+    const templates = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] }[net.type] ?? [main];
+    for (const t of templates) put(fillPath(t, 0, 0, 0), 'standard');
+    for (const t of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), 'standard');
+    return out;
+  }
+  const standard = (t) => {
+    put(fillPath(t, 0, 0, 0), 'standard');
+    for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), 'standard');
+    for (let a = 1; a < accounts; a++) for (let i = 0; i < (deep ? 5 : 1); i++) put(fillPath(t, a, 0, i), 'standard');
+  };
+  standard(main);
+  if (needsSeed(net)) return out;
+  if (EVM.includes(net.type) || net.type === 'ethbech') {
+    for (let i = 0; i < 5; i++) put(`m/44'/${net.coin}'/0'/${i}`, 'ledgerOld');
+    if (net.coin !== 60) standard("m/44'/60'/A'/C/I");
+  } else {
+    for (let i = 0; i < many; i++) put(fillPath(main, 0, 1, i), 'change');
+    if (net.v && net.type !== 'crw') {
+      for (const purpose of [44, 49, 84, 86]) standard(`m/${purpose}'/${net.coin}'/A'/C/I`);
+      if (net.coin) for (const purpose of [44, 49, 84]) for (let i = 0; i < 5; i++) put(`m/${purpose}'/0'/0'/0/${i}`, 'bitcoinPath');
+      for (let i = 0; i < many; i++) {
+        put(`m/0'/0/${i}`, 'multibit');
+        put(`m/0'/0'/${i}'`, 'core');
+        put(`m/0/${i}`, 'plain');
+        put(`m/44'/${net.coin}'/0'/${i}`, 'coinomi');
+      }
+    }
+    if (net.type === 'cosmos' && net.coin !== 118) standard("m/44'/118'/A'/C/I");
+  }
+  const seen = new Set();
+  return out.filter(({ path }) => !seen.has(path) && seen.add(path));
+}
+
+// Checks paths one by one so a page can pause between them. Yields progress; returns the match or null.
+export function* findAddress(tree, targets, { custom = '', deep = false } = {}) {
+  const jobs = [];
+  const lists = targets.map((t) => [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...likelyPaths(t.net, t.form, deep)].map((p) => ({ ...t, ...p })));
+  for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) jobs.push(l[i]);
+  // Networks that share a path and a kind of address give the same answer once.
+  const seen = new Set();
+  const unique = jobs.filter((j) => { const k = [j.net.type, j.net.args, j.net.type === 'btc' ? j.net.v : '', j.form, j.path].join(); return !seen.has(k) && seen.add(k); });
+  // Neighbors share a parent key, which saves time; the first few keep their order.
+  const head = unique.slice(0, 60);
+  const rest = unique.slice(60).sort((a, b) => (a.path.slice(0, a.path.lastIndexOf('/')) < b.path.slice(0, b.path.lastIndexOf('/')) ? -1 : 1));
+  let done = 0;
+  for (const job of [...head, ...rest]) {
+    let row = null;
+    try { row = rowAt(tree, job.net, job.form, job.path); } catch { /* a path this kind of key cannot use */ }
+    done++;
+    if (row?.address === job.address) return { ...job, checked: done, total: unique.length };
+    yield { done, total: unique.length };
+  }
+  return null;
+}

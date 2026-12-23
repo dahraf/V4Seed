@@ -9,54 +9,211 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<div id="net" role="status" aria-live="polite"><span id="net-text"></span></div>
-<main>
-  <header>
-    <h1 data-t="title"></h1>
-    <button type="button" id="lang" class="plain"></button>
-  </header>
-  <p data-t="intro"></p>
-  <noscript>This page needs JavaScript. It runs only on this device.</noscript>
+<a id="skip" href="#main" data-t="skip"></a>
+<div id="net" role="status" aria-live="polite"><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button></div>
+<header id="top">
+  <button type="button" id="brand" data-go="home">V4Seed</button>
+  <button type="button" id="back" class="quiet" data-go="home" data-t="allJobs"></button>
+  <span class="grow"></span>
+  <button type="button" id="privacy" class="quiet" aria-pressed="false" data-t="privacy"></button>
+  <button type="button" id="lang" class="quiet"></button>
+</header>
+<noscript>This page needs JavaScript. It runs only on this device.</noscript>
+<div id="frame">
+<nav id="nav" data-label="menu"></nav>
+<main id="main" tabindex="-1">
+  <p id="notice" role="alert"></p>
 
-  <form id="form" autocomplete="off" novalidate>
-    <label for="target" data-t="targetLabel"></label>
-    <p class="hint" id="target-hint" data-t="targetHint"></p>
-    <input id="target" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="target-hint target-err">
-    <p class="err" id="target-err" role="alert"></p>
-
-    <label for="phrase" data-t="phraseLabel"></label>
-    <p class="hint" id="phrase-hint"></p>
-    <textarea id="phrase" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err"></textarea>
-    <p class="err" id="phrase-err" role="alert"></p>
-
-    <details>
-      <summary data-t="advanced"></summary>
-      <label for="path" data-t="pathLabel"></label>
-      <input id="path" dir="ltr" placeholder="m/44'/1023'/0'/0/0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="path-err">
-      <p class="err" id="path-err" role="alert"></p>
-      <label for="pass" data-t="passLabel"></label>
-      <p class="hint" data-t="passHint"></p>
-      <input id="pass" dir="ltr" type="password" autocomplete="off">
-    </details>
-
-    <button type="submit" id="go" class="main"></button>
-    <button type="button" id="practice" class="plain" data-t="practice"></button>
-  </form>
-
-  <section id="result" tabindex="-1" hidden>
-    <h2 id="res-title"></h2>
-    <p id="res-text"></p>
-    <dl id="res-list"></dl>
-    <div id="key-box" hidden>
-      <button type="button" id="show" class="main" data-t="show"></button>
-      <output id="key" dir="ltr" hidden></output>
-      <button type="button" id="copy" class="main" data-t="copy" hidden></button>
-      <p id="key-note" class="hint" aria-live="polite"></p>
+  <section id="view-home" class="view">
+    <h1 data-t="homeTitle"></h1>
+    <p class="lead" data-t="homeText"></p>
+    <div id="get" class="note" hidden>
+      <h2 data-t="getTitle"></h2>
+      <p data-t="getText"></p>
+      <a class="main" href="v4seed.html" download="v4seed.html" data-t="download"></a>
     </div>
+    <ul id="jobs"></ul>
+    <p class="warn" data-t="tAudit"></p>
+    <footer><p data-t="footer"></p></footer>
   </section>
-  <button type="button" id="wipe" class="danger" data-t="wipe" hidden></button>
-  <footer><p data-t="footer"></p></footer>
+
+  <div id="work" hidden>
+    <div id="heading"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <div id="input">
+      <button type="button" id="practice" class="second" data-t="practice"></button>
+
+      <form id="target-box" class="for-find for-repair" autocomplete="off" novalidate>
+        <label for="target" data-t="target"></label>
+        <p class="hint" id="target-hint"></p>
+        <input id="target" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="target-hint target-err">
+        <p class="err" id="target-err" role="alert"></p>
+      </form>
+
+      <div id="source" class="for-find for-repair for-keys for-child for-bep2">
+        <div id="src-phrase">
+          <label for="phrase" data-t="phrase"></label>
+          <p class="hint" id="phrase-hint"></p>
+          <textarea id="phrase" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err phrase-ok"></textarea>
+          <div id="ideas" class="chips" role="group" hidden></div>
+          <ol id="plate" class="plate blur" hidden></ol>
+          <p class="ok" id="phrase-ok" aria-live="polite"></p>
+          <p class="err" id="phrase-err" role="alert"></p>
+          <div id="fixes" hidden><p class="hint" data-t="fixHint"></p><ul id="fix-list"></ul></div>
+        </div>
+        <div id="src-seed" hidden>
+          <label for="seed" data-t="seed"></label>
+          <textarea id="seed" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="seed-err"></textarea>
+          <p class="err" id="seed-err" role="alert"></p>
+        </div>
+        <div id="src-xkey" hidden>
+          <label for="xkey" data-t="xkey"></label>
+          <p class="hint" id="xkey-hint" data-t="xkeyHint"></p>
+          <textarea id="xkey" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="xkey-hint xkey-err"></textarea>
+          <p class="err" id="xkey-err" role="alert"></p>
+        </div>
+        <details id="more">
+          <summary data-t="more"></summary>
+          <div class="not-repair"><label for="src-kind" data-t="srcKind"></label>
+          <select id="src-kind" data-options="phrase:srcPhrase seed:srcSeed xkey:srcXkey"></select></div>
+          <div id="phrase-extra">
+            <label for="pass" data-t="pass"></label>
+            <p class="hint" id="pass-hint" data-t="passHint"></p>
+            <div class="with-button"><input id="pass" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="pass-hint"><button type="button" id="pass-show" class="second"></button></div>
+            <label for="rounds" data-t="rounds"></label>
+            <p class="hint" id="rounds-hint" data-t="roundsHint"></p>
+            <input id="rounds" dir="ltr" inputmode="numeric" value="2048" autocomplete="off" aria-describedby="rounds-hint rounds-err">
+            <p class="err" id="rounds-err" role="alert"></p>
+          </div>
+        </details>
+      </div>
+
+      <form id="form-find" class="for-find" autocomplete="off" novalidate>
+        <details><summary data-t="findMore"></summary>
+          <label for="path" data-t="path"></label>
+          <input id="path" dir="ltr" placeholder="m/44'/60'/0'/0/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="path-err">
+          <p class="err" id="path-err" role="alert"></p>
+          <label class="check"><input type="checkbox" id="deep"><span data-t="deep"></span></label>
+        </details>
+        <button type="submit" class="main act" data-t="go"></button>
+      </form>
+
+      <form id="form-repair" class="for-repair" autocomplete="off" novalidate>
+        <label for="guesses" data-t="guesses"></label>
+        <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
+        <textarea id="guesses" class="secret" dir="auto" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint"></textarea>
+        <p class="hint" data-t="repairWhy"></p>
+        <button type="submit" class="main act" data-t="goRepair"></button>
+      </form>
+
+      <form id="form-create" class="for-create" autocomplete="off" novalidate>
+        <fieldset class="tabs"><legend data-t="method"></legend>
+          <label><input type="radio" name="method" value="random" checked><span data-t="mRandom"></span></label>
+          <label><input type="radio" name="method" value="entropy"><span data-t="mEntropy"></span></label>
+        </fieldset>
+        <div id="by-entropy" hidden>
+          <label for="entropy" data-t="entropy"></label>
+          <p class="hint" id="entropy-hint" data-t="entropyHint"></p>
+          <textarea id="entropy" class="secret" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="entropy-hint entropy-info entropy-err"></textarea>
+          <p class="ok" id="entropy-info" aria-live="polite"></p>
+          <p class="err" id="entropy-err" role="alert"></p>
+          <label for="ent-type" data-t="entType"></label><select id="ent-type"></select>
+        </div>
+        <label for="length" id="length-label"></label><select id="length"></select>
+        <p class="err" id="length-warn"></p>
+        <label for="word-lang" data-t="lang"></label>
+        <p class="hint" id="lang-hint" data-t="langHint"></p>
+        <select id="word-lang" aria-describedby="lang-hint"></select>
+        <button type="submit" class="main act" data-t="make"></button>
+      </form>
+
+      <div id="tool-tabs" class="for-tools"><fieldset class="tabs two"><legend data-t="tool"></legend>
+        <label><input type="radio" name="tool" value="lock" checked><span data-t="tLock"></span></label>
+        <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
+        <label><input type="radio" name="tool" value="child"><span data-t="tChild"></span></label>
+        <label><input type="radio" name="tool" value="key"><span data-t="tKey"></span></label>
+        <label class="full"><input type="radio" name="tool" value="bep2"><span data-t="tBep2"></span></label>
+      </fieldset></div>
+
+      <div id="net-box" class="for-keys for-lock for-unlock for-key">
+        <label for="network" data-t="network"></label>
+        <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
+        <select id="network" aria-describedby="network-hint"></select>
+        <p class="hint" id="network-hint"></p>
+        <div id="form-box" class="for-keys for-key"><label for="form" data-t="form"></label><select id="form"></select></div>
+      </div>
+
+      <form id="form-keys" class="for-keys" autocomplete="off" novalidate>
+        <label for="place" data-t="place"></label><select id="place"></select>
+        <div id="base-box" hidden>
+          <label for="base" data-t="base"></label>
+          <input id="base" dir="ltr" placeholder="m/44'/60'/0'/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="base-err">
+          <p class="err" id="base-err" role="alert"></p>
+        </div>
+        <div class="pair" id="acc-box">
+          <div><label for="account" data-t="account"></label><input id="account" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+          <div id="chain-box"><label for="chain" data-t="change"></label><select id="chain" data-options="0:chReceive 1:chChange"></select></div>
+        </div>
+        <div class="pair">
+          <div><label for="start" data-t="start"></label><input id="start" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+          <div><label for="rows" data-t="rows"></label><input id="rows" dir="ltr" inputmode="numeric" value="10" autocomplete="off" aria-describedby="rows-err"></div>
+        </div>
+        <p class="err" id="rows-err" role="alert"></p>
+        <label class="check" id="hardened-box"><input type="checkbox" id="hardened"><span data-t="hardened"></span></label>
+        <label class="check" id="ltub-box"><input type="checkbox" id="ltub" checked><span data-t="ltub"></span></label>
+        <button type="submit" class="main act" data-t="makeTable"></button>
+      </form>
+
+      <form id="form-tool" class="for-tools" autocomplete="off" novalidate>
+        <div class="for-lock for-key"><label for="key" data-t="key"></label>
+          <textarea id="key" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="key-err"></textarea>
+          <p class="err" id="key-err" role="alert"></p></div>
+        <div class="for-unlock"><label for="sealed" data-t="locked6p"></label>
+          <textarea id="sealed" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sealed-err"></textarea>
+          <p class="err" id="sealed-err" role="alert"></p></div>
+        <div class="for-lock for-unlock"><label for="password" data-t="password"></label>
+          <p class="hint for-lock" data-t="lockHint"></p>
+          <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
+          <p class="err" id="password-err" role="alert"></p></div>
+        <div class="for-child">
+          <label for="child-kind" data-t="childKind"></label><select id="child-kind"></select>
+          <div id="child-words-box"><label for="child-words" data-t="length"></label><select id="child-words"></select>
+            <label for="child-lang" data-t="lang"></label><select id="child-lang"></select></div>
+          <div class="pair">
+            <div><label for="child-index" data-t="childIndex"></label><input id="child-index" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="child-err"></div>
+            <div id="child-length-box"><label for="child-length" data-t="childLength"></label><input id="child-length" dir="ltr" inputmode="numeric" value="32" autocomplete="off" aria-describedby="child-err"></div>
+          </div>
+          <p class="err" id="child-err" role="alert"></p>
+          <p class="hint" data-t="childHint"></p>
+        </div>
+        <div class="for-bep2">
+          <p class="note" data-t="bep2Intro"></p>
+          <label for="old-address" data-t="oldAddress"></label>
+          <input id="old-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-address-err" placeholder="bnb1…">
+          <p class="err" id="old-address-err" role="alert"></p>
+          <label for="token" data-t="token"></label>
+          <p class="hint" id="token-hint" data-t="tokenHint"></p>
+          <input id="token" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-err" placeholder="TWT-8C2">
+          <p class="err" id="token-err" role="alert"></p>
+          <label for="amount" data-t="amount"></label>
+          <p class="hint" id="amount-hint" data-t="amountHint"></p>
+          <input id="amount" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="amount-hint amount-err" inputmode="decimal" placeholder="0.00000000">
+          <p class="err" id="amount-err" role="alert"></p>
+          <label for="to" data-t="to"></label>
+          <p class="hint" id="to-hint" data-t="toHint"></p>
+          <input id="to" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err" placeholder="0x…">
+          <p class="err" id="to-err" role="alert"></p>
+        </div>
+        <button type="submit" class="main act" id="run-tool"></button>
+      </form>
+      <button type="button" id="wipe" class="danger" data-t="wipe"></button>
+    </div>
+    <section id="output" tabindex="-1" aria-live="off"></section>
+  </div>
+
+  <section id="view-trust" class="view" hidden></section>
 </main>
+</div>
+<dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

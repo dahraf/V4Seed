@@ -1,0 +1,340 @@
+// Keys and addresses for every network. Pure functions: no DOM, no storage, no network access.
+// Hashes, curves and encodings come from vendor/. This file only joins them the way each network's rules say.
+import { HDKey } from '@scure/bip32';
+import { base58, bech32, bech32m, createBase58check, base32nopad, base64 } from '@scure/base';
+import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
+import { ed25519 } from '@noble/curves/ed25519.js';
+import { p256 } from '@noble/curves/nist.js';
+import { eddsa } from '@noble/curves/abstract/edwards.js';
+import { sha256, sha512 } from '@noble/hashes/sha2.js';
+import { ripemd160 } from '@noble/hashes/legacy.js';
+import { keccak_256, sha3_256 } from '@noble/hashes/sha3.js';
+import { blake2b } from '@noble/hashes/blake2.js';
+import { hmac } from '@noble/hashes/hmac.js';
+import { bytesToHex, hexToBytes, utf8ToBytes, concatBytes } from '@noble/hashes/utils.js';
+import groestl from 'groestl-hash-js';
+
+const bytes = (...n) => Uint8Array.from(n);
+const hash160 = (b) => ripemd160(sha256(b));
+const check58 = createBase58check(sha256);
+const groestl2 = (b) => Uint8Array.from(groestl.groestl_2(Array.from(b), 1, 1));
+const withSum = (b, sum) => concatBytes(b, sum.slice(0, 4));
+const version = (v) => (v > 255 ? bytes(v >> 8, v & 255) : bytes(v));
+
+// ---------- extended keys ----------
+
+const DEFAULT_X = [0x0488ade4, 0x0488b21e];
+const versionsOf = (x) => ({ private: x[0], public: x[1] });
+
+// Which extended key prefix belongs to an address form, e.g. zprv for native segwit.
+export function keyVersions(net, form) {
+  return { wrapped: net.y, segwit: net.z, wrappedScript: net.Y, script: net.Z }[form] ?? net.x;
+}
+
+function reversion(text, x, net) {
+  const raw = check58.decode(text).slice();
+  new DataView(raw.buffer, raw.byteOffset).setUint32(0, x, false);
+  return net.type === 'grs' ? base58.encode(withSum(raw, groestl2(raw))) : check58.encode(raw);
+}
+
+export function extendedKeys(node, net, form) {
+  const x = keyVersions(net, form);
+  return {
+    xprv: node.privateKey ? reversion(node.privateExtendedKey, x[0], net) : null,
+    xpub: reversion(node.publicExtendedKey, x[1], net),
+  };
+}
+
+// Reads any extended key the network knows (xprv, ypub, Ltpv...). Returns { node, form } or null.
+export function parseExtendedKey(text, net) {
+  let raw;
+  try {
+    const all = base58.decode(text.trim());
+    raw = all.slice(0, -4);
+    const sum = net.type === 'grs' ? groestl2(raw) : sha256(sha256(raw));
+    if (raw.length !== 78 || all.slice(-4).some((b, i) => b !== sum[i])) return null;
+  } catch {
+    return null;
+  }
+  const found = new DataView(raw.buffer, raw.byteOffset).getUint32(0, false);
+  const forms = [['legacy', net.x], ['wrapped', net.y], ['segwit', net.z], ['wrappedScript', net.Y], ['script', net.Z], ['legacy', DEFAULT_X]];
+  const match = forms.find(([, x]) => x?.includes(found));
+  if (!match) return null;
+  try {
+    return { node: HDKey.fromExtendedKey(check58.encode(raw), versionsOf(match[1])), form: match[0] };
+  } catch {
+    return null;
+  }
+}
+
+// ---------- other key trees ----------
+
+const u32 = (n) => bytes(n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+const steps = (path) => path.split('/').slice(1).map((s) => (s.endsWith("'") ? Number(s.slice(0, -1)) + 0x80000000 : Number(s)));
+
+// SLIP-0010 for ed25519: every step is hardened.
+function deriveEd25519(seed, path) {
+  let I = hmac(sha512, utf8ToBytes('ed25519 seed'), seed);
+  for (const n of steps(path)) {
+    if (n < 0x80000000) throw new Error('ed25519 needs hardened steps');
+    I = hmac(sha512, I.slice(32), concatBytes(bytes(0), I.slice(0, 32), u32(n)));
+  }
+  return I.slice(0, 32);
+}
+
+// NIST P-256 tree. Elastos starts from BIP32's key "Bitcoin seed", NEO and Ontology from SLIP-0010's.
+function deriveP256(seed, path, label) {
+  const { Fn } = p256.Point;
+  let I = hmac(sha512, utf8ToBytes(label), seed);
+  let key = I.slice(0, 32);
+  let chain = I.slice(32);
+  for (const n of steps(path)) {
+    const data = n >= 0x80000000 ? concatBytes(bytes(0), key) : p256.getPublicKey(key, true);
+    I = hmac(sha512, chain, concatBytes(data, u32(n)));
+    key = Fn.toBytes(Fn.add(Fn.fromBytes(I.slice(0, 32)), Fn.fromBytes(key)));
+    if (!p256.utils.isValidSecretKey(key)) throw new Error('unusable index');
+    chain = I.slice(32);
+  }
+  return key;
+}
+
+const nanoCurve = eddsa(ed25519.Point, blake2b, {
+  adjustScalarBytes: (b) => { b[0] &= 248; b[31] &= 127; b[31] |= 64; return b; },
+});
+
+// ---------- encodings ----------
+
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+export const ALPHABETS = {
+  btc: B58,
+  xrp: 'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz',
+  swtc: 'jpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65rkm8oFqi1tuvAxyz',
+  csc: 'cpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2brdeCg65jkm8oFqi1tuvAxyz',
+};
+const realphabet = (text, to) => [...text].map((c) => to[B58.indexOf(c)]).join('');
+const bech = (hrp, data) => bech32.encodeFromBytes(hrp, data);
+const segwit = (hrp, v, program) => (v ? bech32m : bech32).encode(hrp, [v, ...bech32.toWords(program)]);
+
+// chainId is only for networks that adopted ERC-1191 checksums (Rootstock: 30).
+export function toChecksumAddress(hex40, chainId) {
+  const lower = hex40.toLowerCase();
+  const hash = bytesToHex(keccak_256(utf8ToBytes(chainId ? `${chainId}0x${lower}` : lower)));
+  let out = '0x';
+  for (let i = 0; i < 40; i++) out += parseInt(hash[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i];
+  return out;
+}
+
+// CashAddr, https://reference.cash/protocol/blockchain/encoding/cashaddr
+function cashAddress(prefix, hash) {
+  const words = bech32.toWords(concatBytes(bytes(0), hash));
+  let c = 1n;
+  for (const d of [...[...prefix].map((x) => x.charCodeAt(0) & 31), 0, ...words, 0, 0, 0, 0, 0, 0, 0, 0]) {
+    const top = c >> 35n;
+    c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(d);
+    [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n].forEach((g, i) => { if ((top >> BigInt(i)) & 1n) c ^= g; });
+  }
+  c ^= 1n;
+  const sum = Array.from({ length: 8 }, (_, i) => Number((c >> BigInt(5 * (7 - i))) & 31n));
+  return `${prefix}:` + [...words, ...sum].map((w) => 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'[w]).join('');
+}
+
+// Stellar strkey: version byte, payload, CRC16-XModem (little-endian), base32.
+function strkey(v, data) {
+  const body = concatBytes(bytes(v), data);
+  let crc = 0;
+  for (const b of body) {
+    crc ^= b << 8;
+    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return base32nopad.encode(concatBytes(body, bytes(crc & 255, crc >> 8)));
+}
+
+function nanoAddress(pub) {
+  const abc = '13456789abcdefghijkmnopqrstuwxyz';
+  const encode = (data, length) => {
+    let n = BigInt('0x' + bytesToHex(data));
+    let s = '';
+    for (let i = 0; i < length; i++, n >>= 5n) s = abc[Number(n & 31n)] + s;
+    return s;
+  };
+  return 'nano_' + encode(pub, 52) + encode(blake2b(pub, { dkLen: 5 }).reverse(), 8);
+}
+
+function zooAddress(pub) {
+  const sum = sha3_256(concatBytes(pub, utf8ToBytes('ZBC')));
+  return ['ZBC', ...base32nopad.encode(concatBytes(pub, sum.slice(0, 3))).match(/.{8}/g)].join('_');
+}
+
+// ---------- address forms ----------
+
+export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 'script', 'wrappedScript', 'cashaddr', 'bitpay']);
+
+// Forms a network offers, the usual one first.
+export function formsOf(net) {
+  if (net.type === 'bch') return ['cashaddr', 'legacy', 'bitpay'];
+  if (net.type === 'slp') return ['cashaddr', 'legacy'];
+  const forms = ['legacy'];
+  if (net.hrp) forms.push('wrapped', 'segwit');
+  if (net.taproot) forms.push('taproot');
+  if (net.Z) forms.push('script', 'wrappedScript');
+  return forms;
+}
+
+const PURPOSE = { legacy: 44, cashaddr: 44, bitpay: 44, wrapped: 49, segwit: 84, taproot: 86 };
+
+// Path with A (account), C (change) and I (index) left open. ed25519 networks harden every step.
+export function pathTemplate(net, form = 'legacy') {
+  if (net.path) return net.path;
+  if (isEd25519(net)) return `m/44'/${net.coin}'/I'`;
+  if (form === 'script') return `m/48'/${net.coin}'/A'/2'/C/I`;
+  if (form === 'wrappedScript') return `m/48'/${net.coin}'/A'/1'/C/I`;
+  return `m/${PURPOSE[form] ?? 44}'/${net.coin}'/A'/C/I`;
+}
+export const fillPath = (template, account = 0, change = 0, index = 0) =>
+  template.replace('A', account).replace('C', change).replace('I', index);
+
+const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld'];
+const P256 = { ela: 'Bitcoin seed', neo: 'Nist256p1 seed' };
+export const isEd25519 = (net) => ED25519.includes(net.type);
+export const needsSeed = (net) => isEd25519(net) || net.type in P256;
+
+function bitcoinAddress(net, form, pub) {
+  const sum = net.type === 'grs' ? groestl2 : (b) => sha256(sha256(b));
+  const b58 = (v, hash) => { const b = concatBytes(version(v), hash); return base58.encode(withSum(b, sum(b))); };
+  const oneOfOne = () => sha256(concatBytes(bytes(0x51, 33), pub, bytes(0x51, 0xae)));
+  switch (form) {
+    case 'wrapped': return b58(net.wrapped ?? net.v[1], hash160(concatBytes(bytes(0, 20), hash160(pub))));
+    case 'segwit': return segwit(net.hrp, 0, hash160(pub));
+    case 'script': return segwit(net.hrp, 0, oneOfOne());
+    case 'wrappedScript': return b58(net.v[1], hash160(concatBytes(bytes(0, 32), oneOfOne())));
+    case 'taproot': {
+      const { taggedHash, lift_x, pointToBytes } = schnorr.utils;
+      const x = pub.slice(1);
+      const P = lift_x(BigInt('0x' + bytesToHex(x)));
+      const t = secp256k1.Point.Fn.fromBytes(taggedHash('TapTweak', x));
+      return segwit(net.hrp, 1, pointToBytes(P.add(secp256k1.Point.BASE.multiply(t))));
+    }
+    default: return b58(net.v[0], hash160(pub));
+  }
+}
+
+function wif(net, priv, compressed = true) {
+  const b = concatBytes(bytes((net.v?.[2] ?? 128) & 255), priv, compressed ? bytes(1) : bytes());
+  return base58.encode(withSum(b, net.type === 'grs' ? groestl2(b) : sha256(sha256(b))));
+}
+
+// pub: 33-byte key. priv: 32 bytes, or null for a watch-only tree.
+function describe(net, form, pub, priv) {
+  const full = () => secp256k1.Point.fromBytes(pub).toBytes(false);
+  const eth = () => keccak_256(full().slice(1)).slice(-20);
+  const hex = bytesToHex;
+  const [a, b] = net.args;
+  const out = (address, publicKey, privateKey) => ({ address, publicKey, privateKey: priv ? privateKey() : null });
+  switch (net.type) {
+    case 'eth': return out(toChecksumAddress(hex(eth())), '0x' + hex(pub), () => '0x' + hex(priv));
+    case 'rsk30': case 'rsk31':
+      return out(toChecksumAddress(hex(eth()), Number(net.type.slice(3))), '0x' + hex(pub), () => '0x' + hex(priv));
+    case 'ethbech': return out(bech(a, eth()), hex(pub), () => hex(priv));
+    case 'tron': return out(check58.encode(concatBytes(bytes(0x41), eth())), hex(pub), () => hex(priv));
+    case 'cosmos':
+      return b === 'amino'
+        ? out(bech(a, hash160(pub)), bech(a + 'pub', concatBytes(hexToBytes('eb5ae98721'), pub)), () => base64.encode(priv))
+        : out(bech(a, hash160(pub)), hex(pub), () => hex(priv));
+    case 'hns': return out(segwit('hs', 0, blake2b(pub, { dkLen: 20 })), hex(pub), () => wif(net, priv));
+    case 'xrp': case 'swtc': case 'csc':
+      return out(realphabet(check58.encode(concatBytes(bytes(0), hash160(pub))), ALPHABETS[net.type]), hex(pub), () => hex(priv));
+    case 'nas': {
+      const body = concatBytes(bytes(0x19, 0x57), ripemd160(sha3_256(full())));
+      return out(base58.encode(withSum(body, sha3_256(body))), hex(full()).slice(2), () => hex(priv));
+    }
+    case 'eos': case 'fio':
+      // The account name is chosen on the chain, so only keys can be derived.
+      return out('', net.type.toUpperCase() + base58.encode(withSum(pub, ripemd160(pub))), () => wif(net, priv, false));
+    case 'xwc': {
+      const body = concatBytes(bytes(0x35), ripemd160(sha512(pub)));
+      return out('XWC' + base58.encode(withSum(body, ripemd160(body))), 'XWC' + base58.encode(withSum(pub, ripemd160(pub))), () => wif(net, priv, false));
+    }
+    case 'crw': return out(check58.encode(concatBytes(bytes(1, 0x75, 7), hash160(pub))), hex(pub), () => wif(net, priv));
+    case 'fil': {
+      const h = blake2b(full(), { dkLen: 20 });
+      return out('f1' + base32nopad.encode(concatBytes(h, blake2b(concatBytes(bytes(1), h), { dkLen: 4 }))).toLowerCase(), hex(pub), () => hex(priv));
+    }
+    case 'zil': return out(bech('zil', sha256(pub).slice(-20)), hex(pub), () => hex(priv));
+    case 'icx': return out('hx' + hex(sha3_256(full().slice(1)).slice(-20)), hex(pub), () => hex(priv));
+    case 'bch': case 'slp': {
+      const h = hash160(pub);
+      const address = form === 'cashaddr' ? cashAddress(net.type === 'slp' ? 'simpleledger' : 'bitcoincash', h) : check58.encode(concatBytes(bytes(form === 'bitpay' ? 28 : 0), h));
+      return out(address, hex(pub), () => wif(net, priv));
+    }
+    default: return out(bitcoinAddress(net, form, pub), hex(pub), () => wif(net, priv));
+  }
+}
+
+function describeEd25519(net, key) {
+  const pub = net.type === 'nano' ? nanoCurve.getPublicKey(key) : ed25519.getPublicKey(key);
+  const hex = bytesToHex(pub);
+  const priv = bytesToHex(key);
+  switch (net.type) {
+    case 'xlm': { const g = strkey(6 << 3, pub); return { address: g, publicKey: g, privateKey: strkey(18 << 3, key) }; }
+    case 'zbc': return { address: zooAddress(pub), publicKey: hex, privateKey: priv };
+    case 'nano': return { address: nanoAddress(pub), publicKey: hex, privateKey: priv };
+    case 'sol': return { address: base58.encode(pub), publicKey: hex, privateKey: base58.encode(concatBytes(key, pub)) };
+    case 'near': return { address: hex, publicKey: 'ed25519:' + base58.encode(pub), privateKey: 'ed25519:' + base58.encode(concatBytes(key, pub)) };
+    case 'apt': return { address: '0x' + bytesToHex(sha3_256(concatBytes(pub, bytes(0)))), publicKey: '0x' + hex, privateKey: '0x' + priv };
+    case 'sui': return { address: '0x' + bytesToHex(blake2b(concatBytes(bytes(0), pub), { dkLen: 32 })), publicKey: '0x' + hex, privateKey: bech('suiprivkey', concatBytes(bytes(0), key)) };
+    case 'xtz': return {
+      address: check58.encode(concatBytes(bytes(6, 161, 159), blake2b(pub, { dkLen: 20 }))),
+      publicKey: check58.encode(concatBytes(bytes(13, 15, 37, 217), pub)),
+      privateKey: check58.encode(concatBytes(bytes(13, 15, 58, 7), key)),
+    };
+    case 'egld': return { address: bech('erd', pub), publicKey: hex, privateKey: priv };
+  }
+}
+
+// ---------- the one entry point for a row ----------
+
+// tree: { seed?, root? }. root is an HDKey; seed is needed for ed25519 and P-256 networks.
+// Returns { path, address, publicKey, privateKey } as each network writes them.
+export function rowAt(tree, net, form, path, raw = false) {
+  if (isEd25519(net)) {
+    if (!tree.seed) throw new Error('seed needed');
+    const key = deriveEd25519(tree.seed, path);
+    const row = { path, ...describeEd25519(net, key) };
+    return raw ? { ...row, raw: key } : row;
+  }
+  if (net.type in P256) {
+    if (!tree.seed) throw new Error('seed needed');
+    const key = deriveP256(tree.seed, path, P256[net.type]);
+    const pub = p256.getPublicKey(key, true);
+    const v = net.type === 'ela' ? 0x21 : 0x17;
+    const row = { path, address: check58.encode(concatBytes(bytes(v), hash160(concatBytes(bytes(33), pub, bytes(0xac))))), publicKey: bytesToHex(pub), privateKey: bytesToHex(key) };
+    return raw ? { ...row, raw: key } : row;
+  }
+  // A table shares its parent path, so the parent is kept to save work.
+  const cut = path.lastIndexOf('/');
+  const base = path.slice(0, cut);
+  if (tree.parentPath !== base) {
+    if (tree.parent && tree.parent !== tree.root) tree.parent.wipePrivateData();
+    tree.parent = base === 'm' ? tree.root : tree.root.derive(base);
+    tree.parentPath = base;
+  }
+  const node = tree.parent.derive('m' + path.slice(cut));
+  const row = { path, ...describe(net, form, node.publicKey, node.privateKey) };
+  if (raw && node.privateKey) row.raw = node.privateKey.slice();
+  node.wipePrivateData();
+  return row;
+}
+
+export function treeFromSeed(seed) {
+  return { seed: seed.slice(), root: HDKey.fromMasterSeed(seed) };
+}
+export function wipeTree(tree) {
+  tree?.seed?.fill(0);
+  tree?.root?.wipePrivateData();
+  if (tree?.parent) tree.parent.wipePrivateData();
+}
+
+// One loose key: the same fields as a row, without a path. Null for networks that do not use secp256k1 keys.
+export function keyRow(net, form, priv) {
+  return needsSeed(net) ? null : describe(net, form, secp256k1.getPublicKey(priv, true), priv);
+}

@@ -1,190 +1,882 @@
 import * as core from './core.js';
-
-const TEXT = {
-  fa: {
-    title: 'V4Seed', other: 'English',
-    intro: 'اگر ONE شما به آدرسی روی اتریوم رفته که کیف پولتان نشان نمی‌دهد، این صفحه کلید خصوصی همان آدرس را از عبارت بازیابی خودتان حساب می‌کند.',
-    online: 'اینترنت وصل است. حالت پرواز را روشن کنید.', offline: 'آفلاین هستید.', hosted: 'این صفحه از یک سایت باز شده. فایل را دانلود کنید و آفلاین باز کنید.', broken: 'خودآزمایی ناموفق بود. از این دستگاه استفاده نکنید.',
-    targetLabel: 'آدرسی که توکن‌ها در آن هستند', targetHint: 'با 0x یا one1 شروع می‌شود.', targetErr: 'این آدرس درست نیست. آن را کامل کپی کنید.',
-    phraseLabel: 'عبارت بازیابی', phraseLocked: 'تا وقتی آفلاین نشوید این کادر قفل است.', phraseHint: 'کلمات انگلیسی را به ترتیب و با فاصله بنویسید.', phrasePractice: 'این یک عبارت نمونه و عمومی است. هرگز به آن پول نفرستید.',
-    count: (n) => `${n} کلمه نوشته شده. عبارت باید ۱۲، ۱۵، ۱۸، ۲۱ یا ۲۴ کلمه باشد.`, word: (l) => `املای این کلمه‌ها را بررسی کنید: شماره ${l.join('، ')}`, checksum: 'همه کلمه‌ها معتبرند ولی با هم جور نیستند. ترتیب و املا را بررسی کنید.',
-    advanced: 'تنظیمات بیشتر', pathLabel: 'مسیر دلخواه', pathErr: "مسیر باید شبیه m/44'/1023'/0'/0/0 باشد.", passLabel: 'رمز اضافه عبارت (passphrase)', passHint: 'فقط اگر خودتان هنگام ساخت کیف پول آن را تعیین کرده‌اید.',
-    go: 'پیدا کردن کلید', busy: 'در حال جست‌وجو…', practice: 'اول با عبارت نمونه تمرین کنید',
-    found: 'آدرس پیدا شد', foundText: 'کلید این آدرس از عبارت شما ساخته می‌شود.', address: 'آدرس', path: 'مسیر', harmony: 'آدرس Harmony این عبارت', ethereum: 'آدرس اتریوم این عبارت',
-    none: 'این آدرس پیدا نشد', noneText: (n) => `${n} مسیر بررسی شد. شاید آدرس مال عبارت دیگری باشد. این آدرس‌ها را با کیف پولتان مقایسه کنید:`,
-    show: 'نمایش کلید خصوصی', copy: 'کپی کلید', shown: 'هر کس این کلید را داشته باشد، دارایی این آدرس را در اختیار دارد. آن را فقط در کیف پول خودتان وارد کنید.', copied: 'کپی شد. بعد از وارد کردن کلید در کیف پول، تاریخچه کلیپ‌بورد را پاک کنید.', copyFail: 'کپی نشد. متن کلید را نگه دارید و دستی کپی کنید.',
-    wipe: 'پاک کردن همه‌چیز', wiped: 'اینترنت وصل شد، پس عبارت و کلید از صفحه پاک شدند.',
-    footer: 'ابزار غیررسمی و متن‌باز. وابسته به Harmony یا Trust Wallet نیست. هیچ پشتیبانی واقعی عبارت بازیابی یا کلید شما را نمی‌خواهد.',
-  },
-  en: {
-    title: 'V4Seed', other: 'فارسی',
-    intro: 'If your ONE went to an Ethereum address your wallet does not show, this page works out that address’s private key from your own recovery phrase.',
-    online: 'You are online. Turn on airplane mode.', offline: 'You are offline.', hosted: 'This page was opened from a website. Download the file and open it offline.', broken: 'Self-test failed. Do not use this device.',
-    targetLabel: 'Address that holds the tokens', targetHint: 'Starts with 0x or one1.', targetErr: 'This address is not valid. Copy the whole address.',
-    phraseLabel: 'Recovery phrase', phraseLocked: 'Locked until you are offline.', phraseHint: 'Type the English words in order, separated by spaces.', phrasePractice: 'This is a public sample phrase. Never send money to it.',
-    count: (n) => `You entered ${n} words. A phrase has 12, 15, 18, 21 or 24.`, word: (l) => `Check the spelling of word ${l.join(', ')}.`, checksum: 'Every word is valid, but they do not fit together. Check the order and spelling.',
-    advanced: 'More options', pathLabel: 'Custom path', pathErr: "The path should look like m/44'/1023'/0'/0/0.", passLabel: 'Extra passphrase', passHint: 'Only if you set one yourself when you created the wallet.',
-    go: 'Find the key', busy: 'Searching…', practice: 'Practice with a sample phrase first',
-    found: 'Address found', foundText: 'Your phrase produces the key for this address.', address: 'Address', path: 'Path', harmony: 'Harmony address of this phrase', ethereum: 'Ethereum address of this phrase',
-    none: 'Address not found', noneText: (n) => `Checked ${n} paths. The address may belong to another phrase. Compare these with your wallet:`,
-    show: 'Show private key', copy: 'Copy key', shown: 'Anyone with this key controls this address. Enter it only in your own wallet.', copied: 'Copied. After you import the key, clear your clipboard history.', copyFail: 'Could not copy. Press and hold the key to copy it.',
-    wipe: 'Clear everything', wiped: 'You went online, so the phrase and key were cleared.',
-    footer: 'Unofficial, open-source tool. Not affiliated with Harmony or Trust Wallet. Real support never asks for your recovery phrase or key.',
-  },
-};
+import { TEXT } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 const hosted = /^https?:$/.test(location.protocol);
+const JOBS = ['find', 'repair', 'create', 'keys', 'tools', 'trust'];
+const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'password'];
+const IDLE = 10 * 60 * 1000;
+
 let lang = 'fa';
 let healthy = false;
 let practice = false;
-let busy = false;
-let run = 0; // increases on every wipe, so a search in progress stops
-let result = null; // { root, path, address } or { none, count, harmony, ethereum }
-const t = (k) => TEXT[lang][k];
+let view = 'home';
+let typing = false; // the word at the cursor is unfinished, so it is not a mistake yet
+let run = 0; // grows on every wipe or change, so work in progress stops
+let busy = null; // { text, value, max }
+let output = null; // { view, draw, wipe } for the current answer
+let showKeys = false;
+let columns = { pathCol: false, pub: false };
+let lastTouch = Date.now();
+let notice = ''; // key of the message at the top
+
+const num = (n) => (lang === 'fa' ? Number(n).toLocaleString('fa') : Number(n).toLocaleString('en'));
+const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
+const list = (items) => items.join(lang === 'fa' ? '، ' : ', ');
 
 try { healthy = core.selfTest(); } catch { healthy = false; }
 const unlocked = () => healthy && !hosted && !navigator.onLine;
+const usable = () => healthy && (practice || unlocked());
+
+// ---------- small page helpers ----------
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (k in node && k !== 'list') node[k] = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...children.filter((c) => c != null));
+  return node;
+}
+
+const ICONS = {
+  find: 'M17 17a9 9 0 1 0-1 1l9 9M7 11h8M11 7v8', repair: 'M4 8h9v7H4zM19 8h9v7h-9zM4 20h9v7H4zM23.500 19v9M19 23.500h9',
+  create: 'M6 6h20v20H6zM11 11h.01M21 11h.01M16 16h.01M11 21h.01M21 21h.01', keys: 'M4 7h24M4 13h24M4 19h12M4 25h10M22 19a4 4 0 1 0 .01 0M24.500 26l3 3',
+  tools: 'M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4', trust: 'M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM11 16l4 4 7-8',
+};
+function svg(size, d, stroke) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  const p = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  s.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', d);
+  if (stroke) for (const [k, v] of [['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) p.setAttribute(k, v);
+  s.append(p);
+  return s;
+}
+function qrImage(text, name) {
+  const squares = core.qr(text);
+  const image = svg(squares.length, squares.flatMap((r, y) => r.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join(''));
+  image.setAttribute('class', 'qr blur');
+  image.setAttribute('role', 'img');
+  image.removeAttribute('aria-hidden');
+  image.setAttribute('aria-label', t('qrOf', name));
+  image.setAttribute('shape-rendering', 'crispEdges');
+  return image;
+}
+
+async function copy(text, note) {
+  try { await navigator.clipboard.writeText(text); note.textContent = t('copied'); } catch { note.textContent = t('copyFail'); }
+}
+
+// A named value with copy and QR buttons. A secret one stays hidden until its button is pressed.
+function value(name, text, { secret = false, qr = true, words = false } = {}) {
+  const body = el('dd');
+  const draw = (open, code) => {
+    const note = el('p', { className: 'hint' });
+    note.setAttribute('aria-live', 'polite');
+    const acts = el('div', { className: 'acts' });
+    if (secret) acts.append(el('button', { type: 'button', className: 'second', onclick: () => { if (usable()) draw(!open, false); }, 'aria-expanded': String(open) }, `${t(open ? 'hide' : 'show')}: ${name}`));
+    if (open) {
+      acts.append(el('button', { type: 'button', className: 'second', 'aria-label': `${t('copy')}: ${name}`, onclick: () => copy(text, note) }, t('copy')));
+      if (qr) acts.append(el('button', { type: 'button', className: 'second', 'aria-label': t('qrOf', name), 'aria-pressed': String(!!code), onclick: () => draw(true, !code) }, t('qr')));
+    }
+    body.replaceChildren(...(open ? [el('span', { className: `data${secret ? ' blur' : ''}${words ? ' words' : ''}` }, text)] : []), acts, ...(open && code ? [qrImage(text, name)] : []), note);
+  };
+  draw(!secret, false);
+  return [el('dt', {}, name), body];
+}
+const plain = (name, text) => [el('dt', {}, name), el('dd', {}, el('span', { className: 'data' }, text))];
+
+function plate(words, wrong = []) {
+  return el('ol', { className: 'plate blur' }, ...words.map((w, i) => el('li', { className: wrong.includes(i + 1) ? 'wrong' : '' }, el('span', {}, String(i + 1)), w)));
+}
+const cells = (phrase) => phrase.split(/\s+/).filter(Boolean).map((w) => w.normalize('NFC'));
+
+function options(select, pairs) {
+  const old = select.value;
+  select.replaceChildren(...pairs.map(([v, text]) => new Option(text, v)));
+  if (pairs.some(([v]) => String(v) === old)) select.value = old;
+}
+
+const pause = () => new Promise((done) => setTimeout(done, 0));
+const error = (id, text) => { $(id + '-err').textContent = text; if (text) { const d = $(id + '-err').closest('details'); if (d) d.open = true; } };
+
+// ---------- drawing ----------
+
+// Names of the parts of the page that belong to the current job.
+const parts = () => [view, ...(view === 'tools' ? [document.querySelector('[name=tool]:checked').value] : [])];
 
 function render() {
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
-  document.title = t('title');
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  const root = document.documentElement;
+  root.lang = lang;
+  root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.title = view === 'home' ? 'V4Seed' : `${t(view)} | V4Seed`;
+  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+  for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
+  for (const n of document.querySelectorAll('[data-placeholder]')) n.placeholder = t(n.dataset.placeholder);
+  for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
   $('lang').textContent = t('other');
   $('lang').lang = lang === 'fa' ? 'en' : 'fa';
-  $('net').className = unlocked() ? 'off' : '';
-  $('net-text').textContent = t(!healthy ? 'broken' : hosted ? 'hosted' : navigator.onLine ? 'online' : 'offline');
-  const usable = healthy && (practice || unlocked());
-  $('phrase').disabled = !usable;
-  $('phrase').readOnly = practice;
-  $('pass').disabled = !usable || practice;
-  $('phrase-hint').textContent = t(practice ? 'phrasePractice' : usable ? 'phraseHint' : 'phraseLocked');
-  $('go').disabled = !usable || busy;
-  $('go').textContent = t(busy ? 'busy' : 'go');
+  $('privacy').setAttribute('aria-pressed', String(document.body.classList.contains('private')));
+  document.body.classList.toggle('home', view === 'home');
+
+  $('net').className = !healthy ? 'bad' : unlocked() && !practice ? 'off' : '';
+  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : hosted ? 'hosted' : navigator.onLine ? 'online' : 'offline');
+  $('practice-end').hidden = !practice;
+  $('notice').textContent = notice ? t(notice) : '';
+
+  $('nav').replaceChildren(...JOBS.map((j) => { const b = el('button', { type: 'button', onclick: () => go(j) }, t(j)); if (j === view) b.setAttribute('aria-current', 'page'); return b; }));
+  $('jobs').replaceChildren(...JOBS.map((j) => el('li', {}, el('button', { type: 'button', onclick: () => go(j) }, svg(32, ICONS[j], true), el('b', {}, t(j)), el('span', {}, t(j + 'Text', num(core.NETWORKS.length)))))));
+  $('get').hidden = !hosted;
+  $('view-home').hidden = view !== 'home';
+  $('view-trust').hidden = view !== 'trust';
+  $('work').hidden = view === 'home' || view === 'trust';
+  if (view === 'trust') drawTrust();
+  if ($('work').hidden) return;
+
+  $('title').textContent = t(view);
+  $('subtitle').textContent = t(view + 'Text', num(core.NETWORKS.length));
+  const now = parts();
+  for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
+  for (const n of document.querySelectorAll('.not-repair')) n.hidden = view === 'repair';
   $('practice').hidden = practice || !healthy;
-  $('wipe').hidden = !(practice || result || $('phrase').value);
-  renderResult();
+  const open = usable();
+  for (const id of SECRETS) { $(id).disabled = !open; $(id).readOnly = practice; }
+  for (const n of document.querySelectorAll('.act')) n.disabled = !open || !!busy;
+  drawSource();
+  drawOptions();
+  drawOutput();
 }
 
-function row(label, value) {
-  const dt = document.createElement('dt');
-  const dd = document.createElement('dd');
-  dt.textContent = label;
-  dd.textContent = value;
-  $('res-list').append(dt, dd);
+function drawSource() {
+  const kind = view === 'repair' ? 'phrase' : $('src-kind').value;
+  $('src-phrase').hidden = kind !== 'phrase';
+  $('phrase-extra').hidden = kind !== 'phrase';
+  $('src-seed').hidden = kind !== 'seed';
+  $('src-xkey').hidden = kind !== 'xkey';
+  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? 'locked' : view === 'repair' ? 'repairHint' : 'phraseHint');
+  for (const id of ['pass', 'password']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
+  drawTarget();
+  drawWords();
 }
 
-function renderResult() {
-  $('result').hidden = !result;
-  $('res-list').replaceChildren();
-  $('key-box').hidden = !result || !!result.none;
-  if (!result) return;
-  $('res-title').textContent = t(result.none ? 'none' : 'found');
-  $('res-text').textContent = result.none ? t('noneText')(result.count) : t('foundText');
-  if (result.none) {
-    row(t('harmony'), result.harmony);
-    row(t('ethereum'), result.ethereum);
-  } else {
-    row(t('address'), result.address);
-    row(t('path'), result.path);
-  }
+function drawTarget() {
+  const found = core.recognize($('target').value);
+  const names = [...new Set(found.map((f) => f.net.name))];
+  $('target-hint').textContent = names.length ? t('targetIs', list(names.slice(0, 3)), names.length > 3 ? num(names.length - 3) : 0) : t('targetHint');
 }
 
-function clearResult() {
+function chip(word, pick) {
+  return el('button', { type: 'button', className: 'chip', onpointerdown: (e) => e.preventDefault(), onclick: pick }, word.normalize('NFC')); // preventDefault keeps the phone keyboard open
+}
+
+function replaceWord({ start, end }, word) {
+  const box = $('phrase');
+  const current = typing && box.selectionStart >= start && box.selectionStart <= end;
+  const space = current && !/^\s/.test(box.value.slice(end)) ? ' ' : '';
+  box.setRangeText(word + space, start, end, current ? 'end' : 'preserve');
+  if (current && !space) box.selectionStart = box.selectionEnd = start + word.length + 1;
+  if (current || document.activeElement !== box) box.focus();
+  phraseChanged();
+}
+
+// The word plate, suggestions for the word at the cursor, and fixes for words that are not in the list.
+function drawWords() {
+  const box = $('phrase');
+  const words = box.disabled ? [] : core.splitWords(box.value);
+  const phrase = words.map((w) => w.word).join(' ');
+  const language = core.detectLanguage(phrase);
+  const at = typing ? words.findIndex((w) => box.selectionStart > w.start && box.selectionStart <= w.end) : -1;
+  const ideas = at < 0 || practice ? [] : core.suggestWords(words[at].word, 6, language).filter((w) => w !== words[at].word);
+  $('ideas').hidden = !ideas.length;
+  $('ideas').setAttribute('aria-label', t('ideas'));
+  $('ideas').replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
+  const wrong = words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && w.word !== '?' && !core.isWord(w.word, language));
+  $('plate').hidden = !words.length;
+  $('plate').replaceChildren(...plate(words.map((w) => w.word.normalize('NFC')), wrong.map((w) => w.i + 1)).childNodes);
+  const check = words.length ? core.checkPhrase(phrase, language) : null;
+  $('phrase-ok').textContent = check?.ok ? t(check.short ? 'goodShort' : 'good', num(check.count), core.LANGUAGES[check.lang].name) : '';
+  $('fixes').hidden = !wrong.length || practice;
+  $('fix-list').replaceChildren(...wrong.slice(0, 3).map((w) => {
+    const near = core.suggestWords(w.word, 4, language);
+    return el('li', {}, t('fixWord', num(w.i + 1)), near.length ? el('div', { className: 'chips' }, ...near.map((x) => chip(x, () => replaceWord(w, x)))) : t('noWord'));
+  }));
+}
+
+const network = () => core.findNetwork($('network').value) ?? core.NETWORKS[0];
+
+function drawOptions() {
+  const search = $('filter').value.trim().toLowerCase();
+  const fits = core.NETWORKS.filter((n) => n.id.toLowerCase().includes(search));
+  const old = $('network').value || 'BTC Bitcoin';
+  const group = (label, nets) => { const g = el('optgroup', { label }); g.append(...nets.map((n) => new Option(`${n.name} (${n.ticker})`, n.id))); return g; };
+  if (!fits.length) $('network').replaceChildren(new Option(t('noNet'), ''));
+  else if (search) $('network').replaceChildren(...fits.map((n) => new Option(`${n.name} (${n.ticker})`, n.id)));
+  else $('network').replaceChildren(group(t('popular'), fits.filter((n) => n.popular)), group(t('others'), fits.filter((n) => !n.popular)));
+  if (fits.some((n) => n.id === old)) $('network').value = old;
+  if (!fits.length && !$('net-box').hidden) for (const n of document.querySelectorAll('.act')) n.disabled = true;
+  const net = network();
+  $('network-hint').textContent = fits.length ? t(net.published ? 'netPublished' : 'netCompared') : '';
+  const forms = core.formsOf(net);
+  // The usual form of today's wallets comes first.
+  const usual = forms.includes('segwit') && ['BTC', 'LTC'].includes(net.ticker) ? ['segwit', ...forms.filter((f) => f !== 'segwit')] : forms;
+  options($('form'), usual.map((f) => [f, usual.length > 1 ? t('forms')[f] : t('oneForm')]));
+
+  const special = core.needsSeed(net);
+  options($('place'), Object.entries(t('places')).filter(([k]) => !special || k === 'standard' || k === 'custom'));
+  const place = $('place').value;
+  $('base-box').hidden = place !== 'custom';
+  $('acc-box').hidden = !['standard', 'coinomi'].includes(place) || core.isEd25519(net);
+  $('chain-box').hidden = place !== 'standard';
+  $('hardened-box').hidden = place === 'standard' || core.isEd25519(net);
+  $('ltub-box').hidden = net.id !== 'LTC Litecoin';
+
+  const method = document.querySelector('[name=method]:checked').value;
+  $('by-entropy').hidden = method !== 'entropy';
+  $('length-label').textContent = t(method === 'entropy' ? 'entWords' : 'length');
+  const sizes = [12, 15, 18, 21, 24, 3, 6, 9].map((n) => [n, t('lengthOption', num(n), num((n * 32) / 3))]);
+  options($('length'), method === 'entropy' ? [['raw', t('entRaw')], ...sizes.slice(0, 5)] : sizes);
+  $('length-warn').textContent = Number($('length').value) < 12 ? t('shortWarn') : '';
+  const languages = Object.entries(core.LANGUAGES).map(([id, l]) => [id, l.name]);
+  options($('word-lang'), languages);
+  options($('ent-type'), [['', t('entAuto')], ...Object.entries(t('entNames'))]);
+  if (method === 'entropy') drawEntropy();
+
+  const tool = document.querySelector('[name=tool]:checked').value;
+  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', child: 'runChild', key: 'runKey', bep2: 'runBep2' }[tool]);
+  options($('child-kind'), Object.entries(t('childKinds')));
+  options($('child-words'), [12, 15, 18, 21, 24].map((n) => [n, num(n)]));
+  options($('child-lang'), languages);
+  $('child-words-box').hidden = $('child-kind').value !== 'phrase';
+  $('child-length-box').hidden = !['hex', 'password'].includes($('child-kind').value);
+}
+
+const entropyNow = () => core.readEntropy($('entropy').value, $('ent-type').value || undefined, $('length').value, $('word-lang').value);
+function drawEntropy() {
+  const info = entropyNow();
+  $('entropy-info').textContent = info.events ? t('entInfo', t('entNames')[info.type], num(info.events), num(info.bits)) : '';
+  error('entropy', [info.events && info.weak ? t('entWeak') : '', info.ignored ? t('entIgnored') : ''].filter(Boolean).join(' '));
+}
+
+function drawOutput() {
+  const box = $('output');
+  if (busy) {
+    const bar = el('progress', { max: busy.max || 1 });
+    if (busy.max) bar.value = busy.value;
+    box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { clear(); render(); } }, t('stop')));
+  } else if (output) box.replaceChildren(...output.draw());
+  else box.replaceChildren(el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys', tools: 'emptyTools' }[view])));
+}
+
+function progress(text, value, max) {
+  const first = !busy;
+  busy = { text, value, max };
+  if (first) return render();
+  if (!$('busy-text')) return drawOutput();
+  $('busy-text').textContent = text;
+  const bar = $('output').querySelector('progress');
+  if (max) { bar.max = max; bar.value = value; }
+}
+
+function finish(answer) {
+  busy = null;
+  output = answer;
+  render();
+  $('output').focus({ preventScroll: true });
+  if (matchMedia('(max-width:47.99rem)').matches) $('output').scrollIntoView({ block: 'start' });
+}
+
+function drawTrust() {
+  const ul = (items) => el('ul', {}, ...items.map((i) => el('li', {}, i)));
+  const published = core.NETWORKS.filter((n) => n.published);
+  const compared = core.NETWORKS.filter((n) => !n.published);
+  const names = (nets) => nets.map((n) => n.name).join(', ');
+  $('view-trust').replaceChildren(
+    el('h1', {}, t('trust')),
+    el('p', { className: 'warn' }, t('tAudit')),
+    el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'broken')),
+    el('h2', {}, t('tWhat')), ul(t('tWhatList')),
+    el('h2', {}, t('tNot')), ul(t('tNotList')),
+    el('p', { className: 'warn' }, t('tFake')),
+    el('h2', {}, t('tCheck')), el('p', {}, t('tCheckText')),
+    ...[['Windows', 'certutil -hashfile v4seed.html SHA256'], ['macOS', 'shasum -a 256 v4seed.html'], ['Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([os, cmd]) => [el('h3', {}, os), el('pre', {}, cmd)]),
+    el('h2', {}, t('tBest')), el('p', {}, t('tBestText')),
+    el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(compared.length), num(core.NETWORKS.length))),
+    el('details', {}, el('summary', {}, t('tListA')), el('p', { dir: 'ltr' }, names(published))),
+    el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared))),
+  );
+}
+
+// ---------- clearing ----------
+
+function clear() {
   run++;
-  busy = false;
-  result?.root?.wipePrivateData();
-  result = null;
-  $('key').textContent = '';
-  $('key').hidden = $('copy').hidden = true;
-  $('show').hidden = false;
-  $('key-note').textContent = '';
-  for (const id of ['target-err', 'phrase-err', 'path-err']) $(id).textContent = '';
+  busy = null;
+  output?.wipe?.();
+  output = null;
+  showKeys = false;
+  if ($('row').open) $('row').close();
+  $('row-body').replaceChildren();
+  for (const n of document.querySelectorAll('#input .err[role=alert]')) n.textContent = '';
 }
 
-function wipe() {
-  clearResult();
+function wipe(message = '') {
+  clear();
   practice = false;
-  for (const id of ['target', 'phrase', 'path', 'pass']) $(id).value = '';
+  typing = false;
+  for (const id of [...SECRETS, 'target', 'path', 'base', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
+  for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
+  for (const id of ['pass', 'password']) $(id).type = 'password';
+  $('hardened').checked = $('deep').checked = false;
+  notice = message;
   render();
 }
+
+const holdsSecret = () => !practice && (!!output || !!busy || SECRETS.some((id) => $(id).value));
 
 function connectionChanged() {
-  if (!practice && navigator.onLine && ($('phrase').value || result)) {
-    wipe();
-    $('phrase-err').textContent = t('wiped');
-  }
+  if (navigator.onLine && holdsSecret()) wipe('wiped');
+  else render();
+}
+
+// An old answer must not stay next to changed input.
+function inputChanged() {
+  if (output || busy) clear();
+  notice = '';
   render();
 }
 
-async function search(event) {
-  event.preventDefault();
-  if (busy || !(practice || unlocked())) return render();
-  clearResult();
-  const phrase = core.normalizePhrase($('phrase').value);
-  const expected = core.parseAddress($('target').value);
-  const custom = $('path').value.trim().replace(/[’‘`´′]/g, "'");
-  const check = core.checkPhrase(phrase);
-  if (!expected) $('target-err').textContent = t('targetErr');
-  if (!check.ok) $('phrase-err').textContent = check.reason === 'checksum' ? t('checksum') : t(check.reason)(check.reason === 'word' ? check.badWords : check.count);
-  if (custom && !core.isValidPath(custom)) $('path-err').textContent = t('pathErr');
-  const bad = ['target', 'phrase', 'path'].find((id) => $(id + '-err').textContent);
-  if (bad) return render(), $(bad).focus();
+function phraseChanged() {
+  typing = true;
+  error('phrase', '');
+  inputChanged();
+}
 
-  const mine = run;
-  busy = true;
+function go(next) {
+  if (next === view) return;
+  // Practice data belongs to one job.
+  if (practice) wipe();
+  clear();
+  typing = false;
+  notice = '';
+  view = next;
   render();
-  const pause = () => new Promise((done) => setTimeout(done, 0));
+  $('main').focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+
+// ---------- opening words, a seed or an extended key ----------
+
+// Returns { tree, phrase, seed, form, depth } or null after showing what is wrong.
+async function openSource(mine, net) {
+  const kind = view === 'repair' ? 'phrase' : $('src-kind').value;
+  if (kind === 'xkey') {
+    let found = null;
+    for (const n of net ? [net] : core.NETWORKS) if ((found = core.parseExtendedKey($('xkey').value, n))) break;
+    if (!found) { error('xkey', t('xkeyErr')); return null; }
+    if (net && core.needsSeed(net)) { error('xkey', t('needSeed')); return null; }
+    if (!net && (found.node.depth || !found.node.privateKey)) { error('xkey', t('needRoot')); return null; }
+    return { tree: { root: found.node }, form: found.form, depth: found.node.depth };
+  }
+  let seed;
+  let phrase = '';
+  if (kind === 'seed') {
+    seed = core.readHex($('seed').value, 16, 64);
+    if (!seed) { error('seed', t('seedErr')); return null; }
+  } else {
+    phrase = core.normalizePhrase($('phrase').value);
+    const check = core.checkPhrase(phrase);
+    if (!check.ok) { error('phrase', check.reason === 'checksum' ? t('checksum') : check.reason === 'word' ? t('word', list(check.badWords.map(num))) : t('count', num(check.count))); return null; }
+    const rounds = core.parseNumber($('rounds').value);
+    if (!(rounds >= 1 && rounds <= 1e7)) { error('rounds', t('roundsErr')); return null; }
+    seed = await core.phraseToSeedAsync(phrase, $('pass').value, rounds);
+  }
+  if (run !== mine) { seed.fill(0); return null; }
+  const tree = core.treeFromSeed(seed);
+  return { tree, phrase, seed, depth: 0 };
+}
+
+const focusError = () => { const bad = [...document.querySelectorAll('#input .err[role=alert]')].find((n) => n.textContent && !n.closest('[hidden]')); if (bad) document.querySelector(`[aria-describedby~="${bad.id}"]`)?.focus(); };
+
+// Common start and end of every job.
+function job(work) {
+  return async (event) => {
+    event?.preventDefault?.();
+    if (busy || !usable()) return;
+    clear();
+    typing = false;
+    const mine = run;
+    try {
+      await work(mine);
+    } catch (e) {
+      if (run !== mine) return;
+      busy = null;
+      notice = 'badPath';
+      render();
+      $('notice').scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (run !== mine) return;
+    if (busy) { busy = null; render(); }
+    if (!output) { render(); focusError(); }
+  };
+}
+
+// ---------- find ----------
+
+function foundDraw(row, net, wallet, before = []) {
+  return () => [
+    el('h2', {}, t('found')), el('p', {}, t('foundText')), ...before,
+    el('dl', {}, ...plain(t('network'), net.name), ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet])] : []), ...value(t('priv'), row.privateKey, { secret: true })),
+    /^(eth|rsk)/.test(net.type) ? el('p', { className: 'note' }, t('foundEvm')) : null,
+    el('p', { className: 'warn' }, t('keyWarn')),
+  ].filter(Boolean);
+}
+
+const find = job(async (mine) => {
+  const targets = core.recognize($('target').value);
+  const custom = core.normalizePath($('path').value);
+  if (!targets.length) error('target', t('targetErr'));
+  if (custom && !core.isValidPath(custom)) error('path', t('pathErr'));
+  if (!targets.length || $('path-err').textContent) return;
+  progress('…');
   await pause();
-  const root = core.openPhrase(phrase, $('pass').value);
-  const paths = core.candidatePaths(custom);
+  if (run !== mine) return;
+  const src = await openSource(mine);
+  if (!src || run !== mine) return;
+  const usableTargets = src.tree.seed ? targets : targets.filter((x) => !core.needsSeed(x.net));
+  if (!usableTargets.length) return error('xkey', t('needSeed'));
+  const work = core.findAddress(src.tree, usableTargets, { custom, deep: $('deep').checked });
   let match = null;
-  for (const path of paths) {
-    if (core.addressAt(root, path) === expected) { match = path; break; }
+  let total = 0;
+  for (let i = 1; ; i++) {
+    const step = work.next();
+    if (step.done) { match = step.value; break; }
+    total = step.value.total;
+    if (i % 8 === 0) {
+      progress(t('busyFind', num(step.value.done), num(total)), step.value.done, total);
+      await pause();
+      if (run !== mine) return core.wipeTree(src.tree);
+    }
+  }
+  if (match) {
+    const row = core.rowAt(src.tree, match.net, match.form, match.path);
+    core.wipeTree(src.tree);
+    // The rule of this page: no key unless its address is the typed one.
+    if (row.address !== match.address) throw new Error('address mismatch');
+    return finish({ draw: foundDraw(row, match.net, match.wallet) });
+  }
+  const seen = new Set();
+  const shown = [];
+  for (const { net, form } of usableTargets) {
+    const path = core.fillPath(core.pathTemplate(net, form));
+    const { address } = core.rowAt(src.tree, net, form, path);
+    if (!seen.has(address) && shown.length < 5) { seen.add(address); shown.push([`${net.name}  ${path}`, address]); }
+  }
+  core.wipeTree(src.tree);
+  finish({ draw: () => [
+    el('h2', {}, t('none')), el('p', {}, t('noneText', num(total))),
+    el('dl', {}, ...shown.flatMap(([n, a]) => plain(n, a))),
+    el('div', { className: 'acts' },
+      $('deep').checked ? null : el('button', { type: 'button', className: 'second', onclick: () => { $('deep').checked = true; find(); } }, t('tryDeep')),
+      el('button', { type: 'button', className: 'second', onclick: () => go('repair') }, t('tryRepair'))),
+  ] });
+});
+
+// ---------- repair ----------
+
+const repair = job(async (mine) => {
+  const targets = core.recognize($('target').value);
+  if (!targets.length) return error('target', t('targetErr'));
+  const typed = core.normalizePhrase($('phrase').value);
+  const language = core.detectLanguage(typed.replaceAll('?', ''));
+  const count = typed ? typed.split(' ').length : 0;
+  const unknown = typed.split(' ').filter((w) => !core.isWord(w, language)).length;
+  if (count < 11 || unknown > 1 || (unknown && count % 3)) return error('phrase', t('repairErr'));
+  const rounds = core.parseNumber($('rounds').value);
+  if (!(rounds >= 1 && rounds <= 1e7)) return error('rounds', t('roundsErr'));
+
+  // The first few addresses of each kind are enough here: every try costs a slow seed calculation.
+  const seen = new Set();
+  const places = [];
+  for (const x of targets) for (const { path } of core.likelyPaths(x.net, x.form).slice(0, x.net.popular ? 5 : 1)) {
+    const key = [x.net.type, x.net.args, x.form, path, x.net.v].join();
+    if (!seen.has(key)) { seen.add(key); places.push({ ...x, path }); }
+  }
+  let tried = 0;
+  const attempt = async (phrase, pass) => {
+    tried++;
+    progress(t('busyRepair', num(tried), ''), 0, 0);
+    const seed = await core.phraseToSeedAsync(phrase, pass, rounds);
+    const tree = core.treeFromSeed(seed);
+    seed.fill(0);
+    let hit = null;
+    for (const p of places) {
+      const row = core.rowAt(tree, p.net, p.form, p.path);
+      if (row.address === p.address) { hit = { row, net: p.net }; break; }
+    }
+    core.wipeTree(tree);
     await pause();
-    if (run !== mine) return root.wipePrivateData(); // wiped meanwhile
+    return hit;
+  };
+  const done = (fix, hit, pass) => {
+    const parts = core.showWords(fix.phrase.split(' '), language).split(/\s/);
+    const kind = pass === undefined ? fix.kind : 'pass';
+    finish({ draw: () => [
+      el('h2', {}, t('fixed')),
+      el('p', {}, t('fixKind')[kind](num(fix.at), fix.word.normalize('NFC'), num(fix.with ?? 0))),
+      pass === undefined ? null : el('p', {}, el('span', { className: 'data blur' }, pass)),
+      plate(parts),
+      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { const p = pass; clear(); if (!practice) { $('phrase').value = parts.join(' '); if (p !== undefined) $('pass').value = p; $('target').value = ''; } go('keys'); } }, t('useThese'))),
+      el('dl', {}, ...plain(t('network'), hit.net.name), ...plain(t('address'), hit.row.address), ...plain(t('pathCol'), hit.row.path), ...value(t('priv'), hit.row.privateKey, { secret: true })),
+      el('p', { className: 'warn' }, t('keyWarn')),
+    ].filter(Boolean) });
+  };
+  const guesses = $('guesses').value.split(/\r?\n/).filter(Boolean);
+  if (guesses.length && core.checkPhrase(typed).ok) {
+    for (const guess of guesses) {
+      const hit = await attempt(typed, guess);
+      if (run !== mine) return;
+      if (hit) return done({ phrase: typed, at: 0, word: '' }, hit, guess);
+    }
   }
-  busy = false;
-  if (match) result = { root, path: match, address: expected };
-  else {
-    result = { none: true, count: paths.length, harmony: core.addressAt(root, "m/44'/1023'/0'/0/0"), ethereum: core.addressAt(root, "m/44'/60'/0'/0/0") };
-    root.wipePrivateData();
+  let last = Date.now();
+  for (const fix of core.repairs(typed, language)) {
+    const hit = await attempt(fix.phrase, $('pass').value);
+    if (run !== mine) return;
+    if (hit) return done(fix, hit);
+    if (Date.now() - last > 200) { await pause(); last = Date.now(); }
   }
-  render();
-  $('result').focus();
-  $('result').scrollIntoView({ block: 'start' });
+  const n = tried;
+  finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notFixedText', num(n)))] });
+});
+
+// ---------- create ----------
+
+function phraseDetails(phrase, seed, root) {
+  const check = core.checkPhrase(phrase);
+  if (!check.ok) return [];
+  const cards = core.splitCards(core.showWords(phrase.split(/\s+/), check.lang).replaceAll('\u3000', ' '));
+  const bits = [...check.entropy].map((b) => b.toString(2).padStart(8, '0')).join(' ');
+  const hex = [...check.entropy].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const out = el('dl');
+  const pick = el('select', { 'aria-label': t('translate') });
+  options(pick, Object.entries(core.LANGUAGES).filter(([id]) => id !== check.lang).map(([id, l]) => [id, l.name]));
+  const translate = () => out.replaceChildren(...value(core.LANGUAGES[pick.value].name, core.translatePhrase(phrase, pick.value), { secret: true, words: true }));
+  pick.addEventListener('change', translate);
+  translate();
+  return [
+    el('details', {}, el('summary', {}, t('details')), el('dl', {},
+      ...value(t('dEntropy'), hex, { secret: true }), ...value(t('dBinary'), bits, { secret: true, qr: false }), ...value(t('dChecksum'), check.checksum, { secret: true, qr: false }),
+      ...value(t('dIndexes'), check.indexes.join(', '), { secret: true, qr: false }),
+      ...(seed ? value(t('dSeed'), seed, { secret: true }) : []), ...(root ? value(t('dRoot'), root, { secret: true }) : []))),
+    el('details', {}, el('summary', {}, t('translate')), el('p', { className: 'hint' }, t('translateWarn')), pick, out),
+    el('details', {}, el('summary', {}, t('split')), el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),
+  ];
 }
 
-$('form').addEventListener('submit', search);
-$('phrase').addEventListener('input', () => { if (result || busy) clearResult(); render(); });
-$('target').addEventListener('input', () => { if (result || busy) { clearResult(); render(); } });
-$('wipe').addEventListener('click', wipe);
-$('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; render(); });
-$('practice').addEventListener('click', () => {
+const create = job(async () => {
+  const method = document.querySelector('[name=method]:checked').value;
+  const language = $('word-lang').value;
+  const phrase = method === 'random' ? core.randomPhrase(Number($('length').value), language) : entropyNow().phrase;
+  if (!phrase) return error('entropy', t('entWeak'));
+  let quiz = null; // positions asked, while the words are hidden
+  let mark = '';
+  const words = phrase.split(/\s+/);
+  const draw = () => {
+    if (quiz) return [
+      el('h2', {}, t('quiz')), el('p', {}, t('quizText')),
+      el('form', { autocomplete: 'off', noValidate: true, onsubmit: (e) => {
+        e.preventDefault();
+        const right = quiz.every((n) => core.normalizePhrase($('quiz-' + n).value) === words[n].normalize('NFKD'));
+        mark = right ? 'quizGood' : 'quizBad';
+        if (right) quiz = null;
+        drawOutput();
+        $('output').focus({ preventScroll: true });
+      } },
+      ...quiz.flatMap((n) => [el('label', { htmlFor: 'quiz-' + n }, t('fixWord', num(n + 1))), el('input', { id: 'quiz-' + n, className: 'secret', dir: 'auto', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false })]),
+      mark ? el('p', { className: 'err', role: 'alert' }, t(mark)) : null,
+      el('button', { className: 'main' }, t('quizCheck'))),
+      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { quiz = null; mark = ''; drawOutput(); } }, t('showAgain'))),
+    ];
+    return [
+      el('h2', {}, t('made')), el('p', {}, t('madeText')),
+      words.length < 12 ? el('p', { className: 'warn' }, t('shortWarn')) : null,
+      mark === 'quizGood' ? el('p', { className: 'ok', role: 'status' }, t(mark)) : null,
+      plate(cells(phrase)),
+      el('div', { className: 'acts' },
+        el('button', { type: 'button', className: 'second', onclick: () => {
+          const pool = words.map((_, i) => i);
+          quiz = Array.from({ length: Math.min(3, words.length) }, () => pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]).sort((a, b) => a - b);
+          mark = '';
+          drawOutput();
+          $('quiz-' + quiz[0]).focus();
+        } }, t('quiz')),
+        practice ? null : el('button', { type: 'button', className: 'second', onclick: () => { clear(); $('entropy').value = ''; $('src-kind').value = 'phrase'; $('phrase').value = phrase; go('keys'); } }, t('useThese'))),
+      ...phraseDetails(phrase),
+    ].filter(Boolean);
+  };
+  finish({ draw });
+});
+
+// ---------- addresses ----------
+
+function openRow(row, net) {
+  $('row-title').textContent = row.path;
+  $('row-title').dir = 'ltr';
+  $('row-body').replaceChildren(el('dl', {},
+    ...(row.address ? value(t('address'), row.address) : plain(t('address'), t('noAddress'))),
+    ...value(t('pub'), row.publicKey),
+    ...(row.privateKey ? value(t('priv'), row.privateKey, { secret: true }) : [])),
+  // The key goes to the BIP38 tool, on the same network.
+  row.privateKey && !practice && core.readKey(row.privateKey) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
+    const text = row.privateKey;
+    go('tools');
+    $('key').value = text;
+    document.querySelector('[name=tool][value=lock]').checked = true;
+    render();
+    $('password').focus();
+  } }, t('lockThis'))) : '',
+  el('p', { className: 'warn' }, t(row.privateKey ? 'keyWarn' : 'watchOnly')));
+  $('row').setAttribute('aria-label', net.name);
+  $('row').showModal();
+}
+
+const PLACES = { core: "m/0'/0'", multibit: "m/0'/0", plain: 'm/0' };
+
+const makeTable = job(async (mine) => {
+  const chosen = network();
+  const net = chosen.id === 'LTC Litecoin' && !$('ltub').checked ? { ...chosen, x: core.findNetwork('BTC Bitcoin').x } : chosen;
+  const form = $('form').value;
+  const place = $('place').value;
+  const account = core.parseNumber($('account').value);
+  const start = core.parseNumber($('start').value);
+  const count = core.parseNumber($('rows').value);
+  if (!core.tablePaths('m', start, count, true) || !(account < 0x80000000)) return error('rows', t('rowsErr', num(core.MAX_ROWS)));
+  progress('…');
+  await pause();
+  if (run !== mine) return;
+  const src = await openSource(mine, net);
+  if (!src || run !== mine) return;
+  const inner = src.depth > 0; // an account key: paths start from it
+  const template = core.pathTemplate(net, form);
+  const chain = Number($('chain').value);
+  let base = place === 'custom' ? core.normalizePath($('base').value).replace(/\/$/, '') : place === 'coinomi' ? `m/44'/${net.coin}'/${account}'` : PLACES[place];
+  if (inner && place === 'standard') base = `m/${chain}`;
+  if (place === 'custom' && base !== 'm' && !core.isValidPath(base)) return error('base', t('baseErr'));
+  const hard = core.isEd25519(net) || (place !== 'standard' && $('hardened').checked);
+  const pathOf = (i) => (base ? `${base}/${i}${hard ? "'" : ''}` : core.fillPath(template, account, chain, i));
+  const keep = src.tree;
+  const rows = [];
+  const add = async (from, n) => {
+    for (let i = from; i < Math.min(from + n, 0x80000000); i++) {
+      rows.push(core.rowAt(keep, net, form, pathOf(i)));
+      if (rows.length % 4 === 0) {
+        progress(t('busyTable', num(i - from + 1), num(n)), i - from + 1, n);
+        await pause();
+        if (run !== mine) { core.wipeTree(keep); return false; }
+      }
+    }
+    return true;
+  };
+  if (!(await add(start, count))) return;
+
+  const extended = [];
+  if (!core.needsSeed(net)) {
+    const whole = base ?? pathOf(0).slice(0, pathOf(0).lastIndexOf('/'));
+    const spots = [[t('dRoot'), 'm'], ...(place === 'standard' && !inner ? [[t('xAccount'), whole.slice(0, whole.lastIndexOf('/'))]] : []), [t('xBase'), whole]];
+    for (const [, path] of spots) if (!extended.some((x) => x.path === path)) extended.push({ path, ...core.extendedKeys(path === 'm' ? keep.root : keep.root.derive(path), net, form) });
+  }
+  const seedHex = src.seed ? [...src.seed].map((b) => b.toString(16).padStart(2, '0')).join('') : '';
+  src.seed?.fill(0);
+  const phrase = src.phrase;
+  const xName = (x, i) => `${i === 0 ? t('dRoot') : extended.length > 2 && i === 1 ? t('xAccount') : t('xBase')}, ${x.path}`;
+
+  const draw = () => {
+    const note = el('p', { className: 'hint' });
+    note.setAttribute('aria-live', 'polite');
+    const keysOn = showKeys && rows.some((r) => r.privateKey);
+    const wide = columns.pathCol || columns.pub || keysOn;
+    const cell = (name, node) => { const td = el('td', {}, node); td.dataset.name = t(name); return td; };
+    const data = (text, secret) => el('span', { className: 'data' + (secret ? ' blur' : '') }, text);
+    const tick = (name, on, set) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: on, onchange: (e) => { set(e.target.checked); drawOutput(); } }), t(name));
+    return [
+      el('h2', {}, `${net.name}: ${t('tableTitle')}`), el('p', { className: 'hint' }, t('tapRow')),
+      el('table', { className: wide ? 'wide' : '' },
+        el('thead', {}, el('tr', {}, ...['index', 'address', ...(columns.pathCol ? ['pathCol'] : []), ...(columns.pub ? ['pub'] : []), ...(keysOn ? ['priv'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
+        el('tbody', {}, ...rows.map((r, i) => el('tr', {}, cell('index', data(String(start + i))),
+          cell('address', el('button', { type: 'button', onclick: () => openRow(r, net) }, data(r.address || r.publicKey))),
+          columns.pathCol ? cell('pathCol', data(r.path)) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null)))),
+      rows.length < core.MAX_ROWS ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: async () => {
+        if (busy || !usable()) return;
+        const more = Math.min(count, core.MAX_ROWS - rows.length);
+        progress('…');
+        if (await add(start + rows.length, more)) { busy = null; render(); }
+      } }, t('moreRows'))) : null,
+      el('details', { open: showKeys || columns.pathCol || columns.pub }, el('summary', {}, t('columns')),
+        el('div', { className: 'columns' }, tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('withKeys', showKeys, (v) => { showKeys = v; }) : null),
+        el('p', { className: 'warn' }, t('withKeysWarn'))),
+      el('p', { className: 'hint' }, t('csvHint')),
+      el('div', { className: 'acts' },
+        el('button', { type: 'button', className: 'second', onclick: () => {
+          const url = URL.createObjectURL(new Blob([core.toCsv(rows, net.name, keysOn)], { type: 'text/csv' }));
+          el('a', { href: url, download: keysOn ? 'v4seed-PRIVATE-KEYS.csv' : 'v4seed-addresses.csv' }).click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          note.textContent = t('csvSaved');
+        } }, t('csv')),
+        el('button', { type: 'button', className: 'second', onclick: () => copy(core.toCsv(rows, net.name, keysOn), note) }, t('csvCopy'))),
+      note,
+      extended.length ? el('details', {}, el('summary', {}, t('xTitle')), el('p', { className: 'warn' }, t('xHint')),
+        el('dl', {}, ...extended.flatMap((x, i) => [...value(`${xName(x, i)}, ${x.xpub.slice(0, 4)}`, x.xpub, { secret: true }), ...(x.xprv ? value(`${xName(x, i)}, ${x.xprv.slice(0, 4)}`, x.xprv, { secret: true }) : [])]))) : null,
+      ...(phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : []),
+    ].filter(Boolean);
+  };
+  finish({ draw, wipe: () => { core.wipeTree(keep); rows.length = 0; } });
+});
+
+// ---------- tools ----------
+
+const runTool = job(async (mine) => {
+  const tool = document.querySelector('[name=tool]:checked').value;
+  const net = network();
+  const version = net.v?.[0] ?? 0;
+  const wifVersion = net.v?.[2] ?? 128;
+  const percent = (p) => { if (run === mine) progress(t('busyTool', num(Math.round(p * 100))), p, 1); };
+  const show = (...groups) => finish({ draw: () => [el('h2', {}, t('result')), el('dl', {}, ...groups.flatMap((g) => g())), el('p', { className: 'warn' }, t('keyWarn'))] });
+  const name = (compressed) => (compressed ? 'WIF' : `WIF (${t('uncompressed')})`);
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+
+  if (tool === 'child') {
+    const kind = $('child-kind').value;
+    const index = core.parseNumber($('child-index').value);
+    const length = core.parseNumber($('child-length').value);
+    const range = { hex: [16, 64], password: [20, 86] }[kind];
+    if (!(index < 0x80000000) || (range && !(length >= range[0] && length <= range[1]))) return error('child', t('childErr'));
+    progress('…');
+    const src = await openSource(mine);
+    if (!src || run !== mine) return;
+    const secret = core.bip85(src.tree.root, kind, index, { words: Number($('child-words').value), lang: $('child-lang').value, length });
+    core.wipeTree(src.tree);
+    return show(() => value(t('childKinds')[kind], secret, { secret: true, words: kind === 'phrase' }));
+  }
+  if (tool === 'unlock') {
+    if (!$('sealed').value.trim()) return error('sealed', t('lockedErr'));
+    if (!$('password').value) return error('password', t('passwordErr'));
+    percent(0);
+    let key;
+    try { key = await core.bip38Decrypt($('sealed').value, $('password').value, version, percent); } catch (e) {
+      if (run !== mine) return;
+      return e.message === 'format' ? error('sealed', t('lockedErr')) : error('password', t('wrongPassword'));
+    }
+    if (run !== mine) return;
+    return show(() => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+  }
+  if (tool === 'bep2') {
+    const from = core.recognize($('old-address').value).filter((x) => x.net.id === 'BEP2 BNB Beacon Chain (closed)');
+    const symbol = core.readBep2Symbol($('token').value);
+    const amount = core.readBep2Amount($('amount').value);
+    const to = core.recognize($('to').value).find((x) => x.net.id === 'ETH Ethereum')?.address;
+    if (!from.length) error('old-address', t('oldAddressErr'));
+    if (!symbol) error('token', t('tokenErr'));
+    if (!amount) error('amount', t('amountErr'));
+    if (!to) error('to', t('toErr'));
+    if (!from.length || !symbol || !amount || !to) return;
+    progress('…');
+    await pause();
+    if (run !== mine) return;
+    const src = await openSource(mine);
+    if (!src || run !== mine) return;
+    const work = core.findAddress(src.tree, from);
+    let step = work.next();
+    for (let i = 1; !step.done; i++, step = work.next()) if (i % 8 === 0) {
+      progress(t('busyFind', num(step.value.done), num(step.value.total)), step.value.done, step.value.total);
+      await pause();
+      if (run !== mine) return core.wipeTree(src.tree);
+    }
+    const match = step.value;
+    const node = match && src.tree.root.derive(match.path);
+    // Nothing is signed unless the words really own the typed address.
+    const mineIt = match && core.rowAt(src.tree, match.net, match.form, match.path).address === from[0].address;
+    const signed = mineIt ? core.signBep2(node.privateKey, symbol, amount, to) : null;
+    node?.wipePrivateData();
+    core.wipeTree(src.tree);
+    if (!signed) return error('old-address', t('notYours'));
+    return finish({ draw: () => [
+      el('h2', {}, t('bep2Done')), el('p', {}, t('bep2DoneText')),
+      el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), $('amount').value.trim()), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
+      el('details', {}, el('summary', {}, t('signedText')), el('p', { className: 'data' }, signed.message)),
+      el('h3', {}, t('bep2Next')), el('ol', {}, ...t('bep2Steps').map((s) => el('li', {}, s))),
+      el('pre', {}, 'https://github.com/bnb-chain/token-recover-self-service-tools'),
+      el('p', { className: 'warn' }, t('tFake')),
+    ] });
+  }
+  const key = core.readKey($('key').value);
+  if (!key) return error('key', t('keyErr'));
+  if (tool === 'lock') {
+    if (!$('password').value) return error('password', t('passwordErr'));
+    percent(0);
+    const sealed = await core.bip38Encrypt(key.priv, $('password').value, key.compressed, version, percent);
+    if (run !== mine) return;
+    return show(() => value(t('locked6p'), sealed));
+  }
+  const row = key.compressed ? core.keyRow(net, $('form').value, key.priv) : null;
+  show(() => (row?.address ? value(`${t('address')}, ${net.name}`, row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
+    () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+});
+
+// ---------- practice ----------
+
+function startPractice() {
   wipe();
   practice = true;
-  $('target').value = core.SAMPLE.harmony;
   $('phrase').value = core.SAMPLE.phrase;
+  $('target').value = core.SAMPLE.harmony;
+  $('entropy').value = '4162 5534 1263 6215 4432 1365 2461 5314 6623 1452 3516 4261 3345 1624 5236 4113 6542 2315 4631 5264';
+  if (view === 'repair') $('phrase').value = core.SAMPLE.phrase.replace('burden', '?');
+  // Public test key and password from the BIP38 document.
+  $('key').value = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP';
+  $('sealed').value = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
+  $('password').value = 'TestingOneTwoThree';
+  for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
   render();
-  $('go').focus();
+}
+
+// ---------- events ----------
+
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(b.dataset.go));
+$('target-box').addEventListener('submit', (e) => { e.preventDefault(); (view === 'repair' ? repair : find)(); });
+$('form-find').addEventListener('submit', find);
+$('form-repair').addEventListener('submit', repair);
+$('form-create').addEventListener('submit', create);
+$('form-keys').addEventListener('submit', makeTable);
+$('form-tool').addEventListener('submit', runTool);
+$('phrase').addEventListener('input', phraseChanged);
+$('input').addEventListener('input', (e) => {
+  if (e.target.id === 'phrase') return;
+  if ($(e.target.id + '-err')) $(e.target.id + '-err').textContent = '';
+  if (e.target.id === 'network' || e.target.id === 'filter') $('form').replaceChildren();
+  inputChanged();
 });
-$('show').addEventListener('click', () => {
-  if (!result?.root || !(practice || unlocked())) return;
-  $('key').textContent = core.keyAt(result.root, result.path, result.address);
-  $('key').hidden = $('copy').hidden = false;
-  $('show').hidden = true;
-  $('key-note').textContent = t('shown');
-});
-$('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('key').textContent);
-    $('key-note').textContent = t('copied');
-  } catch {
-    $('key-note').textContent = t('copyFail');
-  }
-});
+$('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
+$('practice').addEventListener('click', startPractice);
+$('practice-end').addEventListener('click', () => wipe());
+$('wipe').addEventListener('click', () => { wipe('cleared'); });
+$('row-close').addEventListener('click', () => $('row').close());
+$('row').addEventListener('close', () => $('row-body').replaceChildren());
+$('privacy').addEventListener('click', () => { document.body.classList.toggle('private'); render(); });
+$('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; if ($('row').open) $('row').close(); render(); });
+for (const id of ['pass', 'password']) $(id + '-show').addEventListener('click', () => { $(id).type = $(id).type === 'password' ? 'text' : 'password'; render(); });
 addEventListener('online', connectionChanged);
 addEventListener('offline', connectionChanged);
-addEventListener('pagehide', wipe);
+addEventListener('pagehide', () => wipe());
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); }, true);
+setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && holdsSecret()) wipe('idle'); }, 15000);
+
 render();
+// v4seed.html#japanese starts with that word list, as in the older tool.
+const wanted = location.hash.slice(1).toLowerCase();
+if (wanted in core.LANGUAGES) { $('word-lang').value = wanted; }
