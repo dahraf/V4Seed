@@ -1,8 +1,12 @@
-// The owner's signature for moving BEP2 or BEP8 tokens to BNB Smart Chain after Beacon Chain stopped (BEP-299).
+// Moving BEP2 or BEP8 tokens
+// to BNB Smart Chain after Beacon Chain stopped (BEP-299): the owner's signature, the checks and the transaction data.
 // Written from BEP-299 and from _tmSignatureHash in bsc-genesis-contract/contracts/TokenRecoverPortal.sol.
 import { secp256k1 } from '@noble/curves/secp256k1.js';
+import { bech32 } from '@scure/base';
+import { ripemd160 } from '@noble/hashes/legacy.js';
+import { keccak_256 } from '@noble/hashes/sha3.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 
 export const BEP2_CHAIN = 'Binance-Chain-Tigris';
 
@@ -30,4 +34,92 @@ export function signBep2(priv, symbol, amount, recipient) {
   const publicKey = '0x' + bytesToHex(secp256k1.getPublicKey(priv, true));
   if (!checkBep2(message, signature, publicKey)) throw new Error('signature');
   return { message, signature, publicKey };
+}
+
+// ---------- what travels between the online page and the offline file ----------
+
+export const showBep2Amount = (n) => `${n / 100000000n}.${String(n % 100000000n).padStart(8, '0')}`;
+
+// The 20 bytes of a bnb1 address, or null.
+export function readBnbAddress(text) {
+  try {
+    const { prefix, words } = bech32.decode(text.trim());
+    const raw = bech32.fromWords(words);
+    return prefix === 'bnb' && raw.length === 20 ? raw : null;
+  } catch { return null; }
+}
+// A 0x address with its capitals, or null when it is malformed or its capitals are wrong.
+export function readBscAddress(text) {
+  const s = text.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(s)) return null;
+  const low = s.slice(2).toLowerCase();
+  const sum = bytesToHex(keccak_256(utf8ToBytes(low)));
+  const good = '0x' + [...low].map((ch, i) => (parseInt(sum[i], 16) > 7 ? ch.toUpperCase() : ch)).join('');
+  return /[a-f]/.test(s.slice(2)) && /[A-F]/.test(s.slice(2)) && s !== good ? null : good;
+}
+
+const REQUEST = 'V4SEED-BEP2-REQUEST';
+const SIGNED = 'V4SEED-BEP2-SIGNED';
+const head = ({ from, symbol, amount, to }) => [from, symbol, showBep2Amount(amount), to];
+export const writeRequest = (x) => [REQUEST, ...head(x)].join(' ');
+export const writeSigned = (x) => [SIGNED, ...head(x), x.publicKey, x.signature].join(' ');
+
+function readHead([from = '', symbol = '', amount = '', to = '']) {
+  const x = { from: from.toLowerCase(), symbol: readBep2Symbol(symbol), amount: readBep2Amount(amount), to: readBscAddress(to) };
+  return readBnbAddress(x.from) && x.symbol && x.amount && x.to ? x : null;
+}
+export function readRequest(text) {
+  const [name, ...rest] = text.trim().split(/\s+/);
+  return name === REQUEST && rest.length === 4 ? readHead(rest) : null;
+}
+// Null unless the signature is right for exactly this token, amount, destination and old address.
+export function readSigned(text) {
+  const [name, ...rest] = text.trim().split(/\s+/);
+  const [publicKey, signature] = rest.slice(4);
+  if (name !== SIGNED || rest.length !== 6 || !/^0x[0-9a-f]{66}$/.test(publicKey) || !/^0x[0-9a-f]{128}$/.test(signature)) return null;
+  const x = readHead(rest);
+  try {
+    const owner = ripemd160(sha256(hexToBytes(publicKey.slice(2))));
+    return x && bytesToHex(owner) === bytesToHex(readBnbAddress(x.from)) && checkBep2(bep2Message(x.symbol, x.amount, x.to), signature, publicKey) ? { ...x, publicKey, signature } : null;
+  } catch { return null; }
+}
+
+// ---------- the transaction ----------
+
+export const RECOVER_PORTAL = '0x0000000000000000000000000000000000003000';
+export const TOKEN_HUB = '0x0000000000000000000000000000000000001004';
+// merkleRoot() of the portal on BNB Smart Chain, read on 2026-12-23. The contract allows it to be set only once.
+export const BEP2_ROOT = '1541b58c1301ebfb2b6ffe223ee72bea122f2a2aa36df1fa4801a4a135f9bc8e';
+
+const word = (hex) => hex.padStart(64, '0');
+const symbolWord = (symbol) => bytesToHex(utf8ToBytes(symbol)).padEnd(64, '0');
+const isHex = (x, n) => typeof x === 'string' && new RegExp(`^0x[0-9a-fA-F]{${n}}$`).test(x);
+
+// Checks the server's answer: { proofs, approval } when the proof shows that this balance is in the final snapshot.
+export function readApproval({ from, symbol, amount }, answer) {
+  const proofs = answer?.proofs;
+  if (!Array.isArray(proofs) || proofs.length > 64 || !proofs.every((p) => isHex(p, 64)) || !isHex(answer.approval_signature, 130)) return null;
+  let node = keccak_256(concatBytes(readBnbAddress(from), hexToBytes(symbolWord(symbol) + word(amount.toString(16)))));
+  for (const p of proofs) {
+    const other = hexToBytes(p.slice(2));
+    node = keccak_256(bytesToHex(node) < bytesToHex(other) ? concatBytes(node, other) : concatBytes(other, node));
+  }
+  return bytesToHex(node) === BEP2_ROOT ? { proofs, approval: answer.approval_signature } : null;
+}
+
+// Contract call data. The first four bytes are the function: recover(bytes32,uint256,bytes,bytes,bytes,bytes32[]).
+export function recoverData({ symbol, amount, publicKey, signature }, { proofs, approval }) {
+  const tails = [publicKey, signature, approval].map((x) => { const h = x.slice(2); return word((h.length / 2).toString(16)) + h.padEnd(Math.ceil(h.length / 64) * 64, '0'); });
+  tails.push(word(proofs.length.toString(16)) + proofs.map((p) => p.slice(2)).join(''));
+  let at = 6 * 32;
+  const offsets = tails.map((x) => { const o = word(at.toString(16)); at += x.length / 2; return o; });
+  return ('0xbfb5a6a1' + symbolWord(symbol) + word(amount.toString(16)) + offsets.join('') + tails.join('')).toLowerCase();
+}
+// withdrawUnlockedToken(address,address): pays a finished lock to its recipient. BNB itself is the zero address.
+export const withdrawData = (token, recipient) => ('0xcf419844' + word(token.slice(2)) + word(recipient.slice(2))).toLowerCase();
+
+// Text that looks like recovery words or a private key. The online page refuses it.
+export function looksSecret(text) {
+  const s = text.trim();
+  return /^(0x)?[0-9a-f]{64}$/i.test(s) || /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(s) || /^6P[1-9A-HJ-NP-Za-km-z]{56}$/.test(s) || /^[xyzXYZ]prv/.test(s) || /(?:^|\s)(?:\p{L}[\p{L}\p{M}]*[\s,]+){4}\p{L}/u.test(s);
 }

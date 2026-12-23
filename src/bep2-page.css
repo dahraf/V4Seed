@@ -1,0 +1,18 @@
+/* Added to style.css for the online BEP2 page. */
+body.online #main{max-width:44rem;margin:0 auto;padding:0 1rem 4rem}
+#brand{text-decoration:none;display:flex;align-items:center;min-height:2.75rem}
+a{color:var(--act);text-underline-offset:.25em}
+section{margin-top:2rem}
+#send:focus{outline:0}
+.tabs label{align-items:start;padding:.85rem .9rem}
+.tabs input{margin-top:.2rem}
+.tabs small{display:block;margin-top:.2rem;font-size:.9375rem;font-weight:400;color:var(--soft)}
+@media (max-width:30rem){.tabs{grid-template-columns:1fr}}
+#connect,.back{margin-top:1.25rem}
+#secret{padding:.75rem 1rem;border-inline-start:.35rem solid var(--bad);background:var(--field);font-size:1rem}
+.tokens{list-style:none;margin:1.5rem 0 0;padding:0}
+.tokens li{padding:1rem 0;border-top:1px solid var(--line)}
+.tokens .hint{display:block}
+html[dir=rtl] .data{display:block;text-align:right}
+ol li{margin:.4rem 0}
+#main p{overflow-wrap:anywhere}

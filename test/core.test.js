@@ -7,6 +7,7 @@ import { ripemd160 } from '@noble/hashes/legacy.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
 import bip39 from './bip39.json';
+import bep2 from './bep2.json';
 import entropy from './entropy.json';
 
 const open = (phrase, pass) => c.treeFromSeed(c.phraseToSeed(phrase, pass));
@@ -240,6 +241,26 @@ test('BEP2 amounts and symbols as people type them', () => {
   for (const bad of ['', '0', '-1', '1,5', '1.123456789', '1e3', '.5']) expect(c.readBep2Amount(bad)).toBe(null);
   expect([' bnb ', 'twt-8c2', 'BTCB-1DE', 'ABC-12AM'].map(c.readBep2Symbol)).toEqual(['BNB', 'TWT-8C2', 'BTCB-1DE', 'ABC-12AM']);
   for (const bad of ['', 'TWT', 'TWT-8C', 'BNB-']) expect(c.readBep2Symbol(bad)).toBe(null);
+});
+
+test('BEP2 codes, proof and transaction data of the BNB Chain example', () => {
+  const x = { from: bep2.from, symbol: 'CAKE-435', amount: 1000n, to: bep2.to, publicKey: bep2.ownerPubKey, signature: bep2.ownerSignature };
+  expect(c.readRequest(c.writeRequest(x))).toEqual({ from: x.from, symbol: x.symbol, amount: x.amount, to: x.to });
+  const text = c.writeSigned(x);
+  expect(c.readSigned(` ${text.replaceAll(' ', '\n')} `)).toEqual(x);
+  for (const [a, b] of [['0.00001000', '0.00001001'], ['CAKE-435', 'CAKE-436'], [x.to, c.SAMPLE.ethereum], [x.from, c.SAMPLE.bnb], ['SIGNED', 'REQUEST']]) expect(c.readSigned(text.replace(a, b))).toBe(null);
+  const answer = { proofs: bep2.merkleProof, approval_signature: bep2.approvalSignature };
+  const ok = c.readApproval(x, answer);
+  expect(c.recoverData(x, ok)).toBe(bep2.data);
+  for (const bad of [null, {}, { ...answer, proofs: answer.proofs.slice(1) }, { ...answer, approval_signature: '0x00' }]) expect(c.readApproval(x, bad)).toBe(null);
+  expect(c.readApproval({ ...x, amount: 1001n }, answer)).toBe(null);
+  expect(c.withdrawData('0x' + '0'.repeat(40), x.to)).toBe('0xcf419844' + '0'.repeat(88) + x.to.slice(2).toLowerCase());
+});
+test('the online page recognizes secrets, and only secrets', () => {
+  for (const s of [c.SAMPLE.phrase, 'shoot island position soft burden', v.BIP38[3][2], v.BIP38[3][1], '0x' + 'ab'.repeat(32), 'ab'.repeat(32), c.translatePhrase(c.SAMPLE.phrase, 'japanese')]) expect(c.looksSecret(s)).toBe(true);
+  for (const s of ['', c.SAMPLE.bnb, c.SAMPLE.ethereum, c.writeSigned({ from: bep2.from, symbol: 'BNB', amount: 1n, to: bep2.to, publicKey: bep2.ownerPubKey, signature: bep2.ownerSignature })]) expect(c.looksSecret(s)).toBe(false);
+  expect(c.readBscAddress(c.SAMPLE.ethereum.toLowerCase())).toBe(c.SAMPLE.ethereum);
+  expect(c.readBscAddress(c.SAMPLE.ethereum.replace('F3', 'f3'))).toBe(null);
 });
 
 // ---------- input and output ----------

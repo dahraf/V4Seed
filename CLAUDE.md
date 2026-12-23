@@ -4,6 +4,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 
 ## Rules
 - No network code, analytics, storage, remote fonts or remote scripts. Do not loosen the CSP.
+- One exception: the online BEP2 page (`src/bep2-page.*`, published as `site/bep2.html`). It may reach only BNB Chain's recovery server and the visitor's own wallet. It must never ask for, accept or make words or private keys, and none of its network code may enter `v4seed.html`.
 - Do not write cryptography by hand. Use the files in `vendor/`, unmodified. Record tag and commit in `vendor/VERSIONS.txt` when updating them.
 - Real phrases stay locked while online or when the page is served over http(s).
 - In "Find" and "Repair", show a key only when its address equals the address the user typed. In "Addresses" and "Tools" keys stay hidden until the user asks for them, with a warning, and private keys enter a table or CSV only by choice.
@@ -17,5 +18,5 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - `bun build.js` rewrites `v4seed.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
 
 ## Style
-- `src/app.js`: page only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`.
+- `src/app.js` and `src/bep2-page.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`.
 - Every text exists in Persian and English. The page is phone-first and right-to-left by default.

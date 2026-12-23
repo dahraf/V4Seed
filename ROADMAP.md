@@ -18,11 +18,14 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Phrase repair, passphrase guesses, address recognition and a paper-copy quiz.
 - Not included: Cardano, Polkadot, TON, Algorand, Hedera, Wanchain, and BIP38 keys of the EC-multiply kind.
 
-## 0.4 - current: website copy and BEP2 recovery
+## 0.4 - done: website copy and BEP2 recovery
 - Introduction, practice and download pages in Persian and English, built into `site/`. Publishing is started by hand.
 - Offline signature for recovering BEP2 and BEP8 tokens (BEP-299), and `bnb1` addresses in every task.
 
-## 0.5 - more proof and real devices
+## 0.5 - current: online BEP2 page
+- Token list, approval, sending from the visitor's wallet and withdrawal after the lock. Signing with the Trust Wallet extension or in the offline file.
+
+## 0.6 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

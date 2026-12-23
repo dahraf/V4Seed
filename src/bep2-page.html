@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V4Seed BEP2</title>
+<style>/*CSS*/</style>
+</head>
+<body class="online">
+<div id="net" data-t="never"></div>
+<header id="top"><a id="brand" href="./">V4Seed</a><span class="grow"></span><button type="button" id="lang" class="quiet"></button></header>
+<noscript>This page needs JavaScript.</noscript>
+<main id="main">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <p id="secret" class="err" role="alert"></p>
+  <details><summary data-t="know"></summary><ul data-list="knowList"></ul></details>
+
+  <fieldset class="tabs"><legend data-t="way"></legend>
+    <label><input type="radio" name="way" value="trust"><span><b data-t="wayTrust"></b><small data-t="wayTrustText"></small></span></label>
+    <label><input type="radio" name="way" value="file"><span><b data-t="wayFile"></b><small data-t="wayFileText"></small></span></label>
+  </fieldset>
+
+  <section id="trust">
+    <ol data-list="trustHow"></ol>
+    <button type="button" id="connect" class="main"></button>
+    <p class="err" id="connect-err" role="alert"></p>
+    <form id="form-old" autocomplete="off" novalidate hidden>
+      <label for="old" data-t="from"></label><p class="hint" id="old-hint" data-t="oldHint"></p>
+      <input id="old" dir="ltr" placeholder="bnb1…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-hint old-err">
+      <p class="err" id="old-err" role="alert"></p>
+      <button type="submit" class="main" data-t="look"></button>
+    </form>
+    <div id="account" aria-live="polite"></div>
+  </section>
+
+  <section id="step1"><h2 data-t="s1"></h2>
+    <form id="form-look" autocomplete="off" novalidate>
+      <label for="from" data-t="from"></label><p class="hint" id="from-hint" data-t="fromHint"></p>
+      <input id="from" dir="ltr" placeholder="bnb1…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="from-hint from-err">
+      <p class="err" id="from-err" role="alert"></p>
+      <button type="submit" class="main" data-t="look"></button>
+    </form>
+    <button type="button" id="have" class="link" data-t="have"></button>
+  </section>
+
+  <div id="tokens" aria-live="polite"></div>
+
+  <section id="step2"><h2 data-t="s2"></h2>
+    <form id="form-request" autocomplete="off" novalidate>
+      <p id="chosen" class="note"></p>
+      <label for="to" data-t="to"></label><p class="hint" id="to-hint" data-t="toHint"></p>
+      <input id="to" dir="ltr" placeholder="0x…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err">
+      <p class="err" id="to-err" role="alert"></p>
+      <button type="submit" id="make" class="main" data-t="makeRequest"></button>
+    </form>
+    <div id="after" hidden>
+      <div id="request"></div>
+      <ol data-list="how"></ol>
+      <p><a href="v4seed.html" download="v4seed.html" data-t="file"></a></p>
+      <button type="button" id="next" class="main" data-t="next"></button>
+    </div>
+    <button type="button" class="link back" data-t="back"></button>
+  </section>
+
+  <section id="step3"><h2 data-t="s3"></h2>
+    <form id="form-approve" autocomplete="off" novalidate>
+      <label for="answer" data-t="answer"></label><p class="hint" id="answer-hint" data-t="answerHint"></p>
+      <textarea id="answer" dir="ltr" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="answer-hint answer-err"></textarea>
+      <p class="err" id="answer-err" role="alert"></p>
+      <button type="submit" class="main" data-t="approve"></button>
+    </form>
+    <div id="send" tabindex="-1" hidden></div>
+    <button type="button" class="link back" data-t="back"></button>
+  </section>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
