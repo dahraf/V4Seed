@@ -1,5 +1,9 @@
 # V4Seed
 
+> **Experimental (0.1).** No independent security review yet. Practice with the sample phrase first.
+>
+> **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است.
+
 An offline, single-file page that works out the private key of a Harmony-path address (`m/44'/1023'/0'/0/0`) from your own recovery phrase.
 
 It is for people whose migrated ONE sits at an Ethereum address that their wallet does not show. Wallets such as Trust Wallet use coin type 1023 for Harmony and 60 for Ethereum, so one phrase gives two different addresses.
