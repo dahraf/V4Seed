@@ -328,7 +328,7 @@ function wipe(message = '') {
   clear();
   practice = false;
   typing = false;
-  for (const id of [...SECRETS, 'target', 'path', 'base', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
+  for (const id of [...SECRETS, 'target', 'path', 'base', 'request', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
   for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
   for (const id of ['pass', 'password']) $(id).type = 'password';
   $('hardened').checked = $('deep').checked = false;
@@ -807,10 +807,11 @@ const runTool = job(async (mine) => {
     if (!signed) return error('old-address', t('notYours'));
     return finish({ draw: () => [
       el('h2', {}, t('bep2Done')), el('p', {}, t('bep2DoneText')),
-      el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), $('amount').value.trim()), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
+      el('dl', {}, ...value(t('answer'), core.writeSigned({ from: from[0].address, symbol, amount, to, ...signed }))),
+      el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), core.showBep2Amount(amount)), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
       el('details', {}, el('summary', {}, t('signedText')), el('p', { className: 'data' }, signed.message)),
       el('h3', {}, t('bep2Next')), el('ol', {}, ...t('bep2Steps').map((s) => el('li', {}, s))),
-      el('pre', {}, 'https://github.com/bnb-chain/token-recover-self-service-tools'),
+      el('pre', {}, 'https://dahraf.github.io/V4Seed/bep2.html'),
       el('p', { className: 'warn' }, t('tFake')),
     ] });
   }
@@ -827,6 +828,12 @@ const runTool = job(async (mine) => {
   show(() => (row?.address ? value(`${t('address')}, ${net.name}`, row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
     () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
 });
+
+// The code made by the online page fills in the four fields.
+function readRequest() {
+  const x = core.readRequest($('request').value);
+  if (x) for (const [id, v] of [['old-address', x.from], ['token', x.symbol], ['amount', core.showBep2Amount(x.amount)], ['to', x.to]]) { $(id).value = v; error(id, ''); }
+}
 
 // ---------- practice ----------
 
@@ -859,7 +866,9 @@ $('input').addEventListener('input', (e) => {
   if (e.target.id === 'phrase') return;
   if ($(e.target.id + '-err')) $(e.target.id + '-err').textContent = '';
   if (e.target.id === 'network' || e.target.id === 'filter') $('form').replaceChildren();
+  if (e.target.id === 'request') readRequest();
   inputChanged();
+  if (e.target.id === 'request' && $('request').value.trim() && !core.readRequest($('request').value)) error('request', t('requestErr'));
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);

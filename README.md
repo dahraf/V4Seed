@@ -1,6 +1,6 @@
 # V4Seed
 
-> **Experimental (0.4).** No independent security review yet. Practice with the sample first, then try a small amount.
+> **Experimental (0.5).** No independent security review yet. Practice with the sample first, then try a small amount.
 >
 > **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
@@ -23,13 +23,21 @@ BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polk
 
 ## Recovering BEP2 and BEP8 tokens
 
-BNB Beacon Chain has stopped, and since July 2026 its tokens are recovered with BNB Chain's own [self-service tool](https://github.com/bnb-chain/token-recover-self-service-tools). That tool needs a signature from the owner of the old `bnb1` address and normally asks a browser wallet for it. V4Seed makes the same signature offline, so your words or key need not enter an online browser.
+BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site in July 2026. V4Seed splits the work so that your words or key never enter an online page:
 
-1. In the official tool, look up your `bnb1` address. Note the exact symbol and amount.
-2. In V4Seed, offline: **Expert tools**, **Move BEP2 tokens to BSC**. Enter the words, old address, symbol, amount and a BSC address **in your own wallet**, not at an exchange.
-3. Take the public key and signature to step 3 of the official tool, and go on from there. The last transaction must come from that same BSC address and needs a little BNB.
+1. **Online**, on the [BEP2 page](https://dahraf.github.io/V4Seed/bep2.html): enter the old `bnb1` address, choose a token and a BSC address **in your own wallet**, not at an exchange. Copy the request code.
+2. **Offline**, in `v4seed.html`: Expert tools, Move BEP2 tokens to BSC. Paste the code, compare the destination, enter the words and sign. Copy the answer code.
+3. **Online** again: paste the answer code. The page gets the approval from BNB Chain and hands the transaction to your wallet. It must come from that same BSC address, which needs a little BNB.
 
-Approval and payment stay with BNB Chain. V4Seed cannot do or speed up that part. Their guide gives about 30 days (a 7-day lock and 23 days of processing), and only tokens linked to a BEP20 token before the chain closed can return. The message format follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-299.md) and the `TokenRecoverPortal` contract, and is tested with that contract's own test data. No recovery has been completed with V4Seed yet, so try a small token first.
+What the online page does and does not do:
+
+- It connects only to `mainnet-token-recover-api.bnbchain.org`; its Content Security Policy blocks other addresses. Your wallet uses its own connection. BNB Chain's server sees the address you look up.
+- It has no field for words or keys. Text that looks like either is cleared at once and sent nowhere.
+- It refuses tokens that were never linked to a BEP20 token, because the contract would mark them as recovered without paying.
+- It checks the signature, checks the server's proof against the root stored in the contract, and has the network test the transaction before the wallet sends it.
+- Approval and payment stay with BNB Chain. The token is locked for 7 days. The official guide gives about 30 days for the automatic payment. The contract also has a public function that pays a finished lock to its recipient, and the page offers it after the 7 days.
+
+The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-299.md) and the public contracts, and is tested with their data. BNB Chain's own worked example was approved by its server, and the network accepted the resulting transaction in a simulation. **No real recovery has been completed with V4Seed yet**, so try a low-value token first. The [official tool](https://github.com/bnb-chain/token-recover-self-service-tools) accepts the same public key and signature.
 
 ## Use it safely
 
@@ -96,7 +104,8 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
-| `src/bep2.js` | Signature for BEP2 recovery |
+| `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
+| `src/bep2-page.*` | The online BEP2 page, the only part with network access. Not in `v4seed.html` |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |
 | `src/site.html`, `src/site.css` | The introduction page of the website copy |
@@ -124,7 +133,7 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
 - **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.
 - **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
-- **بازگرداندن توکن BEP2:** امضای لازم برای ابزار رسمی BNB Chain را آفلاین می‌سازد. تأیید و پرداخت با خود BNB Chain است و طبق راهنمای آن حدود ۳۰ روز طول می‌کشد. هنوز هیچ انتقال واقعی با این امضا انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
+- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا فقط در فایل آفلاین ساخته می‌شود و کلمات یا کلید وارد سایت نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
 **روش استفاده امن**
 
