@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import * as c from '../src/core.js';
 import { HDKey } from '@scure/bip32';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { ripemd160 } from '@noble/hashes/legacy.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
 import bip39 from './bip39.json';
@@ -215,6 +217,29 @@ test('single keys as WIF or hex', () => {
   expect(c.readKey('0x' + 'ff'.repeat(32))).toBe(null);
   expect(c.readKey('0x' + '01'.repeat(32)).compressed).toBe(true);
   expect(c.readKey(v.BIP38[3][2].replace('L4', 'L5'))).toBe(null);
+});
+
+// ---------- BEP2 recovery ----------
+test('BEP2 message and signature of the BNB Chain contract test', () => {
+  const x = v.BEP299;
+  expect(bytesToHex(ripemd160(sha256(hexToBytes(x.publicKey.slice(2)))))).toBe(x.owner);
+  expect(c.checkBep2(c.bep2Message(x.symbol, x.amount, x.recipient, x.chain), x.signature, x.publicKey)).toBe(true);
+  for (const bad of [['BNB', x.amount + 1n, x.recipient, x.chain], ['BNC', x.amount, x.recipient, x.chain], ['BNB', x.amount, c.SAMPLE.ethereum, x.chain], ['BNB', x.amount, x.recipient]])
+    expect(c.checkBep2(c.bep2Message(...bad), x.signature, x.publicKey)).toBe(false);
+});
+test('BEP2 signature from words, for the main network', () => {
+  const node = trust.root.derive("m/44'/714'/0'/0/0");
+  const s = c.signBep2(node.privateKey, 'BNB', 150000000n, c.SAMPLE.ethereum);
+  expect(s.message).toContain('"chain_id":"Binance-Chain-Tigris"');
+  expect(s.signature).toMatch(/^0x[0-9a-f]{128}$/);
+  expect(c.checkBep2(s.message, s.signature, s.publicKey)).toBe(true);
+  expect(search(trust, c.recognize(c.SAMPLE.bnb)).match.path).toBe("m/44'/714'/0'/0/0");
+});
+test('BEP2 amounts and symbols as people type them', () => {
+  expect(['1.5', '0.00001', '۱٫۵', '7'].map(c.readBep2Amount)).toEqual([150000000n, 1000n, 150000000n, 700000000n]);
+  for (const bad of ['', '0', '-1', '1,5', '1.123456789', '1e3', '.5']) expect(c.readBep2Amount(bad)).toBe(null);
+  expect([' bnb ', 'twt-8c2', 'BTCB-1DE', 'ABC-12AM'].map(c.readBep2Symbol)).toEqual(['BNB', 'TWT-8C2', 'BTCB-1DE', 'ABC-12AM']);
+  for (const bad of ['', 'TWT', 'TWT-8C', 'BNB-']) expect(c.readBep2Symbol(bad)).toBe(null);
 });
 
 // ---------- input and output ----------

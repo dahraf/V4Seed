@@ -247,7 +247,7 @@ function drawOptions() {
   if (method === 'entropy') drawEntropy();
 
   const tool = document.querySelector('[name=tool]:checked').value;
-  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', child: 'runChild', key: 'runKey' }[tool]);
+  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', child: 'runChild', key: 'runKey', bep2: 'runBep2' }[tool]);
   options($('child-kind'), Object.entries(t('childKinds')));
   options($('child-words'), [12, 15, 18, 21, 24].map((n) => [n, num(n)]));
   options($('child-lang'), languages);
@@ -328,7 +328,7 @@ function wipe(message = '') {
   clear();
   practice = false;
   typing = false;
-  for (const id of [...SECRETS, 'target', 'path', 'base']) $(id).value = '';
+  for (const id of [...SECRETS, 'target', 'path', 'base', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
   for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
   for (const id of ['pass', 'password']) $(id).type = 'password';
   $('hardened').checked = $('deep').checked = false;
@@ -775,6 +775,45 @@ const runTool = job(async (mine) => {
     if (run !== mine) return;
     return show(() => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
   }
+  if (tool === 'bep2') {
+    const from = core.recognize($('old-address').value).filter((x) => x.net.id === 'BEP2 BNB Beacon Chain (closed)');
+    const symbol = core.readBep2Symbol($('token').value);
+    const amount = core.readBep2Amount($('amount').value);
+    const to = core.recognize($('to').value).find((x) => x.net.id === 'ETH Ethereum')?.address;
+    if (!from.length) error('old-address', t('oldAddressErr'));
+    if (!symbol) error('token', t('tokenErr'));
+    if (!amount) error('amount', t('amountErr'));
+    if (!to) error('to', t('toErr'));
+    if (!from.length || !symbol || !amount || !to) return;
+    progress('…');
+    await pause();
+    if (run !== mine) return;
+    const src = await openSource(mine);
+    if (!src || run !== mine) return;
+    const work = core.findAddress(src.tree, from);
+    let step = work.next();
+    for (let i = 1; !step.done; i++, step = work.next()) if (i % 8 === 0) {
+      progress(t('busyFind', num(step.value.done), num(step.value.total)), step.value.done, step.value.total);
+      await pause();
+      if (run !== mine) return core.wipeTree(src.tree);
+    }
+    const match = step.value;
+    const node = match && src.tree.root.derive(match.path);
+    // Nothing is signed unless the words really own the typed address.
+    const mineIt = match && core.rowAt(src.tree, match.net, match.form, match.path).address === from[0].address;
+    const signed = mineIt ? core.signBep2(node.privateKey, symbol, amount, to) : null;
+    node?.wipePrivateData();
+    core.wipeTree(src.tree);
+    if (!signed) return error('old-address', t('notYours'));
+    return finish({ draw: () => [
+      el('h2', {}, t('bep2Done')), el('p', {}, t('bep2DoneText')),
+      el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), $('amount').value.trim()), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
+      el('details', {}, el('summary', {}, t('signedText')), el('p', { className: 'data' }, signed.message)),
+      el('h3', {}, t('bep2Next')), el('ol', {}, ...t('bep2Steps').map((s) => el('li', {}, s))),
+      el('pre', {}, 'https://github.com/bnb-chain/token-recover-self-service-tools'),
+      el('p', { className: 'warn' }, t('tFake')),
+    ] });
+  }
   const key = core.readKey($('key').value);
   if (!key) return error('key', t('keyErr'));
   if (tool === 'lock') {
@@ -802,6 +841,7 @@ function startPractice() {
   $('key').value = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP';
   $('sealed').value = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
   $('password').value = 'TestingOneTwoThree';
+  for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
   render();
 }
 

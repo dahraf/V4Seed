@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+HrGSQMGMKP7Wvc2+xyJdGaa5p7DIUMfyttfXScBq60='; style-src 'sha256-1QS/eXS+/+DY071UwGf6a1+/XYeHADysZXASDvKGsHw='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y2Eo8mNgsMv6jXuS+toXqRUoG6ANcL626TAJJUvReqs='; style-src 'sha256-MWtaLpn3K1SihOyHbY85BDkspIDHrhNucQNT8Lz1xU0='; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4Seed</title>
@@ -81,6 +81,7 @@ input[type=radio],input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0
 fieldset{border:0;margin:1.4rem 0 0;padding:0;min-width:0}
 legend{margin:0 0 .35rem}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.tabs .full{grid-column:1/-1}
 .tabs legend{grid-column:1/-1}
 .tabs label{display:flex;align-items:center;gap:.6rem;min-height:3rem;margin:0;padding:.5rem .75rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--field);cursor:pointer;line-height:1.4}
 .tabs label:has(:checked){border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);background:var(--tint)}
@@ -204,7 +205,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
         <p class="err" id="target-err" role="alert"></p>
       </form>
 
-      <div id="source" class="for-find for-repair for-keys for-child">
+      <div id="source" class="for-find for-repair for-keys for-child for-bep2">
         <div id="src-phrase">
           <label for="phrase" data-t="phrase"></label>
           <p class="hint" id="phrase-hint"></p>
@@ -286,6 +287,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
         <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
         <label><input type="radio" name="tool" value="child"><span data-t="tChild"></span></label>
         <label><input type="radio" name="tool" value="key"><span data-t="tKey"></span></label>
+        <label class="full"><input type="radio" name="tool" value="bep2"><span data-t="tBep2"></span></label>
       </fieldset></div>
 
       <div id="net-box" class="for-keys for-lock for-unlock for-key">
@@ -338,6 +340,24 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
           </div>
           <p class="err" id="child-err" role="alert"></p>
           <p class="hint" data-t="childHint"></p>
+        </div>
+        <div class="for-bep2">
+          <p class="note" data-t="bep2Intro"></p>
+          <label for="old-address" data-t="oldAddress"></label>
+          <input id="old-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-address-err" placeholder="bnb1…">
+          <p class="err" id="old-address-err" role="alert"></p>
+          <label for="token" data-t="token"></label>
+          <p class="hint" id="token-hint" data-t="tokenHint"></p>
+          <input id="token" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-err" placeholder="TWT-8C2">
+          <p class="err" id="token-err" role="alert"></p>
+          <label for="amount" data-t="amount"></label>
+          <p class="hint" id="amount-hint" data-t="amountHint"></p>
+          <input id="amount" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="amount-hint amount-err" inputmode="decimal" placeholder="0.00000000">
+          <p class="err" id="amount-err" role="alert"></p>
+          <label for="to" data-t="to"></label>
+          <p class="hint" id="to-hint" data-t="toHint"></p>
+          <input id="to" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err" placeholder="0x…">
+          <p class="err" id="to-err" role="alert"></p>
         </div>
         <button type="submit" class="main act" id="run-tool"></button>
       </form>
@@ -6178,6 +6198,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
     ["GO", "GoChain", 6060, "eth"],
     ["IOTX", "IoTeX EVM", 304, "eth"],
     ["BNB", "Smart Chain Legacy", 714, "eth"],
+    ["BEP2", "BNB Beacon Chain (closed)", 714, "cosmos:bnb:hex"],
     ["SOL", "Solana", 501, "sol", { path: "m/44'/501'/I'/0'" }],
     ["NEAR", "NEAR", 397, "near", { path: "m/44'/397'/I'" }],
     ["APT", "Aptos", 637, "apt", { path: "m/44'/637'/I'/0'/0'" }],
@@ -31729,12 +31750,35 @@ zvyk`.split(`
     }
     throw new Error("unknown application");
   }
+  // src/bep2.js
+  var BEP2_CHAIN = "Binance-Chain-Tigris";
+  function readBep2Amount(text) {
+    const s = text.trim().replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15).replace("٫", ".");
+    const m = /^(\d{1,12})(?:\.(\d{1,8}))?$/.exec(s);
+    const n = m && BigInt(m[1] + (m[2] ?? "").padEnd(8, "0"));
+    return n || null;
+  }
+  var readBep2Symbol = (text) => /^(BNB|[A-Z0-9]{2,10}(\.B)?-[A-Z0-9]{3}M?)$/.test(text.trim().toUpperCase()) ? text.trim().toUpperCase() : null;
+  function bep2Message(symbol, amount, recipient, chain = BEP2_CHAIN) {
+    const name = bytesToHex(utf8ToBytes(symbol)).padEnd(64, "0");
+    return `{"account_number":"0","chain_id":"${chain}","data":null,"memo":"","msgs":[{"amount":"${amount.toString(16).padStart(64, "0")}","recipient":"${recipient.toLowerCase()}","token_symbol":"${name}"}],"sequence":"0","source":"0"}`;
+  }
+  var checkBep2 = (message, signature, publicKey) => secp256k1.verify(hexToBytes(signature.slice(2)), sha256(utf8ToBytes(message)), hexToBytes(publicKey.slice(2)), { prehash: false });
+  function signBep2(priv, symbol, amount, recipient) {
+    const message = bep2Message(symbol, amount, recipient);
+    const signature = "0x" + bytesToHex(secp256k1.sign(sha256(utf8ToBytes(message)), priv, { prehash: false }));
+    const publicKey = "0x" + bytesToHex(secp256k1.getPublicKey(priv, true));
+    if (!checkBep2(message, signature, publicKey))
+      throw new Error("signature");
+    return { message, signature, publicKey };
+  }
 
   // src/core.js
   var SAMPLE = Object.freeze({
     phrase: "shoot island position soft burden budget tooth cruel issue economy destroy above",
     one: "one12fk20wmvgypdkn59n4hq8e3aa5899xfx4vsu09",
     harmony: "0x526Ca7bB6c4102dB4E859d6E03E63deD0e529926",
+    bnb: "bnb12vtaxl9952zm6rwf7v8jerq74pvaf77fcmvzhw",
     ethereum: "0x8f348F300873Fd5DA36950B2aC75a26584584feE"
   });
   function parseNumber(text) {
@@ -31827,7 +31871,7 @@ zvyk`.split(`
     keys: ["آدرس‌ها و کلیدها", "Addresses and keys"],
     keysText: [(n) => `جدول آدرس، کلید، xpub، QR و CSV برای ${n} شبکه.`, (n) => `Address table, keys, xpub, QR and CSV for ${n} networks.`],
     tools: ["ابزار حرفه‌ای", "Expert tools"],
-    toolsText: ["قفل کردن کلید با رمز (BIP38)، ساخت راز از راز (BIP85) و تبدیل کلید.", "Lock a key with a password (BIP38), make secrets from one phrase (BIP85), convert keys."],
+    toolsText: ["قفل کردن کلید با رمز (BIP38)، ساخت راز از راز (BIP85)، تبدیل کلید و انتقال توکن BEP2.", "Lock a key with a password (BIP38), make secrets from one phrase (BIP85), convert keys, move BEP2 tokens."],
     trust: ["امنیت و بررسی فایل", "Security and checking the file"],
     trustText: ["چه چیزی از شما محافظت می‌کند، چه چیزی نه، و چطور خودتان بررسی کنید.", "What protects you, what does not, and how to check for yourself."],
     source: ["کلمات شما", "Your words"],
@@ -32010,6 +32054,41 @@ zvyk`.split(`
     passwordErr: ["رمز را بنویسید.", "Type the password."],
     wrongPassword: ["رمز اشتباه است، یا نسخه شبکه فرق دارد.", "The password is wrong, or the network differs."],
     lockHint: ["رمز بلند بگذارید. اگر آن را فراموش کنید، راهی برای باز کردن کلید نیست.", "Use a long password. If you forget it, there is no way to open the key."],
+    tBep2: ["انتقال توکن BEP2 به BSC", "Move BEP2 tokens to BSC"],
+    runBep2: ["امضای آفلاین", "Sign offline"],
+    bep2Intro: ["شبکه BNB Beacon Chain بسته شده است. برای گرفتن توکن BEP2 یا BEP8 روی BSC، صاحب آدرس قدیمی باید یک پیام را امضا کند. این بخش فقط همان امضا را بدون اینترنت می‌سازد، پس کلمات شما وارد مرورگر آنلاین نمی‌شوند.", "BNB Beacon Chain has closed. To receive BEP2 or BEP8 tokens on BSC, the owner of the old address signs a message. This tool only makes that signature, offline, so your words never enter an online browser."],
+    oldAddress: ["آدرس قدیمی (bnb1)", "Old address (bnb1)"],
+    oldAddressErr: ["آدرس قدیمی باید با bnb1 شروع شود و کامل باشد.", "The old address starts with bnb1. Copy all of it."],
+    notYours: ["این آدرس از کلمات شما ساخته نشد، پس چیزی امضا نشد. کلمات و رمز اضافه را بررسی کنید.", "Your words do not produce this address, so nothing was signed. Check the words and the passphrase."],
+    token: ["نماد توکن", "Token symbol"],
+    tokenHint: ["نماد کامل، همان‌طور که ابزار رسمی نشان می‌دهد؛ مثل BNB یا TWT-8C2.", "The full symbol as the official tool shows it, such as BNB or TWT-8C2."],
+    tokenErr: ["نماد باید BNB یا شبیه TWT-8C2 باشد.", "The symbol is BNB or looks like TWT-8C2."],
+    amount: ["مقدار", "Amount"],
+    amountHint: ["دقیقاً همان مقداری که ابزار رسمی برای این آدرس نشان می‌دهد. با مقدار دیگر رد می‌شود.", "Exactly the amount the official tool shows for this address. Any other amount is refused."],
+    amountErr: ["عددی بزرگ‌تر از صفر با حداکثر ۸ رقم اعشار بنویسید.", "Type a number above zero with at most 8 decimals."],
+    to: ["آدرس مقصد شما در BSC", "Your BSC address"],
+    toHint: ["آدرسی از کیف پول خودتان، نه صرافی. تراکنش آخر باید از همین آدرس فرستاده شود و کمی BNB برای کارمزد لازم دارد.", "An address in your own wallet, not an exchange. The last transaction must be sent from this same address, and it needs a little BNB for the fee."],
+    toErr: ["آدرس مقصد باید با 0x شروع شود و درست باشد.", "The destination must be a valid 0x address."],
+    signature: ["امضا", "Signature"],
+    signedText: ["متن امضاشده", "The signed text"],
+    bep2Done: ["امضا آماده است", "The signature is ready"],
+    bep2DoneText: ["کلید خصوصی در این نتیجه نیست. امضا فقط برای همین توکن، مقدار و آدرس مقصد کار می‌کند.", "This result does not contain your private key. The signature works only for this token, amount and destination."],
+    bep2Next: ["ادامه کار، آنلاین", "What to do next, online"],
+    bep2Steps: [[
+      "این سه مقدار را نگه دارید: آدرس مقصد، کلید عمومی و امضا. بعد این صفحه را پاک کنید و ببندید.",
+      "ابزار رسمی BNB Chain را فقط از آدرس پایین بگیرید و روی کامپیوتر اجرا کنید.",
+      "در مرحله ۳ آن (Get Approval) نماد، کلید عمومی، امضا و آدرس مقصد را وارد کنید تا سرور BNB Chain تأیید بدهد.",
+      "مرحله ۴ داده تراکنش را می‌سازد. آن را از کیف پول همان آدرس مقصد بفرستید.",
+      "راهنمای رسمی می‌گوید حدود ۳۰ روز طول می‌کشد: ۷ روز قفل و ۲۳ روز پردازش. درخواست تکراری نفرستید.",
+      "فقط توکن‌هایی برمی‌گردند که قبل از بسته شدن شبکه به یک توکن BEP20 وصل شده بودند."
+    ], [
+      "Keep three values: the destination, the public key and the signature. Then clear and close this page.",
+      "Get the official BNB Chain tool only from the address below and run it on a computer.",
+      "In its step 3 (Get Approval), enter the symbol, public key, signature and destination, so that the BNB Chain server approves it.",
+      "Its step 4 builds the transaction data. Send it from the wallet of that same destination address.",
+      "The official guide says it takes about 30 days: a 7-day lock and 23 days of processing. Do not send a second request.",
+      "Only tokens that were linked to a BEP20 token before the chain closed can be recovered."
+    ]],
     runLock: ["قفل کردن", "Lock the key"],
     runUnlock: ["باز کردن", "Open the key"],
     runChild: ["ساختن راز", "Make the secret"],
@@ -32061,7 +32140,7 @@ zvyk`.split(`
     tListB: ["فقط مقایسه با ابزار قدیمی", "Only compared with the older tool"],
     tFake: ["هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.", "Real support never asks for your words or key. Any site or person that does is a scammer."],
     selfOk: ["خودآزمایی این دستگاه درست بود.", "This device passed the self-test."],
-    footer: ["ابزار غیررسمی و متن‌باز، نسخه 0.3 آزمایشی. به هیچ کیف پول یا شبکه‌ای وابسته نیست.", "Unofficial open-source tool, experimental version 0.3. Not affiliated with any wallet or network."]
+    footer: ["ابزار غیررسمی و متن‌باز، نسخه 0.4 آزمایشی. به هیچ کیف پول یا شبکه‌ای وابسته نیست.", "Unofficial open-source tool, experimental version 0.4. Not affiliated with any wallet or network."]
   };
 
   // src/app.js
@@ -32342,7 +32421,7 @@ zvyk`.split(`
     if (method === "entropy")
       drawEntropy();
     const tool = document.querySelector("[name=tool]:checked").value;
-    $("run-tool").textContent = t({ lock: "runLock", unlock: "runUnlock", child: "runChild", key: "runKey" }[tool]);
+    $("run-tool").textContent = t({ lock: "runLock", unlock: "runUnlock", child: "runChild", key: "runKey", bep2: "runBep2" }[tool]);
     options($("child-kind"), Object.entries(t("childKinds")));
     options($("child-words"), [12, 15, 18, 21, 24].map((n) => [n, num2(n)]));
     options($("child-lang"), languages);
@@ -32415,7 +32494,7 @@ zvyk`.split(`
     clear();
     practice = false;
     typing = false;
-    for (const id of [...SECRETS, "target", "path", "base"])
+    for (const id of [...SECRETS, "target", "path", "base", "old-address", "token", "amount", "to"])
       $(id).value = "";
     for (const [id, v] of [["rounds", "2048"], ["account", "0"], ["start", "0"], ["rows", "10"], ["child-index", "0"], ["src-kind", "phrase"]])
       $(id).value = v;
@@ -32948,6 +33027,56 @@ zvyk`.split(`
         return;
       return show(() => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
     }
+    if (tool === "bep2") {
+      const from = recognize($("old-address").value).filter((x) => x.net.id === "BEP2 BNB Beacon Chain (closed)");
+      const symbol = readBep2Symbol($("token").value);
+      const amount = readBep2Amount($("amount").value);
+      const to = recognize($("to").value).find((x) => x.net.id === "ETH Ethereum")?.address;
+      if (!from.length)
+        error("old-address", t("oldAddressErr"));
+      if (!symbol)
+        error("token", t("tokenErr"));
+      if (!amount)
+        error("amount", t("amountErr"));
+      if (!to)
+        error("to", t("toErr"));
+      if (!from.length || !symbol || !amount || !to)
+        return;
+      progress("…");
+      await pause();
+      if (run !== mine)
+        return;
+      const src = await openSource(mine);
+      if (!src || run !== mine)
+        return;
+      const work = findAddress(src.tree, from);
+      let step = work.next();
+      for (let i = 1;!step.done; i++, step = work.next())
+        if (i % 8 === 0) {
+          progress(t("busyFind", num2(step.value.done), num2(step.value.total)), step.value.done, step.value.total);
+          await pause();
+          if (run !== mine)
+            return wipeTree(src.tree);
+        }
+      const match = step.value;
+      const node = match && src.tree.root.derive(match.path);
+      const mineIt = match && rowAt(src.tree, match.net, match.form, match.path).address === from[0].address;
+      const signed = mineIt ? signBep2(node.privateKey, symbol, amount, to) : null;
+      node?.wipePrivateData();
+      wipeTree(src.tree);
+      if (!signed)
+        return error("old-address", t("notYours"));
+      return finish({ draw: () => [
+        el("h2", {}, t("bep2Done")),
+        el("p", {}, t("bep2DoneText")),
+        el("dl", {}, ...plain(t("token"), symbol), ...plain(t("amount"), $("amount").value.trim()), ...value(t("to"), to), ...value(t("pub"), signed.publicKey), ...value(t("signature"), signed.signature)),
+        el("details", {}, el("summary", {}, t("signedText")), el("p", { className: "data" }, signed.message)),
+        el("h3", {}, t("bep2Next")),
+        el("ol", {}, ...t("bep2Steps").map((s) => el("li", {}, s))),
+        el("pre", {}, "https://github.com/bnb-chain/token-recover-self-service-tools"),
+        el("p", { className: "warn" }, t("tFake"))
+      ] });
+    }
     const key = readKey($("key").value);
     if (!key)
       return error("key", t("keyErr"));
@@ -32974,6 +33103,8 @@ zvyk`.split(`
     $("key").value = "L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP";
     $("sealed").value = "6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo";
     $("password").value = "TestingOneTwoThree";
+    for (const [id, v] of [["old-address", SAMPLE.bnb], ["token", "BNB"], ["amount", "1.5"], ["to", SAMPLE.ethereum]])
+      $(id).value = v;
     render();
   }
   for (const b of document.querySelectorAll("[data-go]"))

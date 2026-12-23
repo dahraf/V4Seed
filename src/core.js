@@ -13,12 +13,14 @@ export * from './networks.js';
 export * from './phrase.js';
 export * from './search.js';
 export * from './tools.js';
+export * from './bep2.js';
 
 // Public test phrase from Trust Wallet's own open-source test suite. NEVER fund it.
 export const SAMPLE = Object.freeze({
   phrase: 'shoot island position soft burden budget tooth cruel issue economy destroy above',
   one: 'one12fk20wmvgypdkn59n4hq8e3aa5899xfx4vsu09',
   harmony: '0x526Ca7bB6c4102dB4E859d6E03E63deD0e529926',
+  bnb: 'bnb12vtaxl9952zm6rwf7v8jerq74pvaf77fcmvzhw',
   ethereum: '0x8f348F300873Fd5DA36950B2aC75a26584584feE',
 });
 

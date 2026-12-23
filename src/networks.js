@@ -243,6 +243,7 @@ const ADDED = [
   ['GO', 'GoChain', 6060, 'eth'],
   ['IOTX', 'IoTeX EVM', 304, 'eth'],
   ['BNB', 'Smart Chain Legacy', 714, 'eth'],
+  ['BEP2', 'BNB Beacon Chain (closed)', 714, 'cosmos:bnb:hex'],
   ['SOL', 'Solana', 501, 'sol', { path: "m/44'/501'/I'/0'" }],
   ['NEAR', 'NEAR', 397, 'near', { path: "m/44'/397'/I'" }],
   ['APT', 'Aptos', 637, 'apt', { path: "m/44'/637'/I'/0'/0'" }],

@@ -1,10 +1,10 @@
 # V4Seed
 
-> **Experimental (0.3).** No independent security review yet. Practice with the sample first, then try a small amount.
+> **Experimental (0.4).** No independent security review yet. Practice with the sample first, then try a small amount.
 >
 > **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
-One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 247 networks. Persian and English, for phones, tablets and computers, light and dark.
+One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 248 networks. Persian and English, for phones, tablets and computers, light and dark.
 
 **Unofficial. Not affiliated with any wallet or network. This project has not had an independent security audit.**
 
@@ -17,8 +17,19 @@ One offline file for people who work with BIP39 recovery words: find an address 
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV. Starts from words, a seed, an xprv, or an xpub (addresses only). |
 | **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
+| **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
 BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polkadot, TON, Algorand and Hedera are not included.
+
+## Recovering BEP2 and BEP8 tokens
+
+BNB Beacon Chain has stopped, and since July 2026 its tokens are recovered with BNB Chain's own [self-service tool](https://github.com/bnb-chain/token-recover-self-service-tools). That tool needs a signature from the owner of the old `bnb1` address and normally asks a browser wallet for it. V4Seed makes the same signature offline, so your words or key need not enter an online browser.
+
+1. In the official tool, look up your `bnb1` address. Note the exact symbol and amount.
+2. In V4Seed, offline: **Expert tools**, **Move BEP2 tokens to BSC**. Enter the words, old address, symbol, amount and a BSC address **in your own wallet**, not at an exchange.
+3. Take the public key and signature to step 3 of the official tool, and go on from there. The last transaction must come from that same BSC address and needs a little BNB.
+
+Approval and payment stay with BNB Chain. V4Seed cannot do or speed up that part. Their guide gives about 30 days (a 7-day lock and 23 days of processing), and only tokens linked to a BEP20 token before the chain closed can return. The message format follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-299.md) and the `TokenRecoverPortal` contract, and is tested with that contract's own test data. No recovery has been completed with V4Seed yet, so try a small token first.
 
 ## Use it safely
 
@@ -35,7 +46,7 @@ A second phone or computer, freshly reset, is the safest place.
 | macOS | `shasum -a 256 v4seed.html` |
 | Linux | `sha256sum -c SHA256SUMS` |
 
-If the file is ever put on a website, that copy is for practice and download only: every secret field stays locked there.
+A website copy is for introduction, practice and download only: every secret field stays locked there. `bun build.js` writes it to `site/`, and the `site` workflow publishes it to GitHub Pages when the owner starts it.
 
 ## What protects you
 
@@ -56,7 +67,7 @@ If the file is ever put on a website, that copy is for practice and download onl
 
 ## How the networks were checked
 
-- 77 of 247 networks have a published test vector, mostly from Trust Wallet Core. All 42 networks that are not in the older tool are among them.
+- 78 of 248 networks have a published test vector, mostly from Trust Wallet Core. All 43 networks that are not in the older tool are among them.
 - The other 170 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
 
@@ -85,8 +96,10 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
+| `src/bep2.js` | Signature for BEP2 recovery |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |
+| `src/site.html`, `src/site.css` | The introduction page of the website copy |
 | `test/` | Published vectors, with source and commit, and the recorded answers of the older tool |
 | `vendor/` | Unmodified libraries. Tags and commits are in `vendor/VERSIONS.txt` |
 
@@ -109,8 +122,9 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 - **پیدا کردن دارایی گم‌شده:** آدرس را می‌نویسید و مسیرهای معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند.
 - **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا رمز اضافه را با کمک یک آدرس پیدا می‌کند.
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
-- **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۷ شبکه.
+- **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.
 - **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
+- **بازگرداندن توکن BEP2:** امضای لازم برای ابزار رسمی BNB Chain را آفلاین می‌سازد. تأیید و پرداخت با خود BNB Chain است و طبق راهنمای آن حدود ۳۰ روز طول می‌کشد. هنوز هیچ انتقال واقعی با این امضا انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
 **روش استفاده امن**
 
@@ -121,6 +135,6 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 
 بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و در هیچ سایت یا Issues ننویسید.
 
-۷۷ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. ۱۷۰ شبکه دیگر فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
+۷۸ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. ۱۷۰ شبکه دیگر فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
 
 </div>

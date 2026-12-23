@@ -49,7 +49,7 @@
         <p class="err" id="target-err" role="alert"></p>
       </form>
 
-      <div id="source" class="for-find for-repair for-keys for-child">
+      <div id="source" class="for-find for-repair for-keys for-child for-bep2">
         <div id="src-phrase">
           <label for="phrase" data-t="phrase"></label>
           <p class="hint" id="phrase-hint"></p>
@@ -131,6 +131,7 @@
         <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
         <label><input type="radio" name="tool" value="child"><span data-t="tChild"></span></label>
         <label><input type="radio" name="tool" value="key"><span data-t="tKey"></span></label>
+        <label class="full"><input type="radio" name="tool" value="bep2"><span data-t="tBep2"></span></label>
       </fieldset></div>
 
       <div id="net-box" class="for-keys for-lock for-unlock for-key">
@@ -183,6 +184,24 @@
           </div>
           <p class="err" id="child-err" role="alert"></p>
           <p class="hint" data-t="childHint"></p>
+        </div>
+        <div class="for-bep2">
+          <p class="note" data-t="bep2Intro"></p>
+          <label for="old-address" data-t="oldAddress"></label>
+          <input id="old-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-address-err" placeholder="bnb1…">
+          <p class="err" id="old-address-err" role="alert"></p>
+          <label for="token" data-t="token"></label>
+          <p class="hint" id="token-hint" data-t="tokenHint"></p>
+          <input id="token" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-err" placeholder="TWT-8C2">
+          <p class="err" id="token-err" role="alert"></p>
+          <label for="amount" data-t="amount"></label>
+          <p class="hint" id="amount-hint" data-t="amountHint"></p>
+          <input id="amount" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="amount-hint amount-err" inputmode="decimal" placeholder="0.00000000">
+          <p class="err" id="amount-err" role="alert"></p>
+          <label for="to" data-t="to"></label>
+          <p class="hint" id="to-hint" data-t="toHint"></p>
+          <input id="to" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err" placeholder="0x…">
+          <p class="err" id="to-err" role="alert"></p>
         </div>
         <button type="submit" class="main act" id="run-tool"></button>
       </form>

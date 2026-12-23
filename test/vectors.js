@@ -40,6 +40,7 @@ export const TRUST = [
   ["NANO Nano", "legacy", "m/44'/165'/0'", "nano_39gsbcishxn3n7wd17ono4otq5wazwzusqgqigztx73wbrh5jwbdbshfnumc"],
   ["EOS EOSIO", "legacy", "m/44'/194'/0'/0/0", "EOS6hs8sRvGSzuQtq223zwJipMzqTJpXUVjyvHPvPwBSZWWrJTJkg"],
   ["FIO Foundation for Interwallet Operability", "legacy", "m/44'/235'/0'/0/0", "FIO7MN1LuSfFgrbVHmrt9cVa2FYAs857Ppr9dzvEXoD1miKSxm3n3"],
+  ["BEP2 BNB Beacon Chain (closed)", "legacy", "m/44'/714'/0'/0/0", "bnb12vtaxl9952zm6rwf7v8jerq74pvaf77fcmvzhw"],
   ["OSMO Osmosis", "legacy", "m/44'/118'/0'/0/0", "osmo142j9u5eaduzd7faumygud6ruhdwme98qclefqp"],
   ["TIA Celestia", "legacy", "m/44'/118'/0'/0/0", "celestia142j9u5eaduzd7faumygud6ruhdwme98qpwmfv7"],
   ["DYDX dYdX", "legacy", "m/44'/118'/0'/0/0", "dydx142j9u5eaduzd7faumygud6ruhdwme98qeayaky"],
@@ -179,6 +180,15 @@ export const SEP5 = {
     ["m/44'/148'/8'", 'GDJTCF62UUYSAFAVIXHPRBR4AUZV6NYJR75INVDXLLRZLZQ62S44443R', 'SCD5OSHUUC75MSJG44BAT3HFZL2HZMMQ5M4GPDL7KA6HJHV3FLMUJAME'],
     ["m/44'/148'/9'", 'GBTVYYDIYWGUQUTKX6ZMLGSZGMTESJYJKJWAATGZGITA25ZB6T5REF44', 'SCJGVMJ66WAUHQHNLMWDFGY2E72QKSI3XGSBYV6BANDFUFE7VY4XNXXR'],
   ],
+};
+
+// bnb-chain/bsc-genesis-contract, commit 84641812a013eda1593e058aeed4dc116c7746eb. test/TokenRecoverPortal.t.sol
+export const BEP299 = {
+  chain: 'Binance-Chain-Ganges', symbol: 'BNB', amount: 14188000000n,
+  recipient: '0x2e9247B67ae885a8dcfBf77Eb6d0e93A32bea24C',
+  owner: 'b713200f29effb427fb76a185b4ac73ea09a534b',
+  publicKey: '0x036d5d41cd7da2e96d39bcbd0390bfed461a86382f7a2923436ff16c65cabc7719',
+  signature: '0x5f5391ba7f2b002b4746025f7e803a43e57a397ea66f3939d05302eb7851bbbc0773cda87aae0fbb1e2a29367b606209ed47dc5cba6d1a83f6b79cb70e56efdb',
 };
 
 // test/bip39.json: trezor/python-mnemonic, commit b57a5ad77a981e743f4167ab2f7927a55c1e82a8, vectors.json

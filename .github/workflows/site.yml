@@ -1,0 +1,34 @@
+# Publishes the website copy (introduction, practice, download) on GitHub Pages. Runs only when started by hand.
+name: site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun test
+      - name: Build, and stop if the committed file is stale
+        run: |
+          bun build.js
+          git diff --exit-code -- v4seed.html SHA256SUMS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
