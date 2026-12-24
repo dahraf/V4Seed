@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.9 - 24 December 2026
 
+- New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.
+- One menu in separate groups, on every page and also on phones. The first page of the tool shows the most common task first.
+- Forms are shorter: rare address types and paths are folded under "Other choices".
+- BEP2 is shown as three steps, and the tool now links to the online page and back. The online page notices the Trust Wallet extension and otherwise starts with the offline way.
+- All keys of an address table can be locked with BIP38, with progress and a stop button. The CSV then holds the locked keys.
+- The address table appears by itself once the words are complete and correct. This can be turned off.
+- Hiding words and keys from people nearby has a clear name and stands next to them, not in the header.
+- Footer with version, hash, contact (Telegram and GitHub) and licenses. The full license texts of iancoleman/bip39 and of all libraries are now in the repository and in the tool.
 - 25 networks more, 278 in all, each with a published example: Monero, eCash, Qtum, Decred, Bittensor, Internet Computer, Nervos, Ronin, Flux, Oasis, Aeternity, Aion, Nimiq, Pactus, NULS, Acala, Polymesh, ZetaChain, Crescent, Comdex, Sommelier, Umee, Mars Hub, Quasar and Bluzelle.
 - Aezeed words of LND (Lightning) wallets and the 25 or 13 words of Monero wallets are recognized and opened.
 - Searching the network list for Polygon, Base, Arbitrum, Avalanche and similar networks finds Ethereum, whose addresses they share.
@@ -30,17 +38,6 @@
 - "Find missing funds" searches more wallet paths, taken from the wallets' own code: change addresses and further accounts of BRD, Hodl Wallet and MultiBit HD, change addresses of old Bitcoin Core, Samourai's separate accounts, Ledger for Ethereum Classic, SingularDTV, funds under the coin number of another Ethereum-like network, the Solana command line tool, and more forms for Tezos, NEAR, ICON and Filecoin. Sources in `docs/wallet-paths.md`.
 - Corrected: addresses of the old Sollet wallet for Solana were not found, because its path was derived the wrong way.
 - Donation page with a copy button and QR codes, linked from the home page. The same addresses are in the README. The tool holds no address; it links to the page only after Clear everything.
-
-## 0.9
-
-- New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.
-- One menu in separate groups, on every page and also on phones. The first page of the tool shows the most common task first.
-- Forms are shorter: rare address types and paths are folded under "Other choices".
-- BEP2 is shown as three steps, and the tool now links to the online page and back. The online page notices the Trust Wallet extension and otherwise starts with the offline way.
-- All keys of an address table can be locked with BIP38, with progress and a stop button. The CSV then holds the locked keys.
-- The address table appears by itself once the words are complete and correct. This can be turned off.
-- Hiding words and keys from people nearby has a clear name and stands next to them, not in the header.
-- Footer with version, hash, contact (Telegram and GitHub) and licenses. The full license texts of iancoleman/bip39 and of all libraries are now in the repository and in the tool.
 
 ## 0.8
 
