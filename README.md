@@ -26,7 +26,7 @@
 
 | Task | What you get |
 | --- | --- |
-| **Find missing funds** | Paste the address. Its network is recognized and shown with its logo, and the usual and older wallet paths are searched, or only those of the wallet you choose. The key is shown only if its address equals yours. |
+| **Find missing funds** | Paste the address. Its network is recognized and shown with its logo, and the usual and older wallet paths are searched ([list with sources](docs/wallet-paths.md)), or only those of the wallet you choose. The key is shown only if its address equals yours. |
 | **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |

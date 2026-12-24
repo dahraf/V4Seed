@@ -48,6 +48,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 
 ## Next release - online or offline
 - The website copy can be used online after an accepted warning. The downloaded file keeps its lock.
+- More wallet paths in "Find missing funds", each with its source.
 - A separate page checks addresses online, without words or keys.
 - 126 networks compared with the project's own code, and 16 inherited mistakes corrected.
 
