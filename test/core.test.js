@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { BEP2_TEXT, CHECK_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
+import sources from './sources.json';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
@@ -34,8 +35,20 @@ test('each network is either checked with a published vector or marked as compar
   for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
   for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
   expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
+  expect(c.NETWORKS.filter((n) => n.sourced).map((n) => n.id).sort()).toEqual(Object.keys(sources).sort());
 });
-test('all 205 networks give the same answers as iancoleman/bip39 0.5.6', () => {
+test('sourced networks have the prefixes of the project\'s own code', () => {
+  for (const [id, s] of Object.entries(sources)) {
+    const n = net(id);
+    expect(s.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect([id, n.v[0], n.v[2]]).toEqual([id, s.pkh, s.wif]);
+    if (n.hrp) expect([id, n.hrp, n.wrapped ?? n.v[1]]).toEqual([id, s.hrp, s.sh]);
+  }
+});
+// Where the project's own code differs from the older tool, V4Seed follows the project. See docs/networks.md.
+const OTHER_WIF = ['ARYA Aryacoin', 'AUR Auroracoin', 'BTA Bata', 'DFC Defcoin', 'EMC2 Einsteinium', 'NLG Gulden', 'KOBO Kobocoin', 'OK Okcash', 'SMLY Smileycoin', 'SLM Slimcoin', 'SLM Slimcoin Testnet', 'TSTRAT Stratis Testnet'];
+const OTHER_ADDRESS = { 'BCA Bitcoin Atom': ['segwit'], 'BTX Bitcore': ['segwit'], 'LTCt Litecoin Testnet': ['wrapped', 'segwit'], 'DOGEt Dogecoin Testnet': ['wrapped', 'segwit'] };
+test('all 205 networks give the same answers as iancoleman/bip39 0.5.6, except where the project\'s code differs', () => {
   const tree = open('abandon abandon ability');
   const classic = c.NETWORKS.filter((n) => n.classic);
   expect(classic.length).toBe(205);
@@ -43,13 +56,16 @@ test('all 205 networks give the same answers as iancoleman/bip39 0.5.6', () => {
   for (const n of classic) {
     const old = parity[n.id];
     for (const [form, path, address, publicKey, privateKey] of old.rows) {
+      if (OTHER_ADDRESS[n.id]?.includes(form) && !c.formsOf(n).includes(form)) continue; // a form the network does not have
       const row = c.rowAt(tree, n, form, path);
+      if (OTHER_ADDRESS[n.id]?.includes(form)) { expect(row.address).not.toBe(address); continue; }
       if (address && !['EOS', 'FIO'].includes(n.ticker)) expect([n.id, form, row.address]).toEqual([n.id, form, address]);
       expect([n.id, row.publicKey]).toEqual([n.id, publicKey]);
-      if (privateKey) expect([n.id, row.privateKey]).toEqual([n.id, privateKey]);
+      if (OTHER_WIF.includes(n.id)) expect(row.privateKey).not.toBe(privateKey);
+      else if (privateKey) expect([n.id, row.privateKey]).toEqual([n.id, privateKey]);
       rows++;
     }
-    for (const [form, path, xprv, xpub] of old.keys ?? []) expect([n.id, form, c.extendedKeys(tree.root.derive(path), n, form)]).toEqual([n.id, form, { xprv, xpub }]);
+    for (const [form, path, xprv, xpub] of old.keys ?? []) if (c.formsOf(n).includes(form)) expect([n.id, form, c.extendedKeys(tree.root.derive(path), n, form)]).toEqual([n.id, form, { xprv, xpub }]);
   }
   expect(rows).toBeGreaterThan(250);
 });

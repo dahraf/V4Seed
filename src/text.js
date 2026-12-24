@@ -190,6 +190,7 @@ export const TEXT = {
 
   network: ['شبکه', 'Network'], filter: ['جست‌وجوی شبکه', 'Search networks'], popular: ['پراستفاده', 'Popular'], others: ['همه شبکه‌ها', 'All networks'], noNet: ['شبکه‌ای با این نام نیست', 'No network with this name'],
   netPublished: ['سنجیده با داده آزمایشی منتشرشده.', 'Checked with a published test vector.'],
+  netSourced: ['پیشوند آدرس و کلید با کد خود پروژه یکی است. Path فقط با ابزار قدیمی مقایسه شده است. اول با مبلغ کم امتحان کنید.', 'The address and key prefixes equal the project\'s own code. The path was only compared with the older tool. Try a small amount first.'],
   netCompared: ['این شبکه فقط با خروجی ابزار قدیمی iancoleman مقایسه شده است. اول با مبلغ کم امتحان کنید.', 'This network was only compared with the older iancoleman tool. Try a small amount first.'],
   form: ['نوع آدرس (Address Type)', 'Address type'],
   forms: [{ legacy: 'Legacy (P2PKH)', wrapped: 'Nested SegWit (P2SH)', segwit: 'Native SegWit', taproot: 'Taproot', script: 'P2WSH', wrappedScript: 'P2WSH in P2SH', cashaddr: 'CashAddr', bitpay: 'BitPay' }, { legacy: 'Legacy (P2PKH)', wrapped: 'Nested SegWit (P2SH)', segwit: 'Native SegWit', taproot: 'Taproot', script: 'P2WSH', wrappedScript: 'P2WSH in P2SH', cashaddr: 'CashAddr', bitpay: 'BitPay' }],
@@ -329,7 +330,8 @@ export const TEXT = {
   tBest: ['امن‌ترین روش', 'The safest way'],
   tBestText: ['یک گوشی یا کامپیوتر دوم که تازه ریست شده، بدون سیم‌کارت و وای‌فای. فایل را با کابل یا حافظه منتقل کنید و بعد از کار دستگاه را دوباره ریست کنید.', 'A second phone or computer, freshly reset, without SIM or Wi-Fi. Move the file by cable or memory card, and reset the device again afterwards.'],
   tNets: ['شبکه‌ها چطور سنجیده شده‌اند', 'How the networks were checked'],
-  tNetsText: [(a, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. ${b} شبکه دیگر فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, b, c) => `${a} of ${c} networks were checked with published test vectors. The other ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+  tNetsText: [(a, s, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. در ${s} شبکه دیگر، پیشوند آدرس و کلید با کد خود پروژه یکی است. ${b} شبکه باقی‌مانده فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, s, b, c) => `${a} of ${c} networks were checked with published test vectors. For another ${s}, the address and key prefixes equal the project's own code. The remaining ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+  tListS: ['پیشوندها یکی با کد خود پروژه', 'Prefixes equal to the project\'s own code'],
   tListA: ['سنجیده با داده منتشرشده', 'Checked with published vectors'], tListB: ['فقط مقایسه با ابزار قدیمی', 'Only compared with the older tool'],
   tFake: ['هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.', 'Real support never asks for your words or key. Any site or person that does is a scammer.'],
   selfOk: ['خودآزمایی این دستگاه درست بود.', 'This device passed the self-test.'],

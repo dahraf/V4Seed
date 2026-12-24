@@ -49,9 +49,10 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## Next release - online or offline
 - The website copy can be used online after an accepted warning. The downloaded file keeps its lock.
 - A separate page checks addresses online, without words or keys.
+- 126 networks compared with the project's own code, and 16 inherited mistakes corrected.
 
 ## 0.10 - more proof and real devices
-- Published vectors for the 170 networks that are only compared with the older tool.
+- Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 

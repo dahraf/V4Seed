@@ -103,8 +103,9 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 
 ## How the networks were checked
 
-- 78 of 248 networks have a published test vector, mostly from Trust Wallet Core. All 43 networks that are not in the older tool are among them.
-- The other 170 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
+- 79 of 248 networks have a published test vector, mostly from Trust Wallet Core. All 43 networks that are not in the older tool are among them.
+- For another 126, the address and private key prefixes equal those in the project's own code. That corrected mistakes of the older tool in 16 networks. [Sources and corrections](docs/networks.md)
+- The remaining 43 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
 
 ## Compared with iancoleman/bip39
@@ -190,6 +191,6 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 
 **تماس:** [تلگرام](https://t.me/Dahraf_m) یا [GitHub](https://github.com/dahraf/V4Seed/issues). ما هرگز کلمات یا کلید شما را نمی‌خواهیم.
 
-۷۸ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. ۱۷۰ شبکه دیگر فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
+۷۹ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. در ۱۲۶ شبکه دیگر، پیشوند آدرس و کلید با [کد خود پروژه](docs/networks.md) یکی است. ۴۳ شبکه باقی‌مانده فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
 
 </div>

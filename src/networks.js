@@ -1,18 +1,19 @@
 // Network parameters: [ticker, name, SLIP-44 coin type, address kind, options].
 // v: [P2PKH, P2SH, WIF] version bytes. x: extended key versions [private, public], if not xprv/xpub.
 // y, z, Y, Z: extended key versions for wrapped segwit, segwit, wrapped P2WSH and P2WSH. hrp: bech32 prefix.
-// The first list has the networks and values of iancoleman/bip39 0.5.6 (MIT, (c) Ian Coleman and contributors).
+// The first list has the networks and values of iancoleman/bip39 0.5.6 (MIT, (c) Ian Coleman and contributors),
+// except 16 networks whose own code says otherwise: see docs/networks.md.
 const CLASSIC = [
   ['AC', "Asiacoin", 51, '', { v: [23,8,151] }],
   ['ACC', "Adcoin", 161, '', { v: [23,5,176] }],
   ['AGM', "Argoneum", 421, '', { v: [50,97,191] }],
-  ['ARYA', "Aryacoin", 357, '', { v: [23,111,151] }],
+  ['ARYA', "Aryacoin", 357, '', { v: [23,111,176] }],
   ['ATOM', "Cosmos Hub", 118, 'cosmos:cosmos:amino'],
-  ['AUR', "Auroracoin", 85, '', { v: [23,5,151] }],
+  ['AUR', "Auroracoin", 85, '', { v: [23,5,176] }],
   ['AXE', "Axe", 4242, '', { v: [55,16,204] }],
   ['ANON', "ANON", 220, '', { v: [0x582,0x5389,128] }],
   ['BOLI', "Bolivarcoin", 278, '', { v: [85,5,213] }],
-  ['BCA', "Bitcoin Atom", 185, '', { v: [23,10,128], hrp: 'atom', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
+  ['BCA', "Bitcoin Atom", 185, '', { v: [23,10,128], hrp: 'bca', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
   ['BCH', "Bitcoin Cash", 145, 'bch', { v: [0,5,128], hrp: 'bc', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746], Y: [0x295b005, 0x295b43f], Z: [0x2aa7a99, 0x2aa7ed3] }],
   ['BEET', "Beetlecoin", 800, '', { v: [26,85,153] }],
   ['BELA', "Belacoin", 73, '', { v: [25,5,153] }],
@@ -22,7 +23,7 @@ const CLASSIC = [
   ['BRIT', "Britcoin", 70, '', { v: [25,85,153] }],
   ['BSD', "Bitsend", 91, '', { v: [102,5,204] }],
   ['BST', "BlockStamp", 254, '', { v: [0,5,128], hrp: 'bc', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
-  ['BTA', "Bata", 89, '', { v: [25,5,164], x: [0xa40b91bd, 0xa40c86fa] }],
+  ['BTA', "Bata", 89, '', { v: [25,5,188], x: [0xa40b91bd, 0xa40c86fa] }],
   ['BTC', "Bitcoin", 0, '', { v: [0,5,128], hrp: 'bc', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746], Y: [0x295b005, 0x295b43f], Z: [0x2aa7a99, 0x2aa7ed3], taproot: true }],
   ['BTC', "Bitcoin RegTest", 1, '', { v: [111,196,239], x: [0x4358394, 0x43587cf], hrp: 'bcrt', y: [0x44a4e28, 0x44a5262], z: [0x45f18bc, 0x45f1cf6], Y: [0x24285b5, 0x24289ef], Z: [0x2575048, 0x2575483], taproot: true }],
   ['BTC', "Bitcoin Testnet", 1, '', { v: [111,196,239], x: [0x4358394, 0x43587cf], hrp: 'tb', y: [0x44a4e28, 0x44a5262], z: [0x45f18bc, 0x45f1cf6], Y: [0x24285b5, 0x24289ef], Z: [0x2575048, 0x2575483], taproot: true }],
@@ -34,7 +35,7 @@ const CLASSIC = [
   ['BTCZ', "Bitcoinz", 177, '', { v: [0x1cb8,0x1cbd,128] }],
   ['BTDX', "BitCloud", 218, '', { v: [25,5,153] }],
   ['BTG', "Bitcoin Gold", 156, '', { v: [38,23,128], hrp: 'btg', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746] }],
-  ['BTX', "Bitcore", 160, '', { v: [3,125,128], hrp: 'bitcore', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
+  ['BTX', "Bitcore", 160, '', { v: [3,125,128], hrp: 'btx', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
   ['CCN', "Cannacoin", 19, '', { v: [28,5,156] }],
   ['CESC', "Cryptoescudo", 111, '', { v: [28,5,156] }],
   ['CDN', "Canadaecoin", 34, '', { v: [28,5,156] }],
@@ -50,7 +51,7 @@ const CLASSIC = [
   ['CSC', "CasinoCoin", 359, 'csc'],
   ['DASH', "Dash", 5, '', { v: [76,16,204] }],
   ['DASH', "Dash Testnet", 1, '', { v: [140,19,239], x: [0x4358394, 0x43587cf] }],
-  ['DFC', "Defcoin", 1337, '', { v: [30,5,158] }],
+  ['DFC', "Defcoin", 1337, '', { v: [30,5,176] }],
   ['DGB', "Digibyte", 20, '', { v: [30,5,128], hrp: 'dgb', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746], wrapped: 63 }],
   ['DGC', "Digitalcoin", 18, '', { v: [30,5,158], x: [0x488ade4, 0x9e0488b2] }],
   ['DIVI', "DIVI", 301, '', { v: [30,13,212], x: [0x221312b, 0x22d2533] }],
@@ -58,14 +59,14 @@ const CLASSIC = [
   ['DMD', "Diamond", 152, '', { v: [90,8,218] }],
   ['DNR', "Denarius", 116, '', { v: [30,90,158] }],
   ['DOGE', "Dogecoin", 3, '', { v: [30,22,158], x: [0x2fac398, 0x2facafd] }],
-  ['DOGEt', "Dogecoin Testnet", 1, '', { v: [113,196,241], x: [0x4358394, 0x43587cf], hrp: 'dogecointestnet', y: [0x4358394, 0x43587cf], z: [0x4358394, 0x43587cf] }],
+  ['DOGEt', "Dogecoin Testnet", 1, '', { v: [113,196,241], x: [0x4358394, 0x43587cf] }],
   ['DXN', "DEXON", 237, 'eth'],
   ['ECN', "Ecoin", 115, '', { v: [92,20,220] }],
   ['EDRC', "Edrcoin", 56, '', { v: [93,28,221] }],
   ['EFL', "Egulden", 78, '', { v: [48,5,176] }],
   ['ELA', "Elastos", 2305, 'ela'],
   ['ELLA', "Ellaism", 163, 'eth'],
-  ['EMC2', "Einsteinium", 41, '', { v: [33,5,161] }],
+  ['EMC2', "Einsteinium", 41, '', { v: [33,5,176] }],
   ['ERC', "Europecoin", 151, '', { v: [33,5,168] }],
   ['EOS', "EOSIO", 194, 'eos'],
   ['ERE', "EtherCore", 466, 'eth'],
@@ -100,14 +101,14 @@ const CLASSIC = [
   ['IXC', "Ixcoin", 86, '', { v: [138,5,128] }],
   ['JBS', "Jumbucks", 26, '', { v: [43,5,171], x: [0x37a6460, 0x37a689a] }],
   ['KMD', "Komodo", 141, '', { v: [60,85,188] }],
-  ['KOBO', "Kobocoin", 196, '', { v: [35,28,163] }],
+  ['KOBO', "Kobocoin", 196, '', { v: [35,28,153] }],
   ['LBC', "Library Credits", 140, '', { v: [85,122,28] }],
   ['LCC', "Litecoincash", 192, '', { v: [28,5,176] }],
   ['LDCN', "Landcoin", 63, '', { v: [48,122,176] }],
   ['LINX', "Linx", 114, '', { v: [75,5,203] }],
   ['LKR', "Lkrcoin", 557, '', { v: [48,85,176] }],
   ['LTC', "Litecoin", 2, '', { v: [48,50,176], x: [0x19d9cfe, 0x19da462], hrp: 'ltc', y: [0x1b26792, 0x1b26ef6], z: [0x4b2430c, 0x4b24746] }],
-  ['LTCt', "Litecoin Testnet", 1, '', { v: [111,196,239], x: [0x4358394, 0x43587cf], hrp: 'litecointestnet', y: [0x4358394, 0x43587cf], z: [0x4358394, 0x43587cf] }],
+  ['LTCt', "Litecoin Testnet", 1, '', { v: [111,196,239], x: [0x4358394, 0x43587cf], hrp: 'tltc', wrapped: 58, y: [0x4358394, 0x43587cf], z: [0x4358394, 0x43587cf] }],
   ['LTZ', "LitecoinZ", 221, '', { v: [0xab3,0xab8,128], x: [0x488ade3, 0x488b21e] }],
   ['LUNA', "Terra", 330, 'cosmos:terra:hex'],
   ['LYNX', "Lynx", 191, '', { v: [45,50,173] }],
@@ -125,14 +126,14 @@ const CLASSIC = [
   ['NEBL', "Neblio", 146, '', { v: [53,112,181] }],
   ['NEOS', "Neoscoin", 25, '', { v: [53,5,177] }],
   ['NIX', "NIX Platform", 400, '', { v: [38,53,128], hrp: 'nix', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
-  ['NLG', "Gulden", 87, '', { v: [38,98,98] }],
+  ['NLG', "Gulden", 87, '', { v: [38,98,166] }],
   ['NMC', "Namecoin", 7, '', { v: [52,13,180] }],
   ['NRG', "Energi", 204, '', { v: [33,53,106], x: [0xd7dc6e9f, 0x3b8c856] }],
   ['NRO', "Neurocoin", 110, '', { v: [53,117,181] }],
   ['NSR', "Nushares", 11, '', { v: [63,64,149] }],
   ['NYC', "Newyorkc", 179, '', { v: [60,22,188] }],
   ['NVC', "Novacoin", 50, '', { v: [8,20,136] }],
-  ['OK', "Okcash", 69, '', { v: [55,28,3], x: [0x3cc1c73, 0x3cc23d7] }],
+  ['OK', "Okcash", 69, '', { v: [55,28,183], x: [0x3cc1c73, 0x3cc23d7] }],
   ['OMNI', "Omnicore", 200, '', { v: [0,5,128] }],
   ['ONION', "DeepOnion", 305, '', { v: [31,78,159], hrp: 'dpn', y: [0x488ade4, 0x488b21e], z: [0x488ade4, 0x488b21e] }],
   ['ONX', "Onixcoin", 174, '', { v: [75,5,203] }],
@@ -163,18 +164,18 @@ const CLASSIC = [
   ['SLS', "Salus", 63, '', { v: [63,196,191] }],
   ['SDC', "ShadowCash", 35, '', { v: [63,125,191], x: [0xee8031e8, 0xee80286a] }],
   ['SDC', "ShadowCash Testnet", 1, '', { v: [127,196,255], x: [0x76c1077a, 0x76c0fdfb] }],
-  ['SLM', "Slimcoin", 63, '', { v: [63,125,70], x: [0xef69ea80, 0xef6adf10] }],
-  ['SLM', "Slimcoin Testnet", 111, '', { v: [111,196,87], x: [0x4358394, 0x43587cf] }],
+  ['SLM', "Slimcoin", 63, '', { v: [63,125,191], x: [0xef69ea80, 0xef6adf10] }],
+  ['SLM', "Slimcoin Testnet", 111, '', { v: [111,196,239], x: [0x4358394, 0x43587cf] }],
   ['SLP', "Simple Ledger Protocol", 245, 'slp', { v: [0,5,128] }],
   ['SLR', "Solarcoin", 58, '', { v: [18,5,146] }],
-  ['SMLY', "Smileycoin", 59, '', { v: [25,5,5], x: [0x1e5631bc, 0x1e562d9a] }],
+  ['SMLY', "Smileycoin", 59, '', { v: [25,5,153], x: [0x1e5631bc, 0x1e562d9a] }],
   ['STASH', "Stash", 49344, '', { v: [76,16,204] }],
   ['STASH', "Stash Testnet", 51966, '', { v: [140,19,239], x: [0x4358394, 0x43587cf] }],
   ['STRAT', "Stratis", 105, '', { v: [63,125,191] }],
   ['SUGAR', "Sugarchain", 408, '', { v: [63,125,128], hrp: 'sugar', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746] }],
   ['TUGAR', "Sugarchain Testnet", 408, '', { v: [66,128,239], x: [0x45f18bc, 0x45f1cf6], hrp: 'tugar', y: [0x44a4e28, 0x44a5262], z: [0x45f18bc, 0x45f1cf6] }],
   ['SWTC', "Jingtum", 315, 'swtc'],
-  ['TSTRAT', "Stratis Testnet", 105, '', { v: [65,125,191] }],
+  ['TSTRAT', "Stratis Testnet", 105, '', { v: [65,125,193] }],
   ['SYS', "Syscoin", 57, '', { v: [63,5,128], hrp: 'sys', y: [0x49d7878, 0x49d7cb2], z: [0x4b2430c, 0x4b24746] }],
   ['THC', "Hempcoin", 113, '', { v: [40,8,168] }],
   ['THT', "Thought", 1618, '', { v: [7,9,123], x: [0x5aebd8c6, 0xfbc6a00d] }],
@@ -260,7 +261,6 @@ const ADDED = [
 const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar'];
 
 // Networks of the first list that also have a published vector in test/vectors.js. The second list always has one.
-// The others are only compared with the older tool, and the page says so.
 const PUBLISHED = [
   'BTC Bitcoin', 'ETH Ethereum', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash',
   'TRX Tron', 'XRP Ripple', 'XLM Stellar', 'ATOM Cosmos Hub', 'ZEC Zcash',
@@ -269,13 +269,37 @@ const PUBLISHED = [
   'BTG Bitcoin Gold', 'VIA Viacoin', 'SYS Syscoin', 'NEBL Neblio', 'RUNE THORChain',
   'LUNA Terra', 'ETC Ethereum Classic', 'VET VeChain', 'CLO Callisto', 'POA Poa',
   'R-BTC RSK', 'NANO Nano', 'EOS EOSIO', 'FIO Foundation for Interwallet Operability',
-  'BTC Bitcoin Testnet',
+  'BTC Bitcoin Testnet', 'BSC Binance Smart Chain',
+];
+
+// Networks whose address and WIF prefixes equal those in the project's own code (repository and commit in test/sources.json).
+// This proves the prefixes, not the derivation path. The rest are only compared with the older tool, and the page says so.
+const SOURCED = [
+  'AC Asiacoin', 'ACC Adcoin', 'AGM Argoneum', 'ANON ANON', 'ARYA Aryacoin', 'AUR Auroracoin', 'AXE Axe', 'BCA Bitcoin Atom',
+  'BELA Belacoin', 'BITG Bitcoin Green', 'BLK BlackCoin', 'BND Blocknode', 'BOLI Bolivarcoin', 'BRIT Britcoin', 'BSD Bitsend',
+  'BSV BitcoinSV', 'BTA Bata', 'BTC Bitcoin RegTest', 'BTCP Bitcoin Private', 'BTCPt Bitcoin Private Testnet', 'BTCZ Bitcoinz',
+  'BTDX BitCloud', 'BTX Bitcore', 'CCN Cannacoin', 'CDN Canadaecoin', 'CLAM Clams', 'CLUB Clubcoin', 'CMP Compcoin',
+  'CPU CPUchain', 'CRAVE Crave', 'CRP CranePay', 'DASH Dash Testnet', 'DFC Defcoin', 'DGC Digitalcoin', 'DIVI DIVI',
+  'DIVI DIVI Testnet', 'DNR Denarius', 'DOGEt Dogecoin Testnet', 'ECN Ecoin', 'EDRC Edrcoin', 'EFL Egulden', 'EMC2 Einsteinium',
+  'ERC Europecoin', 'FIX FIX', 'FIX FIX Testnet', 'FJC Fujicoin', 'FRST Firstcoin', 'FTC Feathercoin', 'GAME GameCredits',
+  'GBX Gobyte', 'GRC Gridcoin', 'GRS Groestlcoin Testnet', 'HUSH Hush (Legacy)', 'HUSH Hush3', 'INSN Insane', 'IOP Iop',
+  'IXC Ixcoin', 'JBS Jumbucks', 'KOBO Kobocoin', 'LBC Library Credits', 'LCC Litecoincash', 'LDCN Landcoin', 'LINX Linx',
+  'LKR Lkrcoin', 'LTCt Litecoin Testnet', 'LTZ LitecoinZ', 'MAZA Maza', 'MEC Megacoin', 'MNX Minexcoin', 'NAV Navcoin',
+  'NEOS Neoscoin', 'NIX NIX Platform', 'NLG Gulden', 'NMC Namecoin', 'NRG Energi', 'NRO Neurocoin', 'NVC Novacoin',
+  'NYC Newyorkc', 'OK Okcash', 'OMNI Omnicore', 'ONION DeepOnion', 'ONX Onixcoin', 'PART Particl', 'PHR Phore', 'PINK Pinkcoin',
+  'PIVX PIVX Testnet', 'POT Potcoin', 'PPC Peercoin', 'PRJ ProjectCoin', 'PSB Pesobit', 'RDD Reddcoin', 'RITO Ritocoin',
+  'SAFE Safecoin', 'SCRIBE Scribe', 'SDC ShadowCash', 'SDC ShadowCash Testnet', 'SLM Slimcoin', 'SLM Slimcoin Testnet',
+  'SLR Solarcoin', 'SLS Salus', 'SMLY Smileycoin', 'STRAT Stratis', 'SUGAR Sugarchain', 'tBND Blocknode Testnet', 'THC Hempcoin',
+  'THT Thought', 'TOA Toa', 'TSTRAT Stratis Testnet', 'TUGAR Sugarchain Testnet', 'TWINS TWINS', 'TWINS TWINS Testnet',
+  'UNO Unobtanium', 'USC Ultimatesecurecash', 'VASH Vpncoin', 'VIA Viacoin Testnet', 'VIVO Vivo', 'VTC Vertcoin', 'WGR Wagerr',
+  'XAX Artax', 'XBC Bitcoinplus', 'XMY Myriadcoin', 'XUEZ Xuez', 'XVG Verge', 'XWCC Whitecoin Classic',
+  'XZC Zcoin (rebranded to Firo)', 'ZCL Zclassic',
 ];
 
 const make = (classic) => ([ticker, name, coin, kind, options = {}]) => {
   const [type, ...args] = kind.split(':');
   const id = `${ticker} ${name}`;
-  return Object.freeze({ id, ticker, name, coin, type: type || 'btc', args, classic, published: !classic || PUBLISHED.includes(id), popular: POPULAR.includes(id), x: [0x0488ade4, 0x0488b21e], ...options });
+  return Object.freeze({ id, ticker, name, coin, type: type || 'btc', args, classic, published: !classic || PUBLISHED.includes(id), sourced: SOURCED.includes(id), popular: POPULAR.includes(id), x: [0x0488ade4, 0x0488b21e], ...options });
 };
 
 export const NETWORKS = Object.freeze([...CLASSIC.map(make(true)), ...ADDED.map(make(false))]

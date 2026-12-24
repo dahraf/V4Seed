@@ -12,7 +12,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - Do not claim that the tool is guaranteed safe, official or audited.
 - The downloaded file is the recommended way. The website copy unlocks real input when the browser is offline, or online after the accepted warning. Without that acceptance it clears the input when the connection returns. It must always say that a hacked website could steal the words.
 - Pin GitHub Actions to a full commit ID.
-- Every new network needs a published test vector in `test/vectors.js`. The networks taken from iancoleman/bip39 without one stay marked in the page as only compared with that tool.
+- Every new network needs a published test vector in `test/vectors.js`. The networks taken from iancoleman/bip39 without one are either compared with the project's own code (`test/sources.json`, repository and commit, listed in `SOURCED`) or stay marked in the page as only compared with that tool.
 
 ## Commands
 - `bun test`
