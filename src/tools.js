@@ -31,11 +31,32 @@ export async function bip38Encrypt(priv, password, compressed = true, net = null
   return check58.encode(concatBytes(Uint8Array.of(1, 0x42, compressed ? 0xe0 : 0xc0), salt, body));
 }
 
+// The "EC multiply" kind (6Pf, 6Pn), made by a printer who never knew the password. The steps and names are those of the BIP38 document.
+async function openMultiplied(raw, password, net, onProgress) {
+  const compressed = !!(raw[2] & 0x20);
+  const lot = !!(raw[2] & 0x04);
+  const [addressHash, ownerEntropy, part1, part2] = [raw.slice(3, 7), raw.slice(7, 15), raw.slice(15, 23), raw.slice(23)];
+  const twice = (b) => sha256(sha256(b));
+  let passFactor = await scryptAsync(utf8ToBytes(password.normalize('NFC')), lot ? ownerEntropy.slice(0, 4) : ownerEntropy, { N: 16384, r: 8, p: 8, dkLen: 32, asyncTick: 20, onProgress });
+  if (lot) passFactor = twice(concatBytes(passFactor, ownerEntropy));
+  if (!secp256k1.utils.isValidSecretKey(passFactor)) throw new Error('password');
+  const key = await scryptAsync(secp256k1.getPublicKey(passFactor, true), concatBytes(addressHash, ownerEntropy), { N: 1024, r: 1, p: 1, dkLen: 64, asyncTick: 20 });
+  const cipher = () => aes(key.slice(32)); // a cipher is used once
+  const second = xor(cipher().decrypt(part2), key.slice(16, 32)); // the end of part 1, then the end of seedb
+  const first = xor(cipher().decrypt(concatBytes(part1, second.slice(0, 8))), key.slice(0, 16));
+  const { Fn } = secp256k1.Point;
+  const factorB = twice(concatBytes(first, second.slice(8)));
+  if (!secp256k1.utils.isValidSecretKey(factorB)) throw new Error('password');
+  const priv = Fn.toBytes(Fn.mul(Fn.fromBytes(passFactor), Fn.fromBytes(factorB)));
+  if (addressSalt(priv, compressed, net).some((b, i) => b !== addressHash[i])) throw new Error('password');
+  return { priv, compressed };
+}
+
 // Returns { priv, compressed }. Throws Error('password') or Error('format').
 export async function bip38Decrypt(text, password, net = null, onProgress) {
   let raw;
   try { raw = check58.decode(text.trim()); } catch { throw new Error('format'); }
-  // 0x0143 is the "EC multiply" kind, which this tool does not open.
+  if (raw.length === 39 && raw[0] === 1 && raw[1] === 0x43 && !(raw[2] & ~0x24)) return openMultiplied(raw, password, net, onProgress);
   if (raw.length !== 39 || raw[0] !== 1 || raw[1] !== 0x42 || (raw[2] & 0xc0) !== 0xc0) throw new Error('format');
   const compressed = !!(raw[2] & 0x20);
   const salt = raw.slice(3, 7);

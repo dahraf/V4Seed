@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Repair finds two unknown words at known places. It tries one network and one path, shows the time left and can be stopped. Close spellings are tried first.
+- New task "Open a Keystore file" for the password-locked JSON files of Ethereum wallets.
+- BIP38 keys made without knowing the password (EC multiply, 6Pf and 6Pn) can be opened. BIP38 and WIF use Groestlcoin's own checksum on that network, as the older tool does.
+- The address table holds up to 5,000 rows instead of 500.
+- New page `app.html` that keeps the tool on a phone for use without internet. It stores only the tool's own files, each checked against its hash.
+- Help pages in Persian and English, one per problem, and a sitemap.
+- Corrected: the card "Check an address online" on the home page showed the wrong text.
+- Random and hostile input is tested on every run, and published copies carry a build record from GitHub.
 - Electrum words, from before 2014 and new, are recognized and opened with Electrum's own rules. So are the 24 words of TON wallets and the 25 words of Algorand wallets.
 - Five networks more, 253 in all: Cardano, Algorand, Polkadot, Kusama and TON, with the separate ways of Ledger, Trezor and Trust Wallet where they have one.
 - New task "Backup in parts": joins the parts of a SLIP39 or Seed XOR backup, or splits words into parts. Parts are shown only after they gave the words back. Sources in `docs/other-words.md`.

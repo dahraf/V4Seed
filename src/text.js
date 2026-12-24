@@ -185,7 +185,7 @@ export const TEXT = {
   goRepair: ['شروع تعمیر', 'Start the repair'],
   repairWhy: ['آدرسی از همان کیف پول لازم است تا جواب درست از جواب‌های ممکن جدا شود.', 'An address from the same wallet is needed to tell the right answer from the merely possible ones.'],
   busyRepair: [(a, w) => `${a} حالت بررسی شد. ${w}`, (a, w) => `Tried ${a} possibilities. ${w}`],
-  busyPair: [(a, b, m) => `${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} دقیقه مانده است.` : ''} صفحه را باز و دستگاه را روشن نگه دارید.`, (a, b, m) => `Tried ${a} of ${b} possibilities.${m ? ` About ${m} minutes left at most.` : ''} Keep this page open and the device awake.`],
+  busyPair: [(a, b, m, net, path) => `${net}، Path ${path}. ${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} دقیقه مانده است.` : ''} صفحه را باز و دستگاه را روشن نگه دارید.`, (a, b, m, net, path) => `${net}, path ${path}. Tried ${a} of ${b} possibilities.${m ? ` About ${m} minutes left at most.` : ''} Keep this page open and the device awake.`],
   notPairText: [(n, net, path) => `${n} حالت برای ${net} و Path ${path} بررسی شد و هیچ‌کدام به این آدرس نرسید. شاید آدرس مال شبکه یا Path دیگری است، Passphrase دارید، یا کلمه دیگری هم غلط است. شبکه را زیر آدرس انتخاب کنید یا Path دیگری بگیرید و دوباره امتحان کنید.`, (n, net, path) => `Tried ${n} possibilities for ${net} on path ${path}, and none leads to this address. It may belong to another network or path, there may be a passphrase, or another word is wrong too. Choose the network under the address, or another path, and try again.`],
   repairErr: ['حداکثر دو کلمه می‌تواند ناشناخته باشد. برای دو کلمه، جای هر کدام ? بگذارید تا تعداد کلمات ۱۲، ۱۵، ۱۸، ۲۱ یا ۲۴ شود. برای یک کلمه، تعداد می‌تواند یکی کم یا زیاد باشد.', 'At most two words may be unknown. For two, put ? in the place of each, so that there are 12, 15, 18, 21 or 24 words. For one, the count may be off by one.'],
   fixed: ['کلمات درست پیدا شد', 'The right words were found'],
@@ -281,7 +281,7 @@ export const TEXT = {
 
   tool: ['چه کار کند؟', 'What to do'], tLock: ['قفل کردن', 'Lock'], tUnlock: ['باز کردن کلید 6P', 'Open a 6P key'],
   keyIn: ['Private Key (WIF یا hex)', 'Private key (WIF or hex)'], keyErr: ['این کلید درست نیست. WIF یا ۶۴ رقم hex بنویسید.', 'This key is not valid. Use WIF or 64 hex digits.'],
-  locked6p: ['کلید قفل‌شده (6P…)', 'Locked key (6P…)'], lockedErr: ['این کلید باید با 6P شروع شود و کامل باشد. کلیدهای نوع EC multiply (6Pf و 6Pn) پشتیبانی نمی‌شوند.', 'This key must start with 6P and be complete. EC-multiplied keys (6Pf and 6Pn) are not supported.'],
+  locked6p: ['کلید قفل‌شده (6P…)', 'Locked key (6P…)'], lockedErr: ['این کلید باید با 6P شروع شود و کامل باشد.', 'This key must start with 6P and be complete.'],
   password: ['رمز (Password)', 'Password'], passwordErr: ['رمز را بنویسید.', 'Type the password.'], wrongPassword: ['رمز اشتباه است، یا نسخه شبکه فرق دارد.', 'The password is wrong, or the network differs.'],
   lockHint: ['رمز بلند بگذارید. اگر آن را فراموش کنید، راهی برای باز کردن کلید نیست.', 'Use a long password. If you forget it, there is no way to open the key.'],
   runBep2: ['امضای آفلاین', 'Sign offline'],
@@ -618,6 +618,27 @@ export const CHECK_TEXT = {
 };
 
 // The donation page (site/donate.html). It exists only when src/donate.js has addresses. Its common words come from BEP2_TEXT.
+// The page that keeps the tool on a phone (app.html).
+export const INSTALL_TEXT = {
+  title: ['نصب روی گوشی', 'Install on your phone'],
+  siteText: ['یک بار آماده کنید و بعد بدون اینترنت از صفحه اصلی گوشی باز کنید.', 'Prepare it once, then open it from your home screen without internet.'],
+  lead: ['یک نسخه از ابزار روی همین دستگاه می‌ماند و بدون اینترنت هم باز می‌شود. چیزی که در ابزار می‌نویسید ذخیره نمی‌شود.', 'A copy of the tool stays on this device and opens without internet. Nothing you type in the tool is saved.'],
+  keepTitle: ['۱. آماده کردن', '1. Prepare'], keep: ['نگه داشتن ابزار روی این دستگاه', 'Keep the tool on this device'],
+  stateNone: ['هنوز چیزی روی این دستگاه نگه داشته نشده است.', 'Nothing is kept on this device yet.'],
+  stateBusy: ['در حال گرفتن و بررسی فایل…', 'Getting and checking the file…'],
+  stateReady: ['آماده است. فایل با هش منتشرشده یکی بود و بدون اینترنت هم باز می‌شود.', 'Ready. The file matched the published hash and also opens without internet.'],
+  stateFailed: ['نشد. اینترنت را بررسی کنید و دوباره بزنید، یا فایل را از صفحه اول دانلود کنید.', 'That did not work. Check your connection and try again, or download the file from the first page.'],
+  stateUnable: ['این مرورگر نمی‌تواند صفحه را نگه دارد. در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام و نه در حالت خصوصی.', 'This browser cannot keep the page. Open it in Chrome or Safari, not inside another app such as Telegram and not in a private window.'],
+  openTool: ['باز کردن ابزار', 'Open the tool'],
+  homeTitle: ['۲. گذاشتن روی صفحه اصلی گوشی', '2. Put it on the home screen'], add: ['افزودن به صفحه اصلی', 'Add to the home screen'],
+  android: [['در Chrome، منوی سه‌نقطه را باز کنید.', '«Add to Home screen» یا «Install app» را بزنید.'], ['In Chrome, open the menu with three dots.', 'Tap Add to Home screen or Install app.']],
+  iphone: [['در Safari، دکمه Share را بزنید.', '«Add to Home Screen» را بزنید.', 'یک بار آن را از صفحه اصلی باز کنید. اگر دوباره دکمه «نگه داشتن» را دیدید، بزنید؛ آیفون این نسخه را جدا نگه می‌دارد.'], ['In Safari, tap the Share button.', 'Tap Add to Home Screen.', 'Open it once from the home screen. If you see the Keep button again, tap it: an iPhone may store that copy separately.']],
+  useTitle: ['هر بار که کار دارید', 'Each time you use it'],
+  use: [['حالت پرواز را روشن و Wi-Fi را خاموش کنید.', 'V4Seed را از صفحه اصلی باز کنید.', 'بعد از کار «پاک کردن همه‌چیز» را بزنید و برنامه را ببندید. بعد آنلاین شوید.'], ['Turn on airplane mode and turn Wi-Fi off.', 'Open V4Seed from the home screen.', 'When done, press Clear everything and close the app. Only then go online.']],
+  risk: ['این نسخه از سایت می‌آید و وقتی آنلاین باشید خودش را به‌روز می‌کند. اگر سایت هک شود، به‌روزرسانی هم می‌تواند تقلبی باشد. برای مبلغ زیاد، فایل دانلودی را با هش GitHub مقایسه کنید.', 'This copy comes from the website and updates itself while you are online. If the website is hacked, the update could be fake too. For large amounts, download the file and compare its hash with GitHub.'],
+  remove: ['پاک کردن نسخه نگه‌داشته‌شده', 'Delete the kept copy'],
+};
+
 export const DONATE_TEXT = {
   homeTitle: ['V4Seed به کارتان آمد؟', 'Did V4Seed help you?'],
   homeText: ['این ابزار رایگان است و تبلیغ ندارد. با حمایت شما توسعه پیدا می‌کند، بهتر می‌شود و مسیرش را ادامه می‌دهد.', 'This tool is free and has no ads. Your support helps it develop, improve and keep going.'],

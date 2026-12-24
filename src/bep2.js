@@ -118,8 +118,8 @@ export function recoverData({ symbol, amount, publicKey, signature }, { proofs, 
 // withdrawUnlockedToken(address,address): pays a finished lock to its recipient. BNB itself is the zero address.
 export const withdrawData = (token, recipient) => ('0xcf419844' + word(token.slice(2)) + word(recipient.slice(2))).toLowerCase();
 
-// Text that looks like recovery words or a private key. The online page refuses it.
+// Text that looks like recovery words, a private key or a Keystore file. The online page refuses it.
 export function looksSecret(text) {
   const s = text.trim();
-  return /^(0x)?[0-9a-f]{64}$/i.test(s) || /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(s) || /^6P[1-9A-HJ-NP-Za-km-z]{56}$/.test(s) || /^[xyzXYZ]prv/.test(s) || /(?:^|\s)(?:\p{L}[\p{L}\p{M}]*[\s,]+){4}\p{L}/u.test(s);
+  return /^(0x)?[0-9a-f]{64}$/i.test(s) || /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(s) || /^6P[1-9A-HJ-NP-Za-km-z]{56}$/.test(s) || /^[xyzXYZ]prv/.test(s) || /"ciphertext"\s*:/i.test(s) || /(?:^|\s)(?:\p{L}[\p{L}\p{M}]*[\s,]+){4}\p{L}/u.test(s);
 }

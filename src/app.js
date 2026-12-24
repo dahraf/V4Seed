@@ -872,7 +872,7 @@ const repair = job(async (mine) => {
       let hit = null;
       for (const [i, seed] of made.entries()) {
         if (!hit && run === mine) {
-          const tree = core.treeFromSeed(seed);
+          const tree = core.treeFromSeed(seed, needWords ? { entropy: core.checkPhrase(batch[i].phrase).entropy, pass } : {});
           const row = core.rowAt(tree, place.net, place.form, place.path);
           if (row.address === place.address) hit = { row, net: place.net, fix: batch[i] };
           core.wipeTree(tree);
@@ -880,9 +880,10 @@ const repair = job(async (mine) => {
         seed.fill(0);
         if (Date.now() - last > 40) { await pause(); last = Date.now(); }
       }
+      if (run !== mine) return null; // stopped meanwhile
       tried += batch.length;
       const left = ((Date.now() - began) / tried) * (pair.total - tried) / 60000;
-      progress(t('busyPair', num(tried), num(Math.round(pair.total)), tried > 300 ? num(Math.max(1, Math.ceil(left))) : ''), Math.min(tried, pair.total), pair.total);
+      progress(t('busyPair', num(tried), num(Math.round(pair.total)), tried > 300 ? num(Math.max(1, Math.ceil(left))) : '', place.net.name, place.path), Math.min(tried, pair.total), pair.total);
       return hit;
     };
     let batch = [];

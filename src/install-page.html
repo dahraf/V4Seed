@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Install V4Seed on your phone and use it without internet. نصب V4Seed روی گوشی و استفاده بدون اینترنت">
+<meta name="theme-color" content="#26292d">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>V4Seed</title>
+<style>/*CSS*/</style>
+</head>
+<body class="online">
+<div id="net" data-t="never"></div>
+<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
+<noscript>This page needs JavaScript. You can download v4seed.html instead.</noscript>
+<div id="frame">
+<nav id="nav"></nav>
+<main id="main">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <section>
+    <h2 data-t="keepTitle"></h2>
+    <p id="state" role="status"></p>
+    <button type="button" id="keep" class="main" data-t="keep"></button>
+    <a id="open" class="main" data-t="openTool" hidden></a>
+  </section>
+  <section>
+    <h2 data-t="homeTitle"></h2>
+    <button type="button" id="add" class="second" data-t="add" hidden></button>
+    <h3>Android</h3><ol data-list="android"></ol>
+    <h3>iPhone, iPad</h3><ol data-list="iphone"></ol>
+  </section>
+  <div class="note"><h2 data-t="useTitle"></h2><ol data-list="use"></ol></div>
+  <p class="warn" data-t="risk"></p>
+  <button type="button" id="remove" class="second" data-t="remove" hidden></button>
+  <footer id="foot"></footer>
+</main>
+</div>
+<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
+<script>/*JS*/</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, SITE, TEXT } from '../src/text.js';
+import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, INSTALL_TEXT, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
@@ -279,6 +279,18 @@ test('two unknown words: every pair that passes, the right one among them', asyn
   expect(tries).toBeLessThan(200);
   expect(bytesToHex(await c.fastSeed(c.SAMPLE.phrase, 'ő', 2048))).toBe(bytesToHex(c.phraseToSeed(c.SAMPLE.phrase, 'ő')));
 }, 60000);
+// The four examples of the BIP38 document for keys made without knowing the password, two of them with lot and sequence numbers.
+for (const [password, locked, wif] of [
+  ['TestingOneTwoThree', '6PfQu77ygVyJLZjfvMLyhLMQbYnu5uguoJJ4kMCLqWwPEdfpwANVS76gTX', '5K4caxezwjGCGfnoPTZ8tMcJBLB7Jvyjv4xxeacadhq8nLisLR2'],
+  ['Satoshi', '6PfLGnQs6VZnrNpmVKfjotbnQuaJK4KZoPFrAjx1JMJUa1Ft8gnf5WxfKd', '5KJ51SgxWaAYR13zd9ReMhJpwrcX47xTJh2D3fGPG9CM8vkv5sH'],
+  ['MOLON LABE', '6PgNBNNzDkKdhkT6uJntUXwwzQV8Rr2tZcbkDcuC9DZRsS6AtHts4Ypo1j', '5JLdxTtcTHcfYcmJsNVy1v2PMDx432JPoYcBTVVRHpPaxUrdtf8'],
+  ['ΜΟΛΩΝ ΛΑΒΕ', '6PgGWtx25kUg8QWvwuJAgorN6k9FbE25rv5dMRwu5SKMnfpfVe5mar2ngH', '5KMKKuUmAkiNbA3DazMQiLfDq47qs8MAEThm4yL8R2PhV1ov33D'],
+]) test(`BIP38 vector ${locked.slice(0, 8)}`, async () => {
+  const key = await c.bip38Decrypt(locked, password);
+  expect(c.writeWif(key.priv, key.compressed)).toBe(wif);
+  if (password === 'Satoshi') await expect(c.bip38Decrypt(locked, 'satoshi')).rejects.toThrow('password');
+}, 60000);
+
 test('BIP38 refuses a wrong password and a damaged key', async () => {
   await expect(c.bip38Decrypt(v.BIP38[3][1], 'nope')).rejects.toThrow('password');
   await expect(c.bip38Decrypt('6P123', 'x')).rejects.toThrow('format');
@@ -333,6 +345,16 @@ test('the online page recognizes secrets, and only secrets', () => {
 });
 
 // ---------- input and output ----------
+test('help pages and install texts exist in both languages, and every button leads to a task', async () => {
+  const { HELP } = await import('../src/help-text.js');
+  const { GROUPS } = await import('../src/icons.js');
+  const jobs = GROUPS.flatMap(([, list]) => list);
+  for (const [slug, pair] of Object.entries(HELP)) {
+    expect([slug, pair.length, pair[0].parts.length, pair[0].button[0]]).toEqual([slug, 2, pair[1].parts.length, pair[1].button[0]]);
+    expect(jobs).toContain(pair[0].button[0]);
+  }
+  for (const [k, pair] of Object.entries(INSTALL_TEXT)) expect([k, pair.length, !!pair[0], !!pair[1]]).toEqual([k, 2, true, true]);
+});
 test('table limits', () => {
   expect(c.tablePaths('m', 0, 1, true)).toEqual(["m/0'"]);
   for (const bad of [['x', 0, 5], ['m', -1, 5], ['m', 0, 0], ['m', 0, c.MAX_ROWS + 1], ['m', 1.5, 5], ['m', NaN, 5], ['m', 0x7fffffff, 2]])
