@@ -3,7 +3,8 @@ import { expect, test } from 'bun:test';
 import * as c from '../src/core.js';
 import { MONERO, AEZEED, TRUST } from './vectors.js';
 
-const SEED = Number(process.env.FUZZ_SEED) || crypto.getRandomValues(new Uint32Array(1))[0];
+// Only picks which test inputs are tried. Nothing secret comes from it, so the clock is enough.
+const SEED = Number(process.env.FUZZ_SEED) || Date.now() >>> 0;
 const ROUNDS = Number(process.env.FUZZ_ROUNDS) || 400;
 let state = SEED;
 const rand = (n) => { state = (state + 0x6d2b79f5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
