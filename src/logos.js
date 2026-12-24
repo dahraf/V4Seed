@@ -152,3 +152,18 @@ export const LOGOS = Object.freeze({
 });
 
 export const logoFile = (key) => (key.startsWith('cc/') ? `cryptocurrency-icons/svg/color/${key.slice(3)}.svg` : `web3icons/raw-svgs/${key.slice(3).replace('/', '/background/')}.svg`);
+
+// Logos of the tests on the website: a file in vendor/, and a color for the one-color drawings.
+// They name the test and do not mean approval. bip_utils, bitcoinjs, gitleaks, CSP Evaluator and Wycheproof have none.
+export const TEST_LOGOS = {
+  'Trust Wallet Core': ['web3icons/raw-svgs/wallets/branded/trust.svg'],
+  Chromium: ['browser-logos/chromium.svg'],
+  'GitHub CodeQL': ['vscode-codeql/logo.svg'],
+  Semgrep: ['semgrep/semgrep.svg', '', '0 0 524 200'], // only the three rings, without the written name
+  'OpenSSF Scorecard': ['openssf-artwork/openssf-icon-color.svg'],
+  Lighthouse: ['lighthouse/lh_favicon.svg'],
+  zizmor: ['zizmor/rainbow.svg'],
+  ESLint: ['simple-icons/eslint.svg', '#4B32C3'],
+  'npm audit': ['simple-icons/npm.svg', '#CB3837'],
+  ethers: ['simple-icons/ethers.svg', '#2535A0'],
+};

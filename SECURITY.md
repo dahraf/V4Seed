@@ -22,9 +22,15 @@ The maker ran these checks with an AI assistant that also wrote the code. They a
 | Google CSP Evaluator on all pages | No finding |
 | Penetration test in Chromium: 16 ways to send data out, an injected script, an injected event handler and `eval`, on each of the three pages | Everything blocked, no request got out, nothing stored |
 | About 38,000 random and hostile inputs to 15 functions that read or make text | No crash, no hang (slowest answer 33 ms), and no wrong letter accepted in the tested Bitcoin addresses |
+| 14,168 addresses compared with Trust Wallet Core 4.11.2: 184 new random phrases on the 77 networks with published vectors | No difference. Rootstock and Harmony were compared as the same address in another notation, EOS and FIO by public key |
+| 1,560 addresses and public keys compared with bip_utils 2.14.1 (13 kinds of address on 9 networks) | No difference |
+| Wycheproof, commit cb2308f: ECDSA on secp256k1 and P-256, Ed25519, HMAC-SHA512, PBKDF2 with SHA-256 and SHA-512 | 1,926 tests without a mismatch. 29 of them allow either answer. ECDH is left out because the tool does not use it; the test script ignored curve parameters, so 8 of its cases did not fit |
 | 540 addresses and keys compared with ethers and bitcoinjs | No difference |
+| Lighthouse 13.9.1 on the live website (quality, not security) | Accessibility 100 and best practices 100 on all three pages. Speed 99, 99 and, for the tool itself, 80 |
 | 20,000 new phrases, word frequency | No suspicious pattern |
 
-CodeQL also runs on every pull request, and weekly.
+CodeQL also runs on every pull request, and weekly. Any alert, old or new, fails that check.
 
-Not covered: real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.
+These checks were made on 0.7. Version 0.7.1 changes only texts and the website. The owners of the tools and names above have not endorsed V4Seed.
+
+Not covered: the NIST randomness suite (it could not be run), real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.

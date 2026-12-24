@@ -21,4 +21,13 @@ jobs:
         with:
           languages: javascript-typescript, actions
           queries: security-extended
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - id: scan
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      # The website says that no alert is open, so any alert fails this check.
+      - name: Stop if there is any alert
+        env:
+          RESULTS: ${{ steps.scan.outputs.sarif-output }}
+        run: |
+          ls "$RESULTS"/*.sarif
+          jq -r '.runs[].results[] | "\(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' "$RESULTS"/*.sarif | tee alerts.txt
+          test ! -s alerts.txt

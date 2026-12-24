@@ -252,6 +252,21 @@ export const TEXT = {
     'Leftovers in memory. JavaScript cannot guarantee that a secret is erased.',
     'The offline check relies on what the browser reports. Look at airplane mode yourself.',
   ]],
+  proof: ['چطور سنجیده شده', 'How it was tested'],
+  // Results of the checks in SECURITY.md. Change them only together with that file.
+  // Name of the test, what it is, the result in figures, and what was done.
+  proofList: [[
+    ['Trust Wallet Core', 'موتور متن‌باز کیف پول Trust', '۱۴٬۱۶۸', 'آدرس یکسان', 'کلمات تصادفی تازه را به هر دو دادیم. آدرس‌های ۷۷ شبکه در هر دو یکی بود.'],
+    ['Wycheproof', 'آزمون ضعف‌های رمزنگاری', '۱٬۹۲۶', 'آزمون بدون خطا', 'حمله‌ها و خطاهای شناخته‌شده را روی کتابخانه‌های رمزنگاری این ابزار امتحان می‌کند.'],
+    ['Chromium', 'آزمایش نفوذ در مرورگر', '۱۶ از ۱۶', 'راه بسته', 'سعی کردیم از صفحه داده بیرون بفرستیم. مرورگر جلوی همه را گرفت.'],
+    ['GitHub CodeQL', 'بررسی امنیتی خودکار کد', 'بدون', 'هشدار باز', 'با هر تغییر، کد دوباره بررسی می‌شود و با هر هشدار، این آزمون رد می‌شود.'],
+  ], [
+    ['Trust Wallet Core', 'The open-source engine of Trust Wallet', '14,168', 'equal addresses', 'We gave fresh random words to both. The addresses on 77 networks were the same.'],
+    ['Wycheproof', 'Tests for weak cryptography', '1,926', 'tests, no error', 'It tries known attacks and mistakes on the cryptography libraries in this tool.'],
+    ['Chromium', 'Penetration test in the browser', '16 of 16', 'ways blocked', 'We tried to send data out of the page. The browser stopped every attempt.'],
+    ['GitHub CodeQL', 'Automatic security scan of the code', '0', 'open alerts', 'Every change is scanned again, and any alert stops the check.'],
+  ]],
+  proofBy: ['این آزمون‌ها را سازنده در ۲۴ دسامبر ۲۰۲۶ روی نسخه 0.7 انجام داده است، نه یک متخصص مستقل. صاحبان این نام‌ها V4Seed را تأیید نکرده‌اند.', 'The maker ran these tests on version 0.7 on 24 December 2026, not an independent expert. The owners of these names have not endorsed V4Seed.'],
   tAudit: ['نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount.'],
   tCheck: ['فایل را خودتان بررسی کنید', 'Check the file yourself'],
   tCheckText: ['هش فایل دانلودشده باید با خط داخل SHA256SUMS در مخزن یکی باشد.', 'The hash of the downloaded file must equal the line in SHA256SUMS in the repository.'],
@@ -262,7 +277,7 @@ export const TEXT = {
   tListA: ['سنجیده با داده منتشرشده', 'Checked with published vectors'], tListB: ['فقط مقایسه با ابزار قدیمی', 'Only compared with the older tool'],
   tFake: ['هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.', 'Real support never asks for your words or key. Any site or person that does is a scammer.'],
   selfOk: ['خودآزمایی این دستگاه درست بود.', 'This device passed the self-test.'],
-  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, version 0.7. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
+  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7.1. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, version 0.7.1. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
 };
 
 // What the small i next to a field says: name, what it is, what to do.
@@ -294,7 +309,15 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
-  report: ['گزارش کامل بررسی', 'The full report'],
+  proofMore: ['بررسی‌های دیگر', 'Other checks'],
+  proofMoreList: [[
+    ['bip_utils', 'مقایسه آدرس‌ها'], ['ethers', 'مقایسه آدرس‌ها'], ['bitcoinjs', 'مقایسه آدرس‌ها'], ['Semgrep', 'ضعف‌های امنیتی کد'], ['ESLint', 'دستورهای خطرناک در کد'], ['gitleaks', 'راز جامانده در کد'],
+    ['zizmor', 'امنیت مراحل انتشار'], ['npm audit', 'ضعف شناخته‌شده کتابخانه‌ها'], ['CSP Evaluator', 'قانون امنیتی صفحه'], ['OpenSSF Scorecard', 'تنظیمات امنیتی مخزن'], ['Lighthouse', 'کیفیت و دسترس‌پذیری'],
+  ], [
+    ['bip_utils', 'Compares addresses'], ['ethers', 'Compares addresses'], ['bitcoinjs', 'Compares addresses'], ['Semgrep', 'Weak spots in the code'], ['ESLint', 'Dangerous commands in the code'], ['gitleaks', 'Secrets left in the code'],
+    ['zizmor', 'Safety of the publishing steps'], ['npm audit', 'Known flaws in libraries'], ['CSP Evaluator', 'Security policy of the page'], ['OpenSSF Scorecard', 'Security settings of the repository'], ['Lighthouse', 'Quality and accessibility'],
+  ]],
+  report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده در GitHub', 'Live results on GitHub'], navProof: ['آزمون‌ها', 'Tests'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز برای Recovery Phrase کیف پول', 'Offline open-source tool for wallet recovery words'],
   never: ['تا وقتی اینترنت وصل است، کلمات کیف پولتان را در هیچ سایتی ننویسید، حتی این‌جا.', 'While you are online, never type your wallet words into any website, not even this one.'],
   title: ['همه آدرس‌ها از همین دوازده کلمه می‌آیند', 'Every address comes from the same twelve words'],

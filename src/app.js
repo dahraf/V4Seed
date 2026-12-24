@@ -379,6 +379,7 @@ function drawTrust() {
     el('h1', {}, t('trust')),
     el('p', { className: 'warn' }, t('tAudit')),
     el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'broken')),
+    el('h2', {}, t('proof')), ul(t('proofList').map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el('p', { className: 'hint' }, t('proofBy')),
     el('h2', {}, t('tWhat')), ul(t('tWhatList')),
     el('h2', {}, t('tNot')), ul(t('tNotList')),
     el('p', { className: 'warn' }, t('tFake')),

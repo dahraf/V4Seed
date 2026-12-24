@@ -12,7 +12,7 @@
 <body>
 <p id="never">%never%</p>
 <div id="hero">
-<header><b>V4Seed</b><nav><a href="#jobs">%navJobs%</a><a href="#nets">%navNets%</a><a href="#ways">%navWays%</a><a href="#check">%navCheck%</a><a href="#honest">%navSafe%</a><a href="https://github.com/dahraf/V4Seed">GitHub</a></nav><a href="%otherFile%" lang="%otherLang%">%other%</a></header>
+<header><b>V4Seed</b><nav><a href="#jobs">%navJobs%</a><a href="#nets">%navNets%</a><a href="#ways">%navWays%</a><a href="#proof">%navProof%</a><a href="#check">%navCheck%</a><a href="#honest">%navSafe%</a><a href="https://github.com/dahraf/V4Seed">GitHub</a></nav><a href="%otherFile%" lang="%otherLang%">%other%</a></header>
 <div class="two">
   <div>
     <h1>%title%</h1>
@@ -31,12 +31,18 @@
 <section id="jobs"><h2>%jobsTitle%</h2>%jobs%</section>
 <section id="nets"><h2>%netsTitle%</h2><ul class="wall">%wall%</ul><p class="hint">%netsText%</p></section>
 <section id="ways"><h2>%waysTitle%</h2><div class="ways"><div><h3>%fastTitle%</h3><ol class="steps">%fastSteps%</ol><p class="warn">%fastRisk%</p></div><div class="safe"><h3>%useTitle%</h3><ol class="steps">%steps%</ol></div></div></section>
+<section id="proof"><h2>%proof%</h2>
+  <ul class="proof">%proofs%</ul>
+  <h3>%proofMore%</h3>
+  <ul class="more">%proofsMore%</ul>
+  <p class="warn">%proofBy% %proofTry%</p>
+  <p class="links"><a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md">%report%</a><a href="https://github.com/dahraf/V4Seed/actions">%runs%</a></p></section>
 <section id="check"><h2>%checkTitle%</h2><p>%checkText%</p>
   <p class="hint">SHA-256, v4seed.html</p><pre id="hash">%HASH%</pre>
   <div class="three"><div><h3>Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h3>macOS</h3><pre>shasum -a 256 v4seed.html</pre></div><div><h3>Linux, Android (Termux)</h3><pre>sha256sum v4seed.html</pre></div></div>
   <p><a href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS">%repoHash%</a></p></section>
 <section id="honest"><div><h2>%tWhat%</h2><ul>%tWhatList%</ul></div><div><h2>%tNot%</h2><ul>%tNotList%</ul></div></section>
-<section><p class="warn">%tAudit% <a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md">%report%</a></p><p class="warn">%tFake%</p></section>
+<section><p class="warn">%tFake%</p></section>
 </main>
 <footer><p>%footer%</p><p><a href="https://github.com/dahraf/V4Seed">%code%</a></p></footer>
 </body>
