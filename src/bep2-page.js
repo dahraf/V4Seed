@@ -1,5 +1,5 @@
 // The online BEP2 page. It talks only to BNB Chain's recovery server and to the visitor's own wallet.
-// It never asks for words or keys: the signature comes from the Trust Wallet extension or from the offline file.
+// It never asks for words or keys: the signature comes from the Trust Wallet extension or from the V4Seed tool, used without internet.
 import * as b from './bep2.js';
 import { BEP2_TEXT } from './text.js';
 import encodeQR from 'qr';
@@ -8,7 +8,7 @@ const SERVER = 'https://mainnet-token-recover-api.bnbchain.org';
 const $ = (id) => document.getElementById(id);
 let lang = location.hash === '#en' ? 'en' : 'fa';
 let way = window.TrustBinanceChain || matchMedia('(min-width:60rem) and (hover:hover)').matches ? 'trust' : 'file'; // the extension exists only on computers
-let step = 1; // of the way through the offline file
+let step = 1; // of the way that signs without internet
 let linked = null; // { from, to, provider } of the connected Trust Wallet
 let tokens = null; // { from, list }
 let chosen = null; // { from, symbol, amount }
@@ -203,6 +203,7 @@ function render() {
   drawTokens();
   $('chosen').replaceChildren(...(chosen ? [data(`${b.showBep2Amount(chosen.amount)} ${chosen.symbol}`)] : []));
   $('after').hidden = !request;
+  $('open-tool').href = 'v4seed.html#bep2' + (lang === 'en' ? ',en' : '');
   $('make').hidden = !!request;
   $('request').replaceChildren(...(request ? [code(t('request'), request)] : []));
   drawSend();

@@ -1,4 +1,4 @@
-# Publishes the website copy (introduction, practice, download) on GitHub Pages. Runs only when started by hand.
+# Publishes the website copy (introduction, tool, download) on GitHub Pages. Runs only when started by hand.
 name: site
 on:
   workflow_dispatch:
@@ -16,10 +16,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
       - run: bun test
@@ -27,8 +27,8 @@ jobs:
         run: |
           bun build.js
           git diff --exit-code -- v4seed.html SHA256SUMS
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

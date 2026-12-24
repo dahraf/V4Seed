@@ -36,7 +36,7 @@ export function signBep2(priv, symbol, amount, recipient) {
   return { message, signature, publicKey };
 }
 
-// ---------- what travels between the online page and the offline file ----------
+// ---------- what travels between the online page and the offline tool ----------
 
 export const showBep2Amount = (n) => `${n / 100000000n}.${String(n % 100000000n).padStart(8, '0')}`;
 
