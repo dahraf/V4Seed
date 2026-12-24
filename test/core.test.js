@@ -5,12 +5,13 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, INFO, SITE, TEXT } from '../src/text.js';
+import { BEP2_TEXT, CHECK_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
+import { HOSTS, MAX_ADDRESSES, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
 import entropy from './entropy.json';
 
 const open = (phrase, pass) => c.treeFromSeed(c.phraseToSeed(phrase, pass));
@@ -301,7 +302,7 @@ test('the file holds the license of everything inside it', () => {
 });
 
 test('every text exists in Persian and English', () => {
-  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
 });
 
 test('paths and numbers as people type them', () => {
@@ -378,4 +379,50 @@ test('meaning of each step of a path', () => {
   expect(names("m/0'/0/3")).toEqual(['step', 'step', 'index']);
   expect(names("m/44'/501'/0'")).toEqual(['purpose', 'coin', 'account']);
   expect(c.explainPath("m/48'/0'/0'/2'/0/4").length).toBe(6);
+});
+
+// ---------- the online address check ----------
+test('online check: only public addresses get through', () => {
+  const names = (text) => readAddresses(text).list.map((x) => [x.address, x.services.map((s) => s.name)]);
+  expect(names(`${c.SAMPLE.ethereum}\n1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`)).toEqual([[c.SAMPLE.ethereum, ['Ethereum', 'BNB Smart Chain', 'Arbitrum One']], ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', ['Bitcoin']]]);
+  expect(readAddresses('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb').list[0]).toMatchObject({ services: [], networks: [] });
+  expect(readAddresses('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').list[0]).toMatchObject({ services: [], networks: expect.arrayContaining(['Tron']) });
+  const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
+  const row = c.rowAt(tree, net('BTC Bitcoin'), 'segwit', "m/84'/0'/0'/0/0");
+  const keys = [c.SAMPLE.phrase, c.SAMPLE.phrase.split(' ').join('\n'), row.wif ?? row.privateKey, 'ab'.repeat(32), `${c.SAMPLE.ethereum}\n0x${'ab'.repeat(32)}`, `${c.SAMPLE.ethereum} ${'ab'.repeat(32)}`];
+  for (const k of keys) expect([k, readAddresses(k)]).toEqual([k, { secret: true }]);
+  // A few words are too short to be noticed as a phrase, but they are no address, so no service gets them.
+  expect(readAddresses('abandon ability').list.every((x) => !x.services.length)).toBe(true);
+  expect(readAddresses(Array.from({ length: 30 }, (_, i) => '0x' + String(i).padStart(40, '0')).join('\n'))).toMatchObject({ many: true, list: { length: MAX_ADDRESSES } });
+});
+test('online check: questions and answers', () => {
+  const [btc, eth] = SERVICES;
+  expect(question(btc, '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')).toEqual({ url: 'https://mempool.space/api/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa' });
+  const q = question(eth, c.SAMPLE.ethereum).body;
+  expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_getTransactionCount', 'eth_call', 'eth_call']);
+  expect(q[2].params[0].data).toBe('0x70a08231' + c.SAMPLE.ethereum.slice(2).toLowerCase().padStart(64, '0'));
+  const stats = (funded_txo_sum, spent_txo_sum, tx_count) => ({ funded_txo_sum, spent_txo_sum, tx_count });
+  expect(readAnswer(btc, { chain_stats: stats(150000000, 50000000, 3), mempool_stats: stats(1, 0, 1) })).toEqual({ amounts: [{ symbol: 'BTC', amount: '1.00000001' }], sent: 4n, used: true });
+  expect(readAnswer(btc, { chain_stats: stats(5, 5, 2), mempool_stats: stats(0, 0, 0) })).toEqual({ amounts: [], sent: 2n, used: true });
+  const reply = (...list) => list.map((result, id) => ({ id, result })).reverse();
+  expect(readAnswer(eth, reply('0xde0b6b3a7640000', '0x2', '0x' + '0'.repeat(63) + '1', '0x0'))).toEqual({ amounts: [{ symbol: 'ETH', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: 2n, used: true });
+  expect(readAnswer(eth, reply('0x0', '0x0', '0x0', '0x0'))).toEqual({ amounts: [], sent: 0n, used: false });
+  // A broken answer is an error, never "nothing here".
+  for (const bad of [null, {}, [], reply('0x0', '0x0', '0x0'), reply('0x0', '0x0', '0x', '0x0'), { error: 'limit' }]) expect(() => readAnswer(eth, bad)).toThrow();
+  for (const bad of [null, {}, { chain_stats: stats(1, 2, 1), mempool_stats: stats(0, 0, 0) }, { chain_stats: stats('1', 0, 1), mempool_stats: stats(0, 0, 0) }]) expect(() => readAnswer(btc, bad)).toThrow();
+  expect([units(10000000n, 6), units(1n, 18), units(123456789n, 8)]).toEqual(['10', '0.000000000000000001', '1.23456789']);
+});
+test('no network code in the tool, and no other hosts on the online check', () => {
+  const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');
+  for (const s of [...HOSTS, 'mainnet-token-recover-api', 'fetch(', 'XMLHttpRequest', 'WebSocket(']) expect([s, page.includes(s)]).toEqual([s, false]);
+  const script = readFileSync(new URL('../src/check-page.js', import.meta.url), 'utf8');
+  expect(script.match(/https?:/g)).toBe(null);
+});
+
+test('the tool holds no address of the online check, and only the check page may reach them', async () => {
+  const { HOSTS } = await import('../src/check.js');
+  const page = await Bun.file(new URL('../v4seed.html', import.meta.url)).text();
+  expect(HOSTS.length).toBeGreaterThan(0);
+  for (const host of HOSTS) expect(page).not.toContain(host);
+  expect(page).toContain("connect-src 'none'");
 });

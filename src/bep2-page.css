@@ -23,3 +23,11 @@ section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-r
 html[dir=rtl] .data{display:block;text-align:right}
 ol li{margin:.4rem 0}
 #main p{overflow-wrap:anywhere}
+/* The online address check. */
+#results section>h2{margin:0;font-size:1rem;font-weight:600;line-height:1.6}
+#results .tokens{border:0}
+#results .tokens li{padding-inline:0}
+#results .name{margin-bottom:.35rem;font-weight:600}
+#results .amount{display:block;font-size:1.25rem;font-weight:800}
+#results li p{margin:.15rem 0 0}
+#after.note h2{margin-top:0;font-size:1.125rem}

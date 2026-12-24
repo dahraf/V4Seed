@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Two versions to choose from. Online: the website copy can be used with the internet on, after the visitor reads a warning and accepts the risk. The choice is forgotten when the page closes. Offline: the downloaded file stays locked while the internet is on, as before.
+- New online page that shows what an address holds on Bitcoin, Ethereum, BNB Smart Chain and Arbitrum One, with USDT and USDC. It takes addresses only and clears words or keys that are pasted.
+
 ## 0.9
 
 - New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.

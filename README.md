@@ -16,7 +16,7 @@
 <a href="https://github.com/dahraf/V4Seed/actions/workflows/codeql.yml"><img src="https://github.com/dahraf/V4Seed/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
 </p>
 
-> **Never type your recovery phrase into a website while you are online, and never post it in an issue.** Nobody from this project will ask for it.
+> **For real money, use the downloaded file without internet. Never post your recovery phrase in an issue.** Nobody from this project will ask for it.
 
 **Version 0.9.** One HTML file, Persian and English, for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
 
@@ -59,9 +59,9 @@ The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BE
 
 ## Use it safely
 
-**Quick, without a download.** Open the [tool](https://dahraf.github.io/V4Seed/v4seed.html) in Chrome or Safari, not inside another app. Turn on airplane mode and turn Wi-Fi off; the fields unlock on the same page. When you are done, press **Clear everything**, close the tab, and only then go online. This way trusts the website at that moment: a hacked site could serve a copy that keeps your words and sends them once you are online. For large amounts use the file.
+**Online version, no download.** Open the [tool](https://dahraf.github.io/V4Seed/v4seed.html) in Chrome or Safari, not inside another app. Read the warning and accept the risk to continue online, or turn the internet off and the fields unlock on the same page. When you are done, press **Clear everything** and close the tab. This way trusts the website and your browser at that moment: a hacked site or a bad extension could steal your words at once. For large amounts use the file.
 
-**Safer, with a checked file:**
+**Offline version, safer, with a checked file:**
 
 1. Download `v4seed.html` and `SHA256SUMS`, and compare the hash (below).
 2. Open the file in a browser and press **Practice with a sample**.
@@ -78,11 +78,15 @@ A second phone or computer, freshly reset, is the safest place.
 
 `bun build.js` writes it to `site/`, and the `site` workflow publishes it to GitHub Pages when the owner starts it.
 
+## Check an address online
+
+The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate page. It shows whether an address holds or held anything on Bitcoin, Ethereum, BNB Smart Chain or Arbitrum One. It asks mempool.space and PublicNode, which see the address and your IP address. It never needs words or keys, and clears them if they are pasted. None of its network code is in `v4seed.html`.
+
 ## What protects you
 
 - The Content Security Policy blocks fetch, image files, frames, forms and any script other than the one in the file. The font and the network logos are inside the file.
-- Secret fields are locked while you are online. They never unlock inside another site's frame or on a copy served without https.
-- Going online, closing the page or ten idle minutes clears the secrets.
+- In the downloaded file, secret fields are locked while you are online. On the website they open online only after you accept a warning, and the choice is forgotten when the page closes. They never unlock inside another site's frame or on a copy served without https.
+- Closing the page or ten idle minutes clears the secrets. So does going online, unless you accepted the warning on the website.
 - One button next to the words and results blurs them, so that people nearby cannot read them.
 - Private keys stay hidden until you ask. They enter the table or the CSV only if you tick the box for it.
 - Nothing is written to browser storage. The only file it can save is the CSV, when you press the button.
@@ -91,7 +95,7 @@ A second phone or computer, freshly reset, is the safest place.
 ## What it cannot protect you from
 
 - Malware, a malicious keyboard, a clipboard reader or screen recording on your device.
-- A hacked website, if you use the quick way. The offline lock is part of the page, so a fake page would not keep it.
+- A hacked website, if you use the online version. The lock and the warning are part of the page, so a fake page would not keep them.
 - A modified copy of this file. Get it only from a source you trust, and check the hash.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
@@ -133,7 +137,9 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
 | `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
-| `src/bep2-page.*` | The online BEP2 page, the only part with network access. Not in `v4seed.html` |
+| `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |
+| `src/check.js`, `src/check-page.*` | The online address check. Not in `v4seed.html` |
+| `src/online-frame.js` | Menu, header and footer of the two online pages |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |
 | `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
@@ -167,18 +173,20 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 - **کار تخصصی:** BIP38، BIP85 و تبدیل کلید.
 - **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا ابزار V4Seed بعد از قطع اینترنت، و کلمات یا کلید وارد صفحه آنلاین نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
-**راه سریع، بدون دانلود**
+**نسخه آنلاین، بدون دانلود**
 
-[ابزار](https://dahraf.github.io/V4Seed/v4seed.html) را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. حالت پرواز را روشن و Wi-Fi را خاموش کنید تا کادرها باز شوند. بعد از کار «پاک کردن همه‌چیز» را بزنید، برگه را ببندید و بعد آنلاین شوید. اگر سایت هک شده باشد، نسخه تقلبی می‌تواند کلمات را نگه دارد و بعداً بفرستد؛ پس برای مبلغ زیاد فایل را بگیرید.
+[ابزار](https://dahraf.github.io/V4Seed/v4seed.html) را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. هشدار را بخوانید و خطر را بپذیرید، یا اینترنت را قطع کنید تا کادرها باز شوند. بعد از کار «پاک کردن همه‌چیز» را بزنید و برگه را ببندید. اگر سایت هک شده یا افزونه مرورگر آلوده باشد، کلمات همان لحظه دزدیده می‌شوند؛ پس برای مبلغ زیاد فایل را بگیرید.
 
-**راه امن‌تر، با فایل بررسی‌شده**
+**نسخه آفلاین، امن‌تر، با فایل بررسی‌شده**
 
 1. فایل `v4seed.html` را دانلود و هش آن را با `SHA256SUMS` مقایسه کنید.
 2. فایل را در مرورگر باز کنید و دکمه «تمرین با نمونه» را بزنید.
-3. حالت پرواز را روشن کنید. کادرهای راز فقط در حالت آفلاین باز می‌شوند.
+3. حالت پرواز را روشن کنید. در فایل، کادرهای راز فقط در حالت آفلاین باز می‌شوند.
 4. بعد از کار، «پاک کردن همه‌چیز» را بزنید، صفحه را ببندید و تاریخچه کلیپ‌بورد را پاک کنید.
 
-بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و تا وقتی آنلاین هستید در هیچ سایتی ننویسید. در Issues و تلگرام هم هرگز ننویسید.
+بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و برای مبلغ زیاد در هیچ سایتی ننویسید. در Issues و تلگرام هم هرگز ننویسید.
+
+**بررسی آنلاین آدرس:** [این صفحه](https://dahraf.github.io/V4Seed/check.html) فقط با آدرس، موجودی Bitcoin، Ethereum، BSC و Arbitrum را نشان می‌دهد. کلمات و کلید لازم ندارد.
 
 **تماس:** [تلگرام](https://t.me/Dahraf_m) یا [GitHub](https://github.com/dahraf/V4Seed/issues). ما هرگز کلمات یا کلید شما را نمی‌خواهیم.
 

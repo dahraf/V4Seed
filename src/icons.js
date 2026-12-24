@@ -1,5 +1,5 @@
 // The tasks in their groups, and the line drawing of each (32 by 32).
-export const GROUPS = [['gFix', ['find', 'repair']], ['gMake', ['create', 'keys']], ['gOld', ['bep2']], ['gExpert', ['bip38', 'bip85', 'key']], ['gLearn', ['trust', 'terms']]];
+export const GROUPS = [['gFix', ['check', 'find', 'repair']], ['gMake', ['create', 'keys']], ['gOld', ['bep2']], ['gExpert', ['bip38', 'bip85', 'key']], ['gLearn', ['trust', 'terms']]];
 
 // For tests without a logo of their own.
 export const CHECK = 'M6 17l7 7L26 9';
@@ -16,6 +16,7 @@ export const THEME = 'M16 4a12 12 0 1 0 .01 0M16 4v24M16 9h6M16 14h11M16 19h11M1
 export const MENU = 'M5 9h22M5 16h22M5 23h22';
 
 export const ICONS = {
+  check: 'M16 4a12 12 0 1 0 .01 0M4.500 16h23M16 4c-4 4-5 8-5 12s1 8 5 12M16 4c4 4 5 8 5 12s-1 8-5 12',
   find: 'M17 17a9 9 0 1 0-1 1l9 9M7 11h8M11 7v8', repair: 'M4 8h9v7H4zM19 8h9v7h-9zM4 20h9v7H4zM23.500 19v9M19 23.500h9',
   create: 'M8 5h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM10.500 11a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M20.500 11a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M15.500 16a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M10.500 21a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M20.500 21a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0', keys: 'M4 7h24M4 13h24M4 19h12M4 25h10M22 19a4 4 0 1 0 .01 0M24.500 26l3 3',
   trust: 'M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM11 16l4 4 7-8', bip38: 'M12 4a6 6 0 1 0 .01 0M12 16v12M12 22h4M12 27h3M20 21v-2.500a3 3 0 0 1 6 0V21M18 21h10v7H18z',

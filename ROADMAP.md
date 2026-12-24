@@ -46,6 +46,10 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - BEP2 as three steps that link the tool and the online page. The page notices the Trust Wallet extension.
 - BIP38 for a whole table, an address table that follows typing, contact, and all license texts.
 
+## Next release - online or offline
+- The website copy can be used online after an accepted warning. The downloaded file keeps its lock.
+- A separate page checks addresses online, without words or keys.
+
 ## 0.10 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.

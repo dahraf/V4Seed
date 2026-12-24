@@ -36,7 +36,7 @@ writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everythi
 const { TEXT, SITE, VERSION } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
-const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED } = await import('./src/icons.js');
+const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED, CLOSED } = await import('./src/icons.js');
 const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
@@ -64,7 +64,7 @@ mkdirSync(`${root}/site`, { recursive: true });
 for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html', 'en', 'ltr']]) {
   const number = (n) => n.toLocaleString(lang);
   const t = (k) => { const v = SITE[k] ?? TEXT[k]; if (!v) throw Error(`no text: ${k}`); return v[i]; };
-  const open = (k) => (k === 'bep2' ? `bep2.html${i ? '#en' : ''}` : `v4seed.html#${k}${i ? ',en' : ''}`);
+  const open = (k) => (['bep2', 'check'].includes(k) ? `${k}.html${i ? '#en' : ''}` : `v4seed.html#${k}${i ? ',en' : ''}`);
   const needs = t('needs');
   const others = GROUPS.flatMap(([, jobs]) => jobs).filter((k) => !needs.some(([n]) => n === k));
   // Pieces of the tool itself, made from its sample words.
@@ -82,6 +82,7 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
     jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[t(k + 'Text')].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
     needs: items(needs.map(([k, name, note], n) => `<a href="${open(k)}"${n ? '' : ' class="first"'}>${line(ICONS[k])}<span><b>${name}</b><small>${note}</small></span>${n ? '' : `<i>${t('begin')}</i>`}</a>`)),
+    onlineIcon: line(ICONS.check), offlineIcon: line(CLOSED),
     comma: i ? ',' : '،', versionNumber: number(Number(VERSION)),
     how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
     faq: t('faq').map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''),
@@ -93,5 +94,7 @@ copyFileSync(`${root}/docs/cover.png`, `${root}/site/cover.png`);
 writeFileSync(`${root}/site/licenses.txt`, readFileSync(`${root}/THIRD-PARTY-LICENSES.txt`));
 writeFileSync(`${root}/site/robots.txt`, 'User-agent: *\nAllow: /\n');
 writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
-// The only page with network access. It has no field for a secret, and it is not part of v4seed.html.
-writeFileSync(`${root}/site/bep2.html`, await page('bep2-page.js', 'bep2-page.html', css + readFileSync(`${root}/src/bep2-page.css`, 'utf8'), 'https://mainnet-token-recover-api.bnbchain.org'));
+// The two pages with network access. They have no field for a secret, and they are not part of v4seed.html.
+const onlineCss = css + readFileSync(`${root}/src/bep2-page.css`, 'utf8');
+writeFileSync(`${root}/site/bep2.html`, await page('bep2-page.js', 'bep2-page.html', onlineCss, 'https://mainnet-token-recover-api.bnbchain.org'));
+writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page.html', onlineCss, (await import('./src/check.js')).HOSTS.join(' ')));

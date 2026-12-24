@@ -13,8 +13,8 @@ const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 
 const IDLE = 10 * 60 * 1000;
 const REPO = 'https://github.com/dahraf/V4Seed';
 const TELEGRAM = 'https://t.me/Dahraf_m';
-// The only page with network access. This file never opens it by itself, the visitor presses a link.
-const online = () => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}bep2.html#${[lang, theme].filter(Boolean).join()}`;
+// The two pages with network access. This file never opens it by itself, the visitor presses a link.
+const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
 let lang = 'fa';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
@@ -41,7 +41,10 @@ const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typ
 const list = (items) => items.join(lang === 'fa' ? '، ' : ', ');
 
 try { healthy = core.selfTest(); } catch { healthy = false; }
-const unlocked = () => healthy && !exposed && !navigator.onLine;
+// Only the website copy may be used online, and only after the visitor accepted the warning on this very page. The downloaded file never offers it.
+let accepted = false;
+const risky = () => accepted && navigator.onLine;
+const unlocked = () => healthy && !exposed && (!navigator.onLine || accepted);
 const usable = () => healthy && (practice || unlocked());
 
 // ---------- small page helpers ----------
@@ -193,6 +196,7 @@ function render() {
   for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
   for (const n of document.querySelectorAll('[data-placeholder]')) n.placeholder = t(n.dataset.placeholder);
+  for (const n of document.querySelectorAll('[data-list]')) if (n.lang !== lang) { n.lang = lang; n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x))); }
   for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
   if (theme) root.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
@@ -202,12 +206,13 @@ function render() {
   $('lang').lang = lang === 'fa' ? 'en' : 'fa';
   document.body.classList.toggle('home', view === 'home');
 
-  $('net').className = !healthy ? 'bad' : unlocked() && !practice ? 'off' : practice || exposed ? '' : 'on';
-  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
+  $('net').className = !healthy ? 'bad' : unlocked() && !practice && !risky() ? 'off' : practice || exposed ? '' : 'on';
+  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
+  $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
   $('notice').textContent = notice ? t(notice) : '';
   const open0 = unlocked() || practice;
-  const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
+  const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : risky() ? 'pillRisk' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
   // Redrawn only when it changes, so that the lock opens once and not at every key press.
   if ($('pill').textContent !== pill) { $('pill').className = $('net').className; $('pill').replaceChildren(svg(32, open0 ? UNLOCKED : CLOSED, true), pill); }
   $('back').replaceChildren(svg(32, 'M12 5l11 11-11 11', true), t('allJobs'));
@@ -215,8 +220,9 @@ function render() {
 
   // While online, the task that begins online opens there. Its page looks the same and leads back here for the signature.
   const open1 = (j, className, ...inside) => {
-    const away = j === 'bep2' && hosted && navigator.onLine;
-    const b = away ? el('a', { href: online(), className }, ...inside) : el('button', { type: 'button', className, onclick: () => { if ($('menu-box').open) $('menu-box').close(); go(j); } }, ...inside);
+    const away = j === 'check' || (j === 'bep2' && hosted && navigator.onLine);
+    // The address check is a page of its own. It opens in a new tab, so that nothing typed here gets lost.
+    const b = away ? el('a', { href: online(j), className, ...(j === 'check' && { target: '_blank', rel: 'noopener noreferrer' }) }, ...inside) : el('button', { type: 'button', className, onclick: () => { if ($('menu-box').open) $('menu-box').close(); go(j); } }, ...inside);
     b.dataset.job = j;
     if (j === view) b.setAttribute('aria-current', 'page');
     return b;
@@ -226,7 +232,7 @@ function render() {
   $('menu-list').replaceChildren(...menu());
   const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
   const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
-  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), ...['repair', 'keys', 'create', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), card('check', 'wide'), ...['repair', 'keys', 'create', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
   for (const n of document.querySelectorAll('[data-online]')) n.href = online();
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
@@ -296,7 +302,7 @@ function drawSource() {
   $('phrase-extra').hidden = kind !== 'phrase';
   $('src-seed').hidden = kind !== 'seed';
   $('src-xkey').hidden = kind !== 'xkey';
-  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : 'locked') : view === 'repair' ? 'repairHint' : 'phraseHint');
+  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : hosted ? 'sitelocked' : 'locked') : view === 'repair' ? 'repairHint' : 'phraseHint');
   for (const id of ['pass', 'password']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
   choices('src-kind', [['phrase', t('srcPhrase'), t('srcNotes').phrase], ['seed', t('srcSeed'), t('srcNotes').seed], ['xkey', t('srcXkey'), t('srcNotes').xkey]]);
   drawTarget();
@@ -566,7 +572,7 @@ function wipe(message = '') {
 const holdsSecret = () => !practice && (!!output || !!busy || SECRETS.some((id) => $(id).value));
 
 function connectionChanged() {
-  if (navigator.onLine && holdsSecret()) wipe('wiped');
+  if (navigator.onLine && !accepted && holdsSecret()) wipe('wiped');
   else render();
 }
 
@@ -1178,6 +1184,7 @@ $('input').addEventListener('input', (e) => {
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);
+$('risk-accept').addEventListener('click', () => { if (!hosted || exposed) return; accepted = true; render(); $('main').focus(); });
 $('practice-end').addEventListener('click', () => wipe());
 $('wipe').addEventListener('click', () => { wipe('cleared'); });
 $('network').addEventListener('click', () => openNets(false));
@@ -1203,6 +1210,6 @@ setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && ho
 const wanted = location.hash.slice(1).toLowerCase().split(',');
 if (wanted.includes('en')) lang = 'en';
 for (const x of ['light', 'dark']) if (wanted.includes(x)) theme = x;
-for (const [, jobs] of GROUPS) for (const j of jobs) if (wanted.includes(j)) view = j;
+for (const [, jobs] of GROUPS) for (const j of jobs) if (j !== 'check' && wanted.includes(j)) view = j;
 render();
 for (const w of wanted) if (Object.hasOwn(core.LANGUAGES, w)) $('word-lang').value = w;
