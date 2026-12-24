@@ -35,14 +35,14 @@ These checks were made on 0.7. Version 0.7.1 changes only texts and the website.
 
 After 0.9, by the owner's decision, the website copy can also be used online once the visitor accepts a warning. This is less safe than working offline: a hacked website, a bad browser extension or a bad keyboard could steal the words at once. The content policy of the tool still blocks its own requests. The downloaded file has no such choice. The new online address check was tested by its maker only.
 
-The new parts after 0.9 (two unknown words, Keystore files, BIP38 of the EC-multiply kind, the install page and the help pages) were checked on 24 December 2026, again by the maker with an AI assistant that also wrote them:
+The new parts after 0.9 (long word searches, passwords from pieces, damaged keys, the address overview, Keystore files, BIP38 of the EC-multiply kind, the install page and the help pages) were checked on 24 December 2026, again by the maker with an AI assistant that also wrote them:
 
 | Check | Result |
 | --- | --- |
 | Keystore: the two examples of its document, and 20 random files made by ethers 6 | Same keys |
 | BIP38 EC multiply: the four examples of its document, and 12 random keys made by bip_utils | Same keys |
 | BIP38 for Groestlcoin, against the library inside iancoleman/bip39 0.5.6 | Same result for 2 keys |
-| Random and hostile text to 18 functions that read input, now part of `bun test` | No crash, no answer slower than 2 seconds |
+| Random and hostile text to 23 functions that read input, now part of `bun test` | No crash, no answer slower than 2 seconds |
 | Chromium: 16 ways to send data out, injected script, event handler and `eval`, on the tool, the install page and two help pages | Nothing reached the test server, nothing ran, nothing stored |
 | Install page with a changed `v4seed.html` | Refused, nothing kept |
 | Semgrep, public JavaScript, workflow and secrets rules | 48 notes on code style, templates and patterns of the project's own texts, read by hand, no real problem |

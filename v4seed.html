@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sabuapgJQKsVH8WiLQZG0jDFe7+Ak+VrKSvZs7uRvAA='; style-src 'sha256-C73BN9OfLXDwbxhWfsSOk68eOx3gGq3/s8L/qU6J+YM='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1+WlCQkJ6f6YOg/kgD39UVKRc0oqMdXTdZpxejAzrL0='; style-src 'sha256-C73BN9OfLXDwbxhWfsSOk68eOx3gGq3/s8L/qU6J+YM='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -427,7 +427,11 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
           </details>
       </form>
 
-      <div id="source" class="for-find for-repair for-keys for-bip85 for-bep2">
+      <form id="fix-box" class="for-repair" autocomplete="off" novalidate>
+        <p class="label" id="fix-label" data-t="fix"></p><select id="fix" hidden data-options="words:fixWords order:fixOrder pass:fixPass"></select><div id="fix-choices" role="radiogroup" aria-labelledby="fix-label"></div>
+      </form>
+
+      <div id="source" class="for-find for-assets for-repair for-keys for-bip85 for-bep2">
         <div id="src-phrase">
           <label for="phrase" data-t="phrase" data-i="phrase" data-step="source"></label>
           <p class="hint" id="phrase-hint"></p>
@@ -486,11 +490,39 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       </form>
 
       <form id="form-repair" class="for-repair" autocomplete="off" novalidate>
-        <label for="guesses" data-t="guesses" data-i="guesses"></label>
-        <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
-        <textarea id="guesses" class="secret" dir="auto" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint"></textarea>
+        <div class="for-fix-order"><label for="fixed" data-t="fixedAt"></label>
+          <p class="hint" id="fixed-hint" data-t="fixedHint"></p>
+          <input id="fixed" dir="ltr" inputmode="text" autocomplete="off" placeholder="1 2 3" aria-describedby="fixed-hint fixed-err">
+          <p class="err" id="fixed-err" role="alert"></p></div>
+        <div class="for-fix-pass"><label for="guesses" data-t="guesses" data-i="guesses"></label>
+          <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
+          <textarea id="guesses" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint guesses-err"></textarea>
+          <label class="check"><input type="checkbox" id="mix"><span data-t="mix"></span></label>
+          <p class="hint" id="mix-count" aria-live="polite"></p>
+          <p class="err" id="guesses-err" role="alert"></p></div>
+        <details id="resume-box"><summary data-t="resumeTitle"></summary>
+          <label for="resume" data-t="resume"></label>
+          <p class="hint" id="resume-hint" data-t="resumeHint"></p>
+          <input id="resume" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1234-ab12" aria-describedby="resume-hint resume-err">
+          <p class="err" id="resume-err" role="alert"></p></details>
         <p class="hint" data-t="repairWhy"></p>
         <button type="submit" class="main act" data-t="goRepair"></button>
+      </form>
+
+      <form id="form-assets" class="for-assets" autocomplete="off" novalidate>
+        <button type="submit" class="main act" data-t="goAssets"></button>
+      </form>
+
+      <form id="form-fixkey" class="for-fixkey" autocomplete="off" novalidate>
+        <label for="broken" data-t="broken"></label>
+        <p class="hint" id="broken-hint" data-t="brokenHint"></p>
+        <textarea id="broken" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="broken-hint broken-err"></textarea>
+        <p class="err" id="broken-err" role="alert"></p>
+        <label for="broken-address" data-t="brokenAddress"></label>
+        <p class="hint" id="broken-address-hint" data-t="brokenAddressHint"></p>
+        <input id="broken-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="broken-address-hint broken-address-err">
+        <p class="err" id="broken-address-err" role="alert"></p>
+        <button type="submit" class="main act" data-t="goFixkey"></button>
       </form>
 
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
@@ -590,6 +622,13 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
           <p class="err" id="password-err" role="alert"></p></div>
+        <details class="for-unlock for-keystore" id="tries-box"><summary data-t="triesTitle"></summary>
+          <label for="tries" data-t="tries"></label>
+          <p class="hint" id="tries-hint" data-t="triesHint"></p>
+          <textarea id="tries" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="tries-hint tries-err"></textarea>
+          <label class="check"><input type="checkbox" id="tries-mix"><span data-t="mix"></span></label>
+          <p class="hint" id="tries-count" aria-live="polite"></p>
+          <p class="err" id="tries-err" role="alert"></p></details>
         <div class="for-bip85">
           <p class="label" id="child-kind-label" data-t="childKind" data-i="childKind" data-step="child"></p><select id="child-kind" hidden></select><div id="child-kind-choices" role="radiogroup" aria-labelledby="child-kind-label"></div>
           <div id="child-words-box"><label for="child-words" data-t="length"></label><select id="child-words"></select>
@@ -34453,8 +34492,9 @@ zvyk`.split(`
     if (words.length % 3)
       return;
     if (unknown.length) {
-      const near = words[unknown[0]] === "?" ? [] : suggestWords(words[unknown[0]], 20, lang).map((w) => w.normalize("NFKD"));
-      yield* replaceAt(unknown[0], [...near, ...list]);
+      const typed = words[unknown[0]];
+      const near = typed.includes("?") ? [] : suggestWords(typed, 20, lang).map((w) => w.normalize("NFKD"));
+      yield* replaceAt(unknown[0], [...near, ...typed.endsWith("?") ? list.filter((w) => w.startsWith(typed.slice(0, -1))) : list]);
       return;
     }
     const asTyped = test(words, { kind: "same", at: 0, word: "" });
@@ -34470,48 +34510,6 @@ zvyk`.split(`
       yield* replaceAt(i, suggestWords(words[i], 0, lang).concat(list.filter((w) => typos(words[i], w) <= 2)));
     for (let i = 0;i < words.length; i++)
       yield* replaceAt(i, list);
-  }
-  function unknownPair(phrase, lang = detectLanguage(phrase.replaceAll("?", ""))) {
-    const words = normalizePhrase(phrase).split(" ").filter(Boolean);
-    const places = words.flatMap((w, i) => indexOf(w, lang) < 0 ? [i] : []);
-    return words.length >= 12 && words.length <= 24 && words.length % 3 === 0 && places.length === 2 ? { words, places, total: 2048 * 2048 / 2 ** (words.length / 3) } : null;
-  }
-  function* pairRepairs(phrase, lang = detectLanguage(phrase.replaceAll("?", ""))) {
-    const pair = unknownPair(phrase, lang);
-    if (!pair)
-      return;
-    const { words, places: [a, b] } = pair;
-    const list = LANGUAGES[lang].words.map((w) => w.normalize("NFKD"));
-    const all = [...list.keys()];
-    const order = (w) => [...new Set([...w === "?" ? [] : suggestWords(w, 20, lang).map((x) => indexOf(x, lang)).filter((i) => i >= 0), ...all])];
-    const [first, second] = [order(words[a]), order(words[b])];
-    const checksum = words.length / 3;
-    const size = words.length * 4 / 3;
-    const bits = new Uint8Array(size + 1);
-    const put = (at, index) => {
-      for (let i = 0;i < 11; i++) {
-        const n = at * 11 + i;
-        const mask = 128 >> (n & 7);
-        if (index >> 10 - i & 1)
-          bits[n >> 3] |= mask;
-        else
-          bits[n >> 3] &= ~mask;
-      }
-    };
-    words.forEach((w, i) => {
-      if (i !== a && i !== b)
-        put(i, indexOf(w, lang));
-    });
-    const entropy = bits.subarray(0, size);
-    for (const x of first) {
-      put(a, x);
-      for (const y of second) {
-        put(b, y);
-        if (sha256(entropy)[0] >> 8 - checksum === bits[size] >> 8 - checksum)
-          yield { phrase: words.with(a, list[x]).with(b, list[y]).join(" "), words: [a + 1, list[x], b + 1, list[y]] };
-      }
-      yield null;
-    }
   }
   async function fastSeed(phrase, passphrase = "", rounds = 2048) {
     const subtle = globalThis.crypto?.subtle;
@@ -36422,12 +36420,19 @@ thigh throne total unseen weapon weary`.split(/\s/);
     parts.address = address?.length === 20 ? address : null;
     return parts;
   }
+  async function stretch2(word, box) {
+    const subtle = word.length ? globalThis.crypto?.subtle : null;
+    if (!subtle)
+      return pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
+    const key = await subtle.importKey("raw", word, "PBKDF2", false, ["deriveBits"]);
+    return new Uint8Array(await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: box.salt, iterations: box.kdf.c }, key, box.length * 8));
+  }
   async function openKeystore(text, password, onProgress) {
     const box = readKeystore(text);
     if (!box)
       throw new Error("format");
     const word = utf8ToBytes(password);
-    const key = box.kdf.N ? await scryptAsync(word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress }) : await pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
+    const key = box.kdf.N ? await scryptAsync(word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress }) : await stretch2(word, box);
     if (keccak_256(concatBytes(key.slice(16, 32), box.data)).some((b, i) => b !== box.mac[i]))
       throw new Error("password");
     const plain = ctr(key.slice(0, 16), box.iv).decrypt(box.data);
@@ -36446,6 +36451,375 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: "testpassword",
     file: '{"crypto":{"cipher":"aes-128-ctr","cipherparams":{"iv":"6087dab2f9fdbbfaddc31a909735c1e6"},"ciphertext":"5318b4d5bcd28de64ee5559e671353e16f075ecae9f99c7a79a38af5f869aa46","kdf":"pbkdf2","kdfparams":{"c":262144,"dklen":32,"prf":"hmac-sha256","salt":"ae3cd4e7013836a3df6bd7241b12db061dbe2c6785853cce422d148a624ce0bd"},"mac":"517ead924a9d0dc3124507e3393d175ce3ff7c1e96529c6c555ce9e51205e9b2"},"id":"3198bc9c-6672-5ab3-d995-4942343ae5b6","version":3}'
   });
+  // src/recover.js
+  init_sha2();
+  init_utils();
+  var plain = {};
+  var listOf = (lang) => plain[lang] ??= LANGUAGES[lang].words.map((w) => w.normalize("NFKD"));
+  var product = (list) => list.reduce((a, b) => a * b, 1);
+  function choicesFor(word, lang) {
+    const list = listOf(lang);
+    const all = [...list.keys()];
+    if (word === "?")
+      return all;
+    if (word.endsWith("?"))
+      return all.filter((i) => list[i].startsWith(word.slice(0, -1)));
+    return [...new Set([...suggestWords(word, 20, lang).map((x) => indexOf(x, lang)).filter((i) => i >= 0), ...all])];
+  }
+  var languageOf = (phrase) => detectLanguage(normalizePhrase(phrase).split(" ").filter((w) => !w.includes("?")).join(" "));
+  function packer(count) {
+    const size = count * 4 / 3;
+    const cut = 8 - count / 3;
+    const bits = new Uint8Array(size + 1);
+    const entropy = bits.subarray(0, size);
+    return {
+      put(at, index) {
+        for (let i = 0;i < 11; i++) {
+          const n = at * 11 + i;
+          const mask = 128 >> (n & 7);
+          if (index >> 10 - i & 1)
+            bits[n >> 3] |= mask;
+          else
+            bits[n >> 3] &= ~mask;
+        }
+      },
+      fits: () => sha256(entropy)[0] >> cut === bits[size] >> cut
+    };
+  }
+  function wordPlan(phrase, lang = languageOf(phrase)) {
+    const words = normalizePhrase(phrase).split(" ").filter(Boolean);
+    const unknown = words.filter((w) => indexOf(w, lang) < 0).length;
+    const floating = (3 - words.length % 3) % 3;
+    const count = words.length + floating;
+    if (count < 12 || count > 24 || !(unknown + floating) || unknown + floating > (floating ? 2 : 3))
+      return null;
+    let texts = [words];
+    for (let i = 0;i < floating; i++)
+      texts = [...new Map(texts.flatMap((w) => Array.from({ length: w.length + 1 }, (_, at) => w.toSpliced(at, 0, "?"))).map((w) => [w.join(" "), w])).values()];
+    const choices = new Map;
+    for (const w of [...words, "?"])
+      if (indexOf(w, lang) < 0 && !choices.has(w))
+        choices.set(w, choicesFor(w, lang));
+    if ([...choices.values()].some((c) => !c.length))
+      return null;
+    const layouts = texts.map((w) => {
+      const places = w.flatMap((x, i) => indexOf(x, lang) < 0 ? [i] : []);
+      const sizes = places.map((p) => choices.get(w[p]).length);
+      return { words: w, places, sizes, blocks: product(sizes.slice(0, -1)) };
+    });
+    return { lang, unknown, floating, layouts, choices, count, blocks: layouts.reduce((a, l) => a + l.blocks, 0), total: layouts.reduce((a, l) => a + product(l.sizes), 0) / 2 ** (count / 3) };
+  }
+  function* wordTries(plan, from = 0) {
+    const list = listOf(plan.lang);
+    let first = 0;
+    for (const { words, places, sizes, blocks } of plan.layouts) {
+      const pack = packer(words.length);
+      words.forEach((w, i) => {
+        if (!places.includes(i))
+          pack.put(i, indexOf(w, plan.lang));
+      });
+      const options = places.map((p) => plan.choices.get(words[p]));
+      for (let b = Math.max(0, from - first);b < blocks; b++) {
+        const now = [];
+        for (let i = places.length - 2, rest = b;i >= 0; i--) {
+          now[i] = options[i][rest % sizes[i]];
+          rest = Math.floor(rest / sizes[i]);
+        }
+        now.forEach((x, i) => pack.put(places[i], x));
+        const last = places.at(-1);
+        for (const x of options.at(-1)) {
+          pack.put(last, x);
+          if (!pack.fits())
+            continue;
+          const changed = [...now, x].map((n, i) => [places[i] + 1, list[n]]);
+          const out = [...words];
+          for (const [at, w] of changed)
+            out[at - 1] = w;
+          yield { phrase: out.join(" "), block: first + b, changed };
+        }
+        yield null;
+      }
+      first += blocks;
+    }
+  }
+  var TAIL = 5;
+  var factorial = (n) => n < 2 ? 1 : n * factorial(n - 1);
+  var MAX_LOOSE = 12;
+  function orderPlan(phrase, fixed = [], lang = languageOf(phrase)) {
+    const words = normalizePhrase(phrase).split(" ").filter(Boolean);
+    if (words.length < 12 || words.length > 24 || words.length % 3 || words.some((w) => indexOf(w, lang) < 0))
+      return null;
+    if (fixed.some((n) => !(n >= 1 && n <= words.length)))
+      return null;
+    const loose = [...words.keys()].filter((i) => !fixed.includes(i + 1));
+    if (loose.length < 2 || loose.length > MAX_LOOSE)
+      return null;
+    const same = [...new Set(loose.map((i) => words[i]))].map((w) => factorial(loose.filter((i) => words[i] === w).length));
+    const tail = Math.min(TAIL, loose.length);
+    return { lang, words, loose, tail, count: words.length, blocks: factorial(loose.length) / factorial(tail), total: factorial(loose.length) / product(same) / 2 ** (words.length / 3) };
+  }
+  function* orderTries(plan, from = 0) {
+    const { words, loose, tail } = plan;
+    const pack = packer(words.length);
+    const index = words.map((w) => indexOf(w, plan.lang));
+    words.forEach((_, i) => pack.put(i, index[i]));
+    const head = loose.length - tail;
+    const order = [];
+    const early = loose.map((i, n) => loose.slice(0, n).findLastIndex((j) => words[j] === words[i]));
+    const allowed = (n, used) => early[n] < 0 || used.includes(early[n]);
+    for (let b = from;b < plan.blocks; b++) {
+      const left = [...loose.keys()];
+      let rest = b;
+      let ok = true;
+      order.length = 0;
+      for (let i = 0;i < head; i++) {
+        const size = plan.blocks / product(Array.from({ length: i + 1 }, (_, k) => loose.length - k));
+        const n = left.splice(Math.floor(rest / size), 1)[0];
+        rest %= size;
+        ok &&= allowed(n, order);
+        order.push(n);
+      }
+      if (ok) {
+        order.forEach((n, i) => pack.put(loose[i], index[loose[n]]));
+        const walk = function* (pool) {
+          if (!pool.length) {
+            if (!pack.fits())
+              return;
+            const out = [...words];
+            order.forEach((n, i) => {
+              out[loose[i]] = words[loose[n]];
+            });
+            return yield { phrase: out.join(" "), block: b, changed: [] };
+          }
+          for (const n of pool) {
+            if (!allowed(n, order))
+              continue;
+            pack.put(loose[order.length], index[loose[n]]);
+            order.push(n);
+            yield* walk(pool.filter((x) => x !== n));
+            order.pop();
+          }
+        };
+        yield* walk(left);
+      }
+      yield null;
+    }
+  }
+  var MAX_PIECES = 6;
+  var JOINERS = ["", " ", "-", "_", "."];
+  var latin = (text) => text.replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15);
+  function spellings(piece) {
+    const low = piece.toLowerCase();
+    const cap = low.replace(/^./u, (c) => c.toUpperCase());
+    const short = /^(19|20|13|14)\d\d$/.test(latin(piece)) ? [latin(piece).slice(2)] : [];
+    return [...new Set([piece, low, cap, piece.toUpperCase(), latin(piece), ...short])];
+  }
+  function passwordPlan(text, mix) {
+    const lines = [...new Set(text.split(/\r?\n/).filter(Boolean))];
+    if (!mix)
+      return { total: lines.length, *guesses() {
+        yield* lines;
+      } };
+    const pieces = [...new Set(lines.map((x) => x.trim()).filter(Boolean))];
+    if (pieces.length > MAX_PIECES)
+      return null;
+    const forms = pieces.map(spellings);
+    const orders = [[]];
+    for (let i = 0;i < orders.length; i++)
+      for (const n of pieces.keys())
+        if (!orders[i].includes(n))
+          orders.push([...orders[i], n]);
+    orders.shift();
+    const total = lines.length + orders.reduce((a, o) => a + product(o.map((n) => forms[n].length)) * (o.length > 1 ? JOINERS.length : 1), 0);
+    return { total, *guesses() {
+      yield* lines;
+      for (const joiner of JOINERS)
+        for (const o of orders) {
+          if (joiner && o.length < 2)
+            continue;
+          const pick = function* (i, parts) {
+            if (i === o.length)
+              return yield parts.join(joiner);
+            for (const form of forms[o[i]])
+              yield* pick(i + 1, [...parts, form]);
+          };
+          yield* pick(0, []);
+        }
+    } };
+  }
+  var mark = (about) => bytesToHex(sha256(utf8ToBytes(JSON.stringify(about)))).slice(0, 4);
+  var resumeCode = (block, about) => `${block}-${mark(about)}`;
+  function readResume(text, about) {
+    const s = latin(text.trim().toLowerCase());
+    if (!s)
+      return 0;
+    const found = /^(\d{1,15})-([0-9a-f]{4})$/.exec(s);
+    return found && found[2] === mark(about) ? Number(found[1]) : NaN;
+  }
+  var ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  var digit = new Map([...ALPHABET].map((c, i) => [c, BigInt(i)]));
+  var powers2 = Array.from({ length: 60 }, (_, i) => 58n ** BigInt(i));
+  var MAX_HOLES = 4;
+  var SHAPES = { 51: [37, (v) => v >= 0n], 52: [38, (v) => (v >> 32n & 255n) === 1n], 58: [43, (v) => {
+    const top2 = v >> 328n;
+    return top2 === 0x142n || top2 === 0x143n;
+  }] };
+  function keyOf(text, v) {
+    const [size, fits] = SHAPES[text.length] ?? [];
+    if (!size || v >> BigInt(size * 8 - 8) === 0n && size !== 43 || v >> BigInt(size * 8) || !fits(v))
+      return null;
+    const raw = hexToBytes(v.toString(16).padStart(size * 2, "0"));
+    const sum = sha256(sha256(raw.subarray(0, -4)));
+    for (let i = 0;i < 4; i++)
+      if (sum[i] !== raw[size - 4 + i])
+        return null;
+    if (size === 43)
+      return { kind: "sealed", text };
+    return secp256k1.utils.isValidSecretKey(raw.slice(1, 33)) ? { kind: "wif", text, version: raw[0] } : null;
+  }
+  var read = (text) => {
+    let v = 0n;
+    for (const c of text) {
+      const d = digit.get(c);
+      if (d === undefined)
+        return null;
+      v = v * 58n + d;
+    }
+    return keyOf(text, v);
+  };
+  function readDamaged(typed) {
+    const text = typed.replace(/\s+/g, "");
+    const holes = [...text].flatMap((c, i) => c === "?" ? [i] : []);
+    if (holes.length > MAX_HOLES)
+      return null;
+    const bare = text.replace(/^0x/i, "");
+    if (/^[0-9a-f?]{64}$/i.test(bare))
+      return { kind: "hex", text: bare.toLowerCase(), holes: [...bare].flatMap((c, i) => c === "?" ? [i] : []) };
+    return /^[\w?]{50,59}$/.test(text) && (!holes.length || SHAPES[text.length]) ? { kind: "base58", text, holes } : null;
+  }
+  function damageSize({ kind, text, holes }) {
+    if (holes.length)
+      return (kind === "hex" ? 16 : 58) ** holes.length;
+    return kind === "hex" ? 64 * 15 + 1 : 58 * text.length * 2 + 57 ** 2 * text.length * (text.length - 1) / 2;
+  }
+  function* fixKey(damaged, targets = []) {
+    const { kind, text, holes } = damaged;
+    const places = [...new Map(targets.map((x) => [[x.net.type, x.net.args, x.net.v, x.net.hrp, x.form, x.address].join(), x])).values()];
+    let done = 0;
+    if (kind === "hex") {
+      const test = (s) => {
+        const priv = hexToBytes(s);
+        if (!secp256k1.utils.isValidSecretKey(priv))
+          return null;
+        for (const { net, form, address } of places) {
+          const row = keyRow(net, form, priv);
+          if (row?.address === address)
+            return { kind: "hex", text: s, row, net };
+        }
+        return null;
+      };
+      const tries = function* () {
+        if (!holes.length) {
+          yield text;
+          for (let i = 0;i < 64; i++)
+            for (let d = 0;d < 16; d++)
+              if (d.toString(16) !== text[i])
+                yield text.slice(0, i) + d.toString(16) + text.slice(i + 1);
+          return;
+        }
+        for (let n = 0;n < 16 ** holes.length; n++) {
+          const s = [...text];
+          holes.forEach((h, i) => {
+            s[h] = (n >> 4 * i & 15).toString(16);
+          });
+          yield s.join("");
+        }
+      };
+      for (const s of tries()) {
+        const hit = test(s);
+        if (hit)
+          return hit;
+        if (++done % 16 === 0)
+          yield done;
+      }
+      return null;
+    }
+    const weight = (i, length = text.length) => powers2[length - 1 - i];
+    if (holes.length) {
+      let base = 0n;
+      for (const c of text) {
+        const d = c === "?" ? 0n : digit.get(c);
+        if (d === undefined)
+          return null;
+        base = base * 58n + d;
+      }
+      const walk = function* (k, v, s) {
+        for (let d = 0;d < 58; d++) {
+          const now = v + BigInt(d) * weight(holes[k]);
+          const name = s.slice(0, holes[k]) + ALPHABET[d] + s.slice(holes[k] + 1);
+          if (k + 1 < holes.length) {
+            const hit = yield* walk(k + 1, now, name);
+            if (hit)
+              return hit;
+            continue;
+          }
+          done++;
+          const hit = keyOf(name, now);
+          if (hit)
+            return hit;
+        }
+        if (k + 1 === holes.length && done % 5800 === 0)
+          yield done;
+        return null;
+      };
+      return yield* walk(0, base, text);
+    }
+    const slips = function* () {
+      yield text;
+      for (let i = 0;i < text.length; i++)
+        for (const c of ALPHABET)
+          yield text.slice(0, i) + c + text.slice(i + 1);
+      for (let i = 0;i < text.length; i++)
+        yield text.slice(0, i) + text.slice(i + 1);
+      for (let i = 0;i + 1 < text.length; i++)
+        yield text.slice(0, i) + text[i + 1] + text[i] + text.slice(i + 2);
+      for (let i = 0;i <= text.length; i++)
+        for (const c of ALPHABET)
+          yield text.slice(0, i) + c + text.slice(i);
+    };
+    for (const s of slips()) {
+      const hit = read(s);
+      if (hit)
+        return hit;
+      if (++done % 2000 === 0)
+        yield done;
+    }
+    const digits = [...text].map((c) => digit.get(c));
+    if (!SHAPES[text.length] || digits.filter((d) => d === undefined).length > 2)
+      return null;
+    const base = digits.reduce((v, d) => v * 58n + (d ?? 0n), 0n);
+    const bad = digits.flatMap((d, i) => d === undefined ? [i] : []);
+    for (let i = 0;i < text.length; i++)
+      for (let j = i + 1;j < text.length; j++) {
+        if (bad.some((b) => b !== i && b !== j))
+          continue;
+        const rest = base - (digits[i] ?? 0n) * weight(i) - (digits[j] ?? 0n) * weight(j);
+        for (let a = 0;a < 58; a++) {
+          const part = rest + BigInt(a) * weight(i);
+          for (let b = 0;b < 58; b++) {
+            const v = part + BigInt(b) * weight(j);
+            if (!SHAPES[text.length][1](v))
+              continue;
+            const hit = keyOf(text.slice(0, i) + ALPHABET[a] + text.slice(i + 1, j) + ALPHABET[b] + text.slice(j + 1), v);
+            if (hit)
+              return hit;
+          }
+        }
+        done += 58 * 58;
+        yield done;
+      }
+    return null;
+  }
 
   // src/core.js
   var SAMPLE = Object.freeze({
@@ -36453,6 +36827,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     one: "one12fk20wmvgypdkn59n4hq8e3aa5899xfx4vsu09",
     harmony: "0x526Ca7bB6c4102dB4E859d6E03E63deD0e529926",
     bnb: "bnb12vtaxl9952zm6rwf7v8jerq74pvaf77fcmvzhw",
+    locked: "0x5D537830443ef4ED34B1cC57A3166281eA379C93",
     ethereum: "0x8f348F300873Fd5DA36950B2aC75a26584584feE",
     xor: [
       "romance wink lottery autumn shop bring dawn tongue range crater truth ability miss spice fitness easy legal release recall obey exchange recycle dragon room",
@@ -36588,7 +36963,11 @@ thigh throne total unseen weapon weary`.split(/\s/);
     find: ["پیدا کردن دارایی گم‌شده", "Find missing funds"],
     findText: ["آدرس را دارید، ولی کیف پول آن را نشان نمی‌دهد.", "You know the address, but your wallet does not show it."],
     repair: ["تعمیر کلمات", "Repair the words"],
-    repairText: ["یک یا دو کلمه گم شده یا غلط است، دو کلمه جابه‌جا شده، یا Passphrase یادتان نیست.", "One or two words are missing or wrong, two are swapped, or you forgot the passphrase."],
+    repairText: ["کلمه‌ای گم یا غلط است، ترتیب به‌هم ریخته یا Passphrase یادتان نیست.", "Words are missing or wrong, their order is lost, or you forgot the passphrase."],
+    assets: ["کلماتم چه آدرس‌هایی دارد؟", "Which addresses do my words have?"],
+    assetsText: ["کلمات را دارید، ولی نمی‌دانید چه ارزی روی آن‌هاست.", "You have the words, but do not know which coins they hold."],
+    fixkey: ["تعمیر Private Key خراب", "Repair a damaged private key"],
+    fixkeyText: ["چند حرف کلید پاک، ناخوانا یا اشتباه نوشته شده است.", "A few characters of the key are faded, unreadable or mistyped."],
     create: ["ساخت کلمات جدید", "Create new words"],
     createText: ["با تصادف مرورگر، تاس، سکه یا کارت؛ همراه آزمون نسخه کاغذی.", "From the browser’s randomness, dice, coins or cards, with a check of your paper copy."],
     keys: ["آدرس‌ها و کلیدها", "Addresses and keys"],
@@ -36670,7 +37049,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     phrase: ["Recovery Phrase", "Recovery phrase"],
     phraseHint: ["به ترتیب و با فاصله بنویسید. زبان خودکار شناخته می‌شود.", "Type them in order, with spaces. The language is detected."],
     locked: ["تا آفلاین نشوید قفل است.", "Locked until you are offline."],
-    repairHint: ["به جای کلمه‌ای که نمی‌دانید ? بگذارید. اگر جای کلمه گم‌شده را نمی‌دانید، فقط بقیه را بنویسید.", "Put ? for a word you do not know. If you do not know where a word is missing, type only the others."],
+    repairHint: ["جای کلمه گم‌شده ? بگذارید. اگر چند حرف اولش را می‌دانید، مثل ab? بنویسید. اگر جایش را نمی‌دانید، فقط بقیه را بنویسید.", "Put ? for a word you do not know, or ab? if you know how it begins. If you do not know its place, type only the others."],
+    orderHint: ["همه کلمات را بنویسید، به هر ترتیبی که دارید.", "Type all the words, in whatever order you have them."],
     sampleHint: ["این کلمات عمومی هستند و همه آن‌ها را می‌بینند.", "These words are public. Everyone can see them."],
     good: [(n, l) => `${n} کلمه، ${l}. با هم جور هستند.`, (n, l) => `${n} words, ${l}. They fit together.`],
     goodShort: [(n, l) => `${n} کلمه، ${l}. برای نگه‌داری پول خیلی کوتاه است.`, (n, l) => `${n} words, ${l}. Too short to protect money.`],
@@ -36711,7 +37091,9 @@ thigh throne total unseen weapon weary`.split(/\s/);
     guide: ["چطور انجام دهم؟", "How to do it"],
     guides: [{
       find: ["آدرسی را که موجودی دارد بچسبانید. نماد شبکه‌اش زیر آن می‌آید.", "کلمات همان کیف پول را به ترتیب بنویسید.", "اگر نمی‌دانید با چه کیف پولی ساخته شده، «نمی‌دانم» را عوض نکنید.", "«پیدا کردن کلید» را بزنید. اگر آدرس مال این کلمات باشد، Path و کلید آن همین‌جا می‌آید."],
-      repair: ["یک آدرس از همان کیف پول را بچسبانید. بدون آن معلوم نمی‌شود کدام جواب درست است.", "کلمات را بنویسید و جای هر کلمه‌ای که نمی‌دانید ? بگذارید، حداکثر دو تا.", "اگر Passphrase یادتان نیست، حدس‌ها را هر کدام در یک خط بنویسید.", "«شروع تعمیر» را بزنید. یک کلمه چند دقیقه و دو کلمه تا چند ساعت طول می‌کشد. برای دو کلمه کامپیوتر بهتر است."],
+      repair: ["یک آدرس از همان کیف پول را بچسبانید. بدون آن معلوم نمی‌شود کدام جواب درست است.", "بگویید مشکل چیست: کلمه گم‌شده، ترتیب یا Passphrase.", "کلمات را بنویسید و جای هر کلمه‌ای که نمی‌دانید ? بگذارید.", "«شروع تعمیر» را بزنید. اگر کار طولانی باشد، اول زمانش را می‌بینید."],
+      assets: ["کلمات را بنویسید و «نشان دادن آدرس‌ها» را بزنید.", "آدرس‌ها را کپی کنید و صفحه را پاک کنید.", "اینترنت را وصل کنید و آدرس‌ها را در «بررسی آنلاین آدرس» بچسبانید."],
+      fixkey: ["کلید را بنویسید و جای هر حرف ناخوانا ? بگذارید.", "اگر آدرس این کلید را دارید، آن را هم بنویسید.", "«تعمیر کلید» را بزنید."],
       keys: ["کلمات را بنویسید.", "شبکه و نوع آدرس را انتخاب کنید.", "اگر مطمئن نیستید، Path «استاندارد» را نگه دارید.", "«ساختن جدول آدرس‌ها» را بزنید و برای QR یا کلید، روی یک آدرس بزنید."],
       create: ["«مرورگر» را نگه دارید، مگر اینکه خودتان تاس یا سکه می‌اندازید.", "۱۲ یا ۲۴ کلمه انتخاب کنید و زبان را English بگذارید.", "«ساختن کلمات» را بزنید و آن‌ها را روی کاغذ بنویسید.", "«آزمون نسخه کاغذی» را بزنید تا مطمئن شوید درست نوشته‌اید."],
       bip38: ["«قفل کردن» یا «باز کردن» را انتخاب کنید.", "شبکه کلید را انتخاب کنید. برای باز کردن هم باید همان باشد.", "کلید و رمز را بنویسید. رمز فراموش‌شده راه برگشت ندارد."],
@@ -36722,7 +37104,9 @@ thigh throne total unseen weapon weary`.split(/\s/);
       bep2: ["کد درخواست را از صفحه آنلاین بچسبانید.", "آدرس مقصد را با کیف پول خودتان مقایسه کنید.", "کلمات کیف پول قدیمی را بنویسید و «امضای آفلاین» را بزنید.", "کد جواب را کپی کنید و با آن به صفحه آنلاین برگردید."]
     }, {
       find: ["Paste the address that holds the funds. The logo of its network appears under it.", "Type the words of that wallet in order.", "If you do not know which wallet made it, leave “I do not know”.", "Press Find the key. If the address belongs to these words, its path and key appear here."],
-      repair: ["Paste one address of the same wallet. Without it, the right answer cannot be told from the others.", "Type the words, with ? in place of each one you do not know, two at most.", "If you forgot the passphrase, type your guesses, one per line.", "Press Start the repair. One word takes minutes, two can take hours. A computer is better for two."],
+      repair: ["Paste one address of the same wallet. Without it, the right answer cannot be told from the others.", "Say what the problem is: missing words, their order or the passphrase.", "Type the words, with ? in place of each one you do not know.", "Press Start the repair. If it takes long, you see the time first."],
+      assets: ["Type the words and press Show the addresses.", "Copy the addresses and clear the page.", "Go online and paste them on the page Check an address online."],
+      fixkey: ["Type the key, with ? in place of each unreadable character.", "If you have the address of this key, type it too.", "Press Repair the key."],
       keys: ["Type the words.", "Choose the network and the address type.", "If you are not sure, keep the standard path.", "Press Make the address table, then tap an address for its QR or key."],
       create: ["Keep Browser, unless you throw dice or coins yourself.", "Choose 12 or 24 words and keep English.", "Press Create the words and write them on paper.", "Press Check my paper copy to be sure you wrote them correctly."],
       bip38: ["Choose Lock or Open.", "Choose the network of the key. Opening it needs the same one.", "Type the key and the password. A forgotten password cannot be recovered."],
@@ -36747,21 +37131,78 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tryRepair: ["رفتن به تعمیر کلمات", "Open Repair the words"],
     emptyFind: ["کلید و Path آدرس اینجا نشان داده می‌شود.", "The key and path of the address appear here."],
     guesses: ["حدس‌های Passphrase", "Passphrase guesses"],
-    guessesHint: ["اگر کلمات درست‌اند ولی Passphrase را فراموش کرده‌اید، هر حدس را در یک خط بنویسید. حروف بزرگ و کوچک و فاصله مهم است.", "If the words are right but you forgot the passphrase, type one guess per line. Capitals and spaces matter."],
+    guessesHint: ["هر حدس را در یک خط بنویسید. حروف بزرگ و کوچک و فاصله مهم است.", "Type one guess per line. Capitals and spaces matter."],
+    guessesErr: ["دست‌کم یک حدس بنویسید.", "Type at least one guess."],
+    mix: ["این‌ها تکه‌های رمزند، ترکیبشان را هم امتحان کن", "These are pieces of the password, try their combinations too"],
+    mixCount: [(n) => `${n} رمز امتحان می‌شود: با هر ترتیب، حروف بزرگ و کوچک، دو رقم آخر سال، و خط تیره، نقطه یا فاصله بین تکه‌ها.`, (n) => `${n} passwords will be tried: every order, capitals and small letters, the last two digits of a year, and a dash, dot or space between the pieces.`],
+    mixMany: [(n) => `حداکثر ${n} تکه بنویسید.`, (n) => `Type ${n} pieces at most.`],
+    fix: ["چه مشکلی دارید؟", "What is the problem?"],
+    fixWords: ["کلمه‌ای گم یا غلط است", "Words are missing or wrong"],
+    fixOrder: ["ترتیب کلمات را نمی‌دانم", "I do not know the order"],
+    fixPass: ["Passphrase یادم نیست", "I forgot the passphrase"],
+    fixNotes: [{ words: "تا سه کلمه", order: "همه کلمات را دارم", pass: "کلمات درست‌اند" }, { words: "Up to three words", order: "I have all the words", pass: "The words are right" }],
+    fixedAt: ["شماره کلماتی که جایشان درست است", "Numbers of the words whose place is right"],
+    fixedHint: ["اختیاری، ولی هر کدام کار را خیلی سریع‌تر می‌کند. مثلاً 1 2 3", "Optional, but each one makes it much faster. For example 1 2 3"],
+    fixedErr: [(n) => `حداکثر ${n} کلمه می‌تواند جابه‌جا باشد. شماره کلماتی را که جایشان درست است بنویسید و دست‌کم دو تا را باز بگذارید.`, (n) => `At most ${n} words can be out of place. Type the numbers of those whose place is right, and leave at least two open.`],
+    orderErr: ["برای پیدا کردن ترتیب، همه ۱۲ تا ۲۴ کلمه باید درست نوشته شده باشند.", "To find the order, all 12 to 24 words must be there and spelled right."],
+    passWords: ["برای پیدا کردن Passphrase، اول کلمات باید کامل و درست باشند.", "To find the passphrase, the words must be complete and right first."],
+    resumeTitle: ["ادامه جست‌وجوی قبلی", "Continue an earlier search"],
+    resume: ["شماره ادامه", "Number to continue from"],
+    resumeHint: ["همان آدرس، کلمات و گزینه‌های قبل را بنویسید و این شماره را اضافه کنید.", "Enter the same address, words and choices as before, and add this number."],
+    resumeErr: ["این شماره مال این جست‌وجو نیست. آدرس، کلمات و گزینه‌ها باید مثل قبل باشند.", "This number belongs to another search. The address, words and choices must be the same as before."],
     goRepair: ["شروع تعمیر", "Start the repair"],
     repairWhy: ["آدرسی از همان کیف پول لازم است تا جواب درست از جواب‌های ممکن جدا شود.", "An address from the same wallet is needed to tell the right answer from the merely possible ones."],
     busyRepair: [(a, w) => `${a} حالت بررسی شد. ${w}`, (a, w) => `Tried ${a} possibilities. ${w}`],
-    busyPair: [(a, b, m, net, path) => `${net}، Path ${path}. ${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} دقیقه مانده است.` : ""} صفحه را باز و دستگاه را روشن نگه دارید.`, (a, b, m, net, path) => `${net}, path ${path}. Tried ${a} of ${b} possibilities.${m ? ` About ${m} minutes left at most.` : ""} Keep this page open and the device awake.`],
-    notPairText: [(n, net, path) => `${n} حالت برای ${net} و Path ${path} بررسی شد و هیچ‌کدام به این آدرس نرسید. شاید آدرس مال شبکه یا Path دیگری است، Passphrase دارید، یا کلمه دیگری هم غلط است. شبکه را زیر آدرس انتخاب کنید یا Path دیگری بگیرید و دوباره امتحان کنید.`, (n, net, path) => `Tried ${n} possibilities for ${net} on path ${path}, and none leads to this address. It may belong to another network or path, there may be a passphrase, or another word is wrong too. Choose the network under the address, or another path, and try again.`],
-    repairErr: ["حداکثر دو کلمه می‌تواند ناشناخته باشد. برای دو کلمه، جای هر کدام ? بگذارید تا تعداد کلمات ۱۲، ۱۵، ۱۸، ۲۱ یا ۲۴ شود. برای یک کلمه، تعداد می‌تواند یکی کم یا زیاد باشد.", "At most two words may be unknown. For two, put ? in the place of each, so that there are 12, 15, 18, 21 or 24 words. For one, the count may be off by one."],
+    span: [{ minutes: (n) => `${n} دقیقه`, hours: (n) => `${n} ساعت`, days: (n) => `${n} روز` }, { minutes: (n) => `${n} min`, hours: (n) => `${n} hours`, days: (n) => `${n} days` }],
+    busyLong: [(a, b, m, where, code) => `${where}. ${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} مانده است.` : ""}${code ? ` شماره ادامه: ${code}` : ""}`, (a, b, m, where, code) => `${where}. Tried ${a} of ${b} possibilities.${m ? ` About ${m} left at most.` : ""}${code ? ` Number to continue from: ${code}` : ""}`],
+    where: [(net, path) => `${net}، Path ${path}`, (net, path) => `${net}, path ${path}`],
+    wherePlaces: ["شبکه‌ها و Pathهای رایج", "The usual networks and paths"],
+    longTitle: ["این جست‌وجو طول می‌کشد", "This search takes a while"],
+    longText: [(m, b, where) => `روی این دستگاه حداکثر حدود ${m}، برای ${b} حالت. جست‌وجو فقط اینجاست: ${where}.`, (m, b, where) => `On this device about ${m} at most, for ${b} possibilities. It searches only here: ${where}.`],
+    longTips: [["کامپیوتر معمولاً از گوشی سریع‌تر است.", "هر حرف یا جایی که از کلمات یادتان بیاید زمان را خیلی کم می‌کند.", "دستگاه را به برق بزنید و صفحه را باز نگه دارید.", "شماره ادامه را گاهی یادداشت کنید تا اگر صفحه بسته شد، از همان‌جا ادامه دهید."], ["A computer is usually faster than a phone.", "Every letter or place you remember saves a lot of time.", "Plug the device in and keep this page open.", "Write down the number to continue from now and then, so that you can go on if the page closes."]],
+    longStart: ["شروع جست‌وجوی طولانی", "Start the long search"],
+    stopped: ["متوقف شد", "Stopped"],
+    stoppedText: [(n) => `${n} حالت در این بار بررسی شد.`, (n) => `Tried ${n} possibilities this time.`],
+    stoppedHint: ["این شماره را یادداشت کنید تا بعداً از همین‌جا ادامه دهید. کلمات شما در آن نیست.", "Write this number down to go on from here later. Your words are not in it."],
+    notLongText: [(n, where) => `${n} حالت بررسی شد (${where}) و هیچ‌کدام به این آدرس نرسید. شاید آدرس مال شبکه یا Path دیگری است، Passphrase دارید، یا چیز دیگری هم غلط است. شبکه را زیر آدرس انتخاب کنید یا Path دیگری بگیرید و دوباره امتحان کنید.`, (n, where) => `Tried ${n} possibilities (${where}), and none leads to this address. It may belong to another network or path, there may be a passphrase, or something else is wrong too. Choose the network under the address, or another path, and try again.`],
+    repairErr: ["حداکثر سه کلمه با جای معلوم (? به‌جای هر کدام) یا دو کلمه با جای نامعلوم می‌تواند گم باشد. تعداد کلمات را بشمارید.", "At most three words may be unknown with ? in their places, or two if you do not know where they belong. Count the words."],
+    fixOne: [(a, w) => `کلمه ${a}: ${w}`, (a, w) => `word ${a}: ${w}`],
     fixed: ["کلمات درست پیدا شد", "The right words were found"],
     fixKind: [
-      { same: () => "کلمات از اول درست بودند.", word: (a, w) => `کلمه ${a} باید ${w} باشد.`, missing: (a, w) => `کلمه ${a} جا افتاده بود: ${w}`, extra: (a, w) => `کلمه ${a} اضافه بود: ${w}`, swap: (a, w, b) => `کلمه‌های ${a} و ${b} جابه‌جا بودند.`, pair: (a, w, b, w2) => `کلمه ${a} باید ${w} باشد و کلمه ${b} باید ${w2} باشد.`, pass: () => "Passphrase یکی از حدس‌های شما بود:" },
-      { same: () => "The words were right already.", word: (a, w) => `Word ${a} should be ${w}.`, missing: (a, w) => `Word ${a} was missing: ${w}`, extra: (a, w) => `Word ${a} did not belong: ${w}`, swap: (a, w, b) => `Words ${a} and ${b} were swapped.`, pair: (a, w, b, w2) => `Word ${a} should be ${w}, and word ${b} should be ${w2}.`, pass: () => "The passphrase was one of your guesses:" }
+      { same: () => "کلمات از اول درست بودند.", word: (a, w) => `کلمه ${a} باید ${w} باشد.`, missing: (a, w) => `کلمه ${a} جا افتاده بود: ${w}`, extra: (a, w) => `کلمه ${a} اضافه بود: ${w}`, swap: (a, w, b) => `کلمه‌های ${a} و ${b} جابه‌جا بودند.`, order: () => "ترتیب درست پیدا شد.", pass: () => "Passphrase یکی از حدس‌های شما بود:" },
+      { same: () => "The words were right already.", word: (a, w) => `Word ${a} should be ${w}.`, missing: (a, w) => `Word ${a} was missing: ${w}`, extra: (a, w) => `Word ${a} did not belong: ${w}`, swap: (a, w, b) => `Words ${a} and ${b} were swapped.`, order: () => "The right order was found.", pass: () => "The passphrase was one of your guesses:" }
     ],
     notFixed: ["درست نشد", "Not fixed"],
     notFixedText: [(n) => `${n} حالت بررسی شد و هیچ‌کدام به این آدرس نرسید. شاید بیش از یک کلمه غلط است، Passphrase دارید یا آدرس در Path غیرمعمولی است.`, (n) => `Tried ${n} possibilities and none leads to this address. More than one word may be wrong, there may be a passphrase, or the address is on an unusual path.`],
-    emptyRepair: ["کلمات درست‌شده اینجا نشان داده می‌شود. این کار ممکن است چند دقیقه طول بکشد.", "The corrected words appear here. This can take a few minutes."],
+    emptyRepair: ["نتیجه درست‌شده اینجا نشان داده می‌شود. این کار ممکن است طول بکشد.", "The corrected result appears here. This can take a while."],
+    goAssets: ["نشان دادن آدرس‌ها", "Show the addresses"],
+    assetsNone: ["با این ورودی آدرسی ساخته نشد.", "This input gives no address."],
+    assetsTitle: ["آدرس‌های این کلمات", "Addresses of these words"],
+    assetsHow: ["این ابزار موجودی را نمی‌بیند. آدرس‌ها را در صفحه بررسی آنلاین یا سایت بررسی همان شبکه ببینید.", "This tool cannot see balances. Look the addresses up on the online check page, or in the explorer of each network."],
+    assetsCopy: [(n) => `کپی ${n} آدرس Bitcoin و Ethereum`, (n) => `Copy ${n} Bitcoin and Ethereum addresses`],
+    assetsOpen: ["باز کردن بررسی آنلاین", "Open the online check"],
+    assetsPrivacy: ["پیش از وصل شدن به اینترنت، «پاک کردن همه» را بزنید. سرویس بررسی می‌فهمد که این آدرس‌ها مال یک نفر است.", "Press Clear everything before you go online. The lookup service can tell that these addresses belong together."],
+    assetsNext: ["اینجا فقط اولین آدرس‌های شبکه‌های معروف است. خالی بودنشان یعنی دارایی شاید روی آدرس، Path یا شبکه دیگری است، یا Passphrase دارد. برای آدرس‌های بیشتر، «آدرس‌ها و کلیدها» را باز کنید.", "These are only the first addresses of well-known networks. If they are empty, the funds may be on another address, path or network, or behind a passphrase. For more, open Addresses and keys."],
+    broken: ["کلید خراب", "Damaged key"],
+    brokenHint: ["کلید WIF (با 5، K یا L)، کلید BIP38 (با 6P) یا ۶۴ رقم hex. جای هر حرف ناخوانا ? بگذارید. اگر نمی‌دانید کجا غلط است، همان را که دارید بنویسید.", "A WIF key (5, K or L), a BIP38 key (6P) or 64 hex digits. Put ? for each unreadable character. If you do not know where the mistake is, type what you have."],
+    brokenErr: [(n) => `این شبیه کلید نیست، یا بیش از ${n} علامت ? دارد. برای حرف‌های ناخوانا، طول کلید باید کامل باشد: ۵۱، ۵۲، ۵۸ یا ۶۴ نویسه.`, (n) => `This does not look like a key, or it has more than ${n} question marks. With unreadable characters the length must be complete: 51, 52, 58 or 64.`],
+    brokenAddress: ["آدرس این کلید", "Address of this key"],
+    brokenAddressHint: ["برای کلید hex لازم است. برای بقیه اختیاری است و جواب را مطمئن‌تر می‌کند.", "Needed for a hex key. Optional for the others, where it confirms the answer."],
+    brokenNeeds: ["کلید hex کد کنترلی ندارد. بدون آدرس معلوم نمی‌شود کدام جواب درست است.", "A hex key has no checksum. Without an address the right answer cannot be told from the others."],
+    goFixkey: ["تعمیر کلید", "Repair the key"],
+    busyKey: [(a, b, m) => `${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} مانده است.` : ""}`, (a, b, m) => `Tried ${a} of ${b} possibilities.${m ? ` About ${m} left at most.` : ""}`],
+    brokenNone: ["کلید درستی پیدا نشد. شاید بیش از دو حرف غلط است. جای حرف‌هایی که مطمئن نیستید ? بگذارید. کلیدهای Groestlcoin اینجا تعمیر نمی‌شوند.", "No valid key was found. More than two characters may be wrong. Put ? for those you are not sure about. Groestlcoin keys cannot be repaired here."],
+    keyFixed: ["کلید درست پیدا شد", "The right key was found"],
+    keySame: ["آدرس این کلید همان آدرس شماست.", "This key belongs to the address you typed."],
+    keySum: ["کد کنترلی کلید درست است. آدرس را هم با کیف پول خودتان مقایسه کنید.", "The checksum of the key is right. Compare the address with your own wallet too."],
+    keyOther: ["کد کنترلی کلید درست است، ولی آدرسش با آدرس شما یکی نیست.", "The checksum of the key is right, but its address is not the one you typed."],
+    sealedFixed: ["کد کنترلی کلید درست است. برای باز کردنش هنوز رمز لازم است.", "The checksum of the key is right. You still need its password to open it."],
+    triesTitle: ["رمز را دقیق یادم نیست", "I am not sure of the password"],
+    tries: ["حدس‌های رمز", "Password guesses"],
+    triesHint: ["هر حدس در یک خط. هر کدام ممکن است چند ثانیه طول بکشد، پس محتمل‌ترین‌ها را اول بنویسید.", "One guess per line. Each can take some seconds, so put the most likely ones first."],
+    busyTries: [(a, b, m) => `رمز ${a} از ${b}.${m ? ` حداکثر حدود ${m} مانده است.` : ""}`, (a, b, m) => `Password ${a} of ${b}.${m ? ` About ${m} left at most.` : ""}`],
+    triesNone: [(n) => `هیچ‌کدام از ${n} رمز درست نبود.`, (n) => `None of the ${n} passwords was right.`],
+    rightPassword: ["رمز درست", "The right password"],
     method: ["منبع Entropy", "Source of entropy"],
     mRandom: ["مرورگر", "Browser"],
     mEntropy: ["تاس، سکه، کارت یا عدد", "Dice, coins, cards or numbers"],
@@ -37197,7 +37638,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   };
 
   // src/icons.js
-  var GROUPS = [["gFix", ["check", "find", "repair"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "keystore", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
+  var GROUPS = [["gFix", ["check", "find", "assets", "repair", "fixkey"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "keystore", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
   var CHECK = "M6 17l7 7L26 9";
   var UNLOCKED = "M8 15V10a8 8 0 0 1 15-4M5 15h22v13H5zM16 20v4";
   var CLOSED = "M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4";
@@ -37218,6 +37659,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     bip85: "M16 4v8M16 12H7v6M16 12h9v6M16 12v6M4 18h6v7H4zM13 18h6v7h-6zM22 18h6v7h-6z",
     key: "M20 4a8 8 0 1 0 .01 0M14.500 17.500 5 27v2h5v-4h4M22 10h.01",
     bep2: "M4 11h22l-6-6M28 21H6l6 6",
+    assets: "M16 4c6 0 11 2 11 4s-5 4-11 4S5 10 5 8s5-4 11-4M5 8v8c0 2 5 4 11 4s11-2 11-4V8M5 16v8c0 2 5 4 11 4s11-2 11-4v-8",
+    fixkey: "M20 4a8 8 0 1 0 .01 0M14.500 17.500 11 21M8 24l-3 3v2h5v-4M22 10h.01M4 16h4M6 14v4",
     terms: "M16 8C13 5 8 5 4 6v19c4-1 9-1 12 2 3-3 8-3 12-2V6c-4-1-9-1-12 2zM16 8v19"
   };
 
@@ -38605,7 +39048,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var $ = (id) => document.getElementById(id);
   var hosted = /^https?:$/.test(location.protocol);
   var exposed = self !== top || hosted && !isSecureContext;
-  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass"];
+  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass", "tries", "broken"];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
   var TELEGRAM = "https://t.me/Dahraf_m";
@@ -38629,6 +39072,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var sealing = false;
   var quiet = 0;
   var soon = 0;
+  var unseen = false;
+  var whenStopped = null;
+  var agreed = false;
   var num2 = (n) => lang === "fa" ? Number(n).toLocaleString("fa") : Number(n).toLocaleString("en");
   var t = (k, ...args) => {
     const v = TEXT[k][lang === "fa" ? 0 : 1];
@@ -38789,7 +39235,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     } }, svg(32, on ? EYE_OFF : EYE, true), t(on ? "privacyOff" : "privacy"));
   }
   var link = (href, text, props = {}) => el("a", { href, target: "_blank", rel: "noopener noreferrer", ...props }, text);
-  var plain = (name, text) => [el("dt", {}, name), el("dd", {}, el("span", { className: "data" }, text))];
+  var plain2 = (name, text) => [el("dt", {}, name), el("dd", {}, el("span", { className: "data" }, text))];
   function plate(words, wrong = []) {
     return el("ol", { className: "plate blur" }, ...words.map((w, i) => el("li", { className: wrong.includes(i + 1) ? "wrong" : "" }, el("span", {}, String(i + 1)), w)));
   }
@@ -38809,7 +39255,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
         d.open = true;
     }
   };
-  var parts = () => [view, ...view === "bip38" ? [document.querySelector("[name=tool]:checked").value] : [], ...view === "shares" ? [document.querySelector("[name=share-mode]:checked").value] : []];
+  var parts = () => [view, ...view === "bip38" ? [document.querySelector("[name=tool]:checked").value] : [], ...view === "repair" ? ["fix-" + $("fix").value] : [], ...view === "shares" ? [document.querySelector("[name=share-mode]:checked").value] : []];
   function render() {
     const root = document.documentElement;
     root.lang = lang;
@@ -38870,7 +39316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       const [g, jobs] = GROUPS.find(([x]) => x === name);
       return el("section", { className: "few" }, el("h2", {}, t(g)), el("div", {}, ...jobs.map((j) => card(j, "small"))));
     };
-    $("jobs").replaceChildren(el("div", { className: "usual" }, card("find", "first", el("i", {}, t("begin"))), card("check", "wide"), ...["repair", "keys", "create", "bep2"].map((j) => card(j, ""))), group("gExpert"), group("gLearn"));
+    $("jobs").replaceChildren(el("div", { className: "usual" }, card("find", "first", el("i", {}, t("begin"))), card("check", "wide"), ...["repair", "assets", "keys", "create", "fixkey", "bep2"].map((j) => card(j, ""))), group("gExpert"), group("gLearn"));
     for (const n of document.querySelectorAll("[data-online]"))
       n.href = online();
     $("foot").replaceChildren(el("p", { className: "ask" }, t("neverAsk")), el("ul", {}, el("li", {}, `${t("version")} ${num2(Number(VERSION))}`), el("li", {}, open1("trust", "link", t("trust"))), el("li", {}, el("button", { type: "button", className: "link", onclick: () => {
@@ -38900,7 +39346,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     for (const n of document.querySelectorAll(".not-repair"))
       n.hidden = view === "repair";
     $("practice").hidden = practice || !healthy;
-    $("wipe").disabled = !practice && !holdsSecret() && !["target", "request", "old-address", "token", "amount", "to"].some((id) => $(id).value);
+    $("wipe").disabled = !practice && !holdsSecret() && !["target", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address"].some((id) => $(id).value);
     if (view === "bep2")
       drawRoute();
     const open = usable();
@@ -38921,7 +39367,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       $("route").children[1].setAttribute("aria-current", "step");
     $("to-online").hidden = practice || !!$("request").value.trim();
   }
-  var STEPS = { find: ["target", "source", "how"], repair: ["target", "source", "how"], keys: ["source", "network", "place"], bip85: ["source", "child"] };
+  var STEPS = { find: ["target", "source", "how"], assets: ["source"], repair: ["target", "source", "how"], keys: ["source", "network", "place"], bip85: ["source", "child"] };
   var kindsOf = { text: "", kinds: [] };
   function kindsNow() {
     const text = JSON.stringify([normalizePhrase($("phrase").value), $("pass").value]);
@@ -38936,7 +39382,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     if (kind === "xkey")
       return !!$("xkey").value.trim();
     const words = normalizePhrase($("phrase").value);
-    return view === "repair" ? words.split(" ").length > 10 : kindsNow().some((k) => !["electrum2fa", "slip39"].includes(k));
+    return view === "repair" ? words.split(" ").length > 9 : kindsNow().some((k) => !["electrum2fa", "slip39"].includes(k));
   }
   function drawSteps() {
     const steps = STEPS[view] ?? [];
@@ -38953,13 +39399,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       badge.replaceChildren(done[n.dataset.step] ? svg(32, CHECK, true) : num2(at + 1));
     }
   }
+  function drawCount(id, mix, out) {
+    const plan = $(mix).checked && $(id).value.trim() ? passwordPlan($(id).value, true) : undefined;
+    $(out).textContent = plan === undefined ? "" : plan ? t("mixCount", num2(plan.total)) : t("mixMany", num2(MAX_PIECES));
+  }
   function drawSource() {
     const kind = view === "repair" ? "phrase" : $("src-kind").value;
     $("src-phrase").hidden = kind !== "phrase";
     $("phrase-extra").hidden = kind !== "phrase";
     $("src-seed").hidden = kind !== "seed";
     $("src-xkey").hidden = kind !== "xkey";
-    $("phrase-hint").textContent = t(practice ? "sampleHint" : !usable() ? exposed ? "exposed" : hosted ? "sitelocked" : "locked" : view === "repair" ? "repairHint" : "phraseHint");
+    choices("fix", [["words", t("fixWords"), t("fixNotes").words], ["order", t("fixOrder"), t("fixNotes").order], ["pass", t("fixPass"), t("fixNotes").pass]]);
+    drawCount("guesses", "mix", "mix-count");
+    drawCount("tries", "tries-mix", "tries-count");
+    $("phrase-hint").textContent = t(practice ? "sampleHint" : !usable() ? exposed ? "exposed" : hosted ? "sitelocked" : "locked" : view !== "repair" ? "phraseHint" : $("fix").value === "words" ? "repairHint" : $("fix").value === "order" ? "orderHint" : "phraseHint");
     for (const id of ["pass", "password", "share-pass"])
       $(id + "-show").textContent = t($(id).type === "password" ? "show" : "hide");
     choices("src-kind", [["phrase", t("srcPhrase"), t("srcNotes").phrase], ["seed", t("srcSeed"), t("srcNotes").seed], ["xkey", t("srcXkey"), t("srcNotes").xkey]]);
@@ -39046,7 +39499,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const box = $("phrase");
     const words = box.disabled ? [] : splitWords(box.value);
     const phrase = words.map((w) => w.word).join(" ");
-    const language = detectLanguage(phrase);
+    const language = languageOf(phrase);
     const at = typing ? words.findIndex((w) => box.selectionStart > w.start && box.selectionStart <= w.end) : -1;
     const ideas = at < 0 || practice ? [] : suggestWords(words[at].word, 6, language).filter((w) => w !== words[at].word);
     $("ideas").hidden = !ideas.length;
@@ -39054,7 +39507,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("ideas").replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
     const other = words.length ? kindsNow().filter((k) => k !== "bip39") : [];
     const oldWords = words.length > 3 && words.every((w, i) => i === at || isOldWord(w.word));
-    const wrong = other.length || oldWords ? [] : words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && w.word !== "?" && !isWord(w.word, language));
+    const wrong = other.length || oldWords ? [] : words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && !w.word.endsWith("?") && !isWord(w.word, language));
     $("plate").hidden = !words.length;
     $("phrase-eye").hidden = !words.length;
     $("phrase-eye").replaceChildren(eye());
@@ -39178,8 +39631,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       if (busy.max)
         bar.value = busy.value;
       box.replaceChildren(el("p", { id: "busy-text" }, busy.text), bar, el("button", { type: "button", className: "danger", onclick: () => {
+        const say = whenStopped;
         clear();
-        render();
+        if (say)
+          finish(say());
+        else
+          render();
       } }, t("stop")));
     } else if (output)
       box.replaceChildren(el("div", { className: "acts tools" }, eye()), ...output.draw(), el("div", { className: "acts" }, el("button", { type: "button", className: "danger", onclick: () => wipe("cleared") }, t("wipe"))));
@@ -39226,6 +39683,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     busy = null;
     sealing = false;
     quiet = 0;
+    whenStopped = null;
     output?.wipe?.();
     output = null;
     showKeys = false;
@@ -39238,9 +39696,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function wipe(message = "") {
     clear();
     practice = false;
+    unseen = false;
     typing = false;
     picked = "";
-    for (const id of [...SECRETS, "target", "path", "base", "request", "old-address", "token", "amount", "to"])
+    for (const id of [...SECRETS, "target", "path", "base", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address"])
       $(id).value = "";
     for (const [id, v] of [["rounds", "2048"], ["account", "0"], ["start", "0"], ["rows", "10"], ["child-index", "0"], ["src-kind", "phrase"]])
       $(id).value = v;
@@ -39249,7 +39708,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     kindsOf = { text: "", kinds: [] };
     if ($("how").options.length)
       $("how").value = "auto";
-    $("hardened").checked = $("deep").checked = $("by-hand").open = false;
+    $("hardened").checked = $("deep").checked = $("by-hand").open = $("mix").checked = $("tries-mix").checked = $("tries-box").open = $("resume-box").open = false;
+    agreed = false;
     notice = message;
     render();
   }
@@ -39263,6 +39723,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function inputChanged() {
     if (output || busy || quiet)
       clear();
+    agreed = false;
     notice = "";
     render();
     liveTable();
@@ -39424,7 +39885,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       el("p", {}, t("foundText")),
       ...before,
       el("div", { className: "title" }, logo(net), el("b", {}, net.name)),
-      el("dl", {}, ...plain(t("address"), row.address), ...plain(t("pathCol"), row.path), ...wallet ? [el("dt", {}, t("walletStyle")), el("dd", {}, t("wallets")[wallet] ?? t("places")[wallet])] : []),
+      el("dl", {}, ...plain2(t("address"), row.address), ...plain2(t("pathCol"), row.path), ...wallet ? [el("dt", {}, t("walletStyle")), el("dd", {}, t("wallets")[wallet] ?? t("places")[wallet])] : []),
       pathParts(row.path),
       el("dl", {}, ...value(t("priv"), row.privateKey, { secret: true })),
       /^(eth|rsk)/.test(net.type) ? el("p", { className: "note" }, t("foundEvm")) : null,
@@ -39513,7 +39974,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     finish({ draw: () => [
       el("h2", {}, t("none")),
       el("p", {}, t("noneText", num2(total))),
-      el("dl", {}, ...shown.flatMap(([n, a]) => plain(n, a))),
+      el("dl", {}, ...shown.flatMap(([n, a]) => plain2(n, a))),
       el("div", { className: "acts" }, picked || preset ? el("button", { type: "button", className: "second", onclick: () => {
         picked = "";
         $("how").value = "auto";
@@ -39524,17 +39985,145 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       } }, t("tryDeep")), el("button", { type: "button", className: "second", onclick: () => go("repair") }, t("tryRepair")))
     ] });
   });
+  var breathe = () => new Promise((done) => {
+    const c = new MessageChannel;
+    c.port1.onmessage = () => {
+      c.port1.close();
+      done();
+    };
+    c.port2.postMessage(0);
+  });
+  var span = (ms) => {
+    const [unit, size] = ms < 90 * 60000 ? ["minutes", 60000] : ms < 48 * 3600000 ? ["hours", 3600000] : ["days", 86400000];
+    return t("span")[unit](num2(Math.max(1, Math.ceil(ms / size))));
+  };
+  var ASK_FROM = 20 * 60000;
+  async function longSearch(mine, { tries, total, share, places, rounds, about, again }) {
+    const start = agreed;
+    agreed = false;
+    const where = places.length > 1 ? t("wherePlaces") : t("where", places[0].net.name, places[0].path);
+    const needWords = places.some((p) => needsWords(p.net));
+    const all = total * share;
+    const began = Date.now();
+    let last = began;
+    let tried = 0;
+    let block = null;
+    const code = () => resumeCode(block, about);
+    const stopped = () => ({ draw: () => [el("h2", {}, t("stopped")), el("p", {}, t("stoppedText", num2(tried))), ...block === null ? [] : [el("dl", {}, ...value(t("resume"), code(), { qr: false })), el("p", { className: "hint" }, t("stoppedHint"))]] });
+    whenStopped = stopped;
+    const awake = async () => {
+      try {
+        const lock = await navigator.wakeLock?.request("screen");
+        if (run !== mine)
+          lock?.release();
+        else
+          screenLock = lock;
+      } catch {}
+    };
+    let screenLock = null;
+    const seen = () => {
+      if (document.visibilityState === "visible" && run === mine)
+        awake();
+    };
+    document.addEventListener("visibilitychange", seen);
+    awake();
+    const end = () => {
+      document.removeEventListener("visibilitychange", seen);
+      screenLock?.release();
+      if (run === mine)
+        whenStopped = null;
+    };
+    const test = async (batch) => {
+      const made = await Promise.all(batch.map((x) => fastSeed(x.phrase, x.pass, rounds)));
+      let hit = null;
+      for (const [i, seed] of made.entries()) {
+        if (!hit && run === mine) {
+          const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(batch[i].phrase).entropy, pass: batch[i].pass } : {});
+          for (const p of places) {
+            const row = rowAt(tree, p.net, p.form, p.path);
+            if (row.address === p.address) {
+              hit = { row, net: p.net, fix: batch[i] };
+              break;
+            }
+          }
+          wipeTree(tree);
+        }
+        seed.fill(0);
+        if (Date.now() - last > 40) {
+          await breathe();
+          last = Date.now();
+        }
+      }
+      if (run !== mine)
+        return null;
+      tried += batch.length;
+      block = batch.at(-1).block;
+      const left = tried < 300 && Date.now() - began < 5000 ? 0 : (Date.now() - began) / tried * Math.max(0, all - tried);
+      progress(t("busyLong", num2(tried), num2(Math.round(all)), left ? span(left) : "", where, left > ASK_FROM ? code() : ""), Math.min(tried, all), all);
+      if (!start && left > ASK_FROM) {
+        end();
+        finish({ draw: () => [
+          el("h2", {}, t("longTitle")),
+          el("p", {}, t("longText", span(left), num2(Math.round(all)), where)),
+          el("ul", {}, ...t("longTips").map((x) => el("li", {}, x))),
+          el("button", { type: "button", className: "main", onclick: () => {
+            agreed = true;
+            again();
+          } }, t("longStart"))
+        ] });
+      }
+      return hit;
+    };
+    const enough = () => run !== mine || !!output;
+    let batch = [];
+    for (const x of tries) {
+      if (x)
+        batch.push(x);
+      else if (Date.now() - last > 40) {
+        await breathe();
+        last = Date.now();
+        if (enough())
+          return null;
+      }
+      if (batch.length < 32)
+        continue;
+      const hit = await test(batch);
+      if (hit || enough()) {
+        end();
+        return hit;
+      }
+      batch = [];
+    }
+    const hit = batch.length ? await test(batch) : null;
+    end();
+    if (hit || enough())
+      return hit;
+    const n = tried;
+    finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notLongText", num2(n), where))] });
+    return null;
+  }
   var repair = job(async (mine) => {
     const fits = targets();
     if (!fits.length)
       return error("target", t("targetErr"));
+    const mode = $("fix").value;
     const words = normalizePhrase($("phrase").value);
-    const language = detectLanguage(words.replaceAll("?", ""));
+    const language = languageOf(words);
     const count = words ? words.split(" ").length : 0;
     const unknown = words.split(" ").filter((w) => !isWord(w, language)).length;
-    const pair = unknownPair(words, language);
-    if (count < 11 || unknown > 1 && !pair || unknown && count % 3)
+    const single = mode === "words" && count >= 11 && unknown <= 1 && !(unknown && count % 3);
+    const plan = mode === "words" ? wordPlan(words, language) : null;
+    if (mode === "words" && !single && !plan)
       return error("phrase", t("repairErr"));
+    if (mode === "pass" && !checkPhrase(words, language).ok)
+      return error("phrase", t("passWords"));
+    const places0 = $("fixed").value.replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15).split(/[\s,،]+/).filter(Boolean).map(Number);
+    const order = mode === "order" ? orderPlan(words, places0, language) : null;
+    if (mode === "order" && !order)
+      return unknown || count < 12 || count % 3 ? error("phrase", t("orderErr")) : error("fixed", t("fixedErr", num2(MAX_LOOSE)));
+    const guesses = mode === "pass" ? passwordPlan($("guesses").value, $("mix").checked) : null;
+    if (mode === "pass" && !guesses?.total)
+      return error("guesses", guesses ? t("guessesErr") : t("mixMany", num2(MAX_PIECES)));
     const rounds = parseNumber($("rounds").value);
     if (!(rounds >= 1 && rounds <= 1e7))
       return error("rounds", t("roundsErr"));
@@ -39552,12 +40141,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
           places.push({ ...x, path, net: withMaster(x.net, master) });
         }
       }
+    const search = plan ?? order;
+    const total = guesses?.total ?? search?.total ?? 0;
+    const long = !single || count % 3 === 1 && plan;
+    const about = [mode, places[0].address, places[0].net.id, places[0].path, Math.round(total), search?.blocks ?? 0];
+    const from = readResume($("resume").value, about);
+    if (long && !(from < (search?.blocks ?? total)))
+      return error("resume", t("resumeErr"));
     let tried = 0;
     const needWords = places.some((p) => needsWords(p.net));
     const attempt = async (phrase, pass) => {
       tried++;
       progress(t("busyRepair", num2(tried), ""), 0, 0);
-      const seed = await phraseToSeedAsync(phrase, pass, rounds);
+      const seed = await fastSeed(phrase, pass, rounds);
       const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(phrase).entropy, pass } : {});
       seed.fill(0);
       let hit = null;
@@ -39575,9 +40171,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const done = (fix, hit, pass) => {
       const parts = showWords(fix.phrase.split(" "), language).split(/\s/);
       const kind = pass === undefined ? fix.kind : "pass";
+      const text = kind === "many" ? list(fix.changed.map(([at, w]) => t("fixOne", num2(at), w.normalize("NFC")))) : t("fixKind")[kind](num2(fix.at ?? 0), (fix.word ?? "").normalize("NFC"), num2(fix.with ?? 0));
       finish({ draw: () => [
         el("h2", {}, t("fixed")),
-        el("p", {}, t("fixKind")[kind](num2(fix.at), fix.word.normalize("NFC"), num2(fix.with ?? 0), (fix.word2 ?? "").normalize("NFC"))),
+        el("p", { className: "blur" }, text),
         pass === undefined ? null : el("p", {}, el("span", { className: "data blur" }, pass)),
         plate(parts),
         el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
@@ -39591,89 +40188,183 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
           }
           go("keys");
         } }, t("useThese"))),
-        el("dl", {}, ...plain(t("network"), hit.net.name), ...plain(t("address"), hit.row.address), ...plain(t("pathCol"), hit.row.path), ...value(t("priv"), hit.row.privateKey, { secret: true })),
+        el("dl", {}, ...plain2(t("network"), hit.net.name), ...plain2(t("address"), hit.row.address), ...plain2(t("pathCol"), hit.row.path), ...value(t("priv"), hit.row.privateKey, { secret: true })),
         el("p", { className: "warn" }, t("keyWarn"))
       ].filter(Boolean) });
     };
-    if (pair) {
-      const place = places[0];
-      const seeds = 32;
-      const began = Date.now();
-      const pass = $("pass").value;
-      let last = began;
-      const more = async (batch) => {
-        const made = await Promise.all(batch.map((x) => fastSeed(x.phrase, pass, rounds)));
-        let hit = null;
-        for (const [i, seed] of made.entries()) {
-          if (!hit && run === mine) {
-            const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(batch[i].phrase).entropy, pass } : {});
-            const row = rowAt(tree, place.net, place.form, place.path);
-            if (row.address === place.address)
-              hit = { row, net: place.net, fix: batch[i] };
-            wipeTree(tree);
-          }
-          seed.fill(0);
-          if (Date.now() - last > 40) {
-            await pause();
-            last = Date.now();
-          }
+    if (single && !from) {
+      let last = Date.now();
+      for (const fix of repairs(words, language)) {
+        const hit = await attempt(fix.phrase, $("pass").value);
+        if (run !== mine)
+          return;
+        if (hit)
+          return done(fix, hit);
+        if (Date.now() - last > 200) {
+          await pause();
+          last = Date.now();
         }
-        if (run !== mine)
-          return null;
-        tried += batch.length;
-        const left = (Date.now() - began) / tried * (pair.total - tried) / 60000;
-        progress(t("busyPair", num2(tried), num2(Math.round(pair.total)), tried > 300 ? num2(Math.max(1, Math.ceil(left))) : "", place.net.name, place.path), Math.min(tried, pair.total), pair.total);
-        return hit;
-      };
-      let batch = [];
-      const found = (hit) => {
-        const [at, word, other, word2] = hit.fix.words;
-        done({ phrase: hit.fix.phrase, kind: "pair", at, word, with: other, word2 }, hit);
-      };
-      for (const x of pairRepairs(words, language)) {
-        if (x)
-          batch.push(x);
-        if (batch.length < seeds)
-          continue;
-        const hit = await more(batch);
-        if (run !== mine)
-          return;
-        if (hit)
-          return found(hit);
-        batch = [];
       }
-      const hit = batch.length ? await more(batch) : null;
-      if (run !== mine)
-        return;
-      if (hit)
-        return found(hit);
       const n = tried;
-      return finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notPairText", num2(n), place.net.name, place.path))] });
+      if (!long)
+        return finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notFixedText", num2(n)))] });
     }
-    const guesses = $("guesses").value.split(/\r?\n/).filter(Boolean);
-    if (guesses.length && checkPhrase(words).ok) {
-      for (const guess of guesses) {
-        const hit = await attempt(words, guess);
-        if (run !== mine)
-          return;
-        if (hit)
-          return done({ phrase: words, at: 0, word: "" }, hit, guess);
+    const typedPass = $("pass").value;
+    const tries = function* () {
+      if (!guesses) {
+        for (const x of plan ? wordTries(plan, from) : orderTries(order, from))
+          yield x && { ...x, pass: typedPass };
+        return;
       }
+      let block = 0;
+      for (const pass of guesses.guesses()) {
+        if (block >= from)
+          yield { phrase: words, pass, block };
+        block++;
+      }
+    };
+    const began = Date.now();
+    const hit = await longSearch(mine, { tries: tries(), total, share: 1 - from / (search?.blocks ?? total), places: total <= 500 ? places : places.slice(0, 1), rounds, about, again: () => repair() });
+    if (!hit || run !== mine)
+      return;
+    if (Date.now() - began > IDLE / 2) {
+      document.body.classList.add("private");
+      unseen = true;
     }
-    let last = Date.now();
-    for (const fix of repairs(words, language)) {
-      const hit = await attempt(fix.phrase, $("pass").value);
+    done({ ...hit.fix, kind: order ? "order" : "many" }, hit, guesses ? hit.fix.pass : undefined);
+  });
+  var FORMS2 = ["segwit", "wrapped", "taproot", "legacy", "cashaddr"];
+  var showAssets = job(async (mine) => {
+    progress("…");
+    await pause();
+    if (run !== mine)
+      return;
+    const src = await openSource(mine, null, () => true);
+    if (!src || run !== mine)
+      return;
+    const { tree } = src;
+    src.seed?.fill(0);
+    const rows = [];
+    const add = (net, form, path, note = "", check = false) => {
+      let row;
+      try {
+        row = rowAt(tree, net, form, path);
+      } catch {
+        return;
+      }
+      const old = row.address && rows.find((x) => x.address === row.address);
+      if (old) {
+        if (!old.nets.includes(net))
+          old.nets.push(net);
+        return;
+      }
+      if (row.address)
+        rows.push({ nets: [net], form, address: row.address, path, note, check });
+    };
+    const front = NETWORKS.filter((n) => n.popular || FRONT.includes(n.id)).sort((x, y) => rank(x) - rank(y));
+    for (const net of front) {
+      if (!tree.kind && (needsWords(net) ? !tree.entropy : needsSeed(net) && !tree.seed))
+        continue;
+      const online = ["BTC Bitcoin", "ETH Ethereum"].includes(net.id);
+      const forms = formsOf(net);
+      const own = FORMS2.filter((f) => forms.includes(f) && !(f === "legacy" && forms.includes("cashaddr")) && kindFits(tree.kind ?? "bip39", net, f));
+      for (const form of own.length ? own : tree.kind ? [] : forms.slice(0, 1)) {
+        const template = tree.kind ? kindTemplate(tree.kind) : pathTemplate(net, form);
+        for (let i = 0;i < (online && template !== "m" ? 3 : 1); i++)
+          add(net, form, fillPath(template, 0, 0, i), "", online);
+      }
+      if (net.id === "ETH Ethereum" && !tree.kind) {
+        for (const i of [1, 2])
+          add(net, "legacy", `m/44'/60'/${i}'/0/0`, "ledgerLive", true);
+        for (const i of [0, 1])
+          add(net, "legacy", `m/44'/60'/0'/${i}`, "ledgerOld", true);
+      }
+      progress("…");
+      await pause();
+      if (run !== mine)
+        return wipeTree(tree);
+    }
+    wipeTree(tree);
+    if (!rows.length)
+      return error($("src-kind").value, t("assetsNone"));
+    const online = rows.filter((x) => x.check).map((x) => x.address);
+    finish({ draw: () => {
+      const note = el("p", { className: "hint" });
+      note.setAttribute("aria-live", "polite");
+      const groups = [...new Set(rows.map((x) => x.nets[0].id))].map((id) => rows.filter((x) => x.nets[0].id === id));
+      return [
+        el("h2", {}, t("assetsTitle")),
+        el("p", {}, t("assetsHow")),
+        ...online.length ? [el("div", { className: "acts" }, el("button", { type: "button", className: "main", onclick: () => copy(online.join(`
+`), note) }, t("assetsCopy", num2(online.length))), link(online1(), t("assetsOpen"), { className: "second" })), note, el("p", { className: "hint" }, t("assetsPrivacy"))] : [],
+        ...groups.flatMap((list) => [
+          el("div", { className: "title" }, logo(list[0].nets[0]), el("h3", {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(lang === "fa" ? "، " : ", "))),
+          el("dl", {}, ...list.flatMap((x) => value([formsOf(x.nets[0]).length > 1 ? t("forms")[x.form] : "", x.note ? t("wallets")[x.note] : "", x.path].filter(Boolean).join(lang === "fa" ? "، " : ", "), x.address, { qr: false })))
+        ]),
+        el("p", { className: "note" }, t("assetsNext"))
+      ];
+    } });
+  });
+  var online1 = () => online("check");
+  var fixKey2 = job(async (mine) => {
+    const damaged = readDamaged($("broken").value);
+    const text = $("broken-address").value.trim();
+    const fits = text ? recognize(text).filter((x) => !needsSeed(x.net)).sort((x, y) => rank(x.net) - rank(y.net)) : [];
+    if (!damaged)
+      return error("broken", t("brokenErr", num2(MAX_HOLES)));
+    if (text && !fits.length)
+      return error("broken-address", t("targetErr"));
+    if (damaged.kind === "hex" && !fits.length)
+      return error("broken-address", t("brokenNeeds"));
+    const total = damageSize(damaged);
+    const began = Date.now();
+    let last = began;
+    progress("…", 0, total);
+    await pause();
+    const work = fixKey(damaged, fits);
+    let step = work.next();
+    for (;!step.done; step = work.next()) {
+      if (Date.now() - last < 40)
+        continue;
+      const left = (Date.now() - began) / step.value * Math.max(0, total - step.value);
+      progress(t("busyKey", num2(step.value), num2(total), Date.now() - began > 2000 ? span(left) : ""), step.value, total);
+      await breathe();
+      last = Date.now();
       if (run !== mine)
         return;
-      if (hit)
-        return done(fix, hit);
-      if (Date.now() - last > 200) {
-        await pause();
-        last = Date.now();
-      }
     }
-    const n = tried;
-    finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notFixedText", num2(n)))] });
+    if (run !== mine)
+      return;
+    const hit = step.value;
+    if (!hit)
+      return finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("brokenNone"))] });
+    if (hit.kind === "sealed")
+      return finish({ draw: () => [
+        el("h2", {}, t("keyFixed")),
+        el("p", {}, t("sealedFixed")),
+        el("dl", {}, ...value(t("locked6p"), hit.text, { secret: true })),
+        practice ? null : el("button", { type: "button", className: "second", onclick: () => {
+          const x = hit.text;
+          go("bip38");
+          $("sealed").value = x;
+          document.querySelector("[name=tool][value=unlock]").checked = true;
+          render();
+          $("password").focus();
+        } }, t("tUnlock"))
+      ].filter(Boolean) });
+    if (hit.kind === "hex")
+      return finish({ draw: () => [el("h2", {}, t("keyFixed")), el("p", {}, t("keySame")), el("dl", {}, ...plain2(t("address"), hit.row.address), ...value(t("priv"), hit.text, { secret: true })), el("p", { className: "warn" }, t("keyWarn"))] });
+    const key = readKey(hit.text);
+    const nets = fits.length ? fits : NETWORKS.filter((n) => n.v?.[2] === hit.version && formsOf(n).includes("legacy")).sort((x, y) => rank(x) - rank(y)).slice(0, 1).flatMap((net) => ["segwit", "legacy"].filter((f) => formsOf(net).includes(f)).map((form) => ({ net, form })));
+    const rows = key.compressed ? nets.map((x) => ({ net: x.net, wanted: x.address, ...keyRow(x.net, x.form, key.priv) })) : [];
+    key.priv.fill(0);
+    const same = fits.length && key.compressed ? rows.find((x) => x.address === x.wanted) : null;
+    finish({ draw: () => [
+      el("h2", {}, t("keyFixed")),
+      el("p", { className: same === undefined ? "warn" : "note" }, t(same === undefined ? "keyOther" : same ? "keySame" : "keySum")),
+      el("dl", {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain2(`${t("address")}, ${x.net.name}`, x.address)), ...value(key.compressed ? "WIF" : `WIF (${t("uncompressed")})`, hit.text, { secret: true })),
+      el("p", { className: "warn" }, t("keyWarn"))
+    ] });
   });
   function phraseDetails(phrase, seed, root) {
     const check = checkPhrase(phrase);
@@ -39750,7 +40441,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function openRow(row, net) {
     $("row-title").textContent = row.path;
     $("row-title").dir = "ltr";
-    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !practice && readKey(row.privateKey, net) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
+    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain2(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !practice && readKey(row.privateKey, net) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
       const text = row.privateKey;
       go("bip38");
       $("key").value = text;
@@ -39971,49 +40662,92 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       wipeTree(src.tree);
       return show(() => value(t("childKinds")[kind], secret, { secret: true, words: kind === "phrase" }));
     }
+    const guess = async (open) => {
+      const plan = $("tries").value.trim() ? passwordPlan($("tries").value, $("tries-mix").checked) : { total: 0, guesses: () => [] };
+      if (!plan) {
+        error("tries", t("mixMany", num2(MAX_PIECES)));
+        return null;
+      }
+      const first = $("password").value;
+      if (!first && !plan.total) {
+        error("password", t("passwordErr"));
+        return null;
+      }
+      const total = plan.total + (first ? 1 : 0);
+      const began = Date.now();
+      let done = 0;
+      const say = (p) => {
+        if (run !== mine)
+          throw new Error("stopped");
+        if (total === 1)
+          return percent(p);
+        progress(t("busyTries", num2(done + 1), num2(total), done ? span((Date.now() - began) / (done + p) * (total - done - p)) : ""), done + p, total);
+      };
+      for (const word of function* () {
+        if (first)
+          yield first;
+        yield* plan.guesses();
+      }()) {
+        say(0);
+        await breathe();
+        try {
+          const box = await open(word, say);
+          return run === mine ? { ...box, ...total > 1 && { word } } : null;
+        } catch (e) {
+          if (run !== mine)
+            return null;
+          if (e.message === "format")
+            throw e;
+          if (e.message !== "password")
+            throw e;
+        }
+        done++;
+      }
+      error(total > 1 ? "tries" : "password", total > 1 ? t("triesNone", num2(total)) : t("wrongPassword"));
+      return null;
+    };
+    const right = (x) => x.word === undefined ? [] : value(t("rightPassword"), x.word, { secret: true, qr: false });
     if (tool === "unlock") {
       if (!$("sealed").value.trim())
         return error("sealed", t("lockedErr"));
-      if (!$("password").value)
-        return error("password", t("passwordErr"));
-      percent(0);
       let key;
       try {
-        key = await bip38Decrypt($("sealed").value, $("password").value, net, percent);
+        key = await guess((word, say) => bip38Decrypt($("sealed").value, word, net, say));
       } catch (e) {
         if (run !== mine)
           return;
-        return e.message === "format" ? error("sealed", t("lockedErr")) : error("password", t("wrongPassword"));
+        if (e.message !== "format")
+          throw e;
+        return error("sealed", t("lockedErr"));
       }
-      if (run !== mine)
+      if (!key || run !== mine)
         return;
-      return show(() => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
+      return show(() => right(key), () => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
     }
     if (tool === "keystore") {
       if (!readKeystore($("vault").value))
         return error("vault", t("vaultErr"));
-      if (!$("password").value)
-        return error("password", t("passwordErr"));
-      percent(0);
       let box;
       try {
-        box = await openKeystore($("vault").value, $("password").value, percent);
+        box = await guess((word, say) => openKeystore($("vault").value, word, say));
       } catch (e) {
         if (run !== mine)
           return;
-        return e.message === "password" ? error("password", t("wrongPassword")) : error("vault", t("vaultErr"));
+        if (e.message !== "format")
+          throw e;
+        return error("vault", t("vaultErr"));
       }
-      if (run !== mine)
+      if (!box || run !== mine)
         return;
       if (box.phrase)
-        return show(() => value(t("phrase"), box.phrase, { secret: true, words: true }));
+        return show(() => right(box), () => value(t("phrase"), box.phrase, { secret: true, words: true }));
       const { address } = keyRow(findNetwork("ETH Ethereum"), "legacy", box.priv);
       const text = "0x" + hex(box.priv);
       box.priv.fill(0);
       return finish({ draw: () => [
         el("h2", {}, t("result")),
         box.same === false ? el("p", { className: "warn" }, t("vaultOther")) : null,
-        el("dl", {}, ...value(t("address"), address), ...value(t("priv"), text, { secret: true })),
+        el("dl", {}, ...right(box), ...value(t("address"), address), ...value(t("priv"), text, { secret: true })),
         el("p", { className: "note" }, t("vaultNext")),
         el("p", { className: "warn" }, t("keyWarn"))
       ].filter(Boolean) });
@@ -40061,7 +40795,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
         el("h2", {}, t("bep2Done")),
         el("p", {}, t("bep2DoneText")),
         el("dl", {}, ...value(t("answer"), writeSigned({ from: from[0].address, symbol, amount, to, ...signed }))),
-        el("dl", {}, ...plain(t("token"), symbol), ...plain(t("amount"), showBep2Amount(amount)), ...value(t("to"), to), ...value(t("pub"), signed.publicKey), ...value(t("signature"), signed.signature)),
+        el("dl", {}, ...plain2(t("token"), symbol), ...plain2(t("amount"), showBep2Amount(amount)), ...value(t("to"), to), ...value(t("pub"), signed.publicKey), ...value(t("signature"), signed.signature)),
         el("details", {}, el("summary", {}, t("signedText")), el("p", { className: "data" }, signed.message)),
         el("h3", {}, t("bep2Next")),
         el("ol", {}, ...t("bep2Steps").map((s) => el("li", {}, s))),
@@ -40155,8 +40889,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("phrase").value = SAMPLE.phrase;
     $("target").value = SAMPLE.harmony;
     $("entropy").value = "4162 5534 1263 6215 4432 1365 2461 5314 6623 1452 3516 4261 3345 1624 5236 4113 6542 2315 4631 5264";
-    if (view === "repair")
-      $("phrase").value = SAMPLE.phrase.replace("burden", "?");
+    if (view === "repair") {
+      const words = SAMPLE.phrase.split(" ");
+      const mode = $("fix").value;
+      if (mode === "words")
+        $("phrase").value = words.with(4, "?").join(" ");
+      if (mode === "order") {
+        $("phrase").value = [...words.slice(0, 7), ...words.slice(7).reverse()].join(" ");
+        $("fixed").value = "1 2 3 4 5 6 7";
+        $("target").value = SAMPLE.ethereum;
+      }
+      if (mode === "pass") {
+        $("target").value = SAMPLE.locked;
+        $("guesses").value = `ali
+1370`;
+        $("mix").checked = true;
+      }
+    }
+    $("broken").value = "L44B5gGEpqEDRS9vVPz7QT35jc??2r3CZwSwQ4fCewXAhAhqGVpP";
     if (parts().at(-1) === "split")
       $("share-in").value = SAMPLE.phrase;
     else if (view === "shares") {
@@ -40187,7 +40937,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     }
   });
   $("form-find").addEventListener("submit", find);
+  $("fix-box").addEventListener("submit", (e) => e.preventDefault());
   $("form-repair").addEventListener("submit", repair);
+  $("form-assets").addEventListener("submit", showAssets);
+  $("form-fixkey").addEventListener("submit", fixKey2);
   $("form-create").addEventListener("submit", create);
   $("form-keys").addEventListener("submit", makeTable);
   $("form-tool").addEventListener("submit", runTool);
@@ -40199,6 +40952,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       return;
     if ($(e.target.id + "-err"))
       $(e.target.id + "-err").textContent = "";
+    if (e.target.name === "fix-choice" && practice)
+      return startPractice();
     if (e.target.id === "request")
       readRequest2();
     inputChanged();
@@ -40272,9 +41027,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   for (const type of ["pointerdown", "keydown"])
     addEventListener(type, () => {
       lastTouch = Date.now();
+      unseen = false;
     }, true);
   setInterval(() => {
-    if (Date.now() - lastTouch > IDLE && !busy && !sealing && holdsSecret())
+    if (Date.now() - lastTouch > IDLE && !busy && !sealing && !unseen && holdsSecret())
       wipe("idle");
   }, 15000);
   var wanted = location.hash.slice(1).toLowerCase().split(",");

@@ -32,6 +32,14 @@ export function readKeystore(text) {
   return parts;
 }
 
+// The browser does this many times faster than the library, but refuses an empty password in some versions.
+async function stretch(word, box) {
+  const subtle = word.length ? globalThis.crypto?.subtle : null;
+  if (!subtle) return pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
+  const key = await subtle.importKey('raw', word, 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: box.salt, iterations: box.kdf.c }, key, box.length * 8));
+}
+
 // Returns { priv } or { phrase }, and `same`: whether the key makes the address in the file, or null if the file names none.
 // Throws Error('format') or Error('password').
 export async function openKeystore(text, password, onProgress) {
@@ -40,7 +48,7 @@ export async function openKeystore(text, password, onProgress) {
   const word = utf8ToBytes(password);
   const key = box.kdf.N
     ? await scryptAsync(word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress })
-    : await pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
+    : await stretch(word, box);
   if (keccak_256(concatBytes(key.slice(16, 32), box.data)).some((b, i) => b !== box.mac[i])) throw new Error('password');
   const plain = ctr(key.slice(0, 16), box.iv).decrypt(box.data);
   key.fill(0);

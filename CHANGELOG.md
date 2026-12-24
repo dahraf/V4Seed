@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Repair finds two unknown words at known places. It tries one network and one path, shows the time left and can be stopped. Close spellings are tried first.
+- Repair finds up to three unknown words at known places, two at unknown places, and the order of the words. `ab?` stands for a word that begins with ab.
+- Passphrase, BIP38 and Keystore passwords can be guessed from remembered pieces, such as a name and a year.
+- Long searches go over one network and one path, show their time before they start, and can go on later from a number.
+- New task "Which addresses do my words have?" for words whose coins are not known.
+- New task "Repair a damaged private key" for WIF, BIP38 and hex keys with a few unreadable or wrong characters.
 - New task "Open a Keystore file" for the password-locked JSON files of Ethereum wallets.
 - BIP38 keys made without knowing the password (EC multiply, 6Pf and 6Pn) can be opened. BIP38 and WIF use Groestlcoin's own checksum on that network, as the older tool does.
 - The address table holds up to 5,000 rows instead of 500.
