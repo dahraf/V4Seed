@@ -13,6 +13,7 @@ import { blake2b } from '@noble/hashes/blake2.js';
 import { hmac } from '@noble/hashes/hmac.js';
 import { bytesToHex, hexToBytes, utf8ToBytes, concatBytes } from '@noble/hashes/utils.js';
 import groestl from 'groestl-hash-js';
+import { OWN_FORMS, crc16, ownRow } from './chains.js';
 
 const bytes = (...n) => Uint8Array.from(n);
 const hash160 = (b) => ripemd160(sha256(b));
@@ -154,11 +155,7 @@ function cashAddress(prefix, hash) {
 // Stellar strkey: version byte, payload, CRC16-XModem (little-endian), base32.
 function strkey(v, data) {
   const body = concatBytes(bytes(v), data);
-  let crc = 0;
-  for (const b of body) {
-    crc ^= b << 8;
-    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-  }
+  const crc = crc16(body);
   return base32nopad.encode(concatBytes(body, bytes(crc & 255, crc >> 8)));
 }
 
@@ -180,12 +177,13 @@ function zooAddress(pub) {
 
 // ---------- address forms ----------
 
-export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 'script', 'wrappedScript', 'cashaddr', 'bitpay']);
+export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 'script', 'wrappedScript', 'cashaddr', 'bitpay', ...Object.values(OWN_FORMS).flat()]);
 
 // Forms a network offers, the usual one first.
 export function formsOf(net) {
   if (net.type === 'bch') return ['cashaddr', 'legacy', 'bitpay'];
   if (net.type === 'slp') return ['cashaddr', 'legacy'];
+  if (OWN_FORMS[net.type]) return OWN_FORMS[net.type];
   const forms = ['legacy'];
   if (net.hrp) forms.push('wrapped', 'segwit');
   if (net.taproot) forms.push('taproot');
@@ -198,18 +196,25 @@ const PURPOSE = { legacy: 44, cashaddr: 44, bitpay: 44, wrapped: 49, segwit: 84,
 // Path with A (account), C (change) and I (index) left open. ed25519 networks harden every step.
 export function pathTemplate(net, form = 'legacy') {
   if (net.path) return net.path;
+  if (net.type === 'ada') return { byron: "m/44'/1815'/A'/C/I", reward: "m/1852'/1815'/A'/2/I" }[form] ?? "m/1852'/1815'/A'/C/I";
   if (isEd25519(net)) return `m/44'/${net.coin}'/I'`;
   if (form === 'script') return `m/48'/${net.coin}'/A'/2'/C/I`;
   if (form === 'wrappedScript') return `m/48'/${net.coin}'/A'/1'/C/I`;
   return `m/${PURPOSE[form] ?? 44}'/${net.coin}'/A'/C/I`;
 }
-export const fillPath = (template, account = 0, change = 0, index = 0) =>
+// '//I' is for Polkadot wallets: the words alone are the first account, then //0, //1 and so on.
+export const fillPath = (template, account = 0, change = 0, index = 0) => template === '//I' ? (Number(index) ? `//${index - 1}` : 'm') :
   template.replace('A', account).replace('C', change).replace('I', index);
 
-const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld'];
+const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld', 'algo', 'ton'];
 const P256 = { ela: 'Bitcoin seed', neo: 'Nist256p1 seed' };
 export const isEd25519 = (net) => ED25519.includes(net.type);
-export const needsSeed = (net) => isEd25519(net) || net.type in P256;
+// Cardano and Polkadot wallets start from the words themselves, not from the seed.
+export const needsWords = (net) => net.type === 'ada' || net.type === 'dot';
+const OWN = ['ada', 'dot', 'algo', 'ton'];
+export const needsSeed = (net) => isEd25519(net) || needsWords(net) || net.type in P256;
+// The network with another way from the words to the first key, if a path asks for one.
+export const withMaster = (net, master) => (master ? { ...net, master } : net);
 
 function bitcoinAddress(net, form, pub) {
   const sum = net.type === 'grs' ? groestl2 : (b) => sha256(sha256(b));
@@ -309,6 +314,19 @@ function describeEd25519(net, key) {
 // tree: { seed?, root? }. root is an HDKey; seed is needed for ed25519 and P-256 networks.
 // Returns { path, address, publicKey, privateKey } as each network writes them.
 export function rowAt(tree, net, form, path, raw = false) {
+  if (tree.only) { // words that hold one single key
+    if (path !== 'm') throw new Error('path');
+    return { path, ...ownRow(tree, net, form, path, tree.only) };
+  }
+  if (tree.old) return oldElectrum(tree.old, net, form, path);
+  if (OWN.includes(net.type)) {
+    if (!tree.seed) throw new Error('seed needed');
+    const slip10 = !needsWords(net) && !net.master || (net.type === 'dot' && path.startsWith('m/') && !net.master);
+    const key = slip10 ? deriveEd25519(tree.seed, path) : null;
+    const row = { path, ...ownRow(tree, net, form, path, key) };
+    key?.fill(0);
+    return row;
+  }
   if (isEd25519(net)) {
     if (!tree.seed) throw new Error('seed needed');
     const key = edKey(tree, net, path);
@@ -338,11 +356,29 @@ export function rowAt(tree, net, form, path, raw = false) {
   return row;
 }
 
-export function treeFromSeed(seed) {
-  return { seed: seed.slice(), root: HDKey.fromMasterSeed(seed) };
+// Electrum before 2014: every key is the master key plus a hash of its number. Keys are uncompressed.
+function oldElectrum({ secret, master }, net, form, path) {
+  const [, change, index] = path.match(/^m\/([01])\/(\d+)$/) ?? [];
+  if (!index) throw new Error('path');
+  const { Fn, BASE } = secp256k1.Point;
+  const priv = Fn.toBytes(Fn.create(secret + Fn.create(BigInt('0x' + bytesToHex(sha256(sha256(concatBytes(utf8ToBytes(`${index}:${change}:`), master))))))));
+  const pub = BASE.multiply(Fn.fromBytes(priv)).toBytes(false);
+  const { address } = describe(net, form, pub, null);
+  return { path, address, publicKey: bytesToHex(pub), privateKey: wif(net, priv, false) };
+}
+
+// words: { entropy, pass } of a BIP39 phrase, for the networks that start from them.
+export function treeFromSeed(seed, words = {}) {
+  return { seed: seed.slice(), root: HDKey.fromMasterSeed(seed), entropy: words.entropy?.slice(), pass: words.pass };
 }
 export function wipeTree(tree) {
-  tree?.seed?.fill(0);
+  if (!tree) return;
+  tree.seed?.fill(0);
+  tree.entropy?.fill(0);
+  tree.only?.fill(0);
+  tree.kept?.clear();
+  tree.pass = '';
+  delete tree.old;
   tree?.root?.wipePrivateData();
   if (tree?.parent) tree.parent.wipePrivateData();
 }
