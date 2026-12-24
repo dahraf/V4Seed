@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K5WWW5yIFvsEN2yyR3i1lpeOqY4+NZsig+AKBuXwiK4='; style-src 'sha256-xSJ+vaeeorqyU/zdjQWTcMtlhG85mUUznuj/gCzlxnc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLfouVYtQiG81WB97aAJpYh8S+w7tdmhU0aYAI1+Dhg='; style-src 'sha256-zn7jj+GsYq5lKMrILz7yNaQ85nCAT1xvtJChNhySzpg='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -284,7 +284,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 .stack .coin+.coin{margin-left:-1.35rem}
 .stack .coin{box-shadow:0 0 0 2px var(--field)}
 #how-open,#place-box>[role=radiogroup]{margin-top:.5rem}
-.path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;margin:.9rem 0 .25rem;padding:0;direction:ltr;text-align:center}
+.path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:.3rem;margin:.9rem 0 .25rem;padding:0;direction:ltr;overflow-x:auto;text-align:center}
 .path b{display:block;padding:.35rem 0;border-radius:.4rem;background:var(--tint);color:var(--act);font:700 1rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
 .path span{display:block;margin-top:.3rem;color:var(--soft);font-size:.8125rem;line-height:1.45}
 .guide{display:none}
@@ -9891,6 +9891,17 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     return I.slice(0, 32);
   }
+  function edKey(tree, net, path) {
+    if (net.type === "sol" && path === "m")
+      return tree.seed.slice(0, 32);
+    if (net.type === "sol" && /^m\/501'\/\d+'\/\d+\/\d+$/.test(path)) {
+      const node = tree.root.derive(path);
+      const key = node.privateKey.slice();
+      node.wipePrivateData();
+      return key;
+    }
+    return deriveEd25519(tree.seed, path);
+  }
   function deriveP256(seed, path, label) {
     const { Fn } = p256.Point;
     let I = hmac(sha512, utf8ToBytes(label), seed);
@@ -10125,7 +10136,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     if (isEd25519(net)) {
       if (!tree.seed)
         throw new Error("seed needed");
-      const key = deriveEd25519(tree.seed, path);
+      const key = edKey(tree, net, path);
       const row = { path, ...describeEd25519(net, key) };
       return raw ? { ...row, raw: key } : row;
     }
@@ -31118,7 +31129,15 @@ zvyk`.split(`
     }
     return found;
   }
-  var ED_PATHS = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] };
+  var ED_PATHS = {
+    sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", "sollet"], ["m/501'/I'/0'/0'"]],
+    near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", "ledgerLive"]],
+    apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
+    sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
+    xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]]
+  };
+  var EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752];
+  var SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
   function pathPresets(net, form) {
     const list = [{ id: "standard", kind: "standard", template: pathTemplate(net, form) }];
     const put = (kind, template, id = kind) => {
@@ -31126,16 +31145,20 @@ zvyk`.split(`
         list.push({ id, kind, template });
     };
     if (isEd25519(net))
-      (ED_PATHS[net.type] ?? []).forEach((t, i) => put("other", t, "other" + i));
+      (ED_PATHS[net.type] ?? []).forEach(([t, wallet = "other"], i) => put(wallet, t, wallet === "other" ? "other" + i : wallet));
     else if (!needsSeed(net)) {
       if (!net.v)
         put("ledgerLive", `m/44'/${net.coin}'/I'/0/0`);
       put("coinomi", `m/44'/${net.coin}'/A'/I`);
       if (net.v) {
-        put("core", "m/0'/0'/I");
-        put("multibit", "m/0'/0/I");
+        put("core", "m/0'/C'/I");
+        put("multibit", "m/0'/C/I");
       }
-      put("plain", "m/0/I");
+      put("plain", "m/C/I");
+      if (net.coin === 61)
+        put("ledgerEtc", "m/44'/60'/160720'/0'/I");
+      if (net.id === "BTC Bitcoin")
+        put("samourai", "m/84'/0'/2147483646'/C/I");
     }
     return [...list, { id: "custom", kind: "custom", template: "" }];
   }
@@ -31146,12 +31169,16 @@ zvyk`.split(`
     const accounts = deep ? 20 : 10;
     const main = pathTemplate(net, form);
     if (isEd25519(net)) {
-      const templates = ED_PATHS[net.type] ?? [main];
-      for (const t of templates)
-        put(fillPath(t, 0, 0, 0), "standard");
-      for (const t of templates)
+      const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = "other"], i) => [t, i ? wallet : "standard"]);
+      for (const [t, wallet] of templates)
+        put(fillPath(t, 0, 0, 0), wallet);
+      if (net.type === "sol") {
+        put("m", "solanaCli");
+        put("m/44'/501'", "solanaCli");
+      }
+      for (const [t, wallet] of templates)
         for (let i = 1;i < many; i++)
-          put(fillPath(t, 0, 0, i), "standard");
+          put(fillPath(t, 0, 0, i), wallet);
       return out;
     }
     const standard = (t) => {
@@ -31166,29 +31193,69 @@ zvyk`.split(`
     if (needsSeed(net))
       return out;
     if (EVM.includes(net.type) || net.type === "ethbech") {
-      for (let i = 0;i < 5; i++)
+      const old = deep ? 100 : 10;
+      for (let i = 0;i < old; i++)
         put(`m/44'/${net.coin}'/0'/${i}`, "ledgerOld");
-      if (net.coin !== 60)
+      if (net.coin !== 60) {
         standard("m/44'/60'/A'/C/I");
+        for (let i = 0;i < old; i++)
+          put(`m/44'/60'/0'/${i}`, "ledgerOld");
+      }
+      if (EVM.includes(net.type)) {
+        for (let i = 0;i < old; i++)
+          put(`m/44'/60'/160720'/0'/${i}`, "ledgerEtc");
+        for (let i = 0;i < (deep ? 20 : 3); i++)
+          for (const coin of EVM_COINS)
+            put(`m/44'/${coin}'/0'/0/${i}`, "otherCoin");
+        for (let i = 0;i < (deep ? 20 : 3); i++) {
+          put(`m/44'/1'/0'/0/${i}`, "testnet");
+          put(`m/0'/0'/0'/${i}`, "singularDtv");
+        }
+      }
     } else {
       for (let i = 0;i < many; i++)
         put(fillPath(main, 0, 1, i), "change");
       if (net.v && net.type !== "crw") {
         for (const purpose of [44, 49, 84, 86])
           standard(`m/${purpose}'/${net.coin}'/A'/C/I`);
+        for (const purpose of [44, 49, 84, 86])
+          for (let i = 0;i < (deep ? 20 : 5); i++)
+            put(`m/${purpose}'/${net.coin}'/0'/1/${i}`, "change");
         if (net.coin)
           for (const purpose of [44, 49, 84])
-            for (let i = 0;i < 5; i++)
-              put(`m/${purpose}'/0'/0'/0/${i}`, "bitcoinPath");
+            for (const c of [0, 1])
+              for (let i = 0;i < (deep ? 20 : 5); i++)
+                put(`m/${purpose}'/0'/0'/${c}/${i}`, "bitcoinPath");
         for (let i = 0;i < many; i++) {
           put(`m/0'/0/${i}`, "multibit");
           put(`m/0'/0'/${i}'`, "core");
           put(`m/0/${i}`, "plain");
           put(`m/44'/${net.coin}'/0'/${i}`, "coinomi");
         }
+        for (let i = 0;i < many; i++) {
+          put(`m/0'/1/${i}`, "multibit");
+          put(`m/0'/1'/${i}'`, "core");
+          put(`m/1/${i}`, "plain");
+        }
+        for (let a = 1;a < (deep ? 5 : 3); a++)
+          for (const c of [0, 1])
+            for (let i = 0;i < 5; i++)
+              put(`m/${a}'/${c}/${i}`, "multibit");
+        if (net.id === "BTC Bitcoin")
+          for (const purpose of [84, 49, 44])
+            for (const a of purpose === 84 ? SAMOURAI : SAMOURAI.slice(3))
+              for (const c of [0, 1])
+                for (let i = 0;i < (deep ? 50 : 10); i++)
+                  put(`m/${purpose}'/0'/${a}'/${c}/${i}`, "samourai");
       }
       if (net.type === "cosmos" && net.coin !== 118)
         standard("m/44'/118'/A'/C/I");
+      if (net.type === "fil")
+        for (let i = 0;i < many; i++)
+          put(`m/44'/1'/0'/0/${i}`, "glif");
+      if (net.type === "icx")
+        for (let i = 0;i < many; i++)
+          put(`m/44'/4801368'/0'/0'/${i}'`, "ledgerLive");
     }
     const seen = new Set;
     return out.filter(({ path }) => !seen.has(path) && seen.add(path));
@@ -31218,6 +31285,8 @@ zvyk`.split(`
     return out;
   }
   function explainPath(path) {
+    if (path === "m")
+      return [["m", "root"]];
     const steps = path.replace(/^m\//, "").split("/");
     const bip = /^(44|49|84|86)'$/.test(steps[0]) && steps.length > 2;
     const names = bip ? ["purpose", "coin", "account", ...steps.length > 4 ? ["change"] : [], "index"].slice(0, steps.length) : steps.map((_, i) => i === steps.length - 1 ? "index" : "step");
@@ -32404,7 +32473,7 @@ zvyk`.split(`
     howWait: ["اول آدرس را بنویسید تا Pathهای همان شبکه اینجا بیاید.", "Type the address first. The paths of its network then appear here."],
     howAuto: ["نمی‌دانم", "I do not know"],
     howAutoText: ["پیشنهاد ما. همه Pathهای رایج جست‌وجو می‌شود.", "Our advice. Every common path is searched."],
-    steps: [{ purpose: "استاندارد", coin: "ارز", account: "حساب", change: "دریافت یا برگشت", index: "شماره آدرس", step: "مرحله" }, { purpose: "Standard", coin: "Coin", account: "Account", change: "Receive or change", index: "Address number", step: "Step" }],
+    steps: [{ purpose: "استاندارد", coin: "ارز", account: "حساب", change: "دریافت یا برگشت", index: "شماره آدرس", step: "مرحله", root: "بدون Path" }, { purpose: "Standard", coin: "Coin", account: "Account", change: "Receive or change", index: "Address number", step: "Step", root: "No path" }],
     guide: ["چطور انجام دهم؟", "How to do it"],
     guides: [{
       find: ["آدرسی را که موجودی دارد بچسبانید. نماد شبکه‌اش زیر آن می‌آید.", "کلمات همان کیف پول را به ترتیب بنویسید.", "اگر نمی‌دانید با چه کیف پولی ساخته شده، «نمی‌دانم» را عوض نکنید.", "«پیدا کردن کلید» را بزنید. اگر آدرس مال این کلمات باشد، Path و کلید آن همین‌جا می‌آید."],
@@ -32508,11 +32577,11 @@ zvyk`.split(`
     formNotes: [{ legacy: "شکل قدیمی، BIP44. در Bitcoin با 1 شروع می‌شود.", wrapped: "BIP49. در Bitcoin با 3 شروع می‌شود.", segwit: "BIP84. در Bitcoin با bc1q شروع می‌شود. رایج‌ترین انتخاب امروز.", taproot: "BIP86. در Bitcoin با bc1p شروع می‌شود.", script: "Multisig با یک کلید، BIP48. کم‌کاربرد.", wrappedScript: "Multisig با یک کلید، BIP48. کم‌کاربرد.", cashaddr: "شکل امروزی این شبکه.", bitpay: "شکل قدیمی کیف پول BitPay." }, { legacy: "The old form, BIP44. Starts with 1 on Bitcoin.", wrapped: "BIP49. Starts with 3 on Bitcoin.", segwit: "BIP84. Starts with bc1q on Bitcoin. The usual choice today.", taproot: "BIP86. Starts with bc1p on Bitcoin.", script: "Multisig with one key, BIP48. Rarely used.", wrappedScript: "Multisig with one key, BIP48. Rarely used.", cashaddr: "The form this network uses today.", bitpay: "The old BitPay wallet form." }],
     oneForm: ["آدرس معمول این شبکه", "The usual address of this network"],
     place: ["Derivation Path", "Derivation path"],
-    places: [{ standard: "استاندارد", ledgerLive: "Ledger Live", coinomi: "Ledger قدیمی، MEW، Coinomi", core: "Bitcoin Core قدیمی", multibit: "MultiBit HD", plain: "BIP32 ساده", other: "شکل دیگر همین شبکه", custom: "Path دلخواه" }, { standard: "Standard", ledgerLive: "Ledger Live", coinomi: "Old Ledger, MEW, Coinomi", core: "Bitcoin Core (old)", multibit: "MultiBit HD", plain: "Plain BIP32", other: "Another form on this network", custom: "Custom path" }],
-    placeNotes: [{ standardEvm: "MetaMask، Trust Wallet و بیشتر کیف پول‌ها.", standard: "بیشتر کیف پول‌ها. اگر مطمئن نیستید همین.", ledgerLive: "هر آدرس یک Account جدا دارد، پس عدد سوم عوض می‌شود.", coinomi: "blockchain.info قدیمی هم همین است.", core: "نسخه‌های قدیمی. معمولاً Hardened لازم دارد.", multibit: "فقط کیف پول قدیمی MultiBit HD.", plain: "ابزارهای ساده و قدیمی.", other: "بعضی کیف پول‌ها این را به کار می‌برند.", custom: "خودتان Path را بنویسید." }, { standardEvm: "MetaMask, Trust Wallet and most others.", standard: "Most wallets. Keep this if you are not sure.", ledgerLive: "Every address is an account of its own, so the third number changes.", coinomi: "Old blockchain.info wallets use it too.", core: "Old versions. Usually needs hardened.", multibit: "Only the old MultiBit HD wallet.", plain: "Simple old tools.", other: "Some wallets use this one.", custom: "Type the path yourself." }],
+    places: [{ standard: "استاندارد", ledgerLive: "Ledger Live", coinomi: "Ledger قدیمی، MEW، Coinomi", core: "Bitcoin Core قدیمی", multibit: "BRD، Hodl، MultiBit HD", plain: "BIP32 ساده", ledgerEtc: "Ledger قدیمی برای Ethereum Classic", samourai: "Samourai Postmix", sollet: "Sollet قدیمی", other: "شکل دیگر همین شبکه", custom: "Path دلخواه" }, { standard: "Standard", ledgerLive: "Ledger Live", coinomi: "Old Ledger, MEW, Coinomi", core: "Bitcoin Core (old)", multibit: "BRD, Hodl, MultiBit HD", plain: "Plain BIP32", ledgerEtc: "Old Ledger for Ethereum Classic", samourai: "Samourai Postmix", sollet: "Old Sollet", other: "Another form on this network", custom: "Custom path" }],
+    placeNotes: [{ standardEvm: "MetaMask، Trust Wallet و بیشتر کیف پول‌ها.", standard: "بیشتر کیف پول‌ها. اگر مطمئن نیستید همین.", ledgerLive: "هر آدرس یک Account جدا دارد، پس عدد سوم عوض می‌شود.", coinomi: "blockchain.info قدیمی هم همین است.", core: "نسخه‌های قدیمی. معمولاً Hardened لازم دارد.", multibit: "کیف پول‌هایی که با m/0' شروع می‌کنند.", ledgerEtc: "فقط برای Ethereum Classic در Ledger قدیمی.", samourai: "پول بعد از Whirlpool در این حساب جداست.", sollet: "کیف پول قدیمی Solana در مرورگر.", plain: "ابزارهای ساده و قدیمی.", other: "بعضی کیف پول‌ها این را به کار می‌برند.", custom: "خودتان Path را بنویسید." }, { standardEvm: "MetaMask, Trust Wallet and most others.", standard: "Most wallets. Keep this if you are not sure.", ledgerLive: "Every address is an account of its own, so the third number changes.", coinomi: "Old blockchain.info wallets use it too.", core: "Old versions. Usually needs hardened.", multibit: "Wallets that start with m/0'.", ledgerEtc: "Only Ethereum Classic on old Ledger apps.", samourai: "Money after Whirlpool sits in this separate account.", sollet: "An old Solana wallet in the browser.", plain: "Simple old tools.", other: "Some wallets use this one.", custom: "Type the path yourself." }],
     srcNotes: [{ phrase: "۱۲ تا ۲۴ کلمه که کیف پول به شما داده است.", seed: "۱۲۸ رقم hex که از کلمات ساخته شده است.", xkey: "متنی که با xprv، xpub، zpub یا شبیه آن شروع می‌شود." }, { phrase: "The 12 to 24 words your wallet gave you.", seed: "128 hex digits made from the words.", xkey: "Text that starts with xprv, xpub, zpub or similar." }],
     childNotes: [{ phrase: "برای یک کیف پول جدا.", wif: "برای یک آدرس Bitcoin.", xprv: "یک کیف پول کامل BIP32.", hex: "برای برنامه‌های دیگر.", password: "برای ورود به یک سایت یا برنامه." }, { phrase: "For a separate wallet.", wif: "For one Bitcoin address.", xprv: "A whole BIP32 wallet.", hex: "For other programs.", password: "For signing in to a site or app." }],
-    wallets: [{ standard: "استاندارد", ledgerOld: "Ledger قدیمی یا MEW", change: "آدرس‌های برگشتی", bitcoinPath: "Path Bitcoin برای این شبکه", multibit: "MultiBit HD", core: "Bitcoin Core قدیمی", plain: "Path ساده", coinomi: "Coinomi یا blockchain.info", custom: "Path دلخواه شما" }, { standard: "Standard", ledgerOld: "Old Ledger path", change: "Change addresses", bitcoinPath: "Bitcoin path on this network", multibit: "MultiBit HD", core: "Old Bitcoin Core", plain: "Plain path", coinomi: "Coinomi or blockchain.info", custom: "Your custom path" }],
+    wallets: [{ standard: "استاندارد", ledgerOld: "Ledger قدیمی یا MEW", change: "آدرس‌های برگشتی", bitcoinPath: "Path Bitcoin برای این شبکه", multibit: "BRD، Hodl Wallet یا MultiBit HD", core: "Bitcoin Core قدیمی", plain: "Path ساده", coinomi: "Coinomi یا blockchain.info", samourai: "حساب جدای Samourai (Whirlpool یا Ricochet)", otherCoin: "Path شبکه‌ای دیگر از خانواده Ethereum", testnet: "Path شبکه آزمایشی", singularDtv: "SingularDTV", solanaCli: "برنامه خط فرمان Solana", glif: "Glif قدیمی", custom: "Path دلخواه شما" }, { standard: "Standard", ledgerOld: "Old Ledger path", change: "Change addresses", bitcoinPath: "Bitcoin path on this network", multibit: "BRD, Hodl Wallet or MultiBit HD", core: "Old Bitcoin Core", plain: "Plain path", coinomi: "Coinomi or blockchain.info", samourai: "A separate Samourai account (Whirlpool or Ricochet)", otherCoin: "Path of another Ethereum-like network", testnet: "Testnet path", singularDtv: "SingularDTV", solanaCli: "Solana command line tool", glif: "Old Glif", custom: "Your custom path" }],
     walletStyle: ["نوع Path", "Kind of path"],
     account: ["Account", "Account"],
     change: ["Receive یا Change", "Receive or change"],

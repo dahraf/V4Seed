@@ -82,6 +82,19 @@ function deriveEd25519(seed, path) {
   return I.slice(0, 32);
 }
 
+// Two old Solana forms are not SLIP-0010. solana-keygen without a path uses the first half of the seed, written here as "m".
+// The old Sollet wallet used a BIP32 key, which its unhardened steps show.
+function edKey(tree, net, path) {
+  if (net.type === 'sol' && path === 'm') return tree.seed.slice(0, 32);
+  if (net.type === 'sol' && /^m\/501'\/\d+'\/\d+\/\d+$/.test(path)) {
+    const node = tree.root.derive(path);
+    const key = node.privateKey.slice();
+    node.wipePrivateData();
+    return key;
+  }
+  return deriveEd25519(tree.seed, path);
+}
+
 // NIST P-256 tree. Elastos starts from BIP32's key "Bitcoin seed", NEO and Ontology from SLIP-0010's.
 function deriveP256(seed, path, label) {
   const { Fn } = p256.Point;
@@ -298,7 +311,7 @@ function describeEd25519(net, key) {
 export function rowAt(tree, net, form, path, raw = false) {
   if (isEd25519(net)) {
     if (!tree.seed) throw new Error('seed needed');
-    const key = deriveEd25519(tree.seed, path);
+    const key = edKey(tree, net, path);
     const row = { path, ...describeEd25519(net, key) };
     return raw ? { ...row, raw: key } : row;
   }

@@ -91,22 +91,35 @@ export function recognize(text) {
 }
 
 // Where wallets put addresses, most likely first. Each item: { path, wallet }.
-// ed25519 networks have no single agreed path. The first one of each list is the usual one.
-const ED_PATHS = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] };
+// The source of each path, with commit, is in docs/wallet-paths.md.
+// ed25519 networks have no single agreed path. The first one of each list is the usual one: [template, wallet].
+const ED_PATHS = {
+  sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", 'sollet'], ["m/501'/I'/0'/0'"]],
+  near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", 'ledgerLive']],
+  apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
+  sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
+  xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]],
+};
+// Networks whose addresses look like Ethereum's share one key, so funds may sit under the coin number of another one.
+const EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752]; // 52752: Celo
+// Accounts Samourai Wallet kept apart: bad bank, before and after mixing, Ricochet.
+const SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
 
 // The derivation paths a table can use: { id, kind, template } with A, C and I left open as in pathTemplate().
 export function pathPresets(net, form) {
   const list = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
   const put = (kind, template, id = kind) => { if (!list.some((x) => x.template === template)) list.push({ id, kind, template }); };
-  if (isEd25519(net)) (ED_PATHS[net.type] ?? []).forEach((t, i) => put('other', t, 'other' + i));
+  if (isEd25519(net)) (ED_PATHS[net.type] ?? []).forEach(([t, wallet = 'other'], i) => put(wallet, t, wallet === 'other' ? 'other' + i : wallet));
   else if (!needsSeed(net)) {
     if (!net.v) put('ledgerLive', `m/44'/${net.coin}'/I'/0/0`);
     put('coinomi', `m/44'/${net.coin}'/A'/I`);
     if (net.v) {
-      put('core', "m/0'/0'/I");
-      put('multibit', "m/0'/0/I");
+      put('core', "m/0'/C'/I");
+      put('multibit', "m/0'/C/I");
     }
-    put('plain', 'm/0/I');
+    put('plain', 'm/C/I');
+    if (net.coin === 61) put('ledgerEtc', "m/44'/60'/160720'/0'/I");
+    if (net.id === 'BTC Bitcoin') put('samourai', "m/84'/0'/2147483646'/C/I");
   }
   return [...list, { id: 'custom', kind: 'custom', template: '' }];
 }
@@ -118,9 +131,10 @@ export function likelyPaths(net, form, deep = false) {
   const accounts = deep ? 20 : 10;
   const main = pathTemplate(net, form);
   if (isEd25519(net)) {
-    const templates = ED_PATHS[net.type] ?? [main];
-    for (const t of templates) put(fillPath(t, 0, 0, 0), 'standard');
-    for (const t of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), 'standard');
+    const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = 'other'], i) => [t, i ? wallet : 'standard']);
+    for (const [t, wallet] of templates) put(fillPath(t, 0, 0, 0), wallet);
+    if (net.type === 'sol') { put('m', 'solanaCli'); put("m/44'/501'", 'solanaCli'); }
+    for (const [t, wallet] of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), wallet);
     return out;
   }
   const standard = (t) => {
@@ -131,21 +145,40 @@ export function likelyPaths(net, form, deep = false) {
   standard(main);
   if (needsSeed(net)) return out;
   if (EVM.includes(net.type) || net.type === 'ethbech') {
-    for (let i = 0; i < 5; i++) put(`m/44'/${net.coin}'/0'/${i}`, 'ledgerOld');
-    if (net.coin !== 60) standard("m/44'/60'/A'/C/I");
+    const old = deep ? 100 : 10;
+    for (let i = 0; i < old; i++) put(`m/44'/${net.coin}'/0'/${i}`, 'ledgerOld');
+    if (net.coin !== 60) {
+      standard("m/44'/60'/A'/C/I");
+      for (let i = 0; i < old; i++) put(`m/44'/60'/0'/${i}`, 'ledgerOld');
+    }
+    if (EVM.includes(net.type)) {
+      for (let i = 0; i < old; i++) put(`m/44'/60'/160720'/0'/${i}`, 'ledgerEtc');
+      for (let i = 0; i < (deep ? 20 : 3); i++) for (const coin of EVM_COINS) put(`m/44'/${coin}'/0'/0/${i}`, 'otherCoin');
+      for (let i = 0; i < (deep ? 20 : 3); i++) { put(`m/44'/1'/0'/0/${i}`, 'testnet'); put(`m/0'/0'/0'/${i}`, 'singularDtv'); }
+    }
   } else {
     for (let i = 0; i < many; i++) put(fillPath(main, 0, 1, i), 'change');
     if (net.v && net.type !== 'crw') {
       for (const purpose of [44, 49, 84, 86]) standard(`m/${purpose}'/${net.coin}'/A'/C/I`);
-      if (net.coin) for (const purpose of [44, 49, 84]) for (let i = 0; i < 5; i++) put(`m/${purpose}'/0'/0'/0/${i}`, 'bitcoinPath');
+      for (const purpose of [44, 49, 84, 86]) for (let i = 0; i < (deep ? 20 : 5); i++) put(`m/${purpose}'/${net.coin}'/0'/1/${i}`, 'change');
+      if (net.coin) for (const purpose of [44, 49, 84]) for (const c of [0, 1]) for (let i = 0; i < (deep ? 20 : 5); i++) put(`m/${purpose}'/0'/0'/${c}/${i}`, 'bitcoinPath');
       for (let i = 0; i < many; i++) {
         put(`m/0'/0/${i}`, 'multibit');
         put(`m/0'/0'/${i}'`, 'core');
         put(`m/0/${i}`, 'plain');
         put(`m/44'/${net.coin}'/0'/${i}`, 'coinomi');
       }
+      for (let i = 0; i < many; i++) {
+        put(`m/0'/1/${i}`, 'multibit');
+        put(`m/0'/1'/${i}'`, 'core');
+        put(`m/1/${i}`, 'plain');
+      }
+      for (let a = 1; a < (deep ? 5 : 3); a++) for (const c of [0, 1]) for (let i = 0; i < 5; i++) put(`m/${a}'/${c}/${i}`, 'multibit');
+      if (net.id === 'BTC Bitcoin') for (const purpose of [84, 49, 44]) for (const a of purpose === 84 ? SAMOURAI : SAMOURAI.slice(3)) for (const c of [0, 1]) for (let i = 0; i < (deep ? 50 : 10); i++) put(`m/${purpose}'/0'/${a}'/${c}/${i}`, 'samourai');
     }
     if (net.type === 'cosmos' && net.coin !== 118) standard("m/44'/118'/A'/C/I");
+    if (net.type === 'fil') for (let i = 0; i < many; i++) put(`m/44'/1'/0'/0/${i}`, 'glif');
+    if (net.type === 'icx') for (let i = 0; i < many; i++) put(`m/44'/4801368'/0'/0'/${i}'`, 'ledgerLive');
   }
   const seen = new Set();
   return out.filter(({ path }) => !seen.has(path) && seen.add(path));
@@ -168,6 +201,7 @@ export function presetPaths(net, form, id, deep = false) {
 
 // What each step of a path stands for: [[step, meaning]].
 export function explainPath(path) {
+  if (path === 'm') return [['m', 'root']];
   const steps = path.replace(/^m\//, '').split('/');
   const bip = /^(44|49|84|86)'$/.test(steps[0]) && steps.length > 2;
   const names = bip ? ['purpose', 'coin', 'account', ...(steps.length > 4 ? ['change'] : []), 'index'].slice(0, steps.length) : steps.map((_, i) => (i === steps.length - 1 ? 'index' : 'step'));

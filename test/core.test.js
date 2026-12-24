@@ -337,8 +337,8 @@ test('QR squares', () => {
 // ---------- choices and explanations of the page ----------
 test('ready-made derivation paths', () => {
   const ids = (id, form) => c.pathPresets(net(id), form).map((p) => [p.id, p.template]);
-  expect(ids('ETH Ethereum', 'legacy')).toEqual([['standard', "m/44'/60'/A'/C/I"], ['ledgerLive', "m/44'/60'/I'/0/0"], ['coinomi', "m/44'/60'/A'/I"], ['plain', 'm/0/I'], ['custom', '']]);
-  expect(ids('BTC Bitcoin', 'segwit').map(([id]) => id)).toEqual(['standard', 'coinomi', 'core', 'multibit', 'plain', 'custom']);
+  expect(ids('ETH Ethereum', 'legacy')).toEqual([['standard', "m/44'/60'/A'/C/I"], ['ledgerLive', "m/44'/60'/I'/0/0"], ['coinomi', "m/44'/60'/A'/I"], ['plain', 'm/C/I'], ['custom', '']]);
+  expect(ids('BTC Bitcoin', 'segwit').map(([id]) => id)).toEqual(['standard', 'coinomi', 'core', 'multibit', 'plain', 'samourai', 'custom']);
   expect(ids('SOL Solana', 'legacy').slice(0, 2)).toEqual([['standard', "m/44'/501'/I'/0'"], ['other1', "m/44'/501'/I'"]]);
   for (const n of c.NETWORKS) for (const form of c.formsOf(n)) {
     const list = c.pathPresets(n, form);
@@ -386,6 +386,38 @@ test('chosen wallet paths', () => {
   };
   expect(run("m/44'/60'/7'/0/0", 'ledgerLive')).toMatchObject({ path: "m/44'/60'/7'/0/0", wallet: 'ledgerLive' });
   expect(run("m/44'/60'/0'/3", 'standard')).toBe(null);
+});
+
+// Paths from the wallets' own code or documents: docs/wallet-paths.md.
+test('the automatic search finds the special paths of known wallets', () => {
+  const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
+  const cases = [
+    ['BTC Bitcoin', 'legacy', "m/0'/1/3", 'multibit'], ['BTC Bitcoin', 'segwit', "m/0'/0/2", 'multibit'], ['BTC Bitcoin', 'segwit', "m/1'/0/0", 'multibit'],
+    ['BTC Bitcoin', 'legacy', "m/0'/1'/4'", 'core'], ['BTC Bitcoin', 'legacy', 'm/1/5', 'plain'], ['BTC Bitcoin', 'wrapped', "m/44'/0'/0'/0/1", 'standard'],
+    ['BTC Bitcoin', 'segwit', "m/84'/0'/2147483644'/0/1", 'samourai'], ['BTC Bitcoin', 'segwit', "m/84'/0'/2147483646'/1/2", 'samourai'], ['BTC Bitcoin', 'legacy', "m/44'/0'/2147483647'/0/0", 'samourai'],
+    ['BCH Bitcoin Cash', 'cashaddr', "m/44'/0'/0'/1/2", 'bitcoinPath'],
+    ['ETC Ethereum Classic', 'legacy', "m/44'/60'/160720'/0'/0", 'ledgerEtc'], ['ETH Ethereum', 'legacy', "m/44'/60'/160720'/0'/1", 'ledgerEtc'], ['ETH Ethereum', 'legacy', "m/44'/60'/0'/7", 'ledgerOld'],
+    ['ETH Ethereum', 'legacy', "m/44'/714'/0'/0/0", 'otherCoin'], ['BSC Binance Smart Chain', 'legacy', "m/44'/137'/0'/0/1", 'otherCoin'], ['ETH Ethereum', 'legacy', "m/44'/52752'/0'/0/0", 'otherCoin'],
+    ['ETH Ethereum', 'legacy', "m/44'/1'/0'/0/0", 'testnet'], ['ETH Ethereum', 'legacy', "m/0'/0'/0'/1", 'singularDtv'],
+    ['SOL Solana', 'legacy', "m/501'/2'/0/0", 'sollet'], ['SOL Solana', 'legacy', 'm', 'solanaCli'], ['SOL Solana', 'legacy', "m/44'/501'", 'solanaCli'],
+    ['NEAR NEAR', 'legacy', "m/44'/397'/0'/0'/1'", 'ledgerLive'], ['XTZ Tezos', 'legacy', "m/44'/1729'/0'/0'/1'", 'other'], ['XTZ Tezos', 'legacy', "m/44'/1729'/3'", 'other'],
+    ['FIL Filecoin', 'legacy', "m/44'/1'/0'/0/2", 'glif'], ['ICX ICON', 'legacy', "m/44'/4801368'/0'/0'/1'", 'ledgerLive'],
+  ];
+  for (const [id, form, path, wallet] of cases) {
+    const work = c.findAddress(tree, [{ net: net(id), form, address: c.rowAt(tree, net(id), form, path).address }]);
+    let step = work.next();
+    while (!step.done) step = work.next();
+    expect([id, step.value?.path, step.value?.wallet]).toEqual([id, path, wallet]);
+    for (const x of TEXT.wallets.keys()) expect(TEXT.wallets[x][wallet] ?? TEXT.places[x][wallet]).toBeTruthy();
+    expect(c.explainPath(path).every(([, name]) => TEXT.steps[0][name] && TEXT.steps[1][name])).toBe(true);
+  }
+});
+test('old Solana keys: the first half of the seed, and a BIP32 key', () => {
+  const seed = c.phraseToSeed(c.SAMPLE.phrase);
+  const tree = c.treeFromSeed(seed);
+  const at = (path) => bytesToHex(c.rowAt(tree, net('SOL Solana'), 'legacy', path, true).raw);
+  expect(at('m')).toBe(bytesToHex(seed.slice(0, 32)));
+  expect(at("m/501'/0'/0/0")).toBe(bytesToHex(HDKey.fromMasterSeed(seed).derive("m/501'/0'/0/0").privateKey));
 });
 
 test('meaning of each step of a path', () => {
