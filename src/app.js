@@ -692,8 +692,8 @@ const create = job(async () => {
       plate(cells(phrase)),
       el('div', { className: 'acts' },
         el('button', { type: 'button', className: 'second', onclick: () => {
-          const pool = words.map((_, i) => i);
-          quiz = Array.from({ length: Math.min(3, words.length) }, () => pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]).sort((a, b) => a - b);
+          const rank = crypto.getRandomValues(new Uint32Array(words.length));
+          quiz = words.map((_, n) => n).sort((a, b) => rank[a] - rank[b]).slice(0, 3).sort((a, b) => a - b);
           mark = '';
           drawOutput();
           $('quiz-' + quiz[0]).focus();

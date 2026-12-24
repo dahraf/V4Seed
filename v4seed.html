@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w9BMGj6KxGqvRD9VIljNFIRJCu7Oq/F26uUO6GkslMI='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TgJxXCbmYcHAHh1PEhxD1HK6Ene/ERaW3ubod0cb8pw='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4Seed</title>
@@ -31934,7 +31934,7 @@ zvyk`.split(`
     return text.trim().replace(/[’‘`´′]/g, "'").replace(/(\d)[hH](?=\/|$)/g, "$1'");
   }
   function isValidPath(path) {
-    return /^m(\/\d{1,10}'?){1,10}$/.test(path) && path.split("/").slice(1).every((p) => Number(p.replace("'", "")) < 2147483648);
+    return /^m(\/\d{1,10}'?){1,10}$/.test(path) && path.split("/").slice(1).every((p) => parseInt(p, 10) < 2147483648);
   }
   var MAX_ROWS = 500;
   function tablePaths(base, start, count, hardened) {
@@ -33821,8 +33821,8 @@ zvyk`.split(`
         mark === "quizGood" ? el("p", { className: "ok", role: "status" }, t(mark)) : null,
         plate(cells(phrase)),
         el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
-          const pool = words.map((_, i) => i);
-          quiz = Array.from({ length: Math.min(3, words.length) }, () => pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]).sort((a, b) => a - b);
+          const rank = crypto.getRandomValues(new Uint32Array(words.length));
+          quiz = words.map((_, n) => n).sort((a, b) => rank[a] - rank[b]).slice(0, 3).sort((a, b) => a - b);
           mark = "";
           drawOutput();
           $("quiz-" + quiz[0]).focus();

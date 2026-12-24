@@ -37,7 +37,7 @@ export function normalizePath(text) {
 
 export function isValidPath(path) {
   return /^m(\/\d{1,10}'?){1,10}$/.test(path) &&
-    path.split('/').slice(1).every((p) => Number(p.replace("'", '')) < 0x80000000);
+    path.split('/').slice(1).every((p) => parseInt(p, 10) < 0x80000000);
 }
 
 // Paths for the address table: base/start, base/start+1, ... Returns null if the input is not valid.
