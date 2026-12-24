@@ -119,6 +119,7 @@
             <p class="hint" id="pass-hint" data-t="passHint"></p>
             <div class="with-button"><input id="pass" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="pass-err pass-hint"><button type="button" id="pass-show" class="second"></button></div>
             <p class="err" id="pass-err" role="alert"></p>
+            <p class="hint strength" id="pass-strength" aria-live="polite"></p>
             <label for="rounds" data-t="rounds" data-i="rounds"></label>
             <p class="hint" id="rounds-hint" data-t="roundsHint"></p>
             <input id="rounds" dir="ltr" inputmode="numeric" value="2048" autocomplete="off" aria-describedby="rounds-hint rounds-err">
@@ -192,6 +193,7 @@
           <p class="hint" id="entropy-hint" data-t="entropyHint"></p>
           <textarea id="entropy" class="secret" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="entropy-hint entropy-info entropy-err"></textarea>
           <p class="ok" id="entropy-info" aria-live="polite"></p>
+          <p class="hint strength" id="entropy-strength" aria-live="polite"></p>
           <p class="err" id="entropy-err" role="alert"></p>
           <label for="ent-type" data-t="entType"></label><select id="ent-type"></select>
         </div>
@@ -278,6 +280,7 @@
         <div class="for-lock for-unlock for-keystore"><label for="password" data-t="password" data-i="password"></label>
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
+          <p class="hint strength for-lock" id="lock-strength" aria-live="polite"></p>
           <p class="err" id="password-err" role="alert"></p></div>
         <details class="for-unlock for-keystore" id="tries-box"><summary data-t="triesTitle"></summary>
           <label for="tries" data-t="tries"></label>
@@ -313,6 +316,7 @@
 <dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
   <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
   <div id="nets-list"></div></dialog>
+<div id="sheet" aria-hidden="true"></div>
 <script>/*JS*/</script>
 </body>
 </html>

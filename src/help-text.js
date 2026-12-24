@@ -59,18 +59,20 @@ export const HELP = {
     ], button: ['repair', 'Open Repair the words'],
   }],
   'keystore': [{
-    title: 'فایل Keystore دارم و کلمات ندارم',
-    lead: 'فایل JSON کیف پول‌های Ethereum با رمز خودش باز می‌شود و Private Key را می‌دهد.',
+    title: 'فایل Keystore یا دیتای MetaMask دارم و کلمات ندارم',
+    lead: 'فایل JSON کیف پول‌های Ethereum، یا دیتای ذخیره‌شدهٔ MetaMask، با رمز خودش باز می‌شود و عبارت یا Private Key را می‌دهد.',
     parts: [
       ['این فایل چیست؟', 'فایلی که نامش معمولاً با UTC شروع می‌شود و داخلش کلمه crypto و ciphertext هست. کیف پول‌هایی مثل Geth و MyEtherWallet آن را می‌ساختند.'],
+      ['دیتای MetaMask', 'MetaMask عبارت و کلیدها را قفل‌شده با رمز شما در حافظهٔ مرورگر نگه می‌دارد. اگر رمز MetaMask را دارید ولی به خودِ افزونه دسترسی ندارید، می‌توانید آن دیتا (مثلاً یک فایل .log از پوشهٔ ذخیره‌سازی مرورگر، یا متنی که با iv و data شروع می‌شود) را اینجا بدهید تا عبارت و کلیدهای داخلش باز شود.'],
       ['قدم‌ها', ['از فایل یک کپی نگه دارید.', 'ابزار را باز کنید و اینترنت را قطع کنید.', 'فایل را انتخاب کنید و رمز زمان ساختن آن را بنویسید.', 'Private Key را در کیف پول خودتان وارد کنید و دارایی را به یک کیف پول تازه بفرستید.']],
       ['اگر رمز را نمی‌دانید', 'در «رمز را دقیق یادم نیست» چند حدس یا تکه‌های رمز را بنویسید تا ابزار امتحانشان کند. این قفل عمداً کند است و برای تعداد کمی حدس جواب می‌دهد. فایل را به کسی که قول باز کردنش را می‌دهد نفرستید.'],
     ], button: ['keystore', 'باز کردن «فایل Keystore»'],
   }, {
-    title: 'I have a Keystore file and no words',
-    lead: 'The JSON file of an Ethereum wallet opens with its own password and gives the private key.',
+    title: 'I have a Keystore file or MetaMask data and no words',
+    lead: 'The JSON file of an Ethereum wallet, or the stored data of MetaMask, opens with its own password and gives the phrase or private key.',
     parts: [
       ['What is this file?', 'A file whose name usually starts with UTC, with the words crypto and ciphertext inside. Wallets such as Geth and MyEtherWallet made it.'],
+      ['MetaMask data', 'MetaMask keeps your phrase and keys locked with your password in the browser storage. If you have the MetaMask password but not the extension itself, you can give that data here (for example a .log file from the browser storage folder, or text that starts with iv and data) to open the phrase and keys inside.'],
       ['The steps', ['Keep a copy of the file.', 'Open the tool and turn the internet off.', 'Choose the file and type the password from the time it was made.', 'Import the private key in your own wallet and move the funds to a new wallet.']],
       ['If you do not know the password', 'Type some guesses, or pieces of the password, under “I am not sure of the password” and the tool tries them. This lock is slow on purpose, so it works for a small number of guesses. Do not send the file to anyone who promises to open it.'],
     ], button: ['keystore', 'Open the Keystore task'],
@@ -304,5 +306,22 @@ export const HELP = {
       ['I do not know where the mistake is', 'Type the key as you have it. The tool tries one wrong, missing, extra or swapped character, and then any two wrong ones.'],
       ['Look closely', 'These keys never contain the digit 0, the capitals O and I, or a small l. Capitals and small letters are different.'],
     ], button: ['fixkey', 'Open Repair a damaged private key'],
+  }],
+  'password-strength': [{
+    title: 'رمز یا Passphrase من چقدر قوی است؟',
+    lead: 'ابزار یک تخمین تقریبی می‌دهد که حدس زدن چیزی که تایپ می‌کنید چقدر طول می‌کشد. این تخمین عمداً پایین است، نه بالا.',
+    parts: [
+      ['این عدد یعنی چه؟', 'وقتی در «ساخت» با تاس یا سکه ورودی می‌دهید، یا یک Passphrase یا رمز BIP38 می‌نویسید، ابزار زیر آن می‌نویسد حدس زدنش حدوداً چقدر طول می‌کشد. فرض می‌کند حمله‌کننده بسیار سریع حدس می‌زند.'],
+      ['چرا تخمینی است؟', 'قدرت واقعی به این بستگی دارد که حمله‌کننده چطور حدس می‌زند و چقدر دستگاه دارد. ابزار محتاطانه حساب می‌کند و الگوهای ساده مثل 123456 یا تکرار یک حرف را ضعیف می‌شمارد. پس اگر نوشت «سال‌ها»، باز هم برای پول زیاد چیز قوی‌تری بگذارید.'],
+      ['چه چیزی رمز را قوی می‌کند؟', 'طول بیشتر و نداشتن کلمهٔ معنی‌دار، تاریخ تولد یا الگوی ساده. چند کلمهٔ تصادفیِ بی‌ربط کنار هم از یک کلمهٔ کوتاهِ پیچیده بهتر است.'],
+    ], button: ['create', 'باز کردن «ساخت کیف پول تازه»'],
+  }, {
+    title: 'How strong is my password or passphrase?',
+    lead: 'The tool gives a rough estimate of how long guessing what you type would take. The estimate is low on purpose, not high.',
+    parts: [
+      ['What does the number mean?', 'When you feed dice or coins under Create, or type a passphrase or a BIP38 password, the tool shows under it about how long guessing would take. It assumes an attacker who guesses very fast.'],
+      ['Why is it only an estimate?', 'Real strength depends on how the attacker guesses and how much hardware they have. The tool counts cautiously and treats simple patterns such as 123456 or a repeated letter as weak. So even when it says “years”, use something stronger for large sums.'],
+      ['What makes a password strong?', 'More length, and no real word, birth date or simple pattern. A few unrelated random words beat one short complicated word.'],
+    ], button: ['create', 'Open Make a new wallet'],
   }],
 };

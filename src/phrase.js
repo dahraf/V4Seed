@@ -161,7 +161,7 @@ export function readEntropy(text, type = detectEntropy(text), words = 'raw', lan
   const events = text.toLowerCase().match(kind.match) ?? [];
   let bits = events.map((e) => kind.bits[e]).join('');
   const ignored = events.join('').length < text.replace(/\s/g, '').length;
-  const info = { type, events: events.length, bits: bits.length, average: kind.average, binary: bits, ignored, weak: false, phrase: '' };
+  const info = { type, seen: events, events: events.length, bits: bits.length, average: kind.average, binary: bits, ignored, weak: false, phrase: '' };
   if (!events.length) return info;
   if (words !== 'raw') {
     // The old tool hashes dice as 0-5 and cards as spaced suit symbols.

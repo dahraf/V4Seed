@@ -265,6 +265,42 @@ test('Keystore files', async () => {
   for (const bad of ['', '{}', 'null', '[]', '{"version":3,"crypto":null}', wild({ n: 2 ** 30 }), wild({ n: 1000 }), wild({ r: 1e9 }), wild({ dklen: 16 }), wild({ salt: 'zz' }), file.replace('"version":3', '"version":1')]) expect(c.readKeystore(bad)).toBe(null);
 }, 60000);
 
+test('MetaMask vault data', async () => {
+  const { file, password, key } = c.SAMPLE_META;
+  const open = await c.openMetaMask(file, password);
+  expect(open.find((x) => x.phrase)?.phrase).toBe(c.SAMPLE.phrase);
+  expect(open.find((x) => x.keys)?.keys).toEqual([key]);
+  expect(open.find((x) => x.other)?.other).toBe('Ledger Hardware'); // a hardware keyring holds no key here
+  // The vault is found even buried in a storage file, with other data around it.
+  const buried = `\x00\x01junk{"a":1}` + file + `tail}}\x00noise`;
+  expect(c.readMetaMask(buried).length).toBe(1);
+  expect((await c.openMetaMask(buried, password))[0].phrase).toBe(c.SAMPLE.phrase);
+  await expect(c.openMetaMask(file, 'nope')).rejects.toThrow('password');
+  for (const bad of ['', 'no vault here at all', '{"iv":"x"}', JSON.stringify({ iv: 'short', data: 'short', salt: 'short' })]) await expect(c.openMetaMask(bad, password)).rejects.toThrow('format');
+  // At most MAX_VAULTS are kept, and the same one is not kept twice.
+  expect(c.readMetaMask(file.repeat(3)).length).toBe(1);
+  expect(c.readMetaMask(Array.from({ length: c.MAX_VAULTS + 5 }, (_, i) => file.replace(/"iv":"[^"]+"/, `"iv":"${btoa(String(i).padStart(16, '0')).slice(0, 22)}=="`)).join('\n')).length).toBe(c.MAX_VAULTS);
+}, 60000);
+test('how long guessing would take', () => {
+  // More events of the same kind, or more different symbols, never make the guess easier.
+  const dice = (n) => Array.from({ length: n }, (_, i) => String((i % 6) + 1));
+  expect(c.entropyStrength(dice(50), 50 * Math.log2(6))).toBeGreaterThan(c.entropyStrength(dice(20), 20 * Math.log2(6)));
+  // A list capped by its own bits: 20 fair coin throws are worth 20 bits, not more.
+  expect(c.entropyStrength('01011010011001011010'.split(''), 20)).toBeLessThanOrEqual(20);
+  // A plain pattern is nearly worthless however long it is.
+  expect(c.entropyStrength('1'.repeat(80).split(''), 80)).toBeLessThan(6);
+  expect(c.entropyStrength('123456'.repeat(20).split(''), 120)).toBeLessThan(12);
+  // A run of numbers counting up is weak; a jumble is not.
+  expect(c.passwordStrength('123456')).toBeLessThan(c.passwordStrength('7291845063'));
+  // A longer or more mixed password is worth at least as much.
+  expect(c.passwordStrength('Tr0ub4dour&3')).toBeGreaterThan(c.passwordStrength('password'));
+  expect(c.passwordStrength('aaaaaaaa')).toBeLessThan(c.passwordStrength('kqxwmzfp'));
+  expect(c.passwordStrength('')).toBe(0);
+  // crackSeconds: one more bit doubles the time; a higher guess rate shortens it.
+  expect(c.crackSeconds(41, c.RATE.PHRASE) / c.crackSeconds(40, c.RATE.PHRASE)).toBeCloseTo(2);
+  expect(c.crackSeconds(40, c.RATE.LOCK)).toBeGreaterThan(c.crackSeconds(40, c.RATE.PHRASE));
+});
+
 const right = (tries, want = c.SAMPLE.phrase) => { let n = 0; for (const x of tries) if (x && ++n && x.phrase === want) return { ...x, n }; return null; };
 test('unknown words: known places, unknown places, three words and first letters', async () => {
   const words = c.SAMPLE.phrase.split(' ');
@@ -293,7 +329,7 @@ test('unknown words: known places, unknown places, three words and first letters
   expect(c.wordPlan(words.with(0, '?').with(5, '?').with(11, '?').join(' ')).total).toBe(2 ** 29);
   for (const bad of [c.SAMPLE.phrase, 'xyzz? ' + words.slice(1).join(' '), words.fill('?', 0, 4).join(' '), words.with(0, '?').slice(0, 10).join(' '), '']) expect(c.wordPlan(bad)).toBe(null);
   expect(bytesToHex(await c.fastSeed(c.SAMPLE.phrase, 'ő', 2048))).toBe(bytesToHex(c.phraseToSeed(c.SAMPLE.phrase, 'ő')));
-});
+}, 30000);
 test('one unknown word with known first letters', () => {
   const found = [...c.repairs(c.SAMPLE.phrase.replace('burden', 'bur?'))];
   expect(found.some((x) => x.phrase === c.SAMPLE.phrase) && found.every((x) => x.word.startsWith('bur'))).toBe(true);

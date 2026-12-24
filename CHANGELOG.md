@@ -11,7 +11,9 @@
 - Long searches go over one network and one path, show their time before they start, and can go on later from a number.
 - New task "Which addresses do my words have?" for words whose coins are not known.
 - New task "Repair a damaged private key" for WIF, BIP38 and hex keys with a few unreadable or wrong characters.
-- New task "Open a Keystore file" for the password-locked JSON files of Ethereum wallets.
+- New task "Open a Keystore file" for the password-locked JSON files of Ethereum wallets. It also opens MetaMask's stored data (its browser storage, such as a `.log` file, or the text starting with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys it holds.
+- A rough, deliberately low estimate of how long guessing would take is shown under a chosen password, passphrase, BIP38 password, and under dice or coins typed by hand.
+- A backup sheet to print: a filled one with the words, or a blank one with only the numbers to write by hand. The passphrase is never printed.
 - BIP38 keys made without knowing the password (EC multiply, 6Pf and 6Pn) can be opened. BIP38 and WIF use Groestlcoin's own checksum on that network, as the older tool does.
 - The address table holds up to 5,000 rows instead of 500.
 - New page `app.html` that keeps the tool on a phone for use without internet. It stores only the tool's own files, each checked against its hash.

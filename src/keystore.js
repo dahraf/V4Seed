@@ -3,9 +3,10 @@ import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
-import { ctr } from '@noble/ciphers/aes.js';
+import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+import { ctr, gcm } from '@noble/ciphers/aes.js';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
+import { base64 } from '@scure/base';
 import { checkPhrase, normalizePhrase } from './phrase.js';
 
 const hex = (x) => { const s = String(x ?? '').replace(/^0x/i, ''); return /^([0-9a-f]{2})+$/i.test(s) ? hexToBytes(s.toLowerCase()) : null; };
@@ -62,8 +63,77 @@ export async function openKeystore(text, password, onProgress) {
   return { phrase: words, same: null };
 }
 
+// ---------- data of the MetaMask extension ----------
+
+// MetaMask keeps { data, iv, keyMetadata, salt } in its browser storage: PBKDF2-SHA-256, then AES-256-GCM.
+// The text can be that object, or a storage file (.log, .ldb) in which it stands between other data, often with extra backslashes or damaged names.
+// Returns [{ data, iv, salt, rounds }], the newest first. rounds is a list when the file does not say it.
+const OLD_ROUNDS = 10000; // before the number was written into the data
+const LATER_ROUNDS = [600000, 900000];
+export const MAX_VAULTS = 20;
+export function readMetaMask(text) {
+  const found = new Map();
+  const part = /^[^A-Za-z0-9+/]{1,10}([A-Za-z0-9+/]{22}==)/;
+  // The iv is a word of exactly 22 characters after its name. The data stands before it, the salt after it.
+  for (const m of text.matchAll(/iv/g)) {
+    const near = text.slice(m.index + 2, m.index + 42);
+    let iv = null;
+    for (let i = 0; i < 5 && !iv; i++) iv = part.exec(near.slice(i))?.[1] ?? null;
+    if (!iv) continue;
+    let end = m.index;
+    while (end > 0 && m.index - end < 12 && !/[A-Za-z0-9+/=]/.test(text[end - 1])) end--;
+    let start = end;
+    while (start > 0 && /[A-Za-z0-9+/=]/.test(text[start - 1])) start--;
+    const after = text.slice(m.index, m.index + 600);
+    const salt = /salt.{0,4}?[^A-Za-z0-9+/]{1,10}([A-Za-z0-9+/]{43}=)/s.exec(after)?.[1];
+    const said = Number(/iterations\D{1,8}(\d{1,8})/.exec(after)?.[1]);
+    const data = text.slice(start, end);
+    if (!salt || data.length < 40 || data.length > 2 ** 22 || said > 1e7) continue;
+    try {
+      const vault = { data: base64.decode(data), iv: base64.decode(iv), salt: base64.decode(salt), rounds: said ? [said] : /keyMetadata/.test(after) ? LATER_ROUNDS : [OLD_ROUNDS, ...LATER_ROUNDS] };
+      const id = data + iv;
+      found.delete(id);
+      found.set(id, { ...vault, text: JSON.stringify({ data, iv, ...(said && { keyMetadata: { algorithm: 'PBKDF2', params: { iterations: said } } }), salt }) });
+    } catch { /* cut off */ }
+  }
+  return [...found.values()].reverse().slice(0, MAX_VAULTS);
+}
+
+// Returns [{ phrase } | { keys: [hex] } | { other: name }]. Throws Error('format') or Error('password').
+export async function openMetaMask(text, password, onProgress) {
+  const vaults = readMetaMask(text);
+  if (!vaults.length) throw new Error('format');
+  const word = utf8ToBytes(password);
+  const tries = vaults.flatMap((v) => v.rounds.map((c) => [v, c]));
+  for (const [i, [vault, c]] of tries.entries()) {
+    onProgress?.(i / tries.length);
+    const key = await stretch(word, { salt: vault.salt, kdf: { c }, length: 32 });
+    let plain;
+    try { plain = gcm(key, vault.iv).decrypt(vault.data); } catch { continue; } finally { key.fill(0); }
+    let rings;
+    try { rings = JSON.parse(new TextDecoder().decode(plain)); } catch { throw new Error('format'); }
+    plain.fill(0);
+    if (!Array.isArray(rings)) throw new Error('format');
+    return rings.map((ring) => {
+      const words = ring?.data?.mnemonic;
+      if (words) return { phrase: normalizePhrase(typeof words === 'string' ? words : new TextDecoder().decode(Uint8Array.from(Object.values(words)))) };
+      if (ring?.type === 'Simple Key Pair' && Array.isArray(ring.data)) return { keys: ring.data.map(hex).filter((k) => k?.length === 32 && secp256k1.utils.isValidSecretKey(k)).map((k) => bytesToHex(k)) };
+      return { other: String(ring?.type ?? '?').slice(0, 60) };
+    });
+  }
+  throw new Error('password');
+}
+
 // The public example of the Web3 Secret Storage document.
 export const SAMPLE_KEYSTORE = Object.freeze({
   password: 'testpassword',
   file: '{"crypto":{"cipher":"aes-128-ctr","cipherparams":{"iv":"6087dab2f9fdbbfaddc31a909735c1e6"},"ciphertext":"5318b4d5bcd28de64ee5559e671353e16f075ecae9f99c7a79a38af5f869aa46","kdf":"pbkdf2","kdfparams":{"c":262144,"dklen":32,"prf":"hmac-sha256","salt":"ae3cd4e7013836a3df6bd7241b12db061dbe2c6785853cce422d148a624ce0bd"},"mac":"517ead924a9d0dc3124507e3393d175ce3ff7c1e96529c6c555ce9e51205e9b2"},"id":"3198bc9c-6672-5ab3-d995-4942343ae5b6","version":3}',
+});
+
+// A MetaMask vault of the public sample phrase, made with @metamask/browser-passworder (900,000 rounds).
+// It holds an HD Key Tree (the sample phrase) and a Simple Key Pair (one public example key).
+export const SAMPLE_META = Object.freeze({
+  password: 'TestingOneTwoThree',
+  file: '{"data":"KonoqdY9cIxAzd2RP+BGxrlMYrMcgF0WgfsTrD4YjilJSIyEMwXaWT7xvtDRjZs/0KFZvhiiwgG7xffWH93NJGUAbwUNL4g081pAN7t4uHIwdYL1l3KYFiUts4Q+2An5o41U6TB3tqFkzmHJfNprmMXSM/P+e3Euytvg6gY3i3c3/UZ/AFF/3Gq/BO5Iub1dQfCJWF6HRFNqQ3vcXzEGoUw2CSiv+i8UC8QaJapN5AaX1FZ193a4agUYp96iHNsurIvWtpcc3xPX40MP4Nl4nXf8kIXb3SiE+UTRLOc3Kj2jMdbZUoVSGVqdUFpX5F1OqqOd6D0tzxkIrFD1RlwPIlFciNZBt2aCJ9TM13ydFvAwEzblOyneDJSoR+IeFlP6sSRnXJ1cdXqApBZW52gUr+Y24mLCjliJnEiGwjaMe9cTcq1U2CaQH17OY2LJY0KeyiBtq8KiCXvdp8eB9DAe2OVFuhdK9XBCq/e23iNi2j6ILXSvnejqcu3xXWOwg8kJ3tEpo9BSs/jt+WPEhpCRWegCREvWZlsRfP9A3DECbimZET8mcZy0Haj4X9crj2k7hHjFl9tYPJpwr9fL21VRljE1K1IYZLnlFumAb6BX662TkVZaIkNZEC/JMO+L7ndsJVXC4PrjiwaPcVWRoTM+MWqSeKwgby21HsieFz3bviafvVfbo0o74JD6dpRcn7lZrDQbxxsFDAHlEP5o/stVFnmHjx5kllI=","iv":"UvT0TFm3ccTHFDl4vrwwyQ==","keyMetadata":{"algorithm":"PBKDF2","params":{"iterations":900000}},"salt":"T+VS3rYgPIH/pvJSF82DvNKdNWA0PM3fShGkSKO9ttE="}',
+  key: 'cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5',
 });
