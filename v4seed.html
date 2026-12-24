@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g5D02haxFEjazpWUbRd7nKC13ZLBuUabn5IdVUfKWjk='; style-src 'sha256-DneqaVU054i4u336NI+ZQIaQSCYebb4LwaO0ZiWHBRM='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLfouVYtQiG81WB97aAJpYh8S+w7tdmhU0aYAI1+Dhg='; style-src 'sha256-zn7jj+GsYq5lKMrILz7yNaQ85nCAT1xvtJChNhySzpg='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -224,7 +224,7 @@ dialog::backdrop{background:#000000a6}
 #view-trust li{margin:.4rem 0}
 pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.5rem;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:.9375rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
 
-@media (max-width:24rem){
+@media (max-width:26rem){
   #top .quiet{padding:.4rem .4rem;font-size:.875rem}
   #brand{font-size:1.1rem}
   #pill{padding:.2rem .55rem;font-size:.8125rem}
@@ -235,13 +235,14 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
   .ways{grid-template-columns:1fr 1fr}
   .ways>div{padding:1.75rem}
   .usual{grid-template-columns:1fr 1fr}
+  #jobs .wide{grid-column:1/-1}
   #jobs .first{grid-column:1/-1;flex-wrap:nowrap;align-items:center;padding:1.75rem}
   #jobs .first i{flex:none;min-width:11rem}
   .few>div{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
 }
 @media (min-width:60rem){
   #work{display:grid;grid-template-columns:minmax(24rem,29rem) minmax(0,1fr);gap:0 1.25rem;align-items:start}
-  #heading,#route{grid-column:1/-1}
+  #heading,#route,#risk{grid-column:1/-1}
   #output{margin:0}
 }
 #nav h2,#menu-list h2{margin:0;padding:.9rem .75rem .25rem;font-size:.875rem;font-weight:600;opacity:.85}
@@ -283,7 +284,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 .stack .coin+.coin{margin-left:-1.35rem}
 .stack .coin{box-shadow:0 0 0 2px var(--field)}
 #how-open,#place-box>[role=radiogroup]{margin-top:.5rem}
-.path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;margin:.9rem 0 .25rem;padding:0;direction:ltr;text-align:center}
+.path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:.3rem;margin:.9rem 0 .25rem;padding:0;direction:ltr;overflow-x:auto;text-align:center}
 .path b{display:block;padding:.35rem 0;border-radius:.4rem;background:var(--tint);color:var(--act);font:700 1rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
 .path span{display:block;margin-top:.3rem;color:var(--soft);font-size:.8125rem;line-height:1.45}
 .guide{display:none}
@@ -386,6 +387,8 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   <div id="work" hidden>
     <div id="heading"><div><h1 id="title"></h1><p id="subtitle"></p></div>
       <div class="acts"><button type="button" id="practice" class="second" data-t="practice"></button><button type="button" id="wipe" class="danger" data-t="wipe"></button></div></div>
+    <section id="risk" class="note" aria-labelledby="risk-title" hidden><h2 id="risk-title" data-t="riskTitle"></h2><p data-t="riskText"></p><ul data-list="riskList"></ul>
+      <div class="acts"><a class="main" href="v4seed.html" download="v4seed.html" data-t="riskFile"></a><button type="button" id="risk-accept" class="second" data-t="riskAccept"></button></div></section>
     <ol id="route" class="route for-bep2"></ol>
     <div id="input">
 
@@ -6179,13 +6182,13 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["AC", "Asiacoin", 51, "", { v: [23, 8, 151] }],
     ["ACC", "Adcoin", 161, "", { v: [23, 5, 176] }],
     ["AGM", "Argoneum", 421, "", { v: [50, 97, 191] }],
-    ["ARYA", "Aryacoin", 357, "", { v: [23, 111, 151] }],
+    ["ARYA", "Aryacoin", 357, "", { v: [23, 111, 176] }],
     ["ATOM", "Cosmos Hub", 118, "cosmos:cosmos:amino"],
-    ["AUR", "Auroracoin", 85, "", { v: [23, 5, 151] }],
+    ["AUR", "Auroracoin", 85, "", { v: [23, 5, 176] }],
     ["AXE", "Axe", 4242, "", { v: [55, 16, 204] }],
     ["ANON", "ANON", 220, "", { v: [1410, 21385, 128] }],
     ["BOLI", "Bolivarcoin", 278, "", { v: [85, 5, 213] }],
-    ["BCA", "Bitcoin Atom", 185, "", { v: [23, 10, 128], hrp: "atom", y: [76066276, 76067358], z: [76066276, 76067358] }],
+    ["BCA", "Bitcoin Atom", 185, "", { v: [23, 10, 128], hrp: "bca", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["BCH", "Bitcoin Cash", 145, "bch", { v: [0, 5, 128], hrp: "bc", y: [77428856, 77429938], z: [78791436, 78792518], Y: [43364357, 43365439], Z: [44726937, 44728019] }],
     ["BEET", "Beetlecoin", 800, "", { v: [26, 85, 153] }],
     ["BELA", "Belacoin", 73, "", { v: [25, 5, 153] }],
@@ -6195,7 +6198,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["BRIT", "Britcoin", 70, "", { v: [25, 85, 153] }],
     ["BSD", "Bitsend", 91, "", { v: [102, 5, 204] }],
     ["BST", "BlockStamp", 254, "", { v: [0, 5, 128], hrp: "bc", y: [76066276, 76067358], z: [76066276, 76067358] }],
-    ["BTA", "Bata", 89, "", { v: [25, 5, 164], x: [2752221629, 2752284410] }],
+    ["BTA", "Bata", 89, "", { v: [25, 5, 188], x: [2752221629, 2752284410] }],
     ["BTC", "Bitcoin", 0, "", { v: [0, 5, 128], hrp: "bc", y: [77428856, 77429938], z: [78791436, 78792518], Y: [43364357, 43365439], Z: [44726937, 44728019], taproot: true }],
     ["BTC", "Bitcoin RegTest", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "bcrt", y: [71978536, 71979618], z: [73341116, 73342198], Y: [37914037, 37915119], Z: [39276616, 39277699], taproot: true }],
     ["BTC", "Bitcoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "tb", y: [71978536, 71979618], z: [73341116, 73342198], Y: [37914037, 37915119], Z: [39276616, 39277699], taproot: true }],
@@ -6207,7 +6210,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["BTCZ", "Bitcoinz", 177, "", { v: [7352, 7357, 128] }],
     ["BTDX", "BitCloud", 218, "", { v: [25, 5, 153] }],
     ["BTG", "Bitcoin Gold", 156, "", { v: [38, 23, 128], hrp: "btg", y: [77428856, 77429938], z: [78791436, 78792518] }],
-    ["BTX", "Bitcore", 160, "", { v: [3, 125, 128], hrp: "bitcore", y: [76066276, 76067358], z: [76066276, 76067358] }],
+    ["BTX", "Bitcore", 160, "", { v: [3, 125, 128], hrp: "btx", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["CCN", "Cannacoin", 19, "", { v: [28, 5, 156] }],
     ["CESC", "Cryptoescudo", 111, "", { v: [28, 5, 156] }],
     ["CDN", "Canadaecoin", 34, "", { v: [28, 5, 156] }],
@@ -6223,7 +6226,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["CSC", "CasinoCoin", 359, "csc"],
     ["DASH", "Dash", 5, "", { v: [76, 16, 204] }],
     ["DASH", "Dash Testnet", 1, "", { v: [140, 19, 239], x: [70615956, 70617039] }],
-    ["DFC", "Defcoin", 1337, "", { v: [30, 5, 158] }],
+    ["DFC", "Defcoin", 1337, "", { v: [30, 5, 176] }],
     ["DGB", "Digibyte", 20, "", { v: [30, 5, 128], hrp: "dgb", y: [77428856, 77429938], z: [78791436, 78792518], wrapped: 63 }],
     ["DGC", "Digitalcoin", 18, "", { v: [30, 5, 158], x: [76066276, 2651097266] }],
     ["DIVI", "DIVI", 301, "", { v: [30, 13, 212], x: [35729707, 36513075] }],
@@ -6231,14 +6234,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["DMD", "Diamond", 152, "", { v: [90, 8, 218] }],
     ["DNR", "Denarius", 116, "", { v: [30, 90, 158] }],
     ["DOGE", "Dogecoin", 3, "", { v: [30, 22, 158], x: [49988504, 49990397] }],
-    ["DOGEt", "Dogecoin Testnet", 1, "", { v: [113, 196, 241], x: [70615956, 70617039], hrp: "dogecointestnet", y: [70615956, 70617039], z: [70615956, 70617039] }],
+    ["DOGEt", "Dogecoin Testnet", 1, "", { v: [113, 196, 241], x: [70615956, 70617039] }],
     ["DXN", "DEXON", 237, "eth"],
     ["ECN", "Ecoin", 115, "", { v: [92, 20, 220] }],
     ["EDRC", "Edrcoin", 56, "", { v: [93, 28, 221] }],
     ["EFL", "Egulden", 78, "", { v: [48, 5, 176] }],
     ["ELA", "Elastos", 2305, "ela"],
     ["ELLA", "Ellaism", 163, "eth"],
-    ["EMC2", "Einsteinium", 41, "", { v: [33, 5, 161] }],
+    ["EMC2", "Einsteinium", 41, "", { v: [33, 5, 176] }],
     ["ERC", "Europecoin", 151, "", { v: [33, 5, 168] }],
     ["EOS", "EOSIO", 194, "eos"],
     ["ERE", "EtherCore", 466, "eth"],
@@ -6273,14 +6276,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["IXC", "Ixcoin", 86, "", { v: [138, 5, 128] }],
     ["JBS", "Jumbucks", 26, "", { v: [43, 5, 171], x: [58352736, 58353818] }],
     ["KMD", "Komodo", 141, "", { v: [60, 85, 188] }],
-    ["KOBO", "Kobocoin", 196, "", { v: [35, 28, 163] }],
+    ["KOBO", "Kobocoin", 196, "", { v: [35, 28, 153] }],
     ["LBC", "Library Credits", 140, "", { v: [85, 122, 28] }],
     ["LCC", "Litecoincash", 192, "", { v: [28, 5, 176] }],
     ["LDCN", "Landcoin", 63, "", { v: [48, 122, 176] }],
     ["LINX", "Linx", 114, "", { v: [75, 5, 203] }],
     ["LKR", "Lkrcoin", 557, "", { v: [48, 85, 176] }],
     ["LTC", "Litecoin", 2, "", { v: [48, 50, 176], x: [27106558, 27108450], hrp: "ltc", y: [28469138, 28471030], z: [78791436, 78792518] }],
-    ["LTCt", "Litecoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "litecointestnet", y: [70615956, 70617039], z: [70615956, 70617039] }],
+    ["LTCt", "Litecoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "tltc", wrapped: 58, y: [70615956, 70617039], z: [70615956, 70617039] }],
     ["LTZ", "LitecoinZ", 221, "", { v: [2739, 2744, 128], x: [76066275, 76067358] }],
     ["LUNA", "Terra", 330, "cosmos:terra:hex"],
     ["LYNX", "Lynx", 191, "", { v: [45, 50, 173] }],
@@ -6298,14 +6301,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["NEBL", "Neblio", 146, "", { v: [53, 112, 181] }],
     ["NEOS", "Neoscoin", 25, "", { v: [53, 5, 177] }],
     ["NIX", "NIX Platform", 400, "", { v: [38, 53, 128], hrp: "nix", y: [76066276, 76067358], z: [76066276, 76067358] }],
-    ["NLG", "Gulden", 87, "", { v: [38, 98, 98] }],
+    ["NLG", "Gulden", 87, "", { v: [38, 98, 166] }],
     ["NMC", "Namecoin", 7, "", { v: [52, 13, 180] }],
     ["NRG", "Energi", 204, "", { v: [33, 53, 106], x: [3621547679, 62441558] }],
     ["NRO", "Neurocoin", 110, "", { v: [53, 117, 181] }],
     ["NSR", "Nushares", 11, "", { v: [63, 64, 149] }],
     ["NYC", "Newyorkc", 179, "", { v: [60, 22, 188] }],
     ["NVC", "Novacoin", 50, "", { v: [8, 20, 136] }],
-    ["OK", "Okcash", 69, "", { v: [55, 28, 3], x: [63708275, 63710167] }],
+    ["OK", "Okcash", 69, "", { v: [55, 28, 183], x: [63708275, 63710167] }],
     ["OMNI", "Omnicore", 200, "", { v: [0, 5, 128] }],
     ["ONION", "DeepOnion", 305, "", { v: [31, 78, 159], hrp: "dpn", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["ONX", "Onixcoin", 174, "", { v: [75, 5, 203] }],
@@ -6336,18 +6339,18 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["SLS", "Salus", 63, "", { v: [63, 196, 191] }],
     ["SDC", "ShadowCash", 35, "", { v: [63, 125, 191], x: [4001378792, 4001376362] }],
     ["SDC", "ShadowCash Testnet", 1, "", { v: [127, 196, 255], x: [1992361850, 1992359419] }],
-    ["SLM", "Slimcoin", 63, "", { v: [63, 125, 70], x: [4016695936, 4016758544] }],
-    ["SLM", "Slimcoin Testnet", 111, "", { v: [111, 196, 87], x: [70615956, 70617039] }],
+    ["SLM", "Slimcoin", 63, "", { v: [63, 125, 191], x: [4016695936, 4016758544] }],
+    ["SLM", "Slimcoin Testnet", 111, "", { v: [111, 196, 239], x: [70615956, 70617039] }],
     ["SLP", "Simple Ledger Protocol", 245, "slp", { v: [0, 5, 128] }],
     ["SLR", "Solarcoin", 58, "", { v: [18, 5, 146] }],
-    ["SMLY", "Smileycoin", 59, "", { v: [25, 5, 5], x: [508965308, 508964250] }],
+    ["SMLY", "Smileycoin", 59, "", { v: [25, 5, 153], x: [508965308, 508964250] }],
     ["STASH", "Stash", 49344, "", { v: [76, 16, 204] }],
     ["STASH", "Stash Testnet", 51966, "", { v: [140, 19, 239], x: [70615956, 70617039] }],
     ["STRAT", "Stratis", 105, "", { v: [63, 125, 191] }],
     ["SUGAR", "Sugarchain", 408, "", { v: [63, 125, 128], hrp: "sugar", y: [77428856, 77429938], z: [78791436, 78792518] }],
     ["TUGAR", "Sugarchain Testnet", 408, "", { v: [66, 128, 239], x: [73341116, 73342198], hrp: "tugar", y: [71978536, 71979618], z: [73341116, 73342198] }],
     ["SWTC", "Jingtum", 315, "swtc"],
-    ["TSTRAT", "Stratis Testnet", 105, "", { v: [65, 125, 191] }],
+    ["TSTRAT", "Stratis Testnet", 105, "", { v: [65, 125, 193] }],
     ["SYS", "Syscoin", 57, "", { v: [63, 5, 128], hrp: "sys", y: [77428856, 77429938], z: [78791436, 78792518] }],
     ["THC", "Hempcoin", 113, "", { v: [40, 8, 168] }],
     ["THT", "Thought", 1618, "", { v: [7, 9, 123], x: [1525405894, 4224098317] }],
@@ -6463,12 +6466,141 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     "NANO Nano",
     "EOS EOSIO",
     "FIO Foundation for Interwallet Operability",
-    "BTC Bitcoin Testnet"
+    "BTC Bitcoin Testnet",
+    "BSC Binance Smart Chain"
+  ];
+  var SOURCED = [
+    "AC Asiacoin",
+    "ACC Adcoin",
+    "AGM Argoneum",
+    "ANON ANON",
+    "ARYA Aryacoin",
+    "AUR Auroracoin",
+    "AXE Axe",
+    "BCA Bitcoin Atom",
+    "BELA Belacoin",
+    "BITG Bitcoin Green",
+    "BLK BlackCoin",
+    "BND Blocknode",
+    "BOLI Bolivarcoin",
+    "BRIT Britcoin",
+    "BSD Bitsend",
+    "BSV BitcoinSV",
+    "BTA Bata",
+    "BTC Bitcoin RegTest",
+    "BTCP Bitcoin Private",
+    "BTCPt Bitcoin Private Testnet",
+    "BTCZ Bitcoinz",
+    "BTDX BitCloud",
+    "BTX Bitcore",
+    "CCN Cannacoin",
+    "CDN Canadaecoin",
+    "CLAM Clams",
+    "CLUB Clubcoin",
+    "CMP Compcoin",
+    "CPU CPUchain",
+    "CRAVE Crave",
+    "CRP CranePay",
+    "DASH Dash Testnet",
+    "DFC Defcoin",
+    "DGC Digitalcoin",
+    "DIVI DIVI",
+    "DIVI DIVI Testnet",
+    "DNR Denarius",
+    "DOGEt Dogecoin Testnet",
+    "ECN Ecoin",
+    "EDRC Edrcoin",
+    "EFL Egulden",
+    "EMC2 Einsteinium",
+    "ERC Europecoin",
+    "FIX FIX",
+    "FIX FIX Testnet",
+    "FJC Fujicoin",
+    "FRST Firstcoin",
+    "FTC Feathercoin",
+    "GAME GameCredits",
+    "GBX Gobyte",
+    "GRC Gridcoin",
+    "GRS Groestlcoin Testnet",
+    "HUSH Hush (Legacy)",
+    "HUSH Hush3",
+    "INSN Insane",
+    "IOP Iop",
+    "IXC Ixcoin",
+    "JBS Jumbucks",
+    "KOBO Kobocoin",
+    "LBC Library Credits",
+    "LCC Litecoincash",
+    "LDCN Landcoin",
+    "LINX Linx",
+    "LKR Lkrcoin",
+    "LTCt Litecoin Testnet",
+    "LTZ LitecoinZ",
+    "MAZA Maza",
+    "MEC Megacoin",
+    "MNX Minexcoin",
+    "NAV Navcoin",
+    "NEOS Neoscoin",
+    "NIX NIX Platform",
+    "NLG Gulden",
+    "NMC Namecoin",
+    "NRG Energi",
+    "NRO Neurocoin",
+    "NVC Novacoin",
+    "NYC Newyorkc",
+    "OK Okcash",
+    "OMNI Omnicore",
+    "ONION DeepOnion",
+    "ONX Onixcoin",
+    "PART Particl",
+    "PHR Phore",
+    "PINK Pinkcoin",
+    "PIVX PIVX Testnet",
+    "POT Potcoin",
+    "PPC Peercoin",
+    "PRJ ProjectCoin",
+    "PSB Pesobit",
+    "RDD Reddcoin",
+    "RITO Ritocoin",
+    "SAFE Safecoin",
+    "SCRIBE Scribe",
+    "SDC ShadowCash",
+    "SDC ShadowCash Testnet",
+    "SLM Slimcoin",
+    "SLM Slimcoin Testnet",
+    "SLR Solarcoin",
+    "SLS Salus",
+    "SMLY Smileycoin",
+    "STRAT Stratis",
+    "SUGAR Sugarchain",
+    "tBND Blocknode Testnet",
+    "THC Hempcoin",
+    "THT Thought",
+    "TOA Toa",
+    "TSTRAT Stratis Testnet",
+    "TUGAR Sugarchain Testnet",
+    "TWINS TWINS",
+    "TWINS TWINS Testnet",
+    "UNO Unobtanium",
+    "USC Ultimatesecurecash",
+    "VASH Vpncoin",
+    "VIA Viacoin Testnet",
+    "VIVO Vivo",
+    "VTC Vertcoin",
+    "WGR Wagerr",
+    "XAX Artax",
+    "XBC Bitcoinplus",
+    "XMY Myriadcoin",
+    "XUEZ Xuez",
+    "XVG Verge",
+    "XWCC Whitecoin Classic",
+    "XZC Zcoin (rebranded to Firo)",
+    "ZCL Zclassic"
   ];
   var make = (classic) => ([ticker, name, coin, kind, options = {}]) => {
     const [type, ...args] = kind.split(":");
     const id = `${ticker} ${name}`;
-    return Object.freeze({ id, ticker, name, coin, type: type || "btc", args, classic, published: !classic || PUBLISHED.includes(id), popular: POPULAR.includes(id), x: [76066276, 76067358], ...options });
+    return Object.freeze({ id, ticker, name, coin, type: type || "btc", args, classic, published: !classic || PUBLISHED.includes(id), sourced: SOURCED.includes(id), popular: POPULAR.includes(id), x: [76066276, 76067358], ...options });
   };
   var NETWORKS = Object.freeze([...CLASSIC.map(make(true)), ...ADDED.map(make(false))].sort((a, b) => (POPULAR.indexOf(a.id) + 1 || 99) - (POPULAR.indexOf(b.id) + 1 || 99) || a.name.localeCompare(b.name, "en")));
   var findNetwork = (id) => NETWORKS.find((n) => n.id === id);
@@ -9759,6 +9891,17 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     return I.slice(0, 32);
   }
+  function edKey(tree, net, path) {
+    if (net.type === "sol" && path === "m")
+      return tree.seed.slice(0, 32);
+    if (net.type === "sol" && /^m\/501'\/\d+'\/\d+\/\d+$/.test(path)) {
+      const node = tree.root.derive(path);
+      const key = node.privateKey.slice();
+      node.wipePrivateData();
+      return key;
+    }
+    return deriveEd25519(tree.seed, path);
+  }
   function deriveP256(seed, path, label) {
     const { Fn } = p256.Point;
     let I = hmac(sha512, utf8ToBytes(label), seed);
@@ -9993,7 +10136,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     if (isEd25519(net)) {
       if (!tree.seed)
         throw new Error("seed needed");
-      const key = deriveEd25519(tree.seed, path);
+      const key = edKey(tree, net, path);
       const row = { path, ...describeEd25519(net, key) };
       return raw ? { ...row, raw: key } : row;
     }
@@ -30986,7 +31129,15 @@ zvyk`.split(`
     }
     return found;
   }
-  var ED_PATHS = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] };
+  var ED_PATHS = {
+    sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", "sollet"], ["m/501'/I'/0'/0'"]],
+    near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", "ledgerLive"]],
+    apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
+    sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
+    xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]]
+  };
+  var EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752];
+  var SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
   function pathPresets(net, form) {
     const list = [{ id: "standard", kind: "standard", template: pathTemplate(net, form) }];
     const put = (kind, template, id = kind) => {
@@ -30994,16 +31145,20 @@ zvyk`.split(`
         list.push({ id, kind, template });
     };
     if (isEd25519(net))
-      (ED_PATHS[net.type] ?? []).forEach((t, i) => put("other", t, "other" + i));
+      (ED_PATHS[net.type] ?? []).forEach(([t, wallet = "other"], i) => put(wallet, t, wallet === "other" ? "other" + i : wallet));
     else if (!needsSeed(net)) {
       if (!net.v)
         put("ledgerLive", `m/44'/${net.coin}'/I'/0/0`);
       put("coinomi", `m/44'/${net.coin}'/A'/I`);
       if (net.v) {
-        put("core", "m/0'/0'/I");
-        put("multibit", "m/0'/0/I");
+        put("core", "m/0'/C'/I");
+        put("multibit", "m/0'/C/I");
       }
-      put("plain", "m/0/I");
+      put("plain", "m/C/I");
+      if (net.coin === 61)
+        put("ledgerEtc", "m/44'/60'/160720'/0'/I");
+      if (net.id === "BTC Bitcoin")
+        put("samourai", "m/84'/0'/2147483646'/C/I");
     }
     return [...list, { id: "custom", kind: "custom", template: "" }];
   }
@@ -31014,12 +31169,16 @@ zvyk`.split(`
     const accounts = deep ? 20 : 10;
     const main = pathTemplate(net, form);
     if (isEd25519(net)) {
-      const templates = ED_PATHS[net.type] ?? [main];
-      for (const t of templates)
-        put(fillPath(t, 0, 0, 0), "standard");
-      for (const t of templates)
+      const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = "other"], i) => [t, i ? wallet : "standard"]);
+      for (const [t, wallet] of templates)
+        put(fillPath(t, 0, 0, 0), wallet);
+      if (net.type === "sol") {
+        put("m", "solanaCli");
+        put("m/44'/501'", "solanaCli");
+      }
+      for (const [t, wallet] of templates)
         for (let i = 1;i < many; i++)
-          put(fillPath(t, 0, 0, i), "standard");
+          put(fillPath(t, 0, 0, i), wallet);
       return out;
     }
     const standard = (t) => {
@@ -31034,29 +31193,69 @@ zvyk`.split(`
     if (needsSeed(net))
       return out;
     if (EVM.includes(net.type) || net.type === "ethbech") {
-      for (let i = 0;i < 5; i++)
+      const old = deep ? 100 : 10;
+      for (let i = 0;i < old; i++)
         put(`m/44'/${net.coin}'/0'/${i}`, "ledgerOld");
-      if (net.coin !== 60)
+      if (net.coin !== 60) {
         standard("m/44'/60'/A'/C/I");
+        for (let i = 0;i < old; i++)
+          put(`m/44'/60'/0'/${i}`, "ledgerOld");
+      }
+      if (EVM.includes(net.type)) {
+        for (let i = 0;i < old; i++)
+          put(`m/44'/60'/160720'/0'/${i}`, "ledgerEtc");
+        for (let i = 0;i < (deep ? 20 : 3); i++)
+          for (const coin of EVM_COINS)
+            put(`m/44'/${coin}'/0'/0/${i}`, "otherCoin");
+        for (let i = 0;i < (deep ? 20 : 3); i++) {
+          put(`m/44'/1'/0'/0/${i}`, "testnet");
+          put(`m/0'/0'/0'/${i}`, "singularDtv");
+        }
+      }
     } else {
       for (let i = 0;i < many; i++)
         put(fillPath(main, 0, 1, i), "change");
       if (net.v && net.type !== "crw") {
         for (const purpose of [44, 49, 84, 86])
           standard(`m/${purpose}'/${net.coin}'/A'/C/I`);
+        for (const purpose of [44, 49, 84, 86])
+          for (let i = 0;i < (deep ? 20 : 5); i++)
+            put(`m/${purpose}'/${net.coin}'/0'/1/${i}`, "change");
         if (net.coin)
           for (const purpose of [44, 49, 84])
-            for (let i = 0;i < 5; i++)
-              put(`m/${purpose}'/0'/0'/0/${i}`, "bitcoinPath");
+            for (const c of [0, 1])
+              for (let i = 0;i < (deep ? 20 : 5); i++)
+                put(`m/${purpose}'/0'/0'/${c}/${i}`, "bitcoinPath");
         for (let i = 0;i < many; i++) {
           put(`m/0'/0/${i}`, "multibit");
           put(`m/0'/0'/${i}'`, "core");
           put(`m/0/${i}`, "plain");
           put(`m/44'/${net.coin}'/0'/${i}`, "coinomi");
         }
+        for (let i = 0;i < many; i++) {
+          put(`m/0'/1/${i}`, "multibit");
+          put(`m/0'/1'/${i}'`, "core");
+          put(`m/1/${i}`, "plain");
+        }
+        for (let a = 1;a < (deep ? 5 : 3); a++)
+          for (const c of [0, 1])
+            for (let i = 0;i < 5; i++)
+              put(`m/${a}'/${c}/${i}`, "multibit");
+        if (net.id === "BTC Bitcoin")
+          for (const purpose of [84, 49, 44])
+            for (const a of purpose === 84 ? SAMOURAI : SAMOURAI.slice(3))
+              for (const c of [0, 1])
+                for (let i = 0;i < (deep ? 50 : 10); i++)
+                  put(`m/${purpose}'/0'/${a}'/${c}/${i}`, "samourai");
       }
       if (net.type === "cosmos" && net.coin !== 118)
         standard("m/44'/118'/A'/C/I");
+      if (net.type === "fil")
+        for (let i = 0;i < many; i++)
+          put(`m/44'/1'/0'/0/${i}`, "glif");
+      if (net.type === "icx")
+        for (let i = 0;i < many; i++)
+          put(`m/44'/4801368'/0'/0'/${i}'`, "ledgerLive");
     }
     const seen = new Set;
     return out.filter(({ path }) => !seen.has(path) && seen.add(path));
@@ -31086,6 +31285,8 @@ zvyk`.split(`
     return out;
   }
   function explainPath(path) {
+    if (path === "m")
+      return [["m", "root"]];
     const steps = path.replace(/^m\//, "").split("/");
     const bip = /^(44|49|84|86)'$/.test(steps[0]) && steps.length > 2;
     const names = bip ? ["purpose", "coin", "account", ...steps.length > 4 ? ["change"] : [], "index"].slice(0, steps.length) : steps.map((_, i) => i === steps.length - 1 ? "index" : "step");
@@ -32161,9 +32362,27 @@ zvyk`.split(`
     pick: ["انتخاب شبکه", "Choose a network"],
     change1: ["تغییر", "Change"],
     settings: ["تنظیمات بیشتر: Account، Index و تعداد", "More settings: account, index and rows"],
+    pillRisk: ["آنلاین، باز", "Online, open"],
+    riskOn: ["آنلاین هستید و کادرها با قبول خطر باز شده‌اند. برای مبلغ زیاد از فایل آفلاین استفاده کنید.", "You are online and accepted the risk, so the fields are open. For large amounts use the offline file."],
+    riskTitle: ["پیش از نوشتن کلمات، بخوانید", "Read this before you type your words"],
+    riskText: ["حساب‌ها در مرورگر خودتان انجام می‌شود و این صفحه کلمات را جایی نمی‌فرستد. با این حال، نوشتن کلمات با اینترنت وصل خطر دارد:", "Everything is calculated in your own browser and this page sends your words nowhere. Typing them while online is still a risk:"],
+    riskList: [[
+      "اگر این سایت هک شود، نسخه تقلبی می‌تواند کلمات را همان لحظه بدزدد.",
+      "افزونه مرورگر، کیبورد یا برنامه آلوده هم می‌تواند آن‌ها را بخواند و بفرستد.",
+      "کسی که کلمات را داشته باشد، همه دارایی را می‌برد و برگشتی نیست.",
+      "برای مبلغ زیاد، فایل را دانلود و بدون اینترنت باز کنید. یا همین حالا اینترنت را قطع کنید تا کادرها بدون این انتخاب باز شوند."
+    ], [
+      "If this website gets hacked, a fake copy could steal your words at once.",
+      "A bad browser extension, keyboard or app could also read and send them.",
+      "Whoever has your words can take everything, and it cannot be undone.",
+      "For large amounts, download the file and open it without internet. Or turn the internet off now, and the fields open without this choice."
+    ]],
+    riskFile: ["دانلود نسخه آفلاین (امن‌تر)", "Download the offline version (safer)"],
+    riskAccept: ["خطر را می‌پذیرم، آنلاین ادامه می‌دهم", "I accept the risk, continue online"],
+    sitelocked: ["قفل است تا هشدار بالا را بپذیرید یا اینترنت را قطع کنید.", "Locked until you accept the warning above or turn the internet off."],
     online: ["برای باز شدن کادرها، حالت پرواز را روشن و Wi-Fi را خاموش کنید.", "To unlock the fields, turn on airplane mode and turn Wi-Fi off."],
     offline: ["آفلاین هستید. کادرها باز شدند.", "You are offline. The fields are unlocked."],
-    siteonline: ["برای باز شدن کادرها، حالت پرواز را روشن و Wi-Fi را خاموش کنید. همین صفحه باز بماند.", "To unlock the fields, turn on airplane mode and turn Wi-Fi off. Keep this page open."],
+    siteonline: ["کادرهای کلمات و کلید قفل‌اند. داخل هر ابزار می‌توانید هشدار را بپذیرید و آنلاین ادامه دهید، یا اینترنت را قطع کنید.", "The fields for words and keys are locked. Inside each tool you can accept the warning and continue online, or turn the internet off."],
     siteoffline: ["آفلاین هستید و کادرها باز شدند. پیش از وصل شدن اینترنت، همه‌چیز را پاک کنید و این برگه را ببندید.", "You are offline and the fields are unlocked. Before you go online again, clear everything and close this tab."],
     exposed: ["این صفحه داخل سایت دیگری یا بدون رمزگذاری (https) باز شده است و برای کلمات واقعی باز نمی‌شود.", "This page is inside another site or came without encryption (https), so it stays locked for real words."],
     practiceOn: ["تمرین با داده عمومی. به هیچ آدرسی از این‌جا پول نفرستید.", "Practice with public data. Never send money to any address shown here."],
@@ -32176,10 +32395,10 @@ zvyk`.split(`
     homeTitle: ["با کلمات کیف پولتان چه کار دارید؟", "What do you need to do with your wallet words?"],
     homeText: ["این صفحه یک فایل تنها است. چیزی نمی‌فرستد و ذخیره نمی‌کند. کنار هر بخش تخصصی یک i هست که توضیح می‌دهد چیست و چه انتخاب کنید.", "This page is a single file. It sends nothing and stores nothing. Next to every technical field there is an i that says what it is and what to choose."],
     getTitle: ["دو راه برای کار واقعی", "Two ways to use it for real"],
-    getFast: ["راه سریع: همین صفحه", "Quick: this page"],
-    getFastText: ["صفحه را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. حالت پرواز را روشن و Wi-Fi را خاموش کنید تا کادرها باز شوند. بعد از کار، «پاک کردن همه‌چیز» را بزنید، برگه را ببندید و بعد آنلاین شوید.", "Open it in Chrome or Safari, not inside an app such as Telegram. Turn on airplane mode and turn Wi-Fi off, and the fields unlock. When you are done, press Clear everything, close the tab, and only then go online."],
-    getFastRisk: ["اگر این سایت هک شده باشد، نسخه تقلبی می‌تواند کلمات را نگه دارد و بعداً بفرستد. برای مبلغ زیاد راه دوم را بروید.", "If this website were hacked, a fake copy could keep your words and send them later. For large amounts use the other way."],
-    getSafe: ["راه امن‌تر: فایل", "Safer: the file"],
+    getFast: ["نسخه آنلاین: همین صفحه", "Online version: this page"],
+    getFastText: ["صفحه را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. هشدار را بخوانید و بپذیرید، یا اینترنت را قطع کنید تا کادرها باز شوند. بعد از کار، «پاک کردن همه‌چیز» را بزنید و برگه را ببندید.", "Open it in Chrome or Safari, not inside an app such as Telegram. Read and accept the warning, or turn the internet off, and the fields unlock. When you are done, press Clear everything and close the tab."],
+    getFastRisk: ["اگر این سایت هک شده باشد، نسخه تقلبی می‌تواند کلمات را بدزدد. برای مبلغ زیاد راه دوم را بروید.", "If this website were hacked, a fake copy could steal your words. For large amounts use the other way."],
+    getSafe: ["نسخه آفلاین: امن‌تر", "Offline version: safer"],
     getText: ["فایل را دانلود کنید، هش آن را با مخزن GitHub مقایسه کنید، حالت پرواز را روشن کنید و فایل را در مرورگر باز کنید.", "Download the file, compare its hash with the GitHub repository, turn on airplane mode and open the file in a browser."],
     download: ["دانلود v4seed.html", "Download v4seed.html"],
     find: ["پیدا کردن دارایی گم‌شده", "Find missing funds"],
@@ -32201,6 +32420,8 @@ zvyk`.split(`
     bip85Text: ["وقتی چند کیف پول می‌خواهید ولی فقط یک Recovery Phrase نگه می‌دارید.", "For when you want several wallets but keep only one recovery phrase."],
     key: ["تبدیل کلید (WIF و hex)", "Convert a key (WIF, hex)"],
     keyText: ["وقتی کیف پول، Private Key را به شکل دیگری می‌خواهد.", "For when a wallet asks for your private key in another form."],
+    check: ["بررسی آنلاین آدرس", "Check an address online"],
+    checkText: ["موجودی یک آدرس را ببینید. فقط آدرس، بدون کلمات و کلید.", "See what an address holds. Address only, no words or keys."],
     bep2: ["انتقال توکن BEP2 به BSC", "Move BEP2 tokens to BSC"],
     bep2Text: ["گرفتن توکن از شبکه بسته‌شده BNB، در سه مرحله.", "Get tokens out of the closed BNB chain, in three steps."],
     terms: ["معنی اصطلاحات", "What the terms mean"],
@@ -32252,7 +32473,7 @@ zvyk`.split(`
     howWait: ["اول آدرس را بنویسید تا Pathهای همان شبکه اینجا بیاید.", "Type the address first. The paths of its network then appear here."],
     howAuto: ["نمی‌دانم", "I do not know"],
     howAutoText: ["پیشنهاد ما. همه Pathهای رایج جست‌وجو می‌شود.", "Our advice. Every common path is searched."],
-    steps: [{ purpose: "استاندارد", coin: "ارز", account: "حساب", change: "دریافت یا برگشت", index: "شماره آدرس", step: "مرحله" }, { purpose: "Standard", coin: "Coin", account: "Account", change: "Receive or change", index: "Address number", step: "Step" }],
+    steps: [{ purpose: "استاندارد", coin: "ارز", account: "حساب", change: "دریافت یا برگشت", index: "شماره آدرس", step: "مرحله", root: "بدون Path" }, { purpose: "Standard", coin: "Coin", account: "Account", change: "Receive or change", index: "Address number", step: "Step", root: "No path" }],
     guide: ["چطور انجام دهم؟", "How to do it"],
     guides: [{
       find: ["آدرسی را که موجودی دارد بچسبانید. نماد شبکه‌اش زیر آن می‌آید.", "کلمات همان کیف پول را به ترتیب بنویسید.", "اگر نمی‌دانید با چه کیف پولی ساخته شده، «نمی‌دانم» را عوض نکنید.", "«پیدا کردن کلید» را بزنید. اگر آدرس مال این کلمات باشد، Path و کلید آن همین‌جا می‌آید."],
@@ -32349,17 +32570,18 @@ zvyk`.split(`
     others: ["همه شبکه‌ها", "All networks"],
     noNet: ["شبکه‌ای با این نام نیست", "No network with this name"],
     netPublished: ["سنجیده با داده آزمایشی منتشرشده.", "Checked with a published test vector."],
+    netSourced: ["پیشوند آدرس و کلید با کد خود پروژه یکی است. Path فقط با ابزار قدیمی مقایسه شده است. اول با مبلغ کم امتحان کنید.", "The address and key prefixes equal the project's own code. The path was only compared with the older tool. Try a small amount first."],
     netCompared: ["این شبکه فقط با خروجی ابزار قدیمی iancoleman مقایسه شده است. اول با مبلغ کم امتحان کنید.", "This network was only compared with the older iancoleman tool. Try a small amount first."],
     form: ["نوع آدرس (Address Type)", "Address type"],
     forms: [{ legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay" }, { legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay" }],
     formNotes: [{ legacy: "شکل قدیمی، BIP44. در Bitcoin با 1 شروع می‌شود.", wrapped: "BIP49. در Bitcoin با 3 شروع می‌شود.", segwit: "BIP84. در Bitcoin با bc1q شروع می‌شود. رایج‌ترین انتخاب امروز.", taproot: "BIP86. در Bitcoin با bc1p شروع می‌شود.", script: "Multisig با یک کلید، BIP48. کم‌کاربرد.", wrappedScript: "Multisig با یک کلید، BIP48. کم‌کاربرد.", cashaddr: "شکل امروزی این شبکه.", bitpay: "شکل قدیمی کیف پول BitPay." }, { legacy: "The old form, BIP44. Starts with 1 on Bitcoin.", wrapped: "BIP49. Starts with 3 on Bitcoin.", segwit: "BIP84. Starts with bc1q on Bitcoin. The usual choice today.", taproot: "BIP86. Starts with bc1p on Bitcoin.", script: "Multisig with one key, BIP48. Rarely used.", wrappedScript: "Multisig with one key, BIP48. Rarely used.", cashaddr: "The form this network uses today.", bitpay: "The old BitPay wallet form." }],
     oneForm: ["آدرس معمول این شبکه", "The usual address of this network"],
     place: ["Derivation Path", "Derivation path"],
-    places: [{ standard: "استاندارد", ledgerLive: "Ledger Live", coinomi: "Ledger قدیمی، MEW، Coinomi", core: "Bitcoin Core قدیمی", multibit: "MultiBit HD", plain: "BIP32 ساده", other: "شکل دیگر همین شبکه", custom: "Path دلخواه" }, { standard: "Standard", ledgerLive: "Ledger Live", coinomi: "Old Ledger, MEW, Coinomi", core: "Bitcoin Core (old)", multibit: "MultiBit HD", plain: "Plain BIP32", other: "Another form on this network", custom: "Custom path" }],
-    placeNotes: [{ standardEvm: "MetaMask، Trust Wallet و بیشتر کیف پول‌ها.", standard: "بیشتر کیف پول‌ها. اگر مطمئن نیستید همین.", ledgerLive: "هر آدرس یک Account جدا دارد، پس عدد سوم عوض می‌شود.", coinomi: "blockchain.info قدیمی هم همین است.", core: "نسخه‌های قدیمی. معمولاً Hardened لازم دارد.", multibit: "فقط کیف پول قدیمی MultiBit HD.", plain: "ابزارهای ساده و قدیمی.", other: "بعضی کیف پول‌ها این را به کار می‌برند.", custom: "خودتان Path را بنویسید." }, { standardEvm: "MetaMask, Trust Wallet and most others.", standard: "Most wallets. Keep this if you are not sure.", ledgerLive: "Every address is an account of its own, so the third number changes.", coinomi: "Old blockchain.info wallets use it too.", core: "Old versions. Usually needs hardened.", multibit: "Only the old MultiBit HD wallet.", plain: "Simple old tools.", other: "Some wallets use this one.", custom: "Type the path yourself." }],
+    places: [{ standard: "استاندارد", ledgerLive: "Ledger Live", coinomi: "Ledger قدیمی، MEW، Coinomi", core: "Bitcoin Core قدیمی", multibit: "BRD، Hodl، MultiBit HD", plain: "BIP32 ساده", ledgerEtc: "Ledger قدیمی برای Ethereum Classic", samourai: "Samourai Postmix", sollet: "Sollet قدیمی", other: "شکل دیگر همین شبکه", custom: "Path دلخواه" }, { standard: "Standard", ledgerLive: "Ledger Live", coinomi: "Old Ledger, MEW, Coinomi", core: "Bitcoin Core (old)", multibit: "BRD, Hodl, MultiBit HD", plain: "Plain BIP32", ledgerEtc: "Old Ledger for Ethereum Classic", samourai: "Samourai Postmix", sollet: "Old Sollet", other: "Another form on this network", custom: "Custom path" }],
+    placeNotes: [{ standardEvm: "MetaMask، Trust Wallet و بیشتر کیف پول‌ها.", standard: "بیشتر کیف پول‌ها. اگر مطمئن نیستید همین.", ledgerLive: "هر آدرس یک Account جدا دارد، پس عدد سوم عوض می‌شود.", coinomi: "blockchain.info قدیمی هم همین است.", core: "نسخه‌های قدیمی. معمولاً Hardened لازم دارد.", multibit: "کیف پول‌هایی که با m/0' شروع می‌کنند.", ledgerEtc: "فقط برای Ethereum Classic در Ledger قدیمی.", samourai: "پول بعد از Whirlpool در این حساب جداست.", sollet: "کیف پول قدیمی Solana در مرورگر.", plain: "ابزارهای ساده و قدیمی.", other: "بعضی کیف پول‌ها این را به کار می‌برند.", custom: "خودتان Path را بنویسید." }, { standardEvm: "MetaMask, Trust Wallet and most others.", standard: "Most wallets. Keep this if you are not sure.", ledgerLive: "Every address is an account of its own, so the third number changes.", coinomi: "Old blockchain.info wallets use it too.", core: "Old versions. Usually needs hardened.", multibit: "Wallets that start with m/0'.", ledgerEtc: "Only Ethereum Classic on old Ledger apps.", samourai: "Money after Whirlpool sits in this separate account.", sollet: "An old Solana wallet in the browser.", plain: "Simple old tools.", other: "Some wallets use this one.", custom: "Type the path yourself." }],
     srcNotes: [{ phrase: "۱۲ تا ۲۴ کلمه که کیف پول به شما داده است.", seed: "۱۲۸ رقم hex که از کلمات ساخته شده است.", xkey: "متنی که با xprv، xpub، zpub یا شبیه آن شروع می‌شود." }, { phrase: "The 12 to 24 words your wallet gave you.", seed: "128 hex digits made from the words.", xkey: "Text that starts with xprv, xpub, zpub or similar." }],
     childNotes: [{ phrase: "برای یک کیف پول جدا.", wif: "برای یک آدرس Bitcoin.", xprv: "یک کیف پول کامل BIP32.", hex: "برای برنامه‌های دیگر.", password: "برای ورود به یک سایت یا برنامه." }, { phrase: "For a separate wallet.", wif: "For one Bitcoin address.", xprv: "A whole BIP32 wallet.", hex: "For other programs.", password: "For signing in to a site or app." }],
-    wallets: [{ standard: "استاندارد", ledgerOld: "Ledger قدیمی یا MEW", change: "آدرس‌های برگشتی", bitcoinPath: "Path Bitcoin برای این شبکه", multibit: "MultiBit HD", core: "Bitcoin Core قدیمی", plain: "Path ساده", coinomi: "Coinomi یا blockchain.info", custom: "Path دلخواه شما" }, { standard: "Standard", ledgerOld: "Old Ledger path", change: "Change addresses", bitcoinPath: "Bitcoin path on this network", multibit: "MultiBit HD", core: "Old Bitcoin Core", plain: "Plain path", coinomi: "Coinomi or blockchain.info", custom: "Your custom path" }],
+    wallets: [{ standard: "استاندارد", ledgerOld: "Ledger قدیمی یا MEW", change: "آدرس‌های برگشتی", bitcoinPath: "Path Bitcoin برای این شبکه", multibit: "BRD، Hodl Wallet یا MultiBit HD", core: "Bitcoin Core قدیمی", plain: "Path ساده", coinomi: "Coinomi یا blockchain.info", samourai: "حساب جدای Samourai (Whirlpool یا Ricochet)", otherCoin: "Path شبکه‌ای دیگر از خانواده Ethereum", testnet: "Path شبکه آزمایشی", singularDtv: "SingularDTV", solanaCli: "برنامه خط فرمان Solana", glif: "Glif قدیمی", custom: "Path دلخواه شما" }, { standard: "Standard", ledgerOld: "Old Ledger path", change: "Change addresses", bitcoinPath: "Bitcoin path on this network", multibit: "BRD, Hodl Wallet or MultiBit HD", core: "Old Bitcoin Core", plain: "Plain path", coinomi: "Coinomi or blockchain.info", samourai: "A separate Samourai account (Whirlpool or Ricochet)", otherCoin: "Path of another Ethereum-like network", testnet: "Testnet path", singularDtv: "SingularDTV", solanaCli: "Solana command line tool", glif: "Old Glif", custom: "Your custom path" }],
     walletStyle: ["نوع Path", "Kind of path"],
     account: ["Account", "Account"],
     change: ["Receive یا Change", "Receive or change"],
@@ -32486,14 +32708,14 @@ zvyk`.split(`
     tWhat: ["از چه چیزی محافظت می‌شود", "What protects you"],
     tWhatList: [[
       "مرورگر طبق قانون امنیتی داخل فایل (CSP) اجازه درخواست شبکه، فرم، قاب و اسکریپت دیگر نمی‌دهد.",
-      "کادرهای راز تا وقتی اینترنت وصل است قفل هستند. اگر صفحه داخل سایت دیگری باز شود هم قفل می‌مانند.",
-      "با وصل شدن اینترنت، بستن صفحه یا ده دقیقه بی‌کاری، رازها پاک می‌شوند.",
+      "در فایل دانلودشده، کادرهای راز تا وقتی اینترنت وصل است قفل هستند. روی سایت فقط با پذیرفتن هشدار، آنلاین باز می‌شوند. اگر صفحه داخل سایت دیگری باز شود هم قفل می‌مانند.",
+      "با بستن صفحه یا ده دقیقه بی‌کاری، رازها پاک می‌شوند. با وصل شدن اینترنت هم همین‌طور، مگر روی سایت هشدار را پذیرفته باشید.",
       "چیزی در حافظه مرورگر ذخیره نمی‌شود. تنها فایل ممکن، CSV است و فقط با دکمه خودتان.",
       "هر بار که صفحه باز می‌شود، جواب چهار شبکه با داده منتشرشده مقایسه می‌شود."
     ], [
       "The security policy inside the file (CSP) makes the browser refuse network requests, forms, frames and other scripts.",
-      "Secret fields stay locked while you are online, and always when another site shows this page inside itself.",
-      "Going online, closing the page or ten idle minutes clears the secrets.",
+      "In the downloaded file, secret fields stay locked while you are online. On the website they open online only after you accept a warning. When another site shows this page inside itself, they never open.",
+      "Closing the page or ten idle minutes clears the secrets. So does going online, unless you accepted the warning on the website.",
       "Nothing is kept in browser storage. The only file it can save is the CSV, when you press the button.",
       "Each time the page opens, the answers for four networks are compared with published data."
     ]],
@@ -32501,13 +32723,13 @@ zvyk`.split(`
     tNotList: [[
       "ویروس، کیبورد آلوده، ضبط صفحه یا برنامه‌ای که کلیپ‌بورد را می‌خواند.",
       "نسخه دست‌کاری‌شده همین فایل. فقط از مخزن اصلی بگیرید و هش را مقایسه کنید.",
-      "هک شدن سایت، اگر صفحه را از سایت باز کرده‌اید. نسخه تقلبی می‌تواند بعد از وصل شدن اینترنت راز را بفرستد. فایل بررسی‌شده این خطر را ندارد.",
+      "هک شدن سایت، اگر صفحه را از سایت باز کرده‌اید. نسخه تقلبی می‌تواند راز را بدزدد؛ اگر آنلاین باشید همان لحظه. فایل بررسی‌شده این خطر را ندارد.",
       "بقایای رازها در حافظه. JavaScript نمی‌تواند پاک شدن کامل را تضمین کند.",
       "تشخیص آفلاین بر اساس حرف مرورگر است. حالت پرواز را خودتان ببینید."
     ], [
       "Malware, a malicious keyboard, screen recording or an app that reads the clipboard.",
       "A modified copy of this file. Get it only from the original repository and compare the hash.",
-      "A hacked website, if you opened the page from it. A fake copy could send your secret once you are online again. A checked file does not have this risk.",
+      "A hacked website, if you opened the page from it. A fake copy could steal your secret, at once if you are online. A checked file does not have this risk.",
       "Leftovers in memory. JavaScript cannot guarantee that a secret is erased.",
       "The offline check relies on what the browser reports. Look at airplane mode yourself."
     ]],
@@ -32530,7 +32752,8 @@ zvyk`.split(`
     tBest: ["امن‌ترین روش", "The safest way"],
     tBestText: ["یک گوشی یا کامپیوتر دوم که تازه ریست شده، بدون سیم‌کارت و وای‌فای. فایل را با کابل یا حافظه منتقل کنید و بعد از کار دستگاه را دوباره ریست کنید.", "A second phone or computer, freshly reset, without SIM or Wi-Fi. Move the file by cable or memory card, and reset the device again afterwards."],
     tNets: ["شبکه‌ها چطور سنجیده شده‌اند", "How the networks were checked"],
-    tNetsText: [(a, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. ${b} شبکه دیگر فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, b, c) => `${a} of ${c} networks were checked with published test vectors. The other ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+    tNetsText: [(a, s, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. در ${s} شبکه دیگر، پیشوند آدرس و کلید با کد خود پروژه یکی است. ${b} شبکه باقی‌مانده فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, s, b, c) => `${a} of ${c} networks were checked with published test vectors. For another ${s}, the address and key prefixes equal the project's own code. The remaining ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+    tListS: ["پیشوندها یکی با کد خود پروژه", "Prefixes equal to the project's own code"],
     tListA: ["سنجیده با داده منتشرشده", "Checked with published vectors"],
     tListB: ["فقط مقایسه با ابزار قدیمی", "Only compared with the older tool"],
     tFake: ["هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.", "Real support never asks for your words or key. Any site or person that does is a scammer."],
@@ -32570,9 +32793,169 @@ zvyk`.split(`
     childKind: [["BIP85", "از یک Recovery Phrase اصلی، رازهای مستقل می‌سازد. کسی که راز فرزند را ببیند، به اصلی نمی‌رسد.", "برای هر کار یک Index جدا انتخاب و یادداشت کنید. با همان Index همیشه همان راز برمی‌گردد."], ["BIP85", "Makes independent secrets from one main recovery phrase. Someone who sees a child cannot work back to the main one.", "Use a separate index for each purpose and note it. The same index always gives the same secret."]],
     checksum: [["Checksum", "بخشی از کلمه آخر که درستی بقیه را نشان می‌دهد. برای همین هر ۱۲ کلمه‌ای درست نیست.", "اگر ابزار گفت کلمات با هم جور نیستند، ترتیب و املا را ببینید یا «تعمیر کلمات» را باز کنید."], ["Checksum", "Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.", "If the words do not fit together, check order and spelling, or open Repair the words."]]
   };
+  var BEP2_TEXT = {
+    other: ["English", "فارسی"],
+    home: ["صفحه اصلی", "Home"],
+    never: ["این صفحه آنلاین است. Recovery Phrase یا Private Key را اینجا ننویسید.", "This page is online. Never type recovery words or a private key here."],
+    secret: ["این متن شبیه Recovery Phrase یا Private Key بود، پس همان لحظه پاک شد و جایی فرستاده نشد. راز را فقط در ابزار V4Seed وارد کنید، بهتر است با اینترنت قطع. اگر روی دستگاه مشکوکی هستید، دارایی را به کیف پول تازه ببرید.", "That looked like recovery words or a private key, so it was cleared at once and sent nowhere. Enter secrets only in the V4Seed tool, best with the internet off. If you do not trust this device, move the funds to a new wallet."],
+    title: ["انتقال توکن BEP2 به BSC", "Move BEP2 tokens to BSC"],
+    lead: ["شبکه BNB Beacon Chain بسته شده، ولی توکن‌های آدرس bnb1 را هنوز می‌شود روی BSC گرفت. کلمات و کلید شما به این سایت نمی‌رسند.", "BNB Beacon Chain has closed, but tokens on a bnb1 address can still be claimed on BSC. Your words and key never reach this website."],
+    way: ["امضا با کدام؟", "How do you want to sign?"],
+    wayTrust: ["Trust Wallet روی کامپیوتر", "Trust Wallet on a computer"],
+    wayTrustText: ["ساده‌تر، همه‌چیز آنلاین", "Simpler, all online"],
+    wayFile: ["ابزار V4Seed، بدون اینترنت", "V4Seed tool, without internet"],
+    wayFileText: ["برای گوشی، یا اگر کلماتتان را در افزونه وارد نمی‌کنید", "For phones, or if you do not enter your words in an extension"],
+    trustHow: [[
+      "افزونه مرورگر Trust Wallet را فقط از trustwallet.com نصب کنید. برنامه گوشی و حساب‌های Ledger این امضا را ندارند.",
+      "اگر کیف پولتان آنجا نیست، کلمات را در خود افزونه وارد کنید، نه در این سایت. بقیه افزونه‌های کیف پول را موقتاً خاموش کنید.",
+      "وصل شوید و کنار توکن «انتقال» را بزنید. کیف پول یک بار امضا و یک بار تأیید تراکنش می‌خواهد. برای کارمزد کمی BNB لازم است."
+    ], [
+      "Install the Trust Wallet browser extension only from trustwallet.com. The phone app and Ledger accounts do not have this signature.",
+      "If your wallet is not in it yet, enter the words in the extension itself, never on this website. Turn other wallet extensions off for now.",
+      "Connect, then press Move next to a token. The wallet asks once for a signature and once for the transaction. You need a little BNB for the fee."
+    ]],
+    connect: ["اتصال Trust Wallet", "Connect Trust Wallet"],
+    reconnect: ["اتصال دوباره", "Connect again"],
+    pillOnline: ["آنلاین", "Online"],
+    found: ["افزونه Trust Wallet در این مرورگر پیدا شد.", "The Trust Wallet extension was found in this browser."],
+    notFound: ["افزونه Trust Wallet در این مرورگر پیدا نشد، پس راه بدون اینترنت انتخاب شده است. روی کامپیوتر می‌توانید افزونه را نصب کنید.", "The Trust Wallet extension was not found in this browser, so the way without internet is chosen. On a computer you can install the extension."],
+    noTrust: ["افزونه Trust Wallet با امضای BNB Beacon Chain در این مرورگر پیدا نشد. آن را نصب یا به‌روز کنید و صفحه را دوباره باز کنید، یا راه «ابزار V4Seed» را انتخاب کنید.", "The Trust Wallet extension with BNB Beacon Chain signing was not found in this browser. Install or update it and open the page again, or choose the V4Seed tool."],
+    connectError: ["اتصال انجام نشد. قفل افزونه را باز کنید و دوباره بزنید.", "Could not connect. Unlock the extension and try again."],
+    oldHint: ["افزونه آدرس قدیمی را اعلام نکرد. آن را خودتان بنویسید.", "The extension did not name the old address. Type it here."],
+    toLinked: ["مقصد در BSC (حساب وصل‌شده)", "Destination on BSC (the connected account)"],
+    waitSign: ["۱ از ۳: امضا را در Trust Wallet تأیید کنید…", "1 of 3: confirm the signature in Trust Wallet…"],
+    waitApprove: ["۲ از ۳: گرفتن تأیید از BNB Chain…", "2 of 3: getting BNB Chain’s approval…"],
+    waitSend: ["۳ از ۳: تراکنش را در Trust Wallet تأیید کنید…", "3 of 3: confirm the transaction in Trust Wallet…"],
+    signError: ["Trust Wallet امضا نکرد. حساب BNB Beacon Chain را در آن انتخاب کنید و دوباره بزنید، یا راه «ابزار V4Seed» را امتحان کنید.", "Trust Wallet did not sign. Choose the BNB Beacon Chain account in it and try again, or use the V4Seed tool."],
+    signWrong: ["امضای کیف پول با این آدرس جور نیست، پس چیزی فرستاده نشد. حساب درست را در کیف پول انتخاب کنید.", "The wallet’s signature does not fit this address, so nothing was sent. Choose the right account in the wallet."],
+    have: ["کد جواب دارم", "I have an answer code"],
+    next: ["کد جواب را گرفتم", "I have the answer code"],
+    back: ["برگشت", "Back"],
+    s1: ["مرحله ۱ از ۳: توکن را انتخاب کنید", "Step 1 of 3: choose a token"],
+    from: ["آدرس قدیمی (bnb1)", "Old address (bnb1)"],
+    fromHint: ["این آدرس برای جست‌وجو به سرور BNB Chain فرستاده می‌شود.", "This address is sent to the BNB Chain server to look it up."],
+    fromErr: ["آدرس باید با bnb1 شروع شود و کامل باشد.", "The address starts with bnb1. Copy all of it."],
+    look: ["نمایش توکن‌ها", "Show the tokens"],
+    wait: ["لطفاً صبر کنید…", "Please wait…"],
+    net: ["سرور BNB Chain جواب نداد. اینترنت را بررسی و دوباره امتحان کنید. ممکن است سرور از کشور شما باز نشود.", "The BNB Chain server did not answer. Check your connection and try again. It may not be reachable from your country."],
+    empty: ["برای این آدرس توکنی در فهرست نیست.", "No tokens are listed for this address."],
+    pick: ["انتقال", "Move"],
+    states: [{ 1: "قابل انتقال نیست: این توکن به BEP20 وصل نشده بود.", 2: "آماده انتقال", 3: "درخواست ثبت شده", 4: "در قفل ۷ روزه", 5: "در حال واریز", 6: "واریز شده", 7: "لغو شده" }, { 1: "Cannot be moved: this token was never linked to a BEP20 token.", 2: "Ready to move", 3: "Requested", 4: "In the 7-day lock", 5: "Being paid", 6: "Paid", 7: "Cancelled" }],
+    unknown: ["وضعیت ناشناخته", "Unknown state"],
+    unlock: [(d) => `پایان قفل: ${d}`, (d) => `Lock ends: ${d}`],
+    claim: ["برداشت از قفل", "Withdraw from the lock"],
+    claimHint: ["۷ روز قفل تمام شده است. طبق قرارداد رسمی می‌توانید همین حالا خودتان برداشت کنید، یا منتظر واریز خودکار بمانید. پول فقط به همان آدرس مقصد می‌رود. کارمزد شبکه دارد.", "The 7-day lock is over. The official contract lets you withdraw now, or you can wait for the automatic payment. The money can only go to the same destination address. You pay the network fee."],
+    s2: ["مرحله ۲ از ۳: امضا بدون اینترنت", "Step 2 of 3: sign without internet"],
+    to: ["آدرس مقصد در BSC", "Destination on BSC"],
+    toHint: ["آدرس کیف پول خودتان با 0x، نه صرافی. تراکنش آخر باید از همین آدرس فرستاده شود.", "Your own wallet’s 0x address, not an exchange. The last transaction must be sent from this address."],
+    toErr: ["این آدرس درست نیست. آن را کامل کپی کنید.", "This address is not valid. Copy all of it."],
+    makeRequest: ["ساختن کد درخواست", "Make the request code"],
+    request: ["کد درخواست", "Request code"],
+    how: [[
+      "کد درخواست را کپی کنید.",
+      "«باز کردن ابزار امضا» را بزنید. در برگه تازه باز می‌شود.",
+      "در همان برگه، حالت پرواز را روشن و Wi-Fi را خاموش کنید. کد را بگذارید، کلماتتان را بنویسید و امضا کنید.",
+      "کد جواب را کپی کنید، «پاک کردن همه‌چیز» را بزنید و آن برگه را ببندید.",
+      "اینترنت را وصل کنید و به اینجا برگردید."
+    ], [
+      "Copy the request code.",
+      "Press Open the signing tool. It opens in a new tab.",
+      "In that tab, turn on airplane mode and turn Wi-Fi off. Paste the code, enter your words and sign.",
+      "Copy the answer code, press Clear everything and close that tab.",
+      "Go online and come back here."
+    ]],
+    openTool: ["باز کردن ابزار امضا", "Open the signing tool"],
+    file: ["راه امن‌تر: دانلود v4seed.html و باز کردن آن بدون اینترنت", "Safer: download v4seed.html and open it without internet"],
+    s3: ["مرحله ۳ از ۳: تأیید و ارسال", "Step 3 of 3: approve and send"],
+    answer: ["کد جواب", "Answer code"],
+    answerHint: ["با V4SEED-BEP2-SIGNED شروع می‌شود.", "It starts with V4SEED-BEP2-SIGNED."],
+    answerErr: ["این کد کامل نیست یا امضای آن با آدرس، توکن، مقدار و مقصد جور نیست.", "This code is incomplete, or its signature does not fit the address, token, amount and destination."],
+    approve: ["بررسی و گرفتن تأیید", "Check and get the approval"],
+    refused: [(m) => `سرور BNB Chain درخواست را رد کرد: ${m}`, (m) => `The BNB Chain server refused the request: ${m}`],
+    notPending: [(m) => `این توکن الان قابل درخواست نیست. وضعیت: ${m}`, (m) => `This token cannot be requested now. State: ${m}`],
+    otherAmount: ["مقدار امضاشده با مقدار ثبت‌شده فرق دارد. با کد درخواست تازه دوباره امضا کنید.", "The signed amount differs from the recorded one. Sign again with a new request code."],
+    badProof: ["جواب سرور با ریشه ثبت‌شده در قرارداد جور نبود، پس ادامه داده نشد.", "The server’s answer does not match the root stored in the contract, so nothing more was done."],
+    s4: ["فرستادن از کیف پول", "Send from your wallet"],
+    sendText: [(a, s, to) => `${a} ${s} به آدرس ${to} می‌رسد. در کیف پول، مقدار ارسالی صفر و گیرنده قرارداد 0x…3000 است. کارمزد شبکه با BNB است.`, (a, s, to) => `${a} ${s} goes to ${to}. The wallet shows an amount of zero and the contract 0x…3000 as receiver. The network fee is paid in BNB.`],
+    send: [(w) => `فرستادن با ${w}`, (w) => `Send with ${w}`],
+    wallet: ["کیف پول", "your wallet"],
+    noWallet: ["در این مرورگر کیف پولی پیدا نشد. کد جواب را کپی کنید، این صفحه را در مرورگر داخلی کیف پول خودتان (مثل MetaMask یا Trust Wallet) باز کنید و «کد جواب دارم» را بزنید.", "No wallet was found in this browser. Copy the answer code, open this page in your wallet’s own browser (such as MetaMask or Trust Wallet) and choose I have an answer code."],
+    noWalletClaim: ["برای برداشت، این صفحه را در مرورگر داخلی کیف پول خودتان باز کنید.", "To withdraw, open this page in your wallet’s own browser."],
+    again: ["دوباره بگرد", "Look again"],
+    raw: ["داده تراکنش برای ارسال دستی", "Transaction data for sending by hand"],
+    contract: ["قرارداد", "Contract"],
+    data: ["داده", "Data"],
+    wrongAccount: [(a) => `در کیف پول، حساب ${a} را انتخاب کنید و دوباره بزنید.`, (a) => `Choose account ${a} in the wallet and try again.`],
+    wrongChain: ["کیف پول روی شبکه BNB Smart Chain نیست. شبکه را عوض کنید و دوباره بزنید.", "The wallet is not on BNB Smart Chain. Switch the network and try again."],
+    rejected: ["در کیف پول رد شد. چیزی فرستاده نشد.", "Rejected in the wallet. Nothing was sent."],
+    simulate: ["شبکه در آزمایش قبل از ارسال، این تراکنش را رد کرد، پس چیزی فرستاده نشد. شاید قبلاً درخواست شده یا بازگرداندن توکن موقتاً بسته است.", "The network refused this transaction in the test before sending, so nothing was sent. It may have been requested already, or recovery may be paused."],
+    walletError: ["کیف پول خطا داد. پیش از دوباره زدن، تاریخچه کیف پول را ببینید تا تراکنشی فرستاده نشده باشد.", "The wallet reported an error. Before trying again, look at the wallet’s history to be sure nothing was sent."],
+    sent: ["تراکنش فرستاده شد و منتظر تأیید شبکه است. دوباره نفرستید.", "The transaction was sent and is waiting for the network. Do not send it again."],
+    done: ["شبکه تراکنش را ثبت کرد. توکن ۷ روز قفل می‌ماند. بعد از آن همین صفحه را باز کنید و وضعیت را ببینید.", "The network recorded the transaction. The token stays locked for 7 days. After that, open this page again and look at the state."],
+    paid: ["شبکه برداشت را ثبت کرد. موجودی آدرس مقصد را ببینید.", "The network recorded the withdrawal. Look at the balance of the destination address."],
+    failed: ["تراکنش روی شبکه ناموفق شد. جزئیات را در BscScan ببینید.", "The transaction failed on the network. See the details on BscScan."],
+    late: ["هنوز تأیید نشده است. نتیجه را در BscScan ببینید و دوباره نفرستید.", "Not confirmed yet. Follow it on BscScan and do not send it again."],
+    seeTx: ["دیدن در BscScan", "See it on BscScan"],
+    copy: ["کپی", "Copy"],
+    copied: ["کپی شد", "Copied"],
+    copyFail: ["کپی نشد. متن را نگه دارید و دستی کپی کنید.", "Could not copy. Press and hold the text."],
+    qr: ["QR", "QR"],
+    know: ["پیش از شروع بدانید", "Before you start"],
+    knowList: [[
+      "این ابزار غیررسمی است و بررسی امنیتی مستقل نشده. هنوز هیچ انتقالی از اول تا آخر با آن انجام نشده است. اول با یک توکن کم‌ارزش امتحان کنید.",
+      "تأیید و پرداخت با BNB Chain است. اگر سرور آن بسته شود، این صفحه هم کار نمی‌کند.",
+      "هر درخواست تازه از همان توکن به همان مقصد، قفل ۷ روزه را از اول شروع می‌کند.",
+      "هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد و برای این کار پولی گرفته نمی‌شود، جز کارمزد شبکه."
+    ], [
+      "This tool is unofficial and has had no independent security review. No recovery has been completed with it from start to end yet. Try a low-value token first.",
+      "Approval and payment are done by BNB Chain. If its server closes, this page stops working too.",
+      "Each new request for the same token to the same destination restarts the 7-day lock.",
+      "Real support never asks for your words or key. This costs nothing except the network fee."
+    ]]
+  };
+  var CHECK_TEXT = {
+    other: BEP2_TEXT.other,
+    home: BEP2_TEXT.home,
+    never: BEP2_TEXT.never,
+    secret: BEP2_TEXT.secret,
+    pillOnline: BEP2_TEXT.pillOnline,
+    wait: BEP2_TEXT.wait,
+    title: ["بررسی آنلاین آدرس", "Check an address online"],
+    lead: ["آدرس را بچسبانید تا موجودی فعلی آن را ببینید. برای این کار فقط آدرس لازم است، نه کلمات و نه کلید.", "Paste an address to see what it holds now. Only the address is needed, no words and no key."],
+    know: ["پیش از شروع بدانید", "Good to know first"],
+    knowList: [[
+      "آدرس شما و نشانی اینترنتی دستگاهتان (IP) به سرویس عمومی همان شبکه فرستاده می‌شود: mempool.space برای Bitcoin و publicnode.com برای بقیه.",
+      "اگر چند آدرس را با هم بررسی کنید، آن سرویس می‌تواند حدس بزند که همه مال یک نفرند.",
+      "فقط ارز اصلی شبکه، USDT و USDC نشان داده می‌شوند. توکن‌های دیگر، NFT و دارایی سپرده‌شده دیده نمی‌شوند.",
+      "دیدن موجودی ثابت نمی‌کند که آدرس مال شماست. برای پیدا کردن کلید، ابزار V4Seed را باز کنید."
+    ], [
+      "Your address and your IP address go to the public service of that network: mempool.space for Bitcoin and publicnode.com for the others.",
+      "If you check several addresses together, that service can guess that they belong to one person.",
+      "Only the main coin of the network, USDT and USDC are shown. Other tokens, NFTs and staked coins are not.",
+      "Seeing a balance does not prove that the address is yours. To find its key, open the V4Seed tool."
+    ]],
+    addresses: ["آدرس‌ها", "Addresses"],
+    addressesHint: [(names, max) => `هر آدرس در یک خط، حداکثر ${max} آدرس. شبکه‌ها: ${names}.`, (names, max) => `One address per line, up to ${max}. Networks: ${names}.`],
+    run: ["بررسی موجودی", "Check the balance"],
+    empty: ["یک آدرس بنویسید.", "Type an address."],
+    many: [(n) => `فقط ${n} آدرس اول بررسی شد.`, (n) => `Only the first ${n} addresses were checked.`],
+    notAddress: ["این متن آدرس معتبری نیست. آن را دوباره کپی کنید.", "This is not a valid address. Copy it again."],
+    notHere: [(names) => `آدرس درست است، ولی این صفحه هنوز شبکه آن را بررسی نمی‌کند (${names}). آن را در کاوشگر رسمی همان شبکه ببینید.`, (names) => `The address is valid, but this page cannot check its network yet (${names}). Look it up in the official explorer of that network.`],
+    sharedBtc: ["شبکه‌های دیگری هم آدرس به همین شکل دارند. اینجا فقط Bitcoin بررسی شده است.", "Other networks write addresses the same way. Only Bitcoin was checked here."],
+    nothing: ["موجودی ندارد", "Holds nothing"],
+    usedBtc: [(n) => `${n} تراکنش دارد.`, (n) => `${n} transactions.`],
+    unusedBtc: ["هنوز هیچ تراکنشی ندارد.", "No transaction yet."],
+    usedEvm: [(n) => `${n} تراکنش فرستاده است.`, (n) => `${n} transactions sent.`],
+    unusedEvm: ["هنوز تراکنشی از آن فرستاده نشده است.", "Nothing was ever sent from it."],
+    failed: ["سرویس این شبکه جواب درستی نداد. موجودی معلوم نیست؛ کمی بعد دوباره امتحان کنید.", "The service of this network gave no usable answer. The balance is not known; try again later."],
+    offline: ["اینترنت وصل نیست. برای این صفحه اینترنت لازم است.", "There is no internet connection. This page needs one."],
+    nextTitle: ["حالا کلید یا کلمات لازم دارید؟", "Do you need the key or the words now?"],
+    nextText: ["ابزار V4Seed را باز کنید. کلمات را فقط آنجا بنویسید، بهتر است با اینترنت قطع.", "Open the V4Seed tool. Type your words only there, best with the internet off."],
+    nextButton: ["پیدا کردن کلید", "Find the key"]
+  };
 
   // src/icons.js
-  var GROUPS = [["gFix", ["find", "repair"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["bip38", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
+  var GROUPS = [["gFix", ["check", "find", "repair"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["bip38", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
   var CHECK = "M6 17l7 7L26 9";
   var UNLOCKED = "M8 15V10a8 8 0 0 1 15-4M5 15h22v13H5zM16 20v4";
   var CLOSED = "M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4";
@@ -32581,6 +32964,7 @@ zvyk`.split(`
   var THEME = "M16 4a12 12 0 1 0 .01 0M16 4v24M16 9h6M16 14h11M16 19h11M16 24h7";
   var MENU = "M5 9h22M5 16h22M5 23h22";
   var ICONS = {
+    check: "M16 4a12 12 0 1 0 .01 0M4.500 16h23M16 4c-4 4-5 8-5 12s1 8 5 12M16 4c4 4 5 8 5 12s-1 8-5 12",
     find: "M17 17a9 9 0 1 0-1 1l9 9M7 11h8M11 7v8",
     repair: "M4 8h9v7H4zM19 8h9v7h-9zM4 20h9v7H4zM23.500 19v9M19 23.500h9",
     create: "M8 5h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM10.500 11a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M20.500 11a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M15.500 16a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M10.500 21a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0M20.500 21a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0",
@@ -33714,7 +34098,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
   var TELEGRAM = "https://t.me/Dahraf_m";
-  var online = () => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}bep2.html#${[lang, theme].filter(Boolean).join()}`;
+  var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[lang, theme].filter(Boolean).join()}`;
   var lang = "fa";
   var theme = "";
   var healthy = false;
@@ -33745,7 +34129,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   } catch {
     healthy = false;
   }
-  var unlocked = () => healthy && !exposed && !navigator.onLine;
+  var accepted = false;
+  var risky = () => accepted && navigator.onLine;
+  var unlocked = () => healthy && !exposed && (!navigator.onLine || accepted);
   var usable = () => healthy && (practice || unlocked());
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -33922,6 +34308,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       n.setAttribute("aria-label", t(n.dataset.label));
     for (const n of document.querySelectorAll("[data-placeholder]"))
       n.placeholder = t(n.dataset.placeholder);
+    for (const n of document.querySelectorAll("[data-list]"))
+      if (n.lang !== lang) {
+        n.lang = lang;
+        n.replaceChildren(...t(n.dataset.list).map((x) => el("li", {}, x)));
+      }
     for (const n of document.querySelectorAll("[data-options]"))
       options(n, n.dataset.options.split(" ").map((p) => p.split(":")).map(([v, k]) => [v, t(k)]));
     if (theme)
@@ -33933,12 +34324,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("lang").textContent = t("other");
     $("lang").lang = lang === "fa" ? "en" : "fa";
     document.body.classList.toggle("home", view === "home");
-    $("net").className = !healthy ? "bad" : unlocked() && !practice ? "off" : practice || exposed ? "" : "on";
-    $("net-text").textContent = t(!healthy ? "broken" : practice ? "practiceOn" : exposed ? "exposed" : (hosted ? "site" : "") + (navigator.onLine ? "online" : "offline"));
+    $("net").className = !healthy ? "bad" : unlocked() && !practice && !risky() ? "off" : practice || exposed ? "" : "on";
+    $("net-text").textContent = t(!healthy ? "broken" : practice ? "practiceOn" : exposed ? "exposed" : risky() ? "riskOn" : (hosted ? "site" : "") + (navigator.onLine ? "online" : "offline"));
     $("practice-end").hidden = !practice;
+    $("risk").hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === "trust" || view === "terms";
     $("notice").textContent = notice ? t(notice) : "";
     const open0 = unlocked() || practice;
-    const pill = t(!healthy ? "pillBad" : practice ? "pillPractice" : unlocked() ? "pillOff" : navigator.onLine ? "pillOn" : "pillLocked");
+    const pill = t(!healthy ? "pillBad" : practice ? "pillPractice" : risky() ? "pillRisk" : unlocked() ? "pillOff" : navigator.onLine ? "pillOn" : "pillLocked");
     if ($("pill").textContent !== pill) {
       $("pill").className = $("net").className;
       $("pill").replaceChildren(svg(32, open0 ? UNLOCKED : CLOSED, true), pill);
@@ -33946,8 +34338,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("back").replaceChildren(svg(32, "M12 5l11 11-11 11", true), t("allJobs"));
     drawInfo2();
     const open1 = (j, className, ...inside) => {
-      const away = j === "bep2" && hosted && navigator.onLine;
-      const b = away ? el("a", { href: online(), className }, ...inside) : el("button", { type: "button", className, onclick: () => {
+      const away = j === "check" || j === "bep2" && hosted && navigator.onLine;
+      const b = away ? el("a", { href: online(j), className, ...j === "check" && { target: "_blank", rel: "noopener noreferrer" } }, ...inside) : el("button", { type: "button", className, onclick: () => {
         if ($("menu-box").open)
           $("menu-box").close();
         go(j);
@@ -33965,7 +34357,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       const [g, jobs] = GROUPS.find(([x]) => x === name);
       return el("section", { className: "few" }, el("h2", {}, t(g)), el("div", {}, ...jobs.map((j) => card(j, "small"))));
     };
-    $("jobs").replaceChildren(el("div", { className: "usual" }, card("find", "first", el("i", {}, t("begin"))), ...["repair", "keys", "create", "bep2"].map((j) => card(j, ""))), group("gExpert"), group("gLearn"));
+    $("jobs").replaceChildren(el("div", { className: "usual" }, card("find", "first", el("i", {}, t("begin"))), card("check", "wide"), ...["repair", "keys", "create", "bep2"].map((j) => card(j, ""))), group("gExpert"), group("gLearn"));
     for (const n of document.querySelectorAll("[data-online]"))
       n.href = online();
     $("foot").replaceChildren(el("p", { className: "ask" }, t("neverAsk")), el("ul", {}, el("li", {}, `${t("version")} ${num2(Number(VERSION))}`), el("li", {}, open1("trust", "link", t("trust"))), el("li", {}, el("button", { type: "button", className: "link", onclick: () => {
@@ -34047,7 +34439,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("phrase-extra").hidden = kind !== "phrase";
     $("src-seed").hidden = kind !== "seed";
     $("src-xkey").hidden = kind !== "xkey";
-    $("phrase-hint").textContent = t(practice ? "sampleHint" : !usable() ? exposed ? "exposed" : "locked" : view === "repair" ? "repairHint" : "phraseHint");
+    $("phrase-hint").textContent = t(practice ? "sampleHint" : !usable() ? exposed ? "exposed" : hosted ? "sitelocked" : "locked" : view === "repair" ? "repairHint" : "phraseHint");
     for (const id of ["pass", "password"])
       $(id + "-show").textContent = t($(id).type === "password" ? "show" : "hide");
     choices("src-kind", [["phrase", t("srcPhrase"), t("srcNotes").phrase], ["seed", t("srcSeed"), t("srcNotes").seed], ["xkey", t("srcXkey"), t("srcNotes").xkey]]);
@@ -34191,7 +34583,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var mayHarden = (net, preset) => !isEd25519(net) && !["standard", "ledgerLive"].includes(preset.id);
   function drawOptions() {
     const net = network();
-    $("network").replaceChildren(logo(net), el("span", {}, el("b", {}, `${net.name} (${net.ticker})`), el("small", {}, t(net.published ? "netPublished" : "netCompared"))), el("i", {}, t("change1")));
+    $("network").replaceChildren(logo(net), el("span", {}, el("b", {}, `${net.name} (${net.ticker})`), el("small", {}, t(net.published ? "netPublished" : net.sourced ? "netSourced" : "netCompared"))), el("i", {}, t("change1")));
     const forms = formsOf(net);
     const usual = forms.includes("segwit") && ["BTC", "LTC"].includes(net.ticker) ? ["segwit", ...forms.filter((f) => f !== "segwit")] : forms;
     options($("form"), usual.map((f) => [f, f]));
@@ -34279,9 +34671,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function drawTrust() {
     const ul = (items) => el("ul", {}, ...items.map((i) => el("li", {}, i)));
     const published = NETWORKS.filter((n) => n.published);
-    const compared = NETWORKS.filter((n) => !n.published);
+    const sourced = NETWORKS.filter((n) => !n.published && n.sourced);
+    const compared = NETWORKS.filter((n) => !n.published && !n.sourced);
     const names = (nets) => nets.map((n) => n.name).join(", ");
-    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("details", { id: "licenses" }, el("summary", {}, t("licenses")), el("p", {}, t("licensesText")), ...licenses_default.flatMap(([name, text]) => [el("h3", {}, name), el("pre", {}, text)])), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
+    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("details", { id: "licenses" }, el("summary", {}, t("licenses")), el("p", {}, t("licensesText")), ...licenses_default.flatMap(([name, text]) => [el("h3", {}, name), el("pre", {}, text)])), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(sourced.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListS")), el("p", { dir: "ltr" }, names(sourced))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
   }
   function clear() {
     run++;
@@ -34317,7 +34710,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   }
   var holdsSecret = () => !practice && (!!output || !!busy || SECRETS.some((id) => $(id).value));
   function connectionChanged() {
-    if (navigator.onLine && holdsSecret())
+    if (navigator.onLine && !accepted && holdsSecret())
       wipe("wiped");
     else
       render();
@@ -35077,6 +35470,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     }
   }, 200));
   $("practice").addEventListener("click", startPractice);
+  $("risk-accept").addEventListener("click", () => {
+    if (!hosted || exposed)
+      return;
+    accepted = true;
+    render();
+    $("main").focus();
+  });
   $("practice-end").addEventListener("click", () => wipe());
   $("wipe").addEventListener("click", () => {
     wipe("cleared");
@@ -35131,7 +35531,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       theme = x;
   for (const [, jobs] of GROUPS)
     for (const j of jobs)
-      if (wanted.includes(j))
+      if (j !== "check" && wanted.includes(j))
         view = j;
   render();
   for (const w of wanted)

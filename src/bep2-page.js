@@ -1,17 +1,15 @@
 // The online BEP2 page. It talks only to BNB Chain's recovery server and to the visitor's own wallet.
 // It never asks for words or keys: the signature comes from the Trust Wallet extension or from the V4Seed tool, used without internet.
 import * as b from './bep2.js';
-import { BEP2_TEXT, TEXT, VERSION } from './text.js';
-import { GROUPS, ICONS, THEME, MENU } from './icons.js';
+import { BEP2_TEXT, TEXT } from './text.js';
+import { coin, drawFrame, el, startFrame, wanted } from './online-frame.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // put in by build.js
 import encodeQR from 'qr';
 
 const SERVER = 'https://mainnet-token-recover-api.bnbchain.org';
 const $ = (id) => document.getElementById(id);
-const wanted = location.hash.slice(1).split(',');
-let lang = wanted.includes('en') ? 'en' : 'fa';
-let theme = ['light', 'dark'].find((x) => wanted.includes(x)) ?? ''; // empty: the device decides
+let { lang, theme } = wanted(); // an empty theme: the device decides
 const canSign = () => typeof beacon()?.bnbSign === 'function'; // only the Trust Wallet extension on a computer
 let way = canSign() ? 'trust' : 'file';
 let picked = false; // the visitor chose the way
@@ -26,11 +24,6 @@ const results = new Map(); // what happened to each signature or lock: { key, ar
 
 const t = (k, ...args) => { const v = (BEP2_TEXT[k] ?? TEXT[k])[lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
 const error = (id, text) => { $(id + '-err').textContent = text; };
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c) => c != null));
-  return node;
-}
 const data = (text) => { const n = el('span', { className: 'data' }, text); n.dir = 'ltr'; return n; };
 const button = (text, onclick, className = 'second') => el('button', { type: 'button', className, onclick, disabled: sending }, text);
 
@@ -188,40 +181,10 @@ async function moveWithTrust(box, x) {
 
 // ---------- drawing ----------
 
-const tool = (job) => `v4seed.html#${[job, lang === 'en' && 'en', theme].filter(Boolean).join()}`;
-const line = (d) => { const ns = 'http://www.w3.org/2000/svg'; const s = document.createElementNS(ns, 'svg'); const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.append(p); for (const [k, v] of [['viewBox', '0 0 32 32'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v); return s; };
-const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
-const bnb = () => { const s = document.importNode(new DOMParser().parseFromString(PICTURES[LOGOS['BSC Binance Smart Chain']], 'image/svg+xml').documentElement, true); s.setAttribute('aria-hidden', 'true'); return el('span', { className: 'coin' }, s); };
-
-// The same frame as the tool, so that both pages read as one.
-function drawFrame() {
-  if (theme) document.documentElement.dataset.theme = theme;
-  const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-  for (const n of document.querySelectorAll('.theme')) n.replaceChildren(line(THEME), el('span', {}, t(dark ? 'toLight' : 'toDark')));
-  $('pill').textContent = t('pillOnline');
-  $('menu').replaceChildren(line(MENU), t('menu'));
-  $('menu-title').textContent = t('menu');
-  $('menu-close').textContent = t('close');
-  const item = (job, d, name) => { const a = el('a', { href: job === 'bep2' ? '#' : tool(job) }, line(d), name); if (job === 'bep2') { a.setAttribute('aria-current', 'page'); a.onclick = (e) => { e.preventDefault(); $('menu-box').close(); }; } return el('li', {}, a); };
-  for (const id of ['nav', 'menu-list']) {
-    $(id).setAttribute('aria-label', t('menu'));
-    $(id).replaceChildren(el('ul', {}, item('home', 'M4 15 16 5l12 10M8 12v15h16V12', t('allJobs'))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => item(j, ICONS[j], t(j))))]));
-  }
-  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, ...[`${t('version')} ${Number(VERSION).toLocaleString(lang)}`, el('a', { href: tool('trust') }, t('trust')), el('a', { href: 'licenses.txt' }, t('licenses')),
-    out('https://t.me/Dahraf_m', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', t('problem')), out('https://github.com/dahraf/V4Seed', t('source1'))].map((x) => el('li', {}, x))), el('p', {}, t('footer')));
-}
+const bnb = () => coin(PICTURES[LOGOS['BSC Binance Smart Chain']]);
 
 function render() {
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
-  document.title = `${t('title')} | V4Seed`;
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
-  for (const n of document.querySelectorAll('[data-list]')) n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x)));
-  drawFrame();
-  $('lang').textContent = t('other');
-  $('lang').lang = lang === 'fa' ? 'en' : 'fa';
-  $('brand').href = lang === 'fa' ? './' : 'en.html';
-  $('brand').setAttribute('aria-label', `V4Seed, ${t('home')}`);
+  drawFrame({ page: 'bep2', texts: BEP2_TEXT, lang, theme });
   for (const n of document.querySelectorAll('[name=way]')) { n.checked = n.value === way; n.disabled = sending; }
   $('trust').hidden = way !== 'trust';
   $('ext').textContent = canSign() ? t('found') : way === 'file' && matchMedia('(min-width:60rem) and (hover:hover)').matches ? t('notFound') : '';
@@ -237,7 +200,7 @@ function render() {
   drawTokens();
   $('chosen').replaceChildren(...(chosen ? [data(`${b.showBep2Amount(chosen.amount)} ${chosen.symbol}`)] : []));
   $('after').hidden = !request;
-  $('open-tool').href = tool('bep2');
+  $('open-tool').href = 'v4seed.html#' + ['bep2', lang === 'en' && 'en', theme].filter(Boolean).join();
   $('make').hidden = !!request;
   $('request').replaceChildren(...(request ? [code(t('request'), request)] : []));
   drawSend();
@@ -358,12 +321,12 @@ for (const id of ['from', 'to', 'answer', 'old']) $(id).addEventListener('input'
   if (id === 'to' && request) { request = ''; render(); }
   if (id === 'answer' && ready && !sending) { ready = null; render(); }
 });
-$('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; $('secret').textContent = ''; for (const id of ['from', 'to', 'answer', 'old', 'connect']) error(id, ''); render(); });
+startFrame(() => ({ lang, theme }), (x) => {
+  if (x.lang) { $('secret').textContent = ''; for (const id of ['from', 'to', 'answer', 'old', 'connect']) error(id, ''); }
+  ({ lang, theme } = { lang, theme, ...x });
+  render();
+});
 render();
-for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change', render);
-$('menu').addEventListener('click', () => $('menu-box').showModal());
-$('menu-close').addEventListener('click', () => $('menu-box').close());
 // The extension can come after the page. The way changes only as long as nothing was chosen or typed.
 const look = () => { if (canSign() && !picked && step === 1 && !tokens && !$('from').value) way = 'trust'; if (!sending) render(); };
 addEventListener('trustwallet#initialized', look);

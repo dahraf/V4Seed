@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Two versions to choose from. Online: the website copy can be used with the internet on, after the visitor reads a warning and accepts the risk. The choice is forgotten when the page closes. Offline: the downloaded file stays locked while the internet is on, as before.
+- New online page that shows what an address holds on Bitcoin, Ethereum, BNB Smart Chain and Arbitrum One, with USDT and USDC. It takes addresses only and clears words or keys that are pasted.
+- 126 more networks were compared with the project's own code. The page names three levels of checking instead of two.
+- Corrected, because the older tool had them wrong: SegWit addresses of Bitcoin Atom, Bitcore and Litecoin Testnet; SegWit no longer offered for Dogecoin Testnet; the WIF form of private keys for Aryacoin, Auroracoin, Bata, Defcoin, Einsteinium, Gulden, Kobocoin, Okcash, Slimcoin and its testnet, Smileycoin and Stratis Testnet. The keys themselves and their legacy addresses are the same as before. Details in `docs/networks.md`.
+- "Find missing funds" searches more wallet paths, taken from the wallets' own code: change addresses and further accounts of BRD, Hodl Wallet and MultiBit HD, change addresses of old Bitcoin Core, Samourai's separate accounts, Ledger for Ethereum Classic, SingularDTV, funds under the coin number of another Ethereum-like network, the Solana command line tool, and more forms for Tezos, NEAR, ICON and Filecoin. Sources in `docs/wallet-paths.md`.
+- Corrected: addresses of the old Sollet wallet for Solana were not found, because its path was derived the wrong way.
+
 ## 0.9
 
 - New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.

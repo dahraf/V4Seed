@@ -1,0 +1,77 @@
+// The menu, header and footer of the two online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
+import { TEXT, VERSION } from './text.js';
+import { GROUPS, ICONS, MENU, THEME } from './icons.js';
+
+const $ = (id) => document.getElementById(id);
+export const PAGES = { bep2: 'bep2.html', check: 'check.html' };
+
+export function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c != null));
+  return node;
+}
+export function line(d) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', d);
+  s.append(p);
+  for (const [k, v] of [['viewBox', '0 0 32 32'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
+  return s;
+}
+// A logo put in by build.js.
+export function coin(svg) {
+  const s = document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true);
+  s.setAttribute('aria-hidden', 'true');
+  return el('span', { className: 'coin' }, s);
+}
+// The address of a task: one of the online pages, or the tool.
+export const place = (job, lang, theme) => (PAGES[job] ?? 'v4seed.html') + '#' + [!PAGES[job] && job, lang === 'en' && 'en', theme].filter(Boolean).join();
+
+// `page`: the job of the page itself. `texts`: its own texts, used before the common ones.
+export function drawFrame({ page, texts, lang, theme }) {
+  const t = (k) => (texts[k] ?? TEXT[k])[lang === 'fa' ? 0 : 1];
+  const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.title = `${t('title')} | V4Seed`;
+  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+  for (const n of document.querySelectorAll('[data-list]')) n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x)));
+  if (theme) document.documentElement.dataset.theme = theme;
+  const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  for (const n of document.querySelectorAll('.theme')) n.replaceChildren(line(THEME), el('span', {}, t(dark ? 'toLight' : 'toDark')));
+  $('pill').textContent = t('pillOnline');
+  $('menu').replaceChildren(line(MENU), t('menu'));
+  $('menu-title').textContent = t('menu');
+  $('menu-close').textContent = t('close');
+  $('lang').textContent = t('other');
+  $('lang').lang = lang === 'fa' ? 'en' : 'fa';
+  $('brand').href = lang === 'fa' ? './' : 'en.html';
+  $('brand').setAttribute('aria-label', `V4Seed, ${t('home')}`);
+  const item = (job, d, name) => {
+    const a = el('a', { href: job === page ? '#' : place(job, lang, theme) }, line(d), name);
+    if (job === page) { a.setAttribute('aria-current', 'page'); a.onclick = (e) => { e.preventDefault(); $('menu-box').close(); }; }
+    return el('li', {}, a);
+  };
+  for (const id of ['nav', 'menu-list']) {
+    $(id).setAttribute('aria-label', t('menu'));
+    $(id).replaceChildren(el('ul', {}, item('home', 'M4 15 16 5l12 10M8 12v15h16V12', t('allJobs'))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => item(j, ICONS[j], t(j))))]));
+  }
+  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, ...[`${t('version')} ${Number(VERSION).toLocaleString(lang)}`, el('a', { href: place('trust', lang, theme) }, t('trust')), el('a', { href: 'licenses.txt' }, t('licenses')),
+    out('https://t.me/Dahraf_m', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', t('problem')), out('https://github.com/dahraf/V4Seed', t('source1'))].map((x) => el('li', {}, x))), el('p', {}, t('footer')));
+}
+
+// Language and theme from the address of the page.
+export function wanted() {
+  const list = location.hash.slice(1).split(',');
+  return { lang: list.includes('en') ? 'en' : 'fa', theme: ['light', 'dark'].find((x) => list.includes(x)) ?? '' };
+}
+// The buttons of the frame. `change` gets the new language or theme.
+export function startFrame(state, change) {
+  $('lang').addEventListener('click', () => change({ lang: state().lang === 'fa' ? 'en' : 'fa' }));
+  const dark = () => (state().theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
+  for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => change({ theme: dark() ? 'light' : 'dark' }));
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => change({}));
+  $('menu').addEventListener('click', () => $('menu-box').showModal());
+  $('menu-close').addEventListener('click', () => $('menu-box').close());
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="See what a crypto address holds, without words or keys. بررسی موجودی آدرس بدون کلمات و کلید">
+<title>V4Seed</title>
+<style>/*CSS*/</style>
+</head>
+<body class="online">
+<div id="net" data-t="never"></div>
+<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
+<noscript>This page needs JavaScript.</noscript>
+<div id="frame">
+<nav id="nav"></nav>
+<main id="main">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <p id="secret" class="err" role="alert"></p>
+  <details><summary data-t="know"></summary><ul data-list="knowList"></ul></details>
+
+  <section>
+    <form id="form" autocomplete="off" novalidate>
+      <label for="addresses" data-t="addresses"></label><p class="hint" id="addresses-hint"></p>
+      <textarea id="addresses" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="addresses-hint addresses-err"></textarea>
+      <p class="err" id="addresses-err" role="alert"></p>
+      <button type="submit" id="run" class="main"></button>
+    </form>
+  </section>
+
+  <div id="results" aria-live="polite"></div>
+
+  <div id="after" class="note" hidden><h2 data-t="nextTitle"></h2><p data-t="nextText"></p><a id="open-tool" class="second" data-t="nextButton"></a></div>
+  <footer id="foot"></footer>
+</main>
+</div>
+<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
+<script>/*JS*/</script>
+</body>
+</html>

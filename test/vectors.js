@@ -8,6 +8,7 @@ export const TRUST_PHRASE = 'shoot island position soft burden budget tooth crue
 export const TRUST = [
   ["BTC Bitcoin", "segwit", "m/84'/0'/0'/0/0", "bc1quvuarfksewfeuevuc6tn0kfyptgjvwsvrprk9d"],
   ["ETH Ethereum", "legacy", "m/44'/60'/0'/0/0", "0x8f348F300873Fd5DA36950B2aC75a26584584feE"],
+  ["BSC Binance Smart Chain", "legacy", "m/44'/60'/0'/0/0", "0x8f348F300873Fd5DA36950B2aC75a26584584feE"],
   ["LTC Litecoin", "segwit", "m/84'/2'/0'/0/0", "ltc1qhd8fxxp2dx3vsmpac43z6ev0kllm4n53t5sk0u"],
   ["DOGE Dogecoin", "legacy", "m/44'/3'/0'/0/0", "DJRFZNg8jkUtjcpo2zJd92FUAzwRjitw6f"],
   ["BCH Bitcoin Cash", "cashaddr", "m/44'/145'/0'/0/0", "bitcoincash:qpzl3jxkzgvfd9flnd26leud5duv795fnv7vuaha70"],

@@ -136,7 +136,7 @@ summary{min-height:2.75rem;padding:.6rem 0;font-weight:700;cursor:pointer}
 summary::marker{color:var(--act)}
 details p{margin:.1rem 0 1rem;color:var(--soft)}
 @media (max-width:35.99rem){.shot{display:none}.how{gap:.75rem}.how b{margin-top:0}.wall li:nth-child(n+13){display:none}}
-@media (min-width:36rem){.need{grid-template-columns:1fr 1fr}.need li:first-child{grid-column:1/-1}.need .first{flex-wrap:nowrap;align-items:center;padding:1.75rem}.need i{flex:none;min-width:11rem}}
+@media (min-width:36rem){.need:not(.mode){grid-template-columns:1fr 1fr}.need li:first-child{grid-column:1/-1}.need .first{flex-wrap:nowrap;align-items:center;padding:1.75rem}.need i{flex:none;min-width:11rem}}
 @media (min-width:48rem){.how{grid-template-columns:repeat(3,1fr);gap:1.5rem}.shot{min-height:15rem}}
 /* The one scene of the page: the words settle on the plate, then their addresses slide out from under it. */
 @media (prefers-reduced-motion:no-preference){
@@ -162,3 +162,4 @@ details p{margin:.1rem 0 1rem;color:var(--soft)}
   @keyframes settle{from{opacity:0;transform:translateY(-.6rem)}}
   @keyframes out{from{opacity:0;transform:translateY(-1.6rem)}}
 }
+@media (min-width:48rem){.need.mode{grid-template-columns:1fr 1fr}.need.mode li:first-child{grid-column:auto}}
