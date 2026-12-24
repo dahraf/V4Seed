@@ -42,7 +42,7 @@ export const TEXT = {
   practiceEnd: ['پایان تمرین', 'End practice'],
   wiped: ['اینترنت وصل شد، پس همه رازها از صفحه پاک شدند.', 'You went online, so every secret was cleared from the page.'],
   idle: ['ده دقیقه کاری انجام نشد، پس همه رازها از صفحه پاک شدند.', 'Nothing happened for ten minutes, so every secret was cleared from the page.'],
-  cleared: ['همه‌چیز پاک شد.', 'Everything was cleared.'],
+  cleared: ['همه‌چیز پاک شد.', 'Everything was cleared.'], thanks: ['اگر V4Seed به کارتان آمد، هر وقت آنلاین بودید می‌توانید', 'If V4Seed helped you, once you are online you can'], thanksLink: ['از آن حمایت کنید', 'support it'],
 
   homeTitle: ['با کلمات کیف پولتان چه کار دارید؟', 'What do you need to do with your wallet words?'],
   homeText: ['این صفحه یک فایل تنها است. چیزی نمی‌فرستد و ذخیره نمی‌کند. کنار هر بخش تخصصی یک i هست که توضیح می‌دهد چیست و چه انتخاب کنید.', 'This page is a single file. It sends nothing and stores nothing. Next to every technical field there is an i that says what it is and what to choose.'],
@@ -576,9 +576,12 @@ export const CHECK_TEXT = {
 
 // The donation page (site/donate.html). It exists only when src/donate.js has addresses. Its common words come from BEP2_TEXT.
 export const DONATE_TEXT = {
-  homeTitle: ['حمایت از V4Seed', 'Support V4Seed'], homeText: ['این ابزار رایگان است. اگر به کارتان آمد، می‌توانید از ادامه آن حمایت مالی کنید.', 'This tool is free. If it helped you, you can donate to support its future.'], homeLink: ['حمایت مالی', 'Donate'],
-  title: ['حمایت مالی از V4Seed', 'Support V4Seed'],
-  lead: ['V4Seed رایگان و متن‌باز است و همیشه بدون پرداخت کار می‌کند. اگر به کارتان آمد، می‌توانید از ادامه آن حمایت کنید.', 'V4Seed is free and open source, and works without paying. If it helped you, you can support its future.'],
+  homeTitle: ['V4Seed به کارتان آمد؟', 'Did V4Seed help you?'],
+  homeText: ['این ابزار رایگان است و تبلیغ ندارد. با حمایت شما توسعه پیدا می‌کند، بهتر می‌شود و مسیرش را ادامه می‌دهد.', 'This tool is free and has no ads. Your support helps it develop, improve and keep going.'],
+  homeLink: ['حمایت از V4Seed', 'Support V4Seed'], footLink: ['حمایت مالی', 'Donate'],
+  title: ['V4Seed به کارتان آمد؟', 'Did V4Seed help you?'],
+  lead: ['این ابزار رایگان است، تبلیغ ندارد و اطلاعات شما را جمع نمی‌کند. حمایت شما صرف توسعه و پیشرفت پروژه و ادامه این مسیر می‌شود. هر مبلغی کمک است.', 'This tool is free, has no ads and does not collect your data. Your support goes to developing and improving the project and keeping it going. Any amount helps.'],
+  choose: ['با کدام شبکه می‌فرستید؟', 'Which network will you use?'],
   checkTitle: ['پیش از فرستادن، آدرس را مقایسه کنید', 'Compare the address before you send'],
   checkText: ['همین آدرس‌ها در GitHub هم هستند. اگر حتی یک حرف فرق داشت، چیزی نفرستید و به ما خبر دهید.', 'The same addresses are on GitHub. If even one character differs, send nothing and tell us.'],
   checkButton: ['دیدن آدرس‌ها در GitHub', 'See the addresses on GitHub'],
@@ -594,4 +597,7 @@ export const DONATE_TEXT = {
     'A transaction cannot be undone. After copying, look at the address again in your wallet.',
     'A donation never needs your words or keys. Anyone who asks for them is a scammer.',
   ]],
+  otherTitle: ['راه‌های دیگر حمایت', 'Other ways to help'],
+  otherText: ['ستاره دادن در GitHub یا معرفی V4Seed به یک دوست هم کمک بزرگی است.', 'A star on GitHub, or telling a friend about V4Seed, helps a lot too.'],
+  star: ['ستاره دادن در GitHub', 'Star it on GitHub'],
 };

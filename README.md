@@ -100,7 +100,7 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 - A modified copy of this file. Get it only from a source you trust, and check the hash.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
-- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2 page, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
+- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2, address check and donation pages, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
 
 ## How the networks were checked
 
@@ -127,7 +127,9 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 
 ## Support the project
 
-V4Seed is free, and donations are voluntary. They unlock nothing. The [donation page](https://dahraf.github.io/V4Seed/donate.html#en) shows the same addresses with QR codes. Compare them with this list; if even one character differs, send nothing and tell us.
+V4Seed is free and has no ads. If it helped you, your support goes to developing and improving the project and keeping it going. Any amount helps, and so does a star or telling a friend. Donations are voluntary and unlock nothing.
+
+The [donation page](https://dahraf.github.io/V4Seed/donate.html#en) shows the same addresses with QR codes. Compare them with this list; if even one character differs, send nothing and tell us.
 
 | Network | Coins | Address |
 | --- | --- | --- |

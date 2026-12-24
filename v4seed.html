@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K5WWW5yIFvsEN2yyR3i1lpeOqY4+NZsig+AKBuXwiK4='; style-src 'sha256-xSJ+vaeeorqyU/zdjQWTcMtlhG85mUUznuj/gCzlxnc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J0OWiDcyXar/OlpDptMDJmFq9ulu56NKwEkhk+S8q3w='; style-src 'sha256-60FpPZojOOOYlj0Tgw1dtritfKN9kE+UKjG7ScB82lg='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -91,6 +91,7 @@ body.home #main{max-width:68rem;margin:0 auto}
 .warn{padding:.75rem 1rem;border-inline-start:.35rem solid var(--saffron);background:var(--field)}
 #notice{margin:0 0 1rem;padding:.75rem 1rem;background:var(--tint);font-weight:600;border-radius:.5rem}
 #notice:empty{display:none}
+#notice a{color:inherit}
 
 #subtitle{color:var(--soft);margin:.25rem 0 1.25rem}
 #input{min-width:0}
@@ -32323,6 +32324,8 @@ zvyk`.split(`
     wiped: ["اینترنت وصل شد، پس همه رازها از صفحه پاک شدند.", "You went online, so every secret was cleared from the page."],
     idle: ["ده دقیقه کاری انجام نشد، پس همه رازها از صفحه پاک شدند.", "Nothing happened for ten minutes, so every secret was cleared from the page."],
     cleared: ["همه‌چیز پاک شد.", "Everything was cleared."],
+    thanks: ["اگر V4Seed به کارتان آمد، هر وقت آنلاین بودید می‌توانید", "If V4Seed helped you, once you are online you can"],
+    thanksLink: ["از آن حمایت کنید", "support it"],
     homeTitle: ["با کلمات کیف پولتان چه کار دارید؟", "What do you need to do with your wallet words?"],
     homeText: ["این صفحه یک فایل تنها است. چیزی نمی‌فرستد و ذخیره نمی‌کند. کنار هر بخش تخصصی یک i هست که توضیح می‌دهد چیست و چه انتخاب کنید.", "This page is a single file. It sends nothing and stores nothing. Next to every technical field there is an i that says what it is and what to choose."],
     getTitle: ["دو راه برای کار واقعی", "Two ways to use it for real"],
@@ -34259,7 +34262,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     $("net-text").textContent = t(!healthy ? "broken" : practice ? "practiceOn" : exposed ? "exposed" : risky() ? "riskOn" : (hosted ? "site" : "") + (navigator.onLine ? "online" : "offline"));
     $("practice-end").hidden = !practice;
     $("risk").hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === "trust" || view === "terms";
-    $("notice").textContent = notice ? t(notice) : "";
+    $("notice").replaceChildren(...notice ? [t(notice)] : [], ...notice === "cleared" ? [` ${t("thanks")} `, link(online("donate"), t("thanksLink")), "."] : []);
     const open0 = unlocked() || practice;
     const pill = t(!healthy ? "pillBad" : practice ? "pillPractice" : risky() ? "pillRisk" : unlocked() ? "pillOff" : navigator.onLine ? "pillOn" : "pillLocked");
     if ($("pill").textContent !== pill) {

@@ -163,3 +163,9 @@ details p{margin:.1rem 0 1rem;color:var(--soft)}
   @keyframes out{from{opacity:0;transform:translateY(-1.6rem)}}
 }
 @media (min-width:48rem){.need.mode{grid-template-columns:1fr 1fr}.need.mode li:first-child{grid-column:auto}}
+/* A calm box near the end of the page. */
+#donate{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem 2rem;margin-top:3.5rem;padding:1.75rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+#donate div{flex:1 1 18rem}
+#donate h2{margin:0 0 .25rem}
+#donate p{margin:0;color:var(--soft)}
+#donate a{display:grid;place-items:center;flex:0 1 auto;min-height:3.4rem;padding:.6rem 1.75rem;border-radius:.65rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}

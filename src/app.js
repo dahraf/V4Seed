@@ -210,7 +210,8 @@ function render() {
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
-  $('notice').textContent = notice ? t(notice) : '';
+  // The only place that mentions donations: everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
+  $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' ? [` ${t('thanks')} `, link(online('donate'), t('thanksLink')), '.'] : []));
   const open0 = unlocked() || practice;
   const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : risky() ? 'pillRisk' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
   // Redrawn only when it changes, so that the lock opens once and not at every key press.
