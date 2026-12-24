@@ -56,11 +56,17 @@ figcaption{margin:.9rem 1rem 0}
 .ways{display:grid;border-radius:1rem;overflow:hidden;background:var(--field)}
 .ways>div{padding:1.5rem}
 .ways .safe{background:var(--safe)}
-.proof{list-style:none;margin:0 0 1.25rem;padding:.5rem 1.25rem;border-radius:1rem;background:var(--field)}
+.proof{list-style:none;margin:0 0 2rem;padding:.5rem 1.25rem;border-radius:1rem;background:var(--field)}
 .proof li{display:grid;grid-template-columns:3.75rem 1fr;gap:.25rem 1rem;align-items:center;padding:1.5rem 0}
 .proof li+li{border-top:1px solid var(--line)}
 .badge{display:grid;place-items:center;width:3.75rem;height:3.75rem;border:1px solid var(--line);border-radius:.9rem;background:#fff;color:#0a6157}
 .badge svg{width:2.4rem;height:2.4rem}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1rem 1.5rem;list-style:none;margin:0 0 1.75rem;padding:0}
+.more li{display:flex;align-items:center;gap:.85rem;line-height:1.5}
+.more .badge{flex:none;width:3rem;height:3rem;border-radius:.7rem}
+.more .badge svg{width:1.9rem;height:1.9rem}
+.more b,.more div>span{display:block}
+.more div>span{color:var(--soft);font-size:.9375rem}
 .proof li:first-child svg{width:3.1rem;height:3.1rem}
 .proof h3{margin:0;font-size:1.25rem;line-height:1.5}
 .proof h3+span{color:var(--soft)}

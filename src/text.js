@@ -309,7 +309,14 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
-  proofMore: ['بررسی‌های دیگر در گزارش:', 'Other checks in the report:'],
+  proofMore: ['بررسی‌های دیگر', 'Other checks'],
+  proofMoreList: [[
+    ['bip_utils', 'مقایسه آدرس‌ها'], ['ethers', 'مقایسه آدرس‌ها'], ['bitcoinjs', 'مقایسه آدرس‌ها'], ['Semgrep', 'ضعف‌های امنیتی کد'], ['ESLint', 'دستورهای خطرناک در کد'], ['gitleaks', 'راز جامانده در کد'],
+    ['zizmor', 'امنیت مراحل انتشار'], ['npm audit', 'ضعف شناخته‌شده کتابخانه‌ها'], ['CSP Evaluator', 'قانون امنیتی صفحه'], ['OpenSSF Scorecard', 'تنظیمات امنیتی مخزن'], ['Lighthouse', 'کیفیت و دسترس‌پذیری'],
+  ], [
+    ['bip_utils', 'Compares addresses'], ['ethers', 'Compares addresses'], ['bitcoinjs', 'Compares addresses'], ['Semgrep', 'Weak spots in the code'], ['ESLint', 'Dangerous commands in the code'], ['gitleaks', 'Secrets left in the code'],
+    ['zizmor', 'Safety of the publishing steps'], ['npm audit', 'Known flaws in libraries'], ['CSP Evaluator', 'Security policy of the page'], ['OpenSSF Scorecard', 'Security settings of the repository'], ['Lighthouse', 'Quality and accessibility'],
+  ]],
   report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده در GitHub', 'Live results on GitHub'], navProof: ['آزمون‌ها', 'Tests'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز برای Recovery Phrase کیف پول', 'Offline open-source tool for wallet recovery words'],
   never: ['تا وقتی اینترنت وصل است، کلمات کیف پولتان را در هیچ سایتی ننویسید، حتی این‌جا.', 'While you are online, never type your wallet words into any website, not even this one.'],

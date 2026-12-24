@@ -1,7 +1,8 @@
 // The tasks in their groups, and the line drawing of each (32 by 32).
 export const GROUPS = [['gFix', ['find', 'repair']], ['gMake', ['create', 'keys']], ['gExpert', ['bip38', 'bip85', 'key', 'bep2']], ['gLearn', ['trust', 'terms']]];
 
-// Wycheproof has no logo, so its result gets this drawing.
+// For tests without a logo of their own.
+export const CHECK = 'M6 17l7 7L26 9';
 export const LOCK = 'M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM12 21l3 3 5-5';
 
 export const ICONS = {
