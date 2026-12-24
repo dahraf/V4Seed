@@ -1,5 +1,7 @@
 /* Added to style.css for the online BEP2 page. */
 body.online #main{max-width:44rem;margin:0 auto;padding:0 1rem 4rem}
+#net{margin:0;border-radius:0;text-align:center}
+#main{padding-top:1.5rem!important}
 #brand{text-decoration:none;display:flex;align-items:center;min-height:2.75rem}
 a{color:var(--act);text-underline-offset:.25em}
 section{margin-top:2rem}

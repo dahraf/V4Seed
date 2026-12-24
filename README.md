@@ -1,10 +1,10 @@
 # V4Seed
 
-> **Experimental (0.6).** No independent security review yet. Practice with the sample first, then try a small amount.
+> **Experimental (0.7).** No independent security review yet. Practice with the sample first, then try a small amount.
 >
 > **آزمایشی.** هنوز بررسی امنیتی مستقل نشده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
-One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 248 networks. Persian and English, for phones, tablets and computers, light and dark.
+One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 248 networks. Persian and English, for phones, tablets and computers, light and dark. A small **i** next to each technical field says what it is and what to choose.
 
 **Unofficial. Not affiliated with any wallet or network. This project has not had an independent security audit.**
 
@@ -15,7 +15,7 @@ One offline file for people who work with BIP39 recovery words: find an address 
 | **Find missing funds** | Type the address. The network is recognized, and the usual and older wallet paths are searched. The key is shown only if its address equals yours. |
 | **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
-| **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV. Starts from words, a seed, an xprv, or an xpub (addresses only). |
+| **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV. Starts from words, a seed, an xprv, or an xpub (addresses only). |
 | **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
@@ -66,7 +66,7 @@ A second phone or computer, freshly reset, is the safest place.
 
 ## What protects you
 
-- The Content Security Policy blocks fetch, images, frames, forms and any script other than the one in the file.
+- The Content Security Policy blocks fetch, image files, frames, forms and any script other than the one in the file. The font and the network logos are inside the file.
 - Secret fields are locked while you are online. They never unlock inside another site's frame or on a copy served without https.
 - Going online, closing the page or ten idle minutes clears the secrets.
 - Private keys stay hidden until you ask. They enter the table or the CSV only if you tick the box for it.
@@ -117,6 +117,7 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/bep2-page.*` | The online BEP2 page, the only part with network access. Not in `v4seed.html` |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |
+| `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
 | `src/site.html`, `src/site.css` | The introduction page of the website copy |
 | `test/` | Published vectors, with source and commit, and the recorded answers of the older tool |
 | `vendor/` | Unmodified libraries. Tags and commits are in `vendor/VERSIONS.txt` |
@@ -125,7 +126,7 @@ The noble and scure projects publish audit reports for earlier versions of their
 
 ## License and credits
 
-MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses.
+MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses. The font is [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL 1.1). Network logos come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) and [web3icons](https://github.com/0xa3k5/web3icons) (MIT). They are trademarks of their owners, are shown only to identify a network, and do not mean any affiliation. Networks without a logo in these sets show their first letter.
 
 ---
 
@@ -133,15 +134,15 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 
 ## راهنمای فارسی
 
-یک فایل آفلاین برای کار با کلمات بازیابی کیف پول. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
+یک فایل آفلاین برای کار با Recovery Phrase کیف پول. کنار هر بخش تخصصی یک **i** هست که توضیح می‌دهد چیست و چه انتخاب کنید. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
 
 **چه کارهایی می‌کند**
 
-- **پیدا کردن دارایی گم‌شده:** آدرس را می‌نویسید و مسیرهای معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند.
-- **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا رمز اضافه را با کمک یک آدرس پیدا می‌کند.
+- **پیدا کردن دارایی گم‌شده:** آدرس را می‌نویسید و Derivation Path‌های معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند.
+- **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا Passphrase را با کمک یک آدرس پیدا می‌کند.
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
 - **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.
-- **ابزار حرفه‌ای:** BIP38، BIP85 و تبدیل کلید.
+- **کار تخصصی:** BIP38، BIP85 و تبدیل کلید.
 - **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا ابزار V4Seed بعد از قطع اینترنت، و کلمات یا کلید وارد صفحه آنلاین نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
 
 **راه سریع، بدون دانلود**

@@ -4,6 +4,9 @@ import { HDKey } from '@scure/bip32';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
+import { readFileSync } from 'node:fs';
+import { INFO, TEXT } from '../src/text.js';
+import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
 import bip39 from './bip39.json';
@@ -286,4 +289,38 @@ test('QR squares', () => {
   const q = c.qr(c.SAMPLE.one);
   expect(q.length).toBe(q[0].length);
   expect(q.length).toBeGreaterThan(24);
+});
+
+// ---------- choices and explanations of the page ----------
+test('ready-made derivation paths', () => {
+  const ids = (id, form) => c.pathPresets(net(id), form).map((p) => [p.id, p.template]);
+  expect(ids('ETH Ethereum', 'legacy')).toEqual([['standard', "m/44'/60'/A'/C/I"], ['ledgerLive', "m/44'/60'/I'/0/0"], ['coinomi', "m/44'/60'/A'/I"], ['plain', 'm/0/I'], ['custom', '']]);
+  expect(ids('BTC Bitcoin', 'segwit').map(([id]) => id)).toEqual(['standard', 'coinomi', 'core', 'multibit', 'plain', 'custom']);
+  expect(ids('SOL Solana', 'legacy').slice(0, 2)).toEqual([['standard', "m/44'/501'/I'/0'"], ['other1', "m/44'/501'/I'"]]);
+  for (const n of c.NETWORKS) for (const form of c.formsOf(n)) {
+    const list = c.pathPresets(n, form);
+    expect(new Set(list.map((p) => p.id)).size).toBe(list.length);
+    for (const p of list) {
+      if (p.id === 'custom') continue;
+      const path = c.fillPath(p.template, 1, 1, 7);
+      expect(c.isValidPath(path) && path.includes('7')).toBe(true);
+      expect(TEXT.places[0][p.kind] && TEXT.places[1][p.kind] && TEXT.placeNotes[0][p.kind] && TEXT.placeNotes[1][p.kind]).toBeTruthy();
+      expect(c.rowAt(trust, n, form, path).address || c.rowAt(trust, n, form, path).publicKey).toBeTruthy();
+    }
+  }
+});
+test('every explanation has a name, a meaning and an advice in both languages', () => {
+  for (const [k, both] of Object.entries(INFO)) { expect([k, both.length]).toEqual([k, 2]); for (const x of both) { expect(x.length).toBe(3); for (const s of x) expect(s.length).toBeGreaterThan(1); } }
+  for (const [, k] of readFileSync(new URL('../src/index.html', import.meta.url), 'utf8').matchAll(/data-i="(\w+)"/g)) expect([k, !!INFO[k]]).toEqual([k, true]);
+});
+test('logos belong to known networks and hold no script, link or style', () => {
+  for (const [id, key] of Object.entries(LOGOS)) {
+    expect([id, !!c.findNetwork(id)]).toEqual([id, true]);
+    expect(readFileSync(new URL('../vendor/' + logoFile(key), import.meta.url), 'utf8')).not.toMatch(/<script|<style|<image|<foreignObject|style=|\son\w+=|href="[^#]/i);
+  }
+});
+test('the offline page may load nothing but its own font', () => {
+  const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');
+  const csp = page.match(/Content-Security-Policy" content="([^"]+)"/)[1].replace(/'sha256-[^']+'/g, 'HASH');
+  expect(csp).toBe("default-src 'none'; script-src HASH; style-src HASH; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
 });

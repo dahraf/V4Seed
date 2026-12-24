@@ -25,11 +25,17 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## 0.5 - done: online BEP2 page
 - Token list, approval, sending from the visitor's wallet and withdrawal after the lock. Signing with the Trust Wallet extension or in the offline file.
 
-## 0.6 - current: the website copy also works offline
+## 0.6 - done: the website copy also works offline
 - Open the page, turn the internet off, and the fields unlock. No download needed. The checked file stays the safer way.
 - GitHub Actions pinned to exact commits.
 
-## 0.7 - more proof and real devices
+## 0.7 - current: new design
+- Three groups of tasks, with a place of its own for each expert tool, on phones, tablets and computers, light and dark.
+- A small i next to technical fields that says what it is and what to choose, and a page of terms.
+- Ready-made derivation paths and address types with their path shown. English wallet terms in the Persian texts.
+- Network picker with search and logos. Embedded Vazirmatn font.
+
+## 0.8 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

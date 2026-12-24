@@ -10,11 +10,10 @@
 </head>
 <body>
 <a id="skip" href="#main" data-t="skip"></a>
-<div id="net" role="status" aria-live="polite"><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button></div>
 <header id="top">
   <button type="button" id="brand" data-go="home">V4Seed</button>
-  <button type="button" id="back" class="quiet" data-go="home" data-t="allJobs"></button>
   <span class="grow"></span>
+  <span id="pill"></span>
   <button type="button" id="privacy" class="quiet" aria-pressed="false" data-t="privacy"></button>
   <button type="button" id="lang" class="quiet"></button>
 </header>
@@ -22,21 +21,21 @@
 <div id="frame">
 <nav id="nav" data-label="menu"></nav>
 <main id="main" tabindex="-1">
+  <button type="button" id="back" class="quiet" data-go="home"></button>
+  <div id="net" role="status" aria-live="polite"><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button></div>
   <p id="notice" role="alert"></p>
 
   <section id="view-home" class="view">
     <h1 data-t="homeTitle"></h1>
     <p class="lead" data-t="homeText"></p>
-    <div id="get" class="note" hidden>
+    <div id="jobs"></div>
+    <div id="get" hidden>
       <h2 data-t="getTitle"></h2>
-      <h3 data-t="getFast"></h3>
-      <p data-t="getFastText"></p>
-      <p class="warn" data-t="getFastRisk"></p>
-      <h3 data-t="getSafe"></h3>
-      <p data-t="getText"></p>
-      <a class="second" href="v4seed.html" download="v4seed.html" data-t="download"></a>
+      <div class="ways">
+        <div><h3 data-t="getFast"></h3><p data-t="getFastText"></p><p class="warn" data-t="getFastRisk"></p></div>
+        <div class="safe"><h3 data-t="getSafe"></h3><p data-t="getText"></p><a class="second" href="v4seed.html" download="v4seed.html" data-t="download"></a></div>
+      </div>
     </div>
-    <ul id="jobs"></ul>
     <p class="warn" data-t="tAudit"></p>
     <footer><p data-t="footer"></p></footer>
   </section>
@@ -47,15 +46,15 @@
       <button type="button" id="practice" class="second" data-t="practice"></button>
 
       <form id="target-box" class="for-find for-repair" autocomplete="off" novalidate>
-        <label for="target" data-t="target"></label>
+        <label for="target" data-t="target" data-i="target"></label>
         <p class="hint" id="target-hint"></p>
         <input id="target" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="target-hint target-err">
         <p class="err" id="target-err" role="alert"></p>
       </form>
 
-      <div id="source" class="for-find for-repair for-keys for-child for-bep2">
+      <div id="source" class="for-find for-repair for-keys for-bip85 for-bep2">
         <div id="src-phrase">
-          <label for="phrase" data-t="phrase"></label>
+          <label for="phrase" data-t="phrase" data-i="phrase"></label>
           <p class="hint" id="phrase-hint"></p>
           <textarea id="phrase" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="phrase-hint phrase-err phrase-ok"></textarea>
           <div id="ideas" class="chips" role="group" hidden></div>
@@ -65,25 +64,25 @@
           <div id="fixes" hidden><p class="hint" data-t="fixHint"></p><ul id="fix-list"></ul></div>
         </div>
         <div id="src-seed" hidden>
-          <label for="seed" data-t="seed"></label>
+          <label for="seed" data-t="seed" data-i="seed"></label>
           <textarea id="seed" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="seed-err"></textarea>
           <p class="err" id="seed-err" role="alert"></p>
         </div>
         <div id="src-xkey" hidden>
-          <label for="xkey" data-t="xkey"></label>
+          <label for="xkey" data-t="xkey" data-i="xkey"></label>
           <p class="hint" id="xkey-hint" data-t="xkeyHint"></p>
           <textarea id="xkey" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="xkey-hint xkey-err"></textarea>
           <p class="err" id="xkey-err" role="alert"></p>
         </div>
         <details id="more">
           <summary data-t="more"></summary>
-          <div class="not-repair"><label for="src-kind" data-t="srcKind"></label>
-          <select id="src-kind" data-options="phrase:srcPhrase seed:srcSeed xkey:srcXkey"></select></div>
+          <div class="not-repair"><p class="label" id="src-kind-label" data-t="srcKind" data-i="srcKind"></p><div id="src-kind-choices" role="radiogroup" aria-labelledby="src-kind-label"></div>
+          <select id="src-kind" hidden data-options="phrase:srcPhrase seed:srcSeed xkey:srcXkey"></select></div>
           <div id="phrase-extra">
-            <label for="pass" data-t="pass"></label>
+            <label for="pass" data-t="pass" data-i="pass"></label>
             <p class="hint" id="pass-hint" data-t="passHint"></p>
             <div class="with-button"><input id="pass" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="pass-hint"><button type="button" id="pass-show" class="second"></button></div>
-            <label for="rounds" data-t="rounds"></label>
+            <label for="rounds" data-t="rounds" data-i="rounds"></label>
             <p class="hint" id="rounds-hint" data-t="roundsHint"></p>
             <input id="rounds" dir="ltr" inputmode="numeric" value="2048" autocomplete="off" aria-describedby="rounds-hint rounds-err">
             <p class="err" id="rounds-err" role="alert"></p>
@@ -93,7 +92,7 @@
 
       <form id="form-find" class="for-find" autocomplete="off" novalidate>
         <details><summary data-t="findMore"></summary>
-          <label for="path" data-t="path"></label>
+          <label for="path" data-t="path" data-i="path"></label>
           <input id="path" dir="ltr" placeholder="m/44'/60'/0'/0/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="path-err">
           <p class="err" id="path-err" role="alert"></p>
           <label class="check"><input type="checkbox" id="deep"><span data-t="deep"></span></label>
@@ -102,7 +101,7 @@
       </form>
 
       <form id="form-repair" class="for-repair" autocomplete="off" novalidate>
-        <label for="guesses" data-t="guesses"></label>
+        <label for="guesses" data-t="guesses" data-i="guesses"></label>
         <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
         <textarea id="guesses" class="secret" dir="auto" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint"></textarea>
         <p class="hint" data-t="repairWhy"></p>
@@ -110,7 +109,7 @@
       </form>
 
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
-        <fieldset class="tabs"><legend data-t="method"></legend>
+        <fieldset class="tabs"><legend><span data-t="method" data-i="method"></span></legend>
           <label><input type="radio" name="method" value="random" checked><span data-t="mRandom"></span></label>
           <label><input type="radio" name="method" value="entropy"><span data-t="mEntropy"></span></label>
         </fieldset>
@@ -122,64 +121,62 @@
           <p class="err" id="entropy-err" role="alert"></p>
           <label for="ent-type" data-t="entType"></label><select id="ent-type"></select>
         </div>
-        <label for="length" id="length-label"></label><select id="length"></select>
+        <label for="length" id="length-label" data-i="length"></label><select id="length"></select>
         <p class="err" id="length-warn"></p>
-        <label for="word-lang" data-t="lang"></label>
+        <label for="word-lang" data-t="lang" data-i="lang"></label>
         <p class="hint" id="lang-hint" data-t="langHint"></p>
         <select id="word-lang" aria-describedby="lang-hint"></select>
         <button type="submit" class="main act" data-t="make"></button>
       </form>
 
-      <div id="tool-tabs" class="for-tools"><fieldset class="tabs two"><legend data-t="tool"></legend>
+      <div id="tool-tabs" class="for-bip38"><fieldset class="tabs"><legend data-t="tool"></legend>
         <label><input type="radio" name="tool" value="lock" checked><span data-t="tLock"></span></label>
         <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
-        <label><input type="radio" name="tool" value="child"><span data-t="tChild"></span></label>
-        <label><input type="radio" name="tool" value="key"><span data-t="tKey"></span></label>
-        <label class="full"><input type="radio" name="tool" value="bep2"><span data-t="tBep2"></span></label>
       </fieldset></div>
 
       <div id="net-box" class="for-keys for-lock for-unlock for-key">
-        <label for="network" data-t="network"></label>
-        <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
-        <select id="network" aria-describedby="network-hint"></select>
-        <p class="hint" id="network-hint"></p>
-        <div id="form-box" class="for-keys for-key"><label for="form" data-t="form"></label><select id="form"></select></div>
+        <p class="label" id="network-label" data-t="network" data-i="network"></p>
+        <button type="button" id="network" aria-haspopup="dialog" aria-describedby="network-label"></button>
+        <div id="form-box" class="for-keys for-key"><p class="label" id="form-label" data-t="form" data-i="form"></p><select id="form" hidden></select><div id="form-choices" role="radiogroup" aria-labelledby="form-label"></div></div>
       </div>
 
       <form id="form-keys" class="for-keys" autocomplete="off" novalidate>
-        <label for="place" data-t="place"></label><select id="place"></select>
-        <div id="base-box" hidden>
-          <label for="base" data-t="base"></label>
-          <input id="base" dir="ltr" placeholder="m/44'/60'/0'/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="base-err">
-          <p class="err" id="base-err" role="alert"></p>
-        </div>
-        <div class="pair" id="acc-box">
-          <div><label for="account" data-t="account"></label><input id="account" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
-          <div id="chain-box"><label for="chain" data-t="change"></label><select id="chain" data-options="0:chReceive 1:chChange"></select></div>
-        </div>
-        <div class="pair">
-          <div><label for="start" data-t="start"></label><input id="start" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
-          <div><label for="rows" data-t="rows"></label><input id="rows" dir="ltr" inputmode="numeric" value="10" autocomplete="off" aria-describedby="rows-err"></div>
-        </div>
-        <p class="err" id="rows-err" role="alert"></p>
-        <label class="check" id="hardened-box"><input type="checkbox" id="hardened"><span data-t="hardened"></span></label>
-        <label class="check" id="ltub-box"><input type="checkbox" id="ltub" checked><span data-t="ltub"></span></label>
+        <p id="path-now" class="hint"></p>
+        <details id="settings"><summary data-t="settings"></summary>
+          <p class="label" id="place-label" data-t="place" data-i="path"></p><select id="place" hidden></select><div id="place-choices" role="radiogroup" aria-labelledby="place-label"></div>
+          <div id="base-box" hidden>
+            <label for="base" data-t="base"></label>
+            <input id="base" dir="ltr" placeholder="m/44'/60'/0'/0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="base-err">
+            <p class="err" id="base-err" role="alert"></p>
+          </div>
+          <div class="pair">
+            <div id="acc-box"><label for="account" data-t="account" data-i="account"></label><input id="account" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+            <div id="chain-box"><label for="chain" data-t="change" data-i="change"></label><select id="chain" data-options="0:chReceive 1:chChange"></select></div>
+          </div>
+          <div class="pair">
+            <div><label for="start" data-t="start" data-i="start"></label><input id="start" dir="ltr" inputmode="numeric" value="0" autocomplete="off" aria-describedby="rows-err"></div>
+            <div><label for="rows" data-t="rows"></label><input id="rows" dir="ltr" inputmode="numeric" value="10" autocomplete="off" aria-describedby="rows-err"></div>
+          </div>
+          <p class="err" id="rows-err" role="alert"></p>
+          <div id="hardened-box"><label class="check" data-i="hardened"><input type="checkbox" id="hardened"><span data-t="hardened"></span></label></div>
+          <label class="check" id="ltub-box"><input type="checkbox" id="ltub" checked><span data-t="ltub"></span></label>
+        </details>
         <button type="submit" class="main act" data-t="makeTable"></button>
       </form>
 
-      <form id="form-tool" class="for-tools" autocomplete="off" novalidate>
-        <div class="for-lock for-key"><label for="key" data-t="key"></label>
+      <form id="form-tool" class="for-bip38 for-bip85 for-key for-bep2" autocomplete="off" novalidate>
+        <div class="for-lock for-key"><label for="key" data-t="keyIn" data-i="priv"></label>
           <textarea id="key" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="key-err"></textarea>
           <p class="err" id="key-err" role="alert"></p></div>
         <div class="for-unlock"><label for="sealed" data-t="locked6p"></label>
           <textarea id="sealed" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sealed-err"></textarea>
           <p class="err" id="sealed-err" role="alert"></p></div>
-        <div class="for-lock for-unlock"><label for="password" data-t="password"></label>
+        <div class="for-lock for-unlock"><label for="password" data-t="password" data-i="password"></label>
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
           <p class="err" id="password-err" role="alert"></p></div>
-        <div class="for-child">
-          <label for="child-kind" data-t="childKind"></label><select id="child-kind"></select>
+        <div class="for-bip85">
+          <p class="label" id="child-kind-label" data-t="childKind" data-i="childKind"></p><select id="child-kind" hidden></select><div id="child-kind-choices" role="radiogroup" aria-labelledby="child-kind-label"></div>
           <div id="child-words-box"><label for="child-words" data-t="length"></label><select id="child-words"></select>
             <label for="child-lang" data-t="lang"></label><select id="child-lang"></select></div>
           <div class="pair">
@@ -219,9 +216,13 @@
   </div>
 
   <section id="view-trust" class="view" hidden></section>
+  <section id="view-terms" class="view" hidden></section>
 </main>
 </div>
 <dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
+<dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
+  <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
+  <div id="nets-list"></div></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

@@ -91,6 +91,26 @@ export function recognize(text) {
 }
 
 // Where wallets put addresses, most likely first. Each item: { path, wallet }.
+// ed25519 networks have no single agreed path. The first one of each list is the usual one.
+const ED_PATHS = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] };
+
+// The derivation paths a table can use: { id, kind, template } with A, C and I left open as in pathTemplate().
+export function pathPresets(net, form) {
+  const list = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
+  const put = (kind, template, id = kind) => { if (!list.some((x) => x.template === template)) list.push({ id, kind, template }); };
+  if (isEd25519(net)) (ED_PATHS[net.type] ?? []).forEach((t, i) => put('other', t, 'other' + i));
+  else if (!needsSeed(net)) {
+    if (!net.v) put('ledgerLive', `m/44'/${net.coin}'/I'/0/0`);
+    put('coinomi', `m/44'/${net.coin}'/A'/I`);
+    if (net.v) {
+      put('core', "m/0'/0'/I");
+      put('multibit', "m/0'/0/I");
+    }
+    put('plain', 'm/0/I');
+  }
+  return [...list, { id: 'custom', kind: 'custom', template: '' }];
+}
+
 export function likelyPaths(net, form, deep = false) {
   const out = [];
   const put = (path, wallet) => out.push({ path, wallet });
@@ -98,7 +118,7 @@ export function likelyPaths(net, form, deep = false) {
   const accounts = deep ? 20 : 10;
   const main = pathTemplate(net, form);
   if (isEd25519(net)) {
-    const templates = { sol: ["m/44'/501'/I'/0'", "m/44'/501'/I'", "m/44'/501'/0'/I'", "m/501'/I'/0'/0'"], near: ["m/44'/397'/I'"], apt: ["m/44'/637'/I'/0'/0'", "m/44'/637'/0'/0'/I'"], sui: ["m/44'/784'/I'/0'/0'", "m/44'/784'/0'/0'/I'"] }[net.type] ?? [main];
+    const templates = ED_PATHS[net.type] ?? [main];
     for (const t of templates) put(fillPath(t, 0, 0, 0), 'standard');
     for (const t of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), 'standard');
     return out;
