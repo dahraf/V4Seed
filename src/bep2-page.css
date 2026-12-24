@@ -1,5 +1,5 @@
 /* Added to style.css for the online BEP2 page. */
-#net{margin:0;border-radius:0;text-align:center}
+#net{margin:0;padding:.6rem 1rem;border:0;background:var(--lift-b);color:var(--ink);text-align:center}
 @media (max-width:75.99rem){body.online #main{max-width:48rem;margin:0 auto}}
 /* The work on one side, what to know on the other. On a narrow screen one after the other. */
 .beside>*{min-width:0}

@@ -463,8 +463,17 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
+  heroTitle: ['دوازده کلمه، همه دارایی شما', 'Twelve words. All your coins.'],
+  heroLead: ['آدرس را دارید ولی کیف پول چیزی نشان نمی‌دهد؟ مسیرش را پیدا کنید، روی دستگاه خودتان.', 'You know the address, but your wallet shows nothing? Find its path, on your own device.'],
+  findTitle: ['آدرس را بدهید، Path را بگیرید', 'Give the address, get the path'],
+  findText: ['کیف پول‌ها از همان کلمات، آدرس‌های متفاوتی می‌سازند. V4Seed مسیرهای کیف پول‌های معروف و قدیمی را می‌گردد تا به آدرس شما برسد.', 'Wallets make different addresses from the same words. V4Seed goes through the paths of well-known and older wallets until it reaches your address.'],
+  findButton: ['پیدا کردن دارایی', 'Find missing funds'], foundTitle: ['آدرس پیدا شد', 'Address found'],
+  gapTitle: ['یک کلمه گم شده؟', 'One word missing?'],
+  gapText: ['جای کلمه گم یا ناخوانا را علامت بزنید. ابزار کلمه‌های ممکن را با آدرس شما می‌سنجد.', 'Mark the place of the missing or unreadable word. The tool tries the possible words against your address.'],
+  gapButton: ['تعمیر کلمات', 'Repair the words'],
+  offTitle: ['اینترنت را قطع کنید، کار می‌کند', 'Turn the internet off. It still works.'],
+  offText: ['V4Seed یک فایل HTML است. همه حساب‌ها روی دستگاه خودتان انجام می‌شود و کلمات جایی فرستاده نمی‌شوند.', 'V4Seed is one HTML file. Everything is worked out on your own device, and your words are sent nowhere.'],
   modeTitle: ['سه راه برای یک ابزار', 'Three ways to the same tool'],
-  modeLead: ['هر سه همان V4Seed هستند. فرقشان این است که نسخه از کجا می‌آید و کادر کلمات کی باز می‌شود.', 'All three are the same V4Seed. They differ in where the copy comes from and when the word fields open.'],
   // [sign, action, kind, [[question, answer]...]]. The actions carry the names of the buttons at the top of the page.
   modes: [[
     ['check', 'باز کردن ابزار', 'نسخه آنلاین، در همین مرورگر', [['نسخه', 'هر بار از سایت می‌آید.'], ['کادر کلمات', 'با قطع اینترنت، یا بعد از پذیرفتن هشدار.'], ['مناسب', 'تمرین و مبلغ کم.']]],
@@ -476,7 +485,6 @@ export const SITE = {
     ['phone', 'Install on a phone or computer', 'Like an app, with its own icon', [['The copy', 'Stays on the device and updates from the website while you are online.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'People who use the tool often.']]],
   ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
-  needTitle: ['مشکلتان کدام است؟', 'What do you need?'],
   needs: [[
     ['find', 'موجودی‌ام دیده نمی‌شود', 'آدرس را دارم، کیف پول نشانش نمی‌دهد'], ['check', 'می‌خواهم موجودی یک آدرس را ببینم', 'فقط با آدرس، بدون کلمات و کلید'], ['repair', 'کلمه‌ای گم، غلط یا جابه‌جاست', 'تعمیر Recovery Phrase'], ['assets', 'نمی‌دانم کلماتم چه ارزی دارد', 'دیدن آدرس‌های شبکه‌های معروف'],
     ['keys', 'آدرس و کلید می‌خواهم', 'از کلمات خودم، با QR و CSV'], ['create', 'کلمات تازه می‌خواهم', 'برای یک کیف پول جدید، بدون اینترنت'], ['fixkey', 'Private Key من ناخواناست', 'تعمیر چند حرف پاک یا اشتباه'], ['bep2', 'توکن BEP2 دارم', 'انتقال از شبکه بسته‌شده به BSC'],
@@ -484,19 +492,8 @@ export const SITE = {
     ['find', 'My balance does not show', 'I know the address, my wallet does not show it'], ['check', 'I want to see what an address holds', 'Address only, no words or keys'], ['repair', 'Words are missing, wrong or mixed up', 'Repair the recovery phrase'], ['assets', 'I do not know what my words hold', 'See the addresses of well-known networks'],
     ['keys', 'I need addresses and keys', 'From my own words, with QR and CSV'], ['create', 'I need new words', 'For a new wallet, made without internet'], ['fixkey', 'My private key is unreadable in places', 'Repair a few faded or wrong characters'], ['bep2', 'I have BEP2 tokens', 'Move them from the closed chain to BSC'],
   ]],
-  howTitle: ['چطور کار می‌کند', 'How it works'],
-  how: [[
-    ['آدرس را بچسبانید', 'شبکه و نمادش خودکار شناخته می‌شود. تا اینجا هیچ رازی لازم نیست.'],
-    ['آنلاین یا آفلاین، کلمات را بنویسید', 'با قطع اینترنت کادر کلمات باز می‌شود. روی سایت می‌توانید هشدار را بپذیرید و آنلاین ادامه دهید.'],
-    ['Path و کلید آدرس را بگیرید', 'ابزار مسیرهای کیف پول‌های معروف و قدیمی را می‌گردد و هر بخش Path را توضیح می‌دهد.'],
-  ], [
-    ['Paste the address', 'Its network and logo are recognized. No secret is needed so far.'],
-    ['Online or offline, type the words', 'The field opens once the internet is off. On the website you can accept a warning and continue online instead.'],
-    ['Get the path and key', 'The tool searches the paths of well-known and older wallets, and explains each part of the path.'],
-  ]],
   trustTitle: ['چرا اعتماد کنم؟', 'Why trust it?'],
   trustLead: ['به حرف ما اعتماد نکنید. کد باز است و هر چیزی که اینجا می‌بینید، خودتان می‌توانید بررسی کنید.', 'Do not take our word for it. The code is open, and you can check everything on this page yourself.'],
-  checkHow: ['دستور بررسی در Windows، macOS و Linux', 'Commands for Windows, macOS and Linux'],
   faqTitle: ['سؤال‌های رایج', 'Common questions'],
   faq: [[
     ['کلماتم را ندارم. می‌توانید دارایی را برگردانید؟', 'نه. بدون Recovery Phrase یا Private Key هیچ ابزاری نمی‌تواند این کار را بکند. کسی که چنین قولی می‌دهد معمولاً کلاهبردار است.'],
@@ -525,42 +522,17 @@ export const SITE = {
   ]],
   report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده در GitHub', 'Live results on GitHub'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز کیف پول ارز دیجیتال: پیدا کردن دارایی گم‌شده، تعمیر Recovery Phrase و ساخت آدرس برای ۲۷۸ شبکه.', 'Offline, open-source crypto wallet tool: find missing funds, repair a recovery phrase and list addresses for 278 networks.'],
-  never: ['ما هرگز کلمات شما را نمی‌خواهیم. امن‌ترین راه، فایل آفلاین است؛ در نسخه آنلاین اول هشدار را بخوانید.', 'We never ask for your words. The offline file is the safest way; in the online version, read the warning first.'],
-  title: ['دارایی کیف پولتان را با کلمات خودتان پیدا کنید', 'Find your wallet’s funds with your own words'],
+  never: ['ما هرگز کلمات شما را نمی‌خواهیم. امن‌ترین راه، فایل آفلاین است.', 'We never ask for your words. The offline file is the safest way.'],
   sample: ['این کلمات نمونه عمومی‌اند. هیچ‌وقت به آن‌ها پول نفرستید.', 'These words are a public sample. Never send money to them.'],
   navHow: ['راهنما', 'Help'],
   navJobs: ['ابزارها', 'Tools'],
   navTrust: ['امنیت', 'Security'],
   nets: [(n) => `${n} شبکه، در یک فایل`, (n) => `${n} networks in one file`],
   netsText: ['نام و نماد هر شبکه مال صاحب آن است. V4Seed به هیچ‌کدام وابسته نیست.', 'Names and logos belong to their owners. V4Seed is not affiliated with any of them.'],
-  waysTitle: ['دو راه برای کار واقعی', 'Two ways to use it for real'],
-  lead: ['ابزار آفلاین Recovery Phrase برای Bitcoin، Ethereum، Tron و ۲۷۵ شبکه دیگر. روی دستگاه خودتان کار می‌کند و کلمات را جایی نمی‌فرستد.', 'An offline recovery phrase tool for Bitcoin, Ethereum, Tron and 275 other networks. It works on your own device and sends your words nowhere.'],
   download: ['دانلود فایل', 'Download the file'], practice: ['باز کردن ابزار', 'Open the tool'],
   size: [(kb) => `یک فایل HTML، ${kb} کیلوبایت`, (kb) => `one HTML file, ${kb} KB`],
-  jobsTitle: ['کارهای دیگر', 'More tools'],
-  fastTitle: ['نسخه آنلاین: بدون دانلود', 'Online version: no download'],
-  fastSteps: [[
-    '«باز کردن ابزار» را در Chrome یا Safari بزنید، نه داخل برنامه‌ای مثل تلگرام.',
-    'هشدار را بخوانید. اگر خطر را می‌پذیرید، کادرها آنلاین باز می‌شوند. اگر نه، اینترنت را قطع کنید تا همان‌جا باز شوند.',
-    'کارتان را انجام دهید، «پاک کردن همه‌چیز» را بزنید و برگه را ببندید.',
-  ], [
-    'Press Open the tool in Chrome or Safari, not inside an app such as Telegram.',
-    'Read the warning. If you accept the risk, the fields open online. If not, turn the internet off and they open on the same page.',
-    'Do your work, press Clear everything and close the tab.',
-  ]],
+  jobsTitle: ['چه کار دیگری دارید؟', 'What else do you need?'],
   fastRisk: ['این راه به سالم بودن سایت و مرورگر شما در همان لحظه وابسته است. اگر سایت هک شده باشد، نسخه تقلبی می‌تواند کلمات را بدزدد. برای مبلغ زیاد فایل را بگیرید.', 'This way depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
-  useTitle: ['نسخه آفلاین: امن‌تر', 'Offline version: safer'],
-  useSteps: [[
-    'فایل را دانلود کنید و هش آن را بررسی کنید (پایین همین صفحه).',
-    'فایل را باز کنید و «تمرین با نمونه» را بزنید تا با آن آشنا شوید.',
-    'حالت پرواز را روشن کنید. کادرهای راز فقط بدون اینترنت باز می‌شوند.',
-    'کارتان را انجام دهید، «پاک کردن همه‌چیز» را بزنید و صفحه را ببندید.',
-  ], [
-    'Download the file and check its hash (further down this page).',
-    'Open the file and press Practice with a sample to get to know it.',
-    'Turn on airplane mode. The secret fields open only without internet.',
-    'Do your work, press Clear everything and close the page.',
-  ]],
   checkText: ['هش فایل دانلودشده باید با این خط یکی باشد. اگر کسی این سایت را هک کند، می‌تواند همین خط را هم عوض کند؛ پس آن را با مخزن GitHub هم مقایسه کنید.', 'The hash of your download must equal this line. Someone who breaks into this website could change the line too, so compare it with the GitHub repository as well.'],
   repoHash: ['دیدن هش در مخزن GitHub', 'See the hash in the GitHub repository'],
 };

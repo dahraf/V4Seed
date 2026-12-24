@@ -44,7 +44,8 @@ const { HELP, HELP_ALL, HELP_ASK, HELP_GROUPS, HELP_LEAD, HELP_MORE, HELP_TITLE 
 const { TEXT, SITE, DONATE_TEXT, INSTALL_TEXT, VERSION } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
-const { GROUPS, ICONS, SIGNS, LOCK, CHECK, UNLOCKED, CLOSED } = await import('./src/icons.js');
+const { GROUPS, ICONS, SIGNS, LOCK, CHECK } = await import('./src/icons.js');
+const { PLATES } = await import('./src/plate.js');
 const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
@@ -68,7 +69,6 @@ const logo = (name, other) => {
   return picture(svg, 'logo');
 };
 const tree = core.treeFromSeed(core.phraseToSeed(core.SAMPLE.phrase));
-const samples = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron'].map((id) => { const net = core.findNetwork(id); const form = net.hrp ? 'segwit' : core.formsOf(net)[0]; return `<li>${coin(id)}<b>${net.name}</b><code>${core.rowAt(tree, net, form, core.fillPath(core.pathTemplate(net, form))).address}</code></li>`; });
 const ether = core.rowAt(tree, core.findNetwork('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0");
 const wall = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'BSC Binance Smart Chain', 'ATOM Cosmos Hub', 'XLM Stellar', 'ONE Harmony', 'DASH Dash', 'ZEC Zcash', 'XTZ Tezos', 'NEAR NEAR', 'SUI Sui', 'APT Aptos', 'TIA Celestia', 'INJ Injective', 'FIL Filecoin', 'VET VeChain', 'ETC Ethereum Classic', 'RVN Ravencoin'];
 mkdirSync(`${root}/site`, { recursive: true });
@@ -77,7 +77,6 @@ const helpFile = (slug, i) => `help${slug ? `-${slug}` : ''}${i ? '-en' : ''}.ht
 // The sign of each help page. A network shows its own logo.
 const HELP_SIGNS = { 'zero-balance': 'wallet', 'missing-word': 'repair', passphrase: 'lock', keystore: 'metamask', scams: 'warn', electrum: 'terms', 'backup-parts': 'shares', cardano: 'ADA Cardano', ton: 'TON TON', polkadot: 'DOT Polkadot', algorand: 'ALGO Algorand', monero: 'XMR Monero', lightning: 'bolt', compare: 'scale', 'word-order': 'order', 'unknown-coin': 'assets', 'damaged-key': 'fixkey', 'password-strength': 'meter', bep2: 'BSC Binance Smart Chain' };
 const helpSign = (slug) => (LOGOS[HELP_SIGNS[slug]] ? coin(HELP_SIGNS[slug]) : sign(HELP_SIGNS[slug] ?? 'help'));
-const FAQ_SIGNS = ['terms', 'wallet', 'find', 'path', 'check', 'apple', 'heart'];
 const guide = (slug, i) => `<a href="${helpFile(slug, i)}">${helpSign(slug)}<span>${HELP[slug][i].title}</span></a>`;
 const guides = (i) => HELP_GROUPS.map(([name, slugs]) => `<div class="panel"><h3>${name[i]}</h3><ul>${items(slugs.map((slug) => guide(slug, i)))}</ul></div>`).join('');
 // Next to a help page: the other pages of its group.
@@ -86,31 +85,20 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
   const number = (n) => n.toLocaleString(lang);
   const t = (k) => { const v = SITE[k] ?? TEXT[k]; if (!v) throw Error(`no text: ${k}`); return v[i]; };
   const open = (k) => (['bep2', 'check'].includes(k) ? `${k}.html${i ? '#en' : ''}` : `v4seed.html#${k}${i ? ',en' : ''}`);
-  const needs = t('needs');
-  const others = GROUPS.flatMap(([, jobs]) => jobs).filter((k) => k !== 'trust' && !needs.some(([n]) => n === k)); // this page has its own part about trust
-  // Pieces of the tool itself, made from its sample words.
-  const shots = [
-    `<div class="is">${coin('ETH Ethereum')}Ethereum</div><code>${ether.address}</code>`,
-    `<span class="lockline">${line(UNLOCKED)}${t('pillOff')}</span><ol class="plate">${items(core.SAMPLE.phrase.split(' ').slice(0, 6).map((w, n) => `<span>${n + 1}</span>${w}`))}</ol>`,
-    `<code>${ether.path}</code><ol class="path">${items(core.explainPath(ether.path).map(([step, name]) => `<b>${step}</b><span>${t('steps')[name]}</span>`))}</ol>`,
-  ];
+  const needs = t('needs').filter(([k]) => !['find', 'repair'].includes(k)); // these two have parts of their own
   const words = {
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, selfFile: file, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
-    size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('useSteps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: marked(t('tWhatList'), 'yes'), tNotList: marked(t('tNotList'), 'no'),
-    downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
+    toolHash: i ? '#en' : '', lang2: i ? ',en' : '', plateHero: PLATES.hero, plateGap: PLATES.gap, plateSteel: PLATES.steel, etherCoin: coin('ETH Ethereum'), etherAddress: ether.address, etherPath: ether.path, helpFile: helpFile('', i), checkTitle: t('tCheck'), tWhatList: marked(t('tWhatList'), 'yes'), tNotList: marked(t('tNotList'), 'no'),
+    netsTitle: t('nets')(number(NETWORKS.length)), wall: items(wall.map((id) => `${coin(id)}<span>${core.findNetwork(id).name}</span>`)),
     proofsMore: t('proofMoreList').map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
     proofs: t('proofList').map(([name, what, figure, unit, text]) => `<li><span class="badge">${logo(name, LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b>${unit}</p><p>${text}</p></li>`).join(''),
-    plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
-    jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[TEXT[k + 'Text'][i]].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
-    needs: items(needs.map(([k, name, note], n) => `<a href="${open(k)}"${n ? '' : ' class="first"'}>${line(ICONS[k])}<span><b>${name}</b><small>${note}</small></span>${n ? '' : `<i>${t('begin')}</i>`}</a>`)),
-    donateSection: DONATIONS.length ? `<section id="donate">${sign('heart')}<div><h2>${DONATE_TEXT.homeTitle[i]}</h2><p>${DONATE_TEXT.homeText[i]}</p></div><a href="donate.html${i ? '#en' : ''}">${DONATE_TEXT.homeLink[i]}</a></section>\n` : '',
+    jobs: items(needs.map(([k, name, note]) => `<a href="${open(k)}">${line(ICONS[k])}<b>${name}</b><small>${note}</small></a>`)),
+    donateSection: DONATIONS.length ? `<section id="donate"><div class="in"><div><h2>${DONATE_TEXT.homeTitle[i]}</h2><p>${DONATE_TEXT.homeText[i]}</p></div><a href="donate.html${i ? '#en' : ''}">${sign('heart')}${DONATE_TEXT.homeLink[i]}</a></div></section>\n` : '',
     donateItem: DONATIONS.length ? `<li><a href="donate.html${i ? '#en' : ''}">${sign('heart')}${DONATE_TEXT.footLink[i]}</a></li>` : '',
 modeList: items(t('modes').map(([mark, name, kind, rows], n) => `${sign(mark)}<h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><a href="${[`v4seed.html${i ? '#en' : ''}`, 'v4seed.html" download="v4seed.html', `app.html${i ? '#en' : ''}`][n]}">${name}</a>`)),
-    helpTitle: HELP_TITLE[i], guidesList: guides(i), helpAsk: HELP_ASK[i],
-    onlineIcon: line(ICONS.check), offlineIcon: line(CLOSED),
+    helpTitle: HELP_TITLE[i],
     comma: i ? ',' : '،', versionNumber: number(Number(VERSION)),
-    how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
-    faq: t('faq').map(([q, a], n) => `<details><summary>${sign(FAQ_SIGNS[n] ?? 'help')}${q}</summary><p>${a}</p></details>`).join(''),
+    faq: t('faq').map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''),
   };
   writeFileSync(`${root}/site/${file}`, readFileSync(`${root}/src/site.html`, 'utf8').replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));
 }
