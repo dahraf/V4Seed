@@ -22,4 +22,5 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - In Persian texts keep the English terms wallets use (Recovery Phrase, Passphrase, Seed, Derivation Path, Private Key, Extended Key, Entropy). Explain them in `INFO` in `src/text.js`, which the small i next to a field opens.
 - Network logos: `src/logos.js`. Add one only when the project itself matches, not just the ticker. Never invent a logo.
 - `src/app.js`, `src/bep2-page.js`, `src/check-page.js` and `src/online-frame.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`.
+- The README has one file per language, `README.md` and `README.fa.md`, linked at the top. Change both together.
 - Every text exists in Persian and English. The page is phone-first and right-to-left by default.

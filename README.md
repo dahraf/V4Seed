@@ -2,13 +2,14 @@
 
 <h1 align="center">V4Seed</h1>
 
-<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.<br>ابزار آفلاین کیف پول ارز دیجیتال</p>
+<p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
+
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.</p>
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
 <a href="https://dahraf.github.io/V4Seed/v4seed.html"><b>Open the tool</b></a> &nbsp;|&nbsp;
-<a href="SECURITY.md"><b>Security report</b></a> &nbsp;|&nbsp;
-<a href="#راهنمای-فارسی"><b>راهنمای فارسی</b></a>
+<a href="SECURITY.md"><b>Security report</b></a>
 </p>
 
 <p align="center">
@@ -156,41 +157,3 @@ The noble and scure projects publish audit reports for earlier versions of their
 ## License and credits
 
 MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses. All license texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) and inside the tool. The font is [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL 1.1). Network logos come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) and [web3icons](https://github.com/0xa3k5/web3icons) (MIT). They are trademarks of their owners, are shown only to identify a network, and do not mean any affiliation. Networks without a logo in these sets show their first letter.
-
----
-
-<div dir="rtl">
-
-## راهنمای فارسی
-
-یک فایل آفلاین برای کار با Recovery Phrase کیف پول. کنار هر بخش تخصصی یک **i** هست که توضیح می‌دهد چیست و چه انتخاب کنید. ابزار غیررسمی است و بررسی امنیتی مستقل نشده است.
-
-**چه کارهایی می‌کند**
-
-- **پیدا کردن دارایی گم‌شده:** آدرس را می‌چسبانید، شبکه با نمادش شناخته می‌شود و Derivation Path‌های معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند. اگر کیف پول را می‌شناسید، می‌توانید فقط Path همان را انتخاب کنید.
-- **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا Passphrase را با کمک یک آدرس پیدا می‌کند.
-- **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
-- **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه، با قفل BIP38 برای همه کلیدهای جدول. جدول با کامل شدن کلمات خودش ساخته می‌شود.
-- **کار تخصصی:** BIP38، BIP85 و تبدیل کلید.
-- **بازگرداندن توکن BEP2:** [صفحه آنلاین BEP2](https://dahraf.github.io/V4Seed/bep2.html) توکن‌ها را نشان می‌دهد، تأیید BNB Chain را می‌گیرد و تراکنش را به کیف پول خودتان می‌دهد. امضا را یا افزونه Trust Wallet روی کامپیوتر می‌سازد یا ابزار V4Seed بعد از قطع اینترنت، و کلمات یا کلید وارد صفحه آنلاین نمی‌شوند. توکن ۷ روز قفل می‌ماند و راهنمای رسمی برای واریز خودکار حدود ۳۰ روز می‌گوید. هنوز هیچ انتقال واقعی از اول تا آخر با آن انجام نشده است، پس اول با یک توکن کم‌ارزش امتحان کنید.
-
-**نسخه آنلاین، بدون دانلود**
-
-[ابزار](https://dahraf.github.io/V4Seed/v4seed.html) را در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام. هشدار را بخوانید و خطر را بپذیرید، یا اینترنت را قطع کنید تا کادرها باز شوند. بعد از کار «پاک کردن همه‌چیز» را بزنید و برگه را ببندید. اگر سایت هک شده یا افزونه مرورگر آلوده باشد، کلمات همان لحظه دزدیده می‌شوند؛ پس برای مبلغ زیاد فایل را بگیرید.
-
-**نسخه آفلاین، امن‌تر، با فایل بررسی‌شده**
-
-1. فایل `v4seed.html` را دانلود و هش آن را با `SHA256SUMS` مقایسه کنید.
-2. فایل را در مرورگر باز کنید و دکمه «تمرین با نمونه» را بزنید.
-3. حالت پرواز را روشن کنید. در فایل، کادرهای راز فقط در حالت آفلاین باز می‌شوند.
-4. بعد از کار، «پاک کردن همه‌چیز» را بزنید، صفحه را ببندید و تاریخچه کلیپ‌بورد را پاک کنید.
-
-بهترین جا یک گوشی دوم ریست‌شده است. کلمات و کلیدتان را به هیچ‌کس ندهید و برای مبلغ زیاد در هیچ سایتی ننویسید. در Issues و تلگرام هم هرگز ننویسید.
-
-**بررسی آنلاین آدرس:** [این صفحه](https://dahraf.github.io/V4Seed/check.html) فقط با آدرس، موجودی Bitcoin، Ethereum، BSC و Arbitrum را نشان می‌دهد. کلمات و کلید لازم ندارد.
-
-**تماس:** [تلگرام](https://t.me/Dahraf_m) یا [GitHub](https://github.com/dahraf/V4Seed/issues). ما هرگز کلمات یا کلید شما را نمی‌خواهیم.
-
-۷۹ شبکه با داده آزمایشی منتشرشده سنجیده شده‌اند. در ۱۲۶ شبکه دیگر، پیشوند آدرس و کلید با [کد خود پروژه](docs/networks.md) یکی است. ۴۳ شبکه باقی‌مانده فقط با خروجی ابزار iancoleman مقایسه شده‌اند و صفحه این را کنار هر شبکه می‌نویسد.
-
-</div>
