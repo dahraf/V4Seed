@@ -152,3 +152,10 @@ export const LOGOS = Object.freeze({
 });
 
 export const logoFile = (key) => (key.startsWith('cc/') ? `cryptocurrency-icons/svg/color/${key.slice(3)}.svg` : `web3icons/raw-svgs/${key.slice(3).replace('/', '/background/')}.svg`);
+
+// Logos of the tests on the website, as files in vendor/. They name the test and do not mean approval.
+export const TEST_LOGOS = {
+  'Trust Wallet Core': 'web3icons/raw-svgs/wallets/branded/trust.svg',
+  Chromium: 'browser-logos/chromium.svg',
+  'GitHub CodeQL': 'vscode-codeql/logo.svg',
+};

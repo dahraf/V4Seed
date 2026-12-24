@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = import.meta.dir;
-const { LOGOS, logoFile } = await import('./src/logos.js');
+const { LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.js');
 const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
 const plugin = { name: 'pictures', setup(b) { b.onResolve({ filter: /^pictures$/ }, () => ({ path: 'pictures', namespace: 'pictures' })); b.onLoad({ filter: /.*/, namespace: 'pictures' }, () => ({ contents: `export default ${JSON.stringify(pictures)}`, loader: 'js' })); } };
 // The font is inside the page, so nothing is fetched. font-src data: allows only that.
@@ -28,14 +28,15 @@ console.log(sum, (html.length / 1024).toFixed(0) + ' KB');
 const { TEXT, SITE } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
-const { GROUPS, ICONS, PROOF_ICONS, GITHUB } = await import('./src/icons.js');
+const { GROUPS, ICONS, LOCK } = await import('./src/icons.js');
 const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
 const line = (d) => `<svg class="line" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>`;
 // A picture inside the page. Its ids get a number of their own, so that gradients do not mix.
 let copies = 0;
-const coin = (id) => { const mark = `-${++copies}`; return pictures[LOGOS[id]].replace(/<\?xml[^>]*>/, '').replace(/ id="([^"]+)"/g, ` id="$1${mark}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${mark})`).replace(/href="#([^"]+)"/g, `href="#$1${mark}"`).replace('<svg ', '<svg class="coin" aria-hidden="true" '); };
+const picture = (svg, name) => { const mark = `-${++copies}`; return svg.replace(/<\?xml[^>]*>/, '').replace(/ id="([^"]+)"/g, ` id="$1${mark}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${mark})`).replace(/href="#([^"]+)"/g, `href="#$1${mark}"`).replace('<svg ', `<svg class="${name}" aria-hidden="true" `); };
+const coin = (id) => picture(pictures[LOGOS[id]], 'coin');
 const tree = core.treeFromSeed(core.phraseToSeed(core.SAMPLE.phrase));
 const samples = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron'].map((id) => { const net = core.findNetwork(id); const form = net.hrp ? 'segwit' : core.formsOf(net)[0]; return `<li>${coin(id)}<b>${net.name}</b><code>${core.rowAt(tree, net, form, core.fillPath(core.pathTemplate(net, form))).address}</code></li>`; });
 const wall = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'BSC Binance Smart Chain', 'ATOM Cosmos Hub', 'XLM Stellar', 'ONE Harmony', 'DASH Dash', 'ZEC Zcash', 'XTZ Tezos', 'NEAR NEAR', 'SUI Sui', 'APT Aptos', 'TIA Celestia', 'INJ Injective', 'FIL Filecoin', 'VET VeChain', 'ETC Ethereum Classic', 'RVN Ravencoin'];
@@ -48,7 +49,7 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
     size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('steps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
     downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
-    proofs: t('proofList').map(([head, text, by], n) => `<li>${line(PROOF_ICONS[n])}<div><b>${head}</b>${text}<small>${by.startsWith('GitHub') ? `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${GITHUB}"/></svg>` : ''}<bdi>${by}</bdi></small></div></li>`).join(''),
+    proofs: t('proofList').map(([name, what, figure, unit, text]) => `<li><span class="badge">${TEST_LOGOS[name] ? picture(readFileSync(`${root}/vendor/${TEST_LOGOS[name]}`, 'utf8'), 'logo') : line(LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b>${unit}</p><p>${text}</p></li>`).join(''),
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
     jobs: GROUPS.slice(0, 3).map(([g, jobs]) => `<div class="group"><h3>${t(g)}</h3><ul>${jobs.map(job).join('')}</ul></div>`).join(''),
   };

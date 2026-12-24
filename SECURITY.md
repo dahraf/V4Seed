@@ -29,7 +29,7 @@ The maker ran these checks with an AI assistant that also wrote the code. They a
 | Lighthouse 13.9.1 on the live website (quality, not security) | Accessibility 100 and best practices 100 on all three pages. Speed 99, 99 and, for the tool itself, 80 |
 | 20,000 new phrases, word frequency | No suspicious pattern |
 
-CodeQL also runs on every pull request, and weekly.
+CodeQL also runs on every pull request, and weekly. Any alert, old or new, fails that check.
 
 These checks were made on 0.7. Version 0.7.1 changes only texts and the website. The owners of the tools and names above have not endorsed V4Seed.
 

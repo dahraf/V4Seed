@@ -254,16 +254,17 @@ export const TEXT = {
   ]],
   proof: ['چطور سنجیده شده', 'How it was tested'],
   // Results of the checks in SECURITY.md. Change them only together with that file.
+  // Name of the test, what it is, the result in figures, and what was done.
   proofList: [[
-    ['آدرس‌ها درست‌اند', '۱۴٬۱۶۸ آدرس از کلمات تصادفی تازه، در ۷۷ شبکه، با موتور متن‌باز Trust Wallet یکی بود.', 'Trust Wallet Core'],
-    ['رمزنگاری سالم است', '۱٬۹۲۶ آزمون معروف برای پیدا کردن ضعف‌های رمزنگاری، بدون خطا گذشت.', 'Wycheproof'],
-    ['چیزی بیرون نمی‌رود', '۱۶ راه فرستادن داده به بیرون را روی صفحه امتحان کردیم. مرورگر همه را بست.', 'Chromium'],
-    ['کد زیر نظر است', 'هر تغییر کد خودکار بررسی می‌شود. در بررسی این نسخه هشدار بازی نماند.', 'GitHub CodeQL'],
+    ['Trust Wallet Core', 'موتور متن‌باز کیف پول Trust', '۱۴٬۱۶۸', 'آدرس یکسان', 'کلمات تصادفی تازه را به هر دو دادیم. آدرس‌های ۷۷ شبکه در هر دو یکی بود.'],
+    ['Wycheproof', 'آزمون ضعف‌های رمزنگاری', '۱٬۹۲۶', 'آزمون بدون خطا', 'حمله‌ها و خطاهای شناخته‌شده را روی کتابخانه‌های رمزنگاری این ابزار امتحان می‌کند.'],
+    ['Chromium', 'آزمایش نفوذ در مرورگر', '۱۶ از ۱۶', 'راه بسته', 'سعی کردیم از صفحه داده بیرون بفرستیم. مرورگر جلوی همه را گرفت.'],
+    ['GitHub CodeQL', 'بررسی امنیتی خودکار کد', 'بدون', 'هشدار باز', 'با هر تغییر، کد دوباره بررسی می‌شود و با هر هشدار، این آزمون رد می‌شود.'],
   ], [
-    ['The addresses are right', '14,168 addresses from fresh random words, on 77 networks, were the same in the open-source engine of Trust Wallet.', 'Trust Wallet Core'],
-    ['The cryptography holds', '1,926 well-known tests that look for weak cryptography passed without an error.', 'Wycheproof'],
-    ['Nothing gets out', 'We tried 16 ways to send data out of the page. The browser blocked them all.', 'Chromium'],
-    ['The code is watched', 'Every code change is scanned automatically. No alert was left open for this version.', 'GitHub CodeQL'],
+    ['Trust Wallet Core', 'The open-source engine of Trust Wallet', '14,168', 'equal addresses', 'We gave fresh random words to both. The addresses on 77 networks were the same.'],
+    ['Wycheproof', 'Tests for weak cryptography', '1,926', 'tests, no error', 'It tries known attacks and mistakes on the cryptography libraries in this tool.'],
+    ['Chromium', 'Penetration test in the browser', '16 of 16', 'ways blocked', 'We tried to send data out of the page. The browser stopped every attempt.'],
+    ['GitHub CodeQL', 'Automatic security scan of the code', '0', 'open alerts', 'Every change is scanned again, and any alert stops the check.'],
   ]],
   proofBy: ['این آزمون‌ها را سازنده در ۲۴ دسامبر ۲۰۲۶ روی نسخه 0.7 انجام داده است، نه یک متخصص مستقل. صاحبان این نام‌ها V4Seed را تأیید نکرده‌اند.', 'The maker ran these tests on version 0.7 on 24 December 2026, not an independent expert. The owners of these names have not endorsed V4Seed.'],
   tAudit: ['نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount.'],
@@ -308,6 +309,7 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
+  proofMore: ['بررسی‌های دیگر در گزارش:', 'Other checks in the report:'],
   report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده در GitHub', 'Live results on GitHub'], navProof: ['آزمون‌ها', 'Tests'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز برای Recovery Phrase کیف پول', 'Offline open-source tool for wallet recovery words'],
   never: ['تا وقتی اینترنت وصل است، کلمات کیف پولتان را در هیچ سایتی ننویسید، حتی این‌جا.', 'While you are online, never type your wallet words into any website, not even this one.'],

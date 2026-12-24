@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S7iNqZ/T5XyJwt5qj8ZpAiu5Vqg1x82VaR4dwome5aQ='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3nxsoz28k1q7ikDIuR6G3FhMBIgmrOlHyQkyQrgdV34='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4Seed</title>
@@ -32312,15 +32312,15 @@ zvyk`.split(`
     ]],
     proof: ["چطور سنجیده شده", "How it was tested"],
     proofList: [[
-      ["آدرس‌ها درست‌اند", "۱۴٬۱۶۸ آدرس از کلمات تصادفی تازه، در ۷۷ شبکه، با موتور متن‌باز Trust Wallet یکی بود.", "Trust Wallet Core"],
-      ["رمزنگاری سالم است", "۱٬۹۲۶ آزمون معروف برای پیدا کردن ضعف‌های رمزنگاری، بدون خطا گذشت.", "Wycheproof"],
-      ["چیزی بیرون نمی‌رود", "۱۶ راه فرستادن داده به بیرون را روی صفحه امتحان کردیم. مرورگر همه را بست.", "Chromium"],
-      ["کد زیر نظر است", "هر تغییر کد خودکار بررسی می‌شود. در بررسی این نسخه هشدار بازی نماند.", "GitHub CodeQL"]
+      ["Trust Wallet Core", "موتور متن‌باز کیف پول Trust", "۱۴٬۱۶۸", "آدرس یکسان", "کلمات تصادفی تازه را به هر دو دادیم. آدرس‌های ۷۷ شبکه در هر دو یکی بود."],
+      ["Wycheproof", "آزمون ضعف‌های رمزنگاری", "۱٬۹۲۶", "آزمون بدون خطا", "حمله‌ها و خطاهای شناخته‌شده را روی کتابخانه‌های رمزنگاری این ابزار امتحان می‌کند."],
+      ["Chromium", "آزمایش نفوذ در مرورگر", "۱۶ از ۱۶", "راه بسته", "سعی کردیم از صفحه داده بیرون بفرستیم. مرورگر جلوی همه را گرفت."],
+      ["GitHub CodeQL", "بررسی امنیتی خودکار کد", "بدون", "هشدار باز", "با هر تغییر، کد دوباره بررسی می‌شود و با هر هشدار، این آزمون رد می‌شود."]
     ], [
-      ["The addresses are right", "14,168 addresses from fresh random words, on 77 networks, were the same in the open-source engine of Trust Wallet.", "Trust Wallet Core"],
-      ["The cryptography holds", "1,926 well-known tests that look for weak cryptography passed without an error.", "Wycheproof"],
-      ["Nothing gets out", "We tried 16 ways to send data out of the page. The browser blocked them all.", "Chromium"],
-      ["The code is watched", "Every code change is scanned automatically. No alert was left open for this version.", "GitHub CodeQL"]
+      ["Trust Wallet Core", "The open-source engine of Trust Wallet", "14,168", "equal addresses", "We gave fresh random words to both. The addresses on 77 networks were the same."],
+      ["Wycheproof", "Tests for weak cryptography", "1,926", "tests, no error", "It tries known attacks and mistakes on the cryptography libraries in this tool."],
+      ["Chromium", "Penetration test in the browser", "16 of 16", "ways blocked", "We tried to send data out of the page. The browser stopped every attempt."],
+      ["GitHub CodeQL", "Automatic security scan of the code", "0", "open alerts", "Every change is scanned again, and any alert stops the check."]
     ]],
     proofBy: ["این آزمون‌ها را سازنده در ۲۴ دسامبر ۲۰۲۶ روی نسخه 0.7 انجام داده است، نه یک متخصص مستقل. صاحبان این نام‌ها V4Seed را تأیید نکرده‌اند.", "The maker ran these tests on version 0.7 on 24 December 2026, not an independent expert. The owners of these names have not endorsed V4Seed."],
     tAudit: ["نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.", "Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount."],
@@ -33467,7 +33467,7 @@ zvyk`.split(`
     const published = NETWORKS.filter((n) => n.published);
     const compared = NETWORKS.filter((n) => !n.published);
     const names = (nets) => nets.map((n) => n.name).join(", ");
-    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([head, text, by]) => `${head}: ${text} (${by})`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
+    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
   }
   function clear() {
     run++;

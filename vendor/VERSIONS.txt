@@ -9,3 +9,5 @@ groestl-hash-js 1.0.0 ef6a04f1c4d2f0448f0882b5f213ef7a0659baee
 cryptocurrency-icons main 1a63530be6e374711a8554f31b17e4cb92c25fa5
 web3icons main a894e5907b2ecb96802ccf743e439ac8806e7e86
 vazirmatn 33.003 83629f877e8f084cc07b47030b5d3a0ff06c76ec
+browser-logos main 58881b84c4d73adc03c06fa2c275a7abee02d935
+vscode-codeql main d52045ef8ccc01156f90a2d30abed864e476735b
