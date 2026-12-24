@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, SITE, TEXT } from '../src/text.js';
+import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, INSTALL_TEXT, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
@@ -234,6 +234,156 @@ for (const [password, locked, wif, compressed] of v.BIP38)
     const open = await c.bip38Decrypt(locked, password);
     expect(c.writeWif(open.priv, open.compressed)).toBe(wif);
   }, 60000);
+// Made with the Groestlcoin library inside iancoleman/bip39 0.5.6.
+test('BIP38 for Groestlcoin uses its own checksum', async () => {
+  const grs = net('GRS Groestlcoin');
+  const priv = hexToBytes('0c28fca386c7a227600b2fe50b7cae11ec86d3bf1fbe471be89827e19d72aa1d');
+  for (const [compressed, locked] of [[true, '6PYXAv3qRU5kjRpkDbuQbzGFpkAxfPBcK5DtKetAPkdt49YqfQyDBZU1Tr'], [false, '6PRTt2ZcJ77xw3gdZ78QhzuFLHuSyzGYDmjhanYJwG45fLSAct5fvkYXjV']]) {
+    expect(await c.bip38Encrypt(priv, 'TestingOneTwoThree', compressed, grs)).toBe(locked);
+    expect(bytesToHex((await c.bip38Decrypt(locked, 'TestingOneTwoThree', grs)).priv)).toBe(bytesToHex(priv));
+  }
+  const row = c.rowAt(open(c.SAMPLE.phrase), grs, 'segwit', "m/84'/17'/0'/0/0");
+  const key = c.readKey(row.privateKey, grs);
+  expect(c.writeWif(key.priv, key.compressed, grs.v[2], grs)).toBe(row.privateKey);
+  expect(c.readKey(row.privateKey)).toBe(null);
+}, 60000);
+
+// The two examples of the Web3 Secret Storage document.
+test('Keystore files', async () => {
+  const secret = '7a28b5ba57c53603b0b07b56bba752f7784bf506fa95edc395f5cf6c7514fe9d';
+  const { file, password } = c.SAMPLE_KEYSTORE;
+  expect(bytesToHex((await c.openKeystore(file, password)).priv)).toBe(secret);
+  const scrypt = { crypto: { cipher: 'aes-128-ctr', cipherparams: { iv: '83dbcc02d8ccb40e466191a123791e0e' }, ciphertext: 'd172bf743a674da9cdad04534d56926ef8358534d458fffccd4e6ad2fbde479c', kdf: 'scrypt', kdfparams: { dklen: 32, n: 262144, p: 8, r: 1, salt: 'ab0c7876052600dd703518d6fc3fe8984592145b591fc8fb5c6d43190334ba19' }, mac: '2103ac29920d71da29f15d75b4a16dbe95cfd7ff8faea1056c33131d846e3097' }, id: '3198bc9c-6672-5ab3-d995-4942343ae5b6', version: 3 };
+  expect(bytesToHex((await c.openKeystore(JSON.stringify(scrypt), password)).priv)).toBe(secret);
+  const own = '008aeeda4d805471df9b2a5b0f38a0c3bcba786b';
+  expect((await c.openKeystore(JSON.stringify({ ...scrypt, address: own }), password)).same).toBe(true);
+  expect((await c.openKeystore(JSON.stringify({ ...scrypt, address: '00' + own.slice(2, 38) + '00' }), password)).same).toBe(false);
+  await expect(c.openKeystore(file, 'nope')).rejects.toThrow('password');
+  const wild = (kdfparams) => JSON.stringify({ ...scrypt, crypto: { ...scrypt.crypto, kdfparams: { ...scrypt.crypto.kdfparams, ...kdfparams } } });
+  for (const bad of ['', '{}', 'null', '[]', '{"version":3,"crypto":null}', wild({ n: 2 ** 30 }), wild({ n: 1000 }), wild({ r: 1e9 }), wild({ dklen: 16 }), wild({ salt: 'zz' }), file.replace('"version":3', '"version":1')]) expect(c.readKeystore(bad)).toBe(null);
+}, 60000);
+
+test('MetaMask vault data', async () => {
+  const { file, password, key } = c.SAMPLE_META;
+  const open = await c.openMetaMask(file, password);
+  expect(open.find((x) => x.phrase)?.phrase).toBe(c.SAMPLE.phrase);
+  expect(open.find((x) => x.keys)?.keys).toEqual([key]);
+  expect(open.find((x) => x.other)?.other).toBe('Ledger Hardware'); // a hardware keyring holds no key here
+  // The vault is found even buried in a storage file, with other data around it.
+  const buried = `\x00\x01junk{"a":1}` + file + `tail}}\x00noise`;
+  expect(c.readMetaMask(buried).length).toBe(1);
+  expect((await c.openMetaMask(buried, password))[0].phrase).toBe(c.SAMPLE.phrase);
+  await expect(c.openMetaMask(file, 'nope')).rejects.toThrow('password');
+  for (const bad of ['', 'no vault here at all', '{"iv":"x"}', JSON.stringify({ iv: 'short', data: 'short', salt: 'short' })]) await expect(c.openMetaMask(bad, password)).rejects.toThrow('format');
+  // At most MAX_VAULTS are kept, and the same one is not kept twice.
+  expect(c.readMetaMask(file.repeat(3)).length).toBe(1);
+  expect(c.readMetaMask(Array.from({ length: c.MAX_VAULTS + 5 }, (_, i) => file.replace(/"iv":"[^"]+"/, `"iv":"${btoa(String(i).padStart(16, '0')).slice(0, 22)}=="`)).join('\n')).length).toBe(c.MAX_VAULTS);
+}, 60000);
+test('how long guessing would take', () => {
+  // More events of the same kind, or more different symbols, never make the guess easier.
+  const dice = (n) => Array.from({ length: n }, (_, i) => String((i % 6) + 1));
+  expect(c.entropyStrength(dice(50), 50 * Math.log2(6))).toBeGreaterThan(c.entropyStrength(dice(20), 20 * Math.log2(6)));
+  // A list capped by its own bits: 20 fair coin throws are worth 20 bits, not more.
+  expect(c.entropyStrength('01011010011001011010'.split(''), 20)).toBeLessThanOrEqual(20);
+  // A plain pattern is nearly worthless however long it is.
+  expect(c.entropyStrength('1'.repeat(80).split(''), 80)).toBeLessThan(6);
+  expect(c.entropyStrength('123456'.repeat(20).split(''), 120)).toBeLessThan(12);
+  // A run of numbers counting up is weak; a jumble is not.
+  expect(c.passwordStrength('123456')).toBeLessThan(c.passwordStrength('7291845063'));
+  // A longer or more mixed password is worth at least as much.
+  expect(c.passwordStrength('Tr0ub4dour&3')).toBeGreaterThan(c.passwordStrength('password'));
+  expect(c.passwordStrength('aaaaaaaa')).toBeLessThan(c.passwordStrength('kqxwmzfp'));
+  expect(c.passwordStrength('')).toBe(0);
+  // crackSeconds: one more bit doubles the time; a higher guess rate shortens it.
+  expect(c.crackSeconds(41, c.RATE.PHRASE) / c.crackSeconds(40, c.RATE.PHRASE)).toBeCloseTo(2);
+  expect(c.crackSeconds(40, c.RATE.LOCK)).toBeGreaterThan(c.crackSeconds(40, c.RATE.PHRASE));
+});
+
+const right = (tries, want = c.SAMPLE.phrase) => { let n = 0; for (const x of tries) if (x && ++n && x.phrase === want) return { ...x, n }; return null; };
+test('unknown words: known places, unknown places, three words and first letters', async () => {
+  const words = c.SAMPLE.phrase.split(' ');
+  const gap = c.wordPlan(words.with(0, '?').with(11, '?').join(' '));
+  expect([gap.total, gap.blocks]).toEqual([262144, 2048]);
+  let n = 0;
+  for (const x of c.wordTries(gap)) if (x && ++n % 20000 === 1) expect(c.checkPhrase(x.phrase).ok).toBe(true);
+  expect(n).toBe(262144);
+  const hit = right(c.wordTries(gap));
+  expect(hit.changed).toEqual([[1, 'shoot'], [12, 'above']]);
+  // Going on from its block finds it again, going on after it does not.
+  expect(right(c.wordTries(gap, hit.block)).n).toBeLessThan(200);
+  expect(right(c.wordTries({ ...gap, layouts: gap.layouts }, 2047))).toBe(null);
+  // Close spellings first.
+  expect(right(c.wordTries(c.wordPlan(words.with(1, 'islnad').with(4, 'burdem').join(' ')))).n).toBeLessThan(200);
+  // Two missing words anywhere: 66 ways to place them in 12.
+  const lost = c.wordPlan(words.toSpliced(10, 2).join(' '));
+  expect([lost.layouts.length, lost.blocks, lost.total]).toEqual([66, 66 * 2048, 66 * 262144]);
+  const at = lost.layouts.findIndex((l) => l.places.join() === '10,11');
+  expect(right(c.wordTries(lost, at * 2048 + c.indexOf('destroy'))).changed).toEqual([[11, 'destroy'], [12, 'above']]);
+  // One known and one unknown place.
+  expect(c.wordPlan(words.with(0, '?').toSpliced(5, 1).join(' ')).layouts.length).toBe(11);
+  // Three words, two of them with known letters.
+  const three = c.wordPlan(words.with(0, 'sho?').with(5, 'budg?').with(11, '?').join(' '));
+  expect(right(c.wordTries(three)).changed).toEqual([[1, 'shoot'], [6, 'budget'], [12, 'above']]);
+  expect(c.wordPlan(words.with(0, '?').with(5, '?').with(11, '?').join(' ')).total).toBe(2 ** 29);
+  for (const bad of [c.SAMPLE.phrase, 'xyzz? ' + words.slice(1).join(' '), words.fill('?', 0, 4).join(' '), words.with(0, '?').slice(0, 10).join(' '), '']) expect(c.wordPlan(bad)).toBe(null);
+  expect(bytesToHex(await c.fastSeed(c.SAMPLE.phrase, 'ő', 2048))).toBe(bytesToHex(c.phraseToSeed(c.SAMPLE.phrase, 'ő')));
+}, 30000);
+test('one unknown word with known first letters', () => {
+  const found = [...c.repairs(c.SAMPLE.phrase.replace('burden', 'bur?'))];
+  expect(found.some((x) => x.phrase === c.SAMPLE.phrase) && found.every((x) => x.word.startsWith('bur'))).toBe(true);
+});
+test('words in the wrong order: every order once, equal words not twice', () => {
+  const words = c.SAMPLE.phrase.split(' ');
+  const mixed = [...words.slice(0, 5), ...words.slice(5).reverse()].join(' ');
+  const plan = c.orderPlan(mixed, [1, 2, 3, 4, 5]);
+  const hit = right(c.orderTries(plan));
+  expect(right(c.orderTries(plan, hit.block)).block).toBe(hit.block);
+  const all = [...c.orderTries(plan)].filter(Boolean).map((x) => x.phrase);
+  expect(new Set(all).size).toBe(all.length);
+  // Compared with a plain count of the 5040 orders that pass the checksum.
+  const orders = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => orders(list.toSpliced(i, 1)).map((r) => [x, ...r])));
+  expect(all.length).toBe(orders(words.slice(5)).filter((r) => c.checkPhrase([...words.slice(0, 5), ...r].join(' ')).ok).length);
+  const twice = `${'abandon '.repeat(11)}about`; // 12 orders, one for each place of "about"
+  const plan2 = c.orderPlan(twice);
+  expect(plan2.total).toBe(12 / 16);
+  const few = c.orderPlan(twice, [1, 2, 3, 4, 5, 6]);
+  expect([...c.orderTries(few)].filter(Boolean).map((x) => x.phrase)).toEqual([twice]);
+  for (const [text, fixed] of [[c.SAMPLE.phrase.replace('shoot', '?'), []], [c.SAMPLE.phrase, [13]], [c.SAMPLE.phrase, [NaN]], [`${'abandon '.repeat(23)}art`, []], [words.slice(1).join(' '), []]]) expect(c.orderPlan(text, fixed)).toBe(null);
+});
+test('passwords from pieces', () => {
+  const plan = c.passwordPlan('ali\n۱۳۷۰\n@', true);
+  const all = [...plan.guesses()];
+  expect(all.length).toBe(plan.total);
+  for (const x of ['ali', 'Ali1370', '1370Ali', 'ALI70', 'Ali@1370', 'ali-1370']) expect(all).toContain(x);
+  expect([...c.passwordPlan(' a \nb\n\nb', false).guesses()]).toEqual([' a ', 'b']);
+  expect(c.passwordPlan('1\n2\n3\n4\n5\n6\n7', true)).toBe(null);
+  const { tree } = { tree: c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase, 'Ali1370')) };
+  expect(c.rowAt(tree, c.findNetwork('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0").address).toBe(c.SAMPLE.locked);
+});
+test('the number to continue from belongs to one search', () => {
+  const about = ['words', c.SAMPLE.ethereum, 'ETH Ethereum', "m/44'/60'/0'/0/0", 262144, 2048];
+  const code = c.resumeCode(1588, about);
+  expect([c.readResume(code, about), c.readResume(` ${code.toUpperCase()} `, about), c.readResume('', about)]).toEqual([1588, 1588, 0]);
+  for (const bad of ['1588', code + '0', 'x']) expect(c.readResume(bad, about)).toBe(NaN);
+  expect(c.readResume(code, about.with(4, 5))).toBe(NaN);
+});
+test('damaged private keys', () => {
+  const last = (work) => { for (;;) { const x = work.next(); if (x.done) return x.value; } };
+  const fix = (text, targets) => last(c.fixKey(c.readDamaged(text), targets));
+  const wif = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP'; // all from the BIP38 document
+  const old = '5KN7MzqK5wt2TP1fQCYyHBtDrXdJuXbUzm4A9rKAteGu3Qi5CVR';
+  const sealed = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
+  for (const good of [wif, old, sealed]) {
+    const swapped = good.slice(0, 20) + good[21] + good[20] + good.slice(22);
+    for (const bad of [good, good.replace(good[9], '0'), good.slice(0, 20) + good.slice(21), good.slice(0, 20) + 'z' + good.slice(20), swapped, good.slice(0, 10) + '??' + good.slice(12), good.slice(0, -2) + '??', '??' + good.slice(2)]) expect([bad, fix(bad)?.text]).toEqual([bad, good]);
+  }
+  expect(fix(wif.slice(0, 1) + '1' + wif.slice(2, 5) + '1' + wif.slice(6)).text).toBe(wif);
+  const hex = 'cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5';
+  const eth = c.recognize(c.keyRow(c.findNetwork('ETH Ethereum'), 'legacy', c.readKey(hex).priv).address);
+  for (const bad of [hex, hex.replace('70470', '7?47?'), hex.replace('70470', '70471')]) expect(fix(bad, eth)?.text).toBe(hex);
+  expect(fix(hex)).toBe(null);
+  for (const bad of ['', 'hello', wif.slice(0, 40), wif.replace('L44B5', '?????'), wif.slice(2).replace('gG', '??')]) expect(c.readDamaged(bad)).toBe(null);
+});
 test('BIP38 refuses a wrong password and a damaged key', async () => {
   await expect(c.bip38Decrypt(v.BIP38[3][1], 'nope')).rejects.toThrow('password');
   await expect(c.bip38Decrypt('6P123', 'x')).rejects.toThrow('format');
@@ -288,6 +438,16 @@ test('the online page recognizes secrets, and only secrets', () => {
 });
 
 // ---------- input and output ----------
+test('help pages and install texts exist in both languages, and every button leads to a task', async () => {
+  const { HELP } = await import('../src/help-text.js');
+  const { GROUPS } = await import('../src/icons.js');
+  const jobs = GROUPS.flatMap(([, list]) => list);
+  for (const [slug, pair] of Object.entries(HELP)) {
+    expect([slug, pair.length, pair[0].parts.length, pair[0].button[0]]).toEqual([slug, 2, pair[1].parts.length, pair[1].button[0]]);
+    expect(jobs).toContain(pair[0].button[0]);
+  }
+  for (const [k, pair] of Object.entries(INSTALL_TEXT)) expect([k, pair.length, !!pair[0], !!pair[1]]).toEqual([k, 2, true, true]);
+});
 test('table limits', () => {
   expect(c.tablePaths('m', 0, 1, true)).toEqual(["m/0'"]);
   for (const bad of [['x', 0, 5], ['m', -1, 5], ['m', 0, 0], ['m', 0, c.MAX_ROWS + 1], ['m', 1.5, 5], ['m', NaN, 5], ['m', 0x7fffffff, 2]])
@@ -304,8 +464,8 @@ test('keys of a table locked with BIP38 open again, and the CSV holds them witho
   const net = c.findNetwork('BTC Bitcoin');
   const row = c.rowAt(tree, net, 'segwit', "m/84'/0'/0'/0/0");
   const key = c.readKey(row.privateKey);
-  row.sealed = await c.bip38Encrypt(key.priv, 'test', key.compressed, net.v[0]);
-  const back = await c.bip38Decrypt(row.sealed, 'test', net.v[0]);
+  row.sealed = await c.bip38Encrypt(key.priv, 'test', key.compressed, net);
+  const back = await c.bip38Decrypt(row.sealed, 'test', net);
   expect([bytesToHex(back.priv), back.compressed]).toEqual([bytesToHex(key.priv), true]);
   const csv = c.toCsv([row, { ...row, sealed: undefined }]);
   expect(csv).toContain('bip38');

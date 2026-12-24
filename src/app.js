@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const hosted = /^https?:$/.test(location.protocol);
 // Another site must not show this page in a frame, and an unencrypted copy could have been changed on its way.
 const exposed = self !== top || (hosted && !isSecureContext);
-const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'password', 'share-in', 'share-pass'];
+const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password', 'share-in', 'share-pass', 'tries', 'broken'];
 const IDLE = 10 * 60 * 1000;
 const REPO = 'https://github.com/dahraf/V4Seed';
 const TELEGRAM = 'https://t.me/Dahraf_m';
@@ -35,6 +35,9 @@ let notice = ''; // key of the message at the top
 let sealing = false; // the keys of a table are being locked, which can take longer than the idle limit
 let quiet = 0; // the time a table was started by typing: it must not take the focus or flash
 let soon = 0; // timer of the next such table
+let unseen = false; // a long search ended while nobody was there
+let whenStopped = null; // what a long search says when it is stopped
+let agreed = false; // the visitor saw how long the search takes and started it
 
 const num = (n) => (lang === 'fa' ? Number(n).toLocaleString('fa') : Number(n).toLocaleString('en'));
 const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
@@ -187,7 +190,7 @@ const error = (id, text) => { $(id + '-err').textContent = text; if (text) { con
 // ---------- drawing ----------
 
 // Names of the parts of the page that belong to the current job.
-const parts = () => [view, ...(view === 'bip38' ? [document.querySelector('[name=tool]:checked').value] : []), ...(view === 'shares' ? [document.querySelector('[name=share-mode]:checked').value] : [])];
+const parts = () => [view, ...(view === 'bip38' ? [document.querySelector('[name=tool]:checked').value] : []), ...(view === 'repair' ? ['fix-' + $('fix').value] : []), ...(view === 'shares' ? [document.querySelector('[name=share-mode]:checked').value] : [])];
 
 function render() {
   const root = document.documentElement;
@@ -234,7 +237,7 @@ function render() {
   $('menu-list').replaceChildren(...menu());
   const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
   const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
-  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), card('check', 'wide'), ...['repair', 'keys', 'create', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), card('check', 'wide'), ...['repair', 'assets', 'keys', 'create', 'fixkey', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
   for (const n of document.querySelectorAll('[data-online]')) n.href = online();
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
@@ -256,13 +259,14 @@ function render() {
   for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
   for (const n of document.querySelectorAll('.not-repair')) n.hidden = view === 'repair';
   $('practice').hidden = practice || !healthy;
-  $('wipe').disabled = !practice && !holdsSecret() && !['target', 'request', 'old-address', 'token', 'amount', 'to'].some((id) => $(id).value);
+  $('wipe').disabled = !practice && !holdsSecret() && !['target', 'request', 'old-address', 'token', 'amount', 'to', 'fixed', 'resume', 'broken-address'].some((id) => $(id).value);
   if (view === 'bep2') drawRoute();
   const open = usable();
   for (const id of SECRETS) { $(id).disabled = !open; $(id).readOnly = practice; }
   for (const n of document.querySelectorAll('.act')) n.disabled = !open || !!busy;
   drawSource();
   drawOptions();
+  drawStrength();
   drawSteps();
   drawOutput();
 }
@@ -275,7 +279,7 @@ function drawRoute() {
 }
 
 // The numbers in front of the fields. A finished step shows a check mark.
-const STEPS = { find: ['target', 'source', 'how'], repair: ['target', 'source', 'how'], keys: ['source', 'network', 'place'], bip85: ['source', 'child'] };
+const STEPS = { find: ['target', 'source', 'how'], assets: ['source'], repair: ['target', 'source', 'how'], keys: ['source', 'network', 'place'], bip85: ['source', 'child'] };
 // What the typed words can be. Kept until they change, because every key press asks for it.
 let kindsOf = { text: '', kinds: [] };
 function kindsNow() {
@@ -288,7 +292,7 @@ function sourceDone() {
   if (kind === 'seed') return !!core.readHex($('seed').value, 16, 64);
   if (kind === 'xkey') return !!$('xkey').value.trim();
   const words = core.normalizePhrase($('phrase').value);
-  return view === 'repair' ? words.split(' ').length > 10 : kindsNow().some((k) => !['electrum2fa', 'slip39'].includes(k));
+  return view === 'repair' ? words.split(' ').length > 9 : kindsNow().some((k) => !['electrum2fa', 'slip39'].includes(k));
 }
 function drawSteps() {
   const steps = STEPS[view] ?? [];
@@ -305,13 +309,21 @@ function drawSteps() {
   }
 }
 
+// How many passwords the typed pieces make.
+function drawCount(id, mix, out) {
+  const plan = $(mix).checked && $(id).value.trim() ? core.passwordPlan($(id).value, true) : undefined;
+  $(out).textContent = plan === undefined ? '' : plan ? t('mixCount', num(plan.total)) : t('mixMany', num(core.MAX_PIECES));
+}
 function drawSource() {
   const kind = view === 'repair' ? 'phrase' : $('src-kind').value;
   $('src-phrase').hidden = kind !== 'phrase';
   $('phrase-extra').hidden = kind !== 'phrase';
   $('src-seed').hidden = kind !== 'seed';
   $('src-xkey').hidden = kind !== 'xkey';
-  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : hosted ? 'sitelocked' : 'locked') : view === 'repair' ? 'repairHint' : 'phraseHint');
+  choices('fix', [['words', t('fixWords'), t('fixNotes').words], ['order', t('fixOrder'), t('fixNotes').order], ['pass', t('fixPass'), t('fixNotes').pass]]);
+  drawCount('guesses', 'mix', 'mix-count');
+  drawCount('tries', 'tries-mix', 'tries-count');
+  $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : hosted ? 'sitelocked' : 'locked') : view !== 'repair' ? 'phraseHint' : $('fix').value === 'words' ? 'repairHint' : $('fix').value === 'order' ? 'orderHint' : 'phraseHint');
   for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
   choices('src-kind', [['phrase', t('srcPhrase'), t('srcNotes').phrase], ['seed', t('srcSeed'), t('srcNotes').seed], ['xkey', t('srcXkey'), t('srcNotes').xkey]]);
   drawTarget();
@@ -397,7 +409,7 @@ function drawWords() {
   const box = $('phrase');
   const words = box.disabled ? [] : core.splitWords(box.value);
   const phrase = words.map((w) => w.word).join(' ');
-  const language = core.detectLanguage(phrase);
+  const language = core.languageOf(phrase);
   const at = typing ? words.findIndex((w) => box.selectionStart > w.start && box.selectionStart <= w.end) : -1;
   const ideas = at < 0 || practice ? [] : core.suggestWords(words[at].word, 6, language).filter((w) => w !== words[at].word);
   $('ideas').hidden = !ideas.length;
@@ -405,7 +417,7 @@ function drawWords() {
   $('ideas').replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
   const other = words.length ? kindsNow().filter((k) => k !== 'bip39') : [];
   const oldWords = words.length > 3 && words.every((w, i) => i === at || core.isOldWord(w.word));
-  const wrong = other.length || oldWords ? [] : words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && w.word !== '?' && !core.isWord(w.word, language));
+  const wrong = other.length || oldWords ? [] : words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && !w.word.endsWith('?') && !core.isWord(w.word, language));
   $('plate').hidden = !words.length;
   $('phrase-eye').hidden = !words.length;
   $('phrase-eye').replaceChildren(eye());
@@ -482,7 +494,7 @@ function drawOptions() {
   options($('ent-type'), [['', t('entAuto')], ...Object.entries(t('entNames'))]);
   if (method === 'entropy') drawEntropy();
 
-  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey');
+  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', keystore: 'runVault', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey');
   options($('child-kind'), Object.entries(t('childKinds')));
   choices('child-kind', Object.entries(t('childKinds')).map(([k, name]) => [k, name, t('childNotes')[k]]));
   options($('child-words'), [12, 15, 18, 21, 24].map((n) => [n, num(n)]));
@@ -492,10 +504,19 @@ function drawOptions() {
 }
 
 const entropyNow = () => core.readEntropy($('entropy').value, $('ent-type').value || undefined, $('length').value, $('word-lang').value);
+const guessTime = (bits, rate) => t('howLong', core.crackSeconds(bits, rate));
 function drawEntropy() {
   const info = entropyNow();
   $('entropy-info').textContent = info.events ? t('entInfo', t('entNames')[info.type], num(info.events), num(info.bits)) : '';
+  $('entropy-strength').textContent = info.events ? t('entStrength', guessTime(core.entropyStrength(info.seen, info.bits), core.RATE.PHRASE)) : '';
   error('entropy', [info.events && info.weak ? t('entWeak') : '', info.ignored ? t('entIgnored') : ''].filter(Boolean).join(' '));
+}
+// A rough, deliberately low estimate of how long guessing a chosen password would take, shown where the visitor types one.
+function drawStrength() {
+  const pass = $('pass').value;
+  $('pass-strength').textContent = pass ? t('passStrength', guessTime(core.passwordStrength(pass), core.RATE.PHRASE)) : '';
+  const lock = $('password').value;
+  $('lock-strength').textContent = lock && parts().at(-1) === 'lock' ? t('lockStrength', guessTime(core.passwordStrength(lock), core.RATE.LOCK)) : '';
 }
 
 function drawShares() {
@@ -523,7 +544,7 @@ function drawOutput() {
   if (busy) {
     const bar = el('progress', { max: busy.max || 1 });
     if (busy.max) bar.value = busy.value;
-    box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { clear(); render(); } }, t('stop')));
+    box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { const say = whenStopped; clear(); if (say) finish(say()); else render(); } }, t('stop')));
   } else if (output) box.replaceChildren(el('div', { className: 'acts tools' }, eye()), ...output.draw(), el('div', { className: 'acts' }, el('button', { type: 'button', className: 'danger', onclick: () => wipe('cleared') }, t('wipe'))));
   else box.replaceChildren(...(t('guides')[view] ? [el('div', { className: 'guide' }, el('h2', {}, t('guide')), el('ol', {}, ...t('guides')[view].map((s) => el('li', {}, s))))] : []), el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
 }
@@ -581,6 +602,7 @@ function clear() {
   busy = null;
   sealing = false;
   quiet = 0;
+  whenStopped = null;
   output?.wipe?.();
   output = null;
   showKeys = false;
@@ -592,15 +614,19 @@ function clear() {
 function wipe(message = '') {
   clear();
   practice = false;
+  unseen = false;
   typing = false;
   picked = '';
-  for (const id of [...SECRETS, 'target', 'path', 'base', 'request', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
+  for (const id of [...SECRETS, 'target', 'path', 'base', 'request', 'old-address', 'token', 'amount', 'to', 'fixed', 'resume', 'broken-address']) $(id).value = '';
   for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
   for (const id of ['pass', 'password', 'share-pass']) $(id).type = 'password';
   kindsOf = { text: '', kinds: [] };
   if ($('how').options.length) $('how').value = 'auto';
-  $('hardened').checked = $('deep').checked = $('by-hand').open = false;
+  $('hardened').checked = $('deep').checked = $('by-hand').open = $('mix').checked = $('tries-mix').checked = $('tries-box').open = $('resume-box').open = false;
+  agreed = false;
   notice = message;
+  document.body.classList.remove('printing');
+  $('sheet').replaceChildren();
   render();
 }
 
@@ -614,6 +640,7 @@ function connectionChanged() {
 // An old answer must not stay next to changed input.
 function inputChanged() {
   if (output || busy || quiet) clear();
+  agreed = false;
   notice = '';
   render();
   liveTable();
@@ -806,16 +833,96 @@ const find = job(async (mine) => {
   ] });
 });
 
+// ---------- long searches ----------
+
+// Lets the page draw and answer. A timer would be slowed down in a tab that is not in front.
+const breathe = () => new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
+const span = (ms) => { const [unit, size] = ms < 90 * 60000 ? ['minutes', 60000] : ms < 48 * 3600000 ? ['hours', 3600000] : ['days', 86400000]; return t('span')[unit](num(Math.max(1, Math.ceil(ms / size)))); };
+const ASK_FROM = 20 * 60000; // a longer search starts only after the visitor has seen how long it takes
+
+// Tries phrases or passphrases until one gives the typed address. The browser makes many seeds side by side.
+// tries yields { phrase, pass, block } and null now and then. share: the part of the search that is left, from 0 to 1.
+async function longSearch(mine, { tries, total, share, places, rounds, about, again }) {
+  const start = agreed;
+  agreed = false;
+  const where = places.length > 1 ? t('wherePlaces') : t('where', places[0].net.name, places[0].path);
+  const needWords = places.some((p) => core.needsWords(p.net));
+  const all = total * share;
+  const began = Date.now();
+  let last = began;
+  let tried = 0;
+  let block = null;
+  const code = () => core.resumeCode(block, about);
+  const stopped = () => ({ draw: () => [el('h2', {}, t('stopped')), el('p', {}, t('stoppedText', num(tried))), ...(block === null ? [] : [el('dl', {}, ...value(t('resume'), code(), { qr: false })), el('p', { className: 'hint' }, t('stoppedHint'))])] });
+  whenStopped = stopped;
+  const awake = async () => { try { const lock = await navigator.wakeLock?.request('screen'); if (run !== mine) lock?.release(); else screenLock = lock; } catch { /* the visitor keeps the screen on */ } };
+  let screenLock = null;
+  const seen = () => { if (document.visibilityState === 'visible' && run === mine) awake(); };
+  document.addEventListener('visibilitychange', seen);
+  awake();
+  const end = () => { document.removeEventListener('visibilitychange', seen); screenLock?.release(); if (run === mine) whenStopped = null; };
+  const test = async (batch) => {
+    const made = await Promise.all(batch.map((x) => core.fastSeed(x.phrase, x.pass, rounds)));
+    let hit = null;
+    for (const [i, seed] of made.entries()) {
+      if (!hit && run === mine) {
+        const tree = core.treeFromSeed(seed, needWords ? { entropy: core.checkPhrase(batch[i].phrase).entropy, pass: batch[i].pass } : {});
+        for (const p of places) { const row = core.rowAt(tree, p.net, p.form, p.path); if (row.address === p.address) { hit = { row, net: p.net, fix: batch[i] }; break; } }
+        core.wipeTree(tree);
+      }
+      seed.fill(0);
+      if (Date.now() - last > 40) { await breathe(); last = Date.now(); }
+    }
+    if (run !== mine) return null;
+    tried += batch.length;
+    block = batch.at(-1).block;
+    const left = tried < 300 && Date.now() - began < 5000 ? 0 : ((Date.now() - began) / tried) * Math.max(0, all - tried);
+    progress(t('busyLong', num(tried), num(Math.round(all)), left ? span(left) : '', where, left > ASK_FROM ? code() : ''), Math.min(tried, all), all);
+    if (!start && left > ASK_FROM) {
+      end();
+      finish({ draw: () => [el('h2', {}, t('longTitle')), el('p', {}, t('longText', span(left), num(Math.round(all)), where)), el('ul', {}, ...t('longTips').map((x) => el('li', {}, x))),
+        el('button', { type: 'button', className: 'main', onclick: () => { agreed = true; again(); } }, t('longStart'))] });
+    }
+    return hit;
+  };
+  const enough = () => run !== mine || !!output;
+  let batch = [];
+  for (const x of tries) {
+    if (x) batch.push(x);
+    else if (Date.now() - last > 40) { await breathe(); last = Date.now(); if (enough()) return null; }
+    if (batch.length < 32) continue;
+    const hit = await test(batch);
+    if (hit || enough()) { end(); return hit; }
+    batch = [];
+  }
+  const hit = batch.length ? await test(batch) : null;
+  end();
+  if (hit || enough()) return hit;
+  const n = tried;
+  finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notLongText', num(n), where))] });
+  return null;
+}
+
 // ---------- repair ----------
 
 const repair = job(async (mine) => {
   const fits = targets();
   if (!fits.length) return error('target', t('targetErr'));
+  const mode = $('fix').value;
   const words = core.normalizePhrase($('phrase').value);
-  const language = core.detectLanguage(words.replaceAll('?', ''));
+  const language = core.languageOf(words);
   const count = words ? words.split(' ').length : 0;
   const unknown = words.split(' ').filter((w) => !core.isWord(w, language)).length;
-  if (count < 11 || unknown > 1 || (unknown && count % 3)) return error('phrase', t('repairErr'));
+  // One slip is searched on many paths. Several unknown words are searched on one.
+  const single = mode === 'words' && count >= 11 && unknown <= 1 && !(unknown && count % 3);
+  const plan = mode === 'words' ? core.wordPlan(words, language) : null;
+  if (mode === 'words' && !single && !plan) return error('phrase', t('repairErr'));
+  if (mode === 'pass' && !core.checkPhrase(words, language).ok) return error('phrase', t('passWords'));
+  const places0 = $('fixed').value.replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15).split(/[\s,،]+/).filter(Boolean).map(Number);
+  const order = mode === 'order' ? core.orderPlan(words, places0, language) : null;
+  if (mode === 'order' && !order) return unknown || count < 12 || count % 3 ? error('phrase', t('orderErr')) : error('fixed', t('fixedErr', num(core.MAX_LOOSE)));
+  const guesses = mode === 'pass' ? core.passwordPlan($('guesses').value, $('mix').checked) : null;
+  if (mode === 'pass' && !guesses?.total) return error('guesses', guesses ? t('guessesErr') : t('mixMany', num(core.MAX_PIECES)));
   const rounds = core.parseNumber($('rounds').value);
   if (!(rounds >= 1 && rounds <= 1e7)) return error('rounds', t('roundsErr'));
 
@@ -829,12 +936,18 @@ const repair = job(async (mine) => {
     const key = [x.net.type, x.net.args, x.form, path, x.net.v, master].join();
     if (!seen.has(key)) { seen.add(key); places.push({ ...x, path, net: core.withMaster(x.net, master) }); }
   }
+  const search = plan ?? order;
+  const total = guesses?.total ?? search?.total ?? 0;
+  const long = !single || (count % 3 === 1 && plan);
+  const about = [mode, places[0].address, places[0].net.id, places[0].path, Math.round(total), search?.blocks ?? 0];
+  const from = core.readResume($('resume').value, about);
+  if (long && !(from < (search?.blocks ?? total))) return error('resume', t('resumeErr'));
   let tried = 0;
   const needWords = places.some((p) => core.needsWords(p.net));
   const attempt = async (phrase, pass) => {
     tried++;
     progress(t('busyRepair', num(tried), ''), 0, 0);
-    const seed = await core.phraseToSeedAsync(phrase, pass, rounds);
+    const seed = await core.fastSeed(phrase, pass, rounds);
     const tree = core.treeFromSeed(seed, needWords ? { entropy: core.checkPhrase(phrase).entropy, pass } : {});
     seed.fill(0);
     let hit = null;
@@ -849,9 +962,10 @@ const repair = job(async (mine) => {
   const done = (fix, hit, pass) => {
     const parts = core.showWords(fix.phrase.split(' '), language).split(/\s/);
     const kind = pass === undefined ? fix.kind : 'pass';
+    const text = kind === 'many' ? list(fix.changed.map(([at, w]) => t('fixOne', num(at), w.normalize('NFC')))) : t('fixKind')[kind](num(fix.at ?? 0), (fix.word ?? '').normalize('NFC'), num(fix.with ?? 0));
     finish({ draw: () => [
       el('h2', {}, t('fixed')),
-      el('p', {}, t('fixKind')[kind](num(fix.at), fix.word.normalize('NFC'), num(fix.with ?? 0))),
+      el('p', { className: 'blur' }, text),
       pass === undefined ? null : el('p', {}, el('span', { className: 'data blur' }, pass)),
       plate(parts),
       el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { const p = pass; clear(); if (!practice) { $('phrase').value = parts.join(' '); if (p !== undefined) $('pass').value = p; $('target').value = ''; } go('keys'); } }, t('useThese'))),
@@ -859,26 +973,147 @@ const repair = job(async (mine) => {
       el('p', { className: 'warn' }, t('keyWarn')),
     ].filter(Boolean) });
   };
-  const guesses = $('guesses').value.split(/\r?\n/).filter(Boolean);
-  if (guesses.length && core.checkPhrase(words).ok) {
-    for (const guess of guesses) {
-      const hit = await attempt(words, guess);
+  if (single && !from) {
+    let last = Date.now();
+    for (const fix of core.repairs(words, language)) {
+      const hit = await attempt(fix.phrase, $('pass').value);
       if (run !== mine) return;
-      if (hit) return done({ phrase: words, at: 0, word: '' }, hit, guess);
+      if (hit) return done(fix, hit);
+      if (Date.now() - last > 200) { await pause(); last = Date.now(); }
     }
+    const n = tried;
+    if (!long) return finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notFixedText', num(n)))] });
   }
-  let last = Date.now();
-  for (const fix of core.repairs(words, language)) {
-    const hit = await attempt(fix.phrase, $('pass').value);
+  const typedPass = $('pass').value;
+  const tries = function* () {
+    if (!guesses) { for (const x of plan ? core.wordTries(plan, from) : core.orderTries(order, from)) yield x && { ...x, pass: typedPass }; return; }
+    let block = 0;
+    for (const pass of guesses.guesses()) { if (block >= from) yield { phrase: words, pass, block }; block++; }
+  };
+  const began = Date.now();
+  // A few hundred tries go over every likely path, more of them only over the first.
+  const hit = await longSearch(mine, { tries: tries(), total, share: 1 - from / (search?.blocks ?? total), places: total <= 500 ? places : places.slice(0, 1), rounds, about, again: () => repair() });
+  if (!hit || run !== mine) return;
+  // Nobody may be sitting there any more: the words come covered, and stay until someone touches the page.
+  if (Date.now() - began > IDLE / 2) { document.body.classList.add('private'); unseen = true; }
+  done({ ...hit.fix, kind: order ? 'order' : 'many' }, hit, guesses ? hit.fix.pass : undefined);
+});
+
+// ---------- which coins the words hold ----------
+
+const FORMS = ['segwit', 'wrapped', 'taproot', 'legacy', 'cashaddr'];
+const showAssets = job(async (mine) => {
+  progress('…');
+  await pause();
+  if (run !== mine) return;
+  const src = await openSource(mine, null, () => true);
+  if (!src || run !== mine) return;
+  const { tree } = src;
+  src.seed?.fill(0);
+  const rows = [];
+  const add = (net, form, path, note = '', check = false) => {
+    let row;
+    try { row = core.rowAt(tree, net, form, path); } catch { return; }
+    const old = row.address && rows.find((x) => x.address === row.address);
+    if (old) { if (!old.nets.includes(net)) old.nets.push(net); return; }
+    if (row.address) rows.push({ nets: [net], form, address: row.address, path, note, check });
+  };
+  const front = core.NETWORKS.filter((n) => n.popular || FRONT.includes(n.id)).sort((x, y) => rank(x) - rank(y));
+  for (const net of front) {
+    if (!tree.kind && (core.needsWords(net) ? !tree.entropy : core.needsSeed(net) && !tree.seed)) continue;
+    const online = ['BTC Bitcoin', 'ETH Ethereum'].includes(net.id);
+    const forms = core.formsOf(net);
+    const own = FORMS.filter((f) => forms.includes(f) && !(f === 'legacy' && forms.includes('cashaddr')) && core.kindFits(tree.kind ?? 'bip39', net, f));
+    for (const form of own.length ? own : tree.kind ? [] : forms.slice(0, 1)) {
+      const template = tree.kind ? core.kindTemplate(tree.kind) : core.pathTemplate(net, form);
+      for (let i = 0; i < (online && template !== 'm' ? 3 : 1); i++) add(net, form, core.fillPath(template, 0, 0, i), '', online);
+    }
+    if (net.id === 'ETH Ethereum' && !tree.kind) { for (const i of [1, 2]) add(net, 'legacy', `m/44'/60'/${i}'/0/0`, 'ledgerLive', true); for (const i of [0, 1]) add(net, 'legacy', `m/44'/60'/0'/${i}`, 'ledgerOld', true); }
+    progress('…');
+    await pause();
+    if (run !== mine) return core.wipeTree(tree);
+  }
+  core.wipeTree(tree);
+  if (!rows.length) return error($('src-kind').value, t('assetsNone'));
+  const online = rows.filter((x) => x.check).map((x) => x.address);
+  finish({ draw: () => {
+    const note = el('p', { className: 'hint' });
+    note.setAttribute('aria-live', 'polite');
+    const groups = [...new Set(rows.map((x) => x.nets[0].id))].map((id) => rows.filter((x) => x.nets[0].id === id));
+    return [
+      el('h2', {}, t('assetsTitle')), el('p', {}, t('assetsHow')),
+      ...(online.length ? [el('div', { className: 'acts' }, el('button', { type: 'button', className: 'main', onclick: () => copy(online.join('\n'), note) }, t('assetsCopy', num(online.length))), link(online1(), t('assetsOpen'), { className: 'second' })), note, el('p', { className: 'hint' }, t('assetsPrivacy'))] : []),
+      ...groups.flatMap((list) => [
+        el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(lang === 'fa' ? '، ' : ', '))),
+        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(lang === 'fa' ? '، ' : ', '), x.address, { qr: false }))),
+      ]),
+      el('p', { className: 'note' }, t('assetsNext')),
+    ];
+  } });
+});
+const online1 = () => online('check');
+
+// ---------- a damaged private key ----------
+
+const fixKey = job(async (mine) => {
+  const damaged = core.readDamaged($('broken').value);
+  const text = $('broken-address').value.trim();
+  const fits = text ? core.recognize(text).filter((x) => !core.needsSeed(x.net)).sort((x, y) => rank(x.net) - rank(y.net)) : [];
+  if (!damaged) return error('broken', t('brokenErr', num(core.MAX_HOLES)));
+  if (text && !fits.length) return error('broken-address', t('targetErr'));
+  if (damaged.kind === 'hex' && !fits.length) return error('broken-address', t('brokenNeeds'));
+  const total = core.damageSize(damaged);
+  const began = Date.now();
+  let last = began;
+  progress('…', 0, total);
+  await pause();
+  const work = core.fixKey(damaged, fits);
+  let step = work.next();
+  for (; !step.done; step = work.next()) {
+    if (Date.now() - last < 40) continue;
+    const left = ((Date.now() - began) / step.value) * Math.max(0, total - step.value);
+    progress(t('busyKey', num(step.value), num(total), Date.now() - began > 2000 ? span(left) : ''), step.value, total);
+    await breathe();
+    last = Date.now();
     if (run !== mine) return;
-    if (hit) return done(fix, hit);
-    if (Date.now() - last > 200) { await pause(); last = Date.now(); }
   }
-  const n = tried;
-  finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notFixedText', num(n)))] });
+  if (run !== mine) return;
+  const hit = step.value;
+  if (!hit) return finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('brokenNone'))] });
+  if (hit.kind === 'sealed') return finish({ draw: () => [el('h2', {}, t('keyFixed')), el('p', {}, t('sealedFixed')), el('dl', {}, ...value(t('locked6p'), hit.text, { secret: true })),
+    practice ? null : el('button', { type: 'button', className: 'second', onclick: () => { const x = hit.text; go('bip38'); $('sealed').value = x; document.querySelector('[name=tool][value=unlock]').checked = true; render(); $('password').focus(); } }, t('tUnlock'))].filter(Boolean) });
+  if (hit.kind === 'hex') return finish({ draw: () => [el('h2', {}, t('keyFixed')), el('p', {}, t('keySame')), el('dl', {}, ...plain(t('address'), hit.row.address), ...value(t('priv'), hit.text, { secret: true })), el('p', { className: 'warn' }, t('keyWarn'))] });
+  const key = core.readKey(hit.text);
+  const nets = fits.length ? fits : core.NETWORKS.filter((n) => n.v?.[2] === hit.version && core.formsOf(n).includes('legacy')).sort((x, y) => rank(x) - rank(y)).slice(0, 1).flatMap((net) => ['segwit', 'legacy'].filter((f) => core.formsOf(net).includes(f)).map((form) => ({ net, form })));
+  const rows = key.compressed ? nets.map((x) => ({ net: x.net, wanted: x.address, ...core.keyRow(x.net, x.form, key.priv) })) : [];
+  key.priv.fill(0);
+  const same = fits.length && key.compressed ? rows.find((x) => x.address === x.wanted) : null;
+  finish({ draw: () => [
+    el('h2', {}, t('keyFixed')), el('p', { className: same === undefined ? 'warn' : 'note' }, t(same === undefined ? 'keyOther' : same ? 'keySame' : 'keySum')),
+    el('dl', {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain(`${t('address')}, ${x.net.name}`, x.address)), ...value(key.compressed ? 'WIF' : `WIF (${t('uncompressed')})`, hit.text, { secret: true })),
+    el('p', { className: 'warn' }, t('keyWarn')),
+  ] });
 });
 
 // ---------- create ----------
+
+// A sheet to keep the words on paper. The filled one carries the words; a passphrase is never printed, only a reminder that one is needed.
+function backupSheet(words, filled) {
+  const line = (label) => el('div', { className: 'note-line' }, el('span', {}, label), el('span', { className: 'fill' }));
+  return el('div', { className: 'print-sheet' },
+    el('h1', {}, t('sheetTitle')),
+    el('div', { className: 'note-lines' }, line(t('sheetWallet')), line(t('sheetDate')), line(t('sheetPath')), line(t('sheetPass'))),
+    el('ol', { className: 'sheet-words' }, ...words.map((w, i) => el('li', {}, el('b', {}, num(i + 1)), el('span', { className: 'fill' }, filled ? w : '')))),
+    el('p', { className: 'sheet-warn' }, t('sheetWarn')),
+  );
+}
+function printSheet(words, filled) {
+  $('sheet').replaceChildren(backupSheet(words, filled));
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); $('sheet').replaceChildren(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => print(), 0);
+}
 
 function phraseDetails(phrase, seed, root) {
   const check = core.checkPhrase(phrase);
@@ -899,6 +1134,10 @@ function phraseDetails(phrase, seed, root) {
       ...(seed ? value(t('dSeed'), seed, { secret: true }) : []), ...(root ? value(t('dRoot'), root, { secret: true }) : []))),
     el('details', {}, el('summary', {}, t('translate')), el('p', { className: 'hint' }, t('translateWarn')), pick, out),
     el('details', {}, el('summary', {}, t('split')), el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),
+    el('details', {}, el('summary', {}, t('backupSheet')), el('p', { className: 'hint' }, t('backupSheetText')), el('p', { className: 'warn' }, t('sheetPrinterWarn')),
+      el('div', { className: 'acts' },
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), true) }, t('sheetFilled')),
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), false) }, t('sheetBlank')))),
   ];
 }
 
@@ -956,7 +1195,7 @@ function openRow(row, net) {
     ...value(t('pub'), row.publicKey),
     ...(row.privateKey ? value(t('priv'), row.privateKey, { secret: true }) : [])),
   // The key goes to the BIP38 tool, on the same network.
-  row.privateKey && !practice && core.readKey(row.privateKey) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
+  row.privateKey && !practice && core.readKey(row.privateKey, net) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
     const text = row.privateKey;
     go('bip38');
     $('key').value = text;
@@ -1000,7 +1239,7 @@ const makeTable = job(async (mine) => {
   const pathOf = (i) => core.fillPath(template, account, chain, i);
   const keep = src.tree;
   const rows = [];
-  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey)); // BIP38 takes only these keys
+  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey, net)); // BIP38 takes only these keys
   let password = '';
   let sealNote = '';
   // Locks one key after the other. The table keeps what is done if it is stopped.
@@ -1018,8 +1257,8 @@ const makeTable = job(async (mine) => {
       await new Promise((done) => setTimeout(done, 50)); // lets the page draw and Stop answer
       if (run !== mine) return;
       if (!sealing) break;
-      const key = core.readKey(r.privateKey);
-      const text = await core.bip38Encrypt(key.priv, word, key.compressed, net.v?.[0] ?? 0, (p) => {
+      const key = core.readKey(r.privateKey, net);
+      const text = await core.bip38Encrypt(key.priv, word, key.compressed, net, (p) => {
         if (run !== mine || !sealing) return;
         const bar = $('seal-bar');
         const min = done ? Math.ceil(((Date.now() - began) / done) * (left.length - done) / 60000) : 0;
@@ -1117,7 +1356,6 @@ const makeTable = job(async (mine) => {
 const runTool = job(async (mine) => {
   const tool = parts().at(-1);
   const net = network();
-  const version = net.v?.[0] ?? 0;
   const wifVersion = net.v?.[2] ?? 128;
   const percent = (p) => { if (run === mine) progress(t('busyTool', num(Math.round(p * 100))), p, 1); };
   const show = (...groups) => finish({ draw: () => [el('h2', {}, t('result')), el('dl', {}, ...groups.flatMap((g) => g())), el('p', { className: 'warn' }, t('keyWarn'))] });
@@ -1137,17 +1375,71 @@ const runTool = job(async (mine) => {
     core.wipeTree(src.tree);
     return show(() => value(t('childKinds')[kind], secret, { secret: true, words: kind === 'phrase' }));
   }
+  // The typed password first, then the guesses, one after the other: these locks are slow on purpose.
+  const guess = async (open) => {
+    const plan = $('tries').value.trim() ? core.passwordPlan($('tries').value, $('tries-mix').checked) : { total: 0, guesses: () => [] };
+    if (!plan) { error('tries', t('mixMany', num(core.MAX_PIECES))); return null; }
+    const first = $('password').value;
+    if (!first && !plan.total) { error('password', t('passwordErr')); return null; }
+    const total = plan.total + (first ? 1 : 0);
+    const began = Date.now();
+    let done = 0;
+    const say = (p) => {
+      if (run !== mine) throw new Error('stopped');
+      if (total === 1) return percent(p);
+      progress(t('busyTries', num(done + 1), num(total), done ? span(((Date.now() - began) / (done + p)) * (total - done - p)) : ''), done + p, total);
+    };
+    for (const word of (function* () { if (first) yield first; yield* plan.guesses(); })()) {
+      say(0);
+      await breathe();
+      try { const box = await open(word, say); return run === mine ? { ...box, ...(total > 1 && { word }) } : null; } catch (e) {
+        if (run !== mine) return null;
+        if (e.message === 'format') throw e;
+        if (e.message !== 'password') throw e;
+      }
+      done++;
+    }
+    error(total > 1 ? 'tries' : 'password', total > 1 ? t('triesNone', num(total)) : t('wrongPassword'));
+    return null;
+  };
+  const right = (x) => (x.word === undefined ? [] : value(t('rightPassword'), x.word, { secret: true, qr: false }));
   if (tool === 'unlock') {
     if (!$('sealed').value.trim()) return error('sealed', t('lockedErr'));
-    if (!$('password').value) return error('password', t('passwordErr'));
-    percent(0);
     let key;
-    try { key = await core.bip38Decrypt($('sealed').value, $('password').value, version, percent); } catch (e) {
+    try { key = await guess((word, say) => core.bip38Decrypt($('sealed').value, word, net, say)); } catch (e) {
       if (run !== mine) return;
-      return e.message === 'format' ? error('sealed', t('lockedErr')) : error('password', t('wrongPassword'));
+      if (e.message !== 'format') throw e;
+      return error('sealed', t('lockedErr'));
     }
-    if (run !== mine) return;
-    return show(() => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+    if (!key || run !== mine) return;
+    return show(() => right(key), () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+  }
+  if (tool === 'keystore') {
+    const isMeta = !core.readKeystore($('vault').value) && core.readMetaMask($('vault').value).length > 0;
+    if (!isMeta && !core.readKeystore($('vault').value)) return error('vault', t('vaultErr'));
+    let box;
+    try { box = await guess((word, say) => (isMeta ? core.openMetaMask($('vault').value, word, say).then((rings) => ({ rings })) : core.openKeystore($('vault').value, word, say))); } catch (e) {
+      if (run !== mine) return;
+      if (e.message !== 'format') throw e;
+      return error('vault', t('vaultErr'));
+    }
+    if (!box || run !== mine) return;
+    if (box.rings) {
+      const phrases = box.rings.filter((r) => r.phrase);
+      const keys = box.rings.flatMap((r) => r.keys ?? []);
+      const other = box.rings.filter((r) => r.other);
+      return finish({ draw: () => [el('h2', {}, t('result')), ...right(box).length ? [el('dl', {}, ...right(box))] : [],
+        ...phrases.map((r) => el('dl', {}, ...value(t('phrase'), r.phrase, { secret: true, words: true }))),
+        ...keys.length ? [el('dl', {}, ...keys.flatMap((k, i) => value(keys.length > 1 ? t('priv') + ' ' + num(i + 1) : t('priv'), '0x' + k, { secret: true })))] : [],
+        ...other.map((r) => el('p', { className: 'note' }, t('vaultSkip', r.other))),
+        el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
+    }
+    if (box.phrase) return show(() => right(box), () => value(t('phrase'), box.phrase, { secret: true, words: true }));
+    const { address } = core.keyRow(core.findNetwork('ETH Ethereum'), 'legacy', box.priv);
+    const text = '0x' + hex(box.priv);
+    box.priv.fill(0);
+    return finish({ draw: () => [el('h2', {}, t('result')), box.same === false ? el('p', { className: 'warn' }, t('vaultOther')) : null,
+      el('dl', {}, ...right(box), ...value(t('address'), address), ...value(t('priv'), text, { secret: true })), el('p', { className: 'note' }, t('vaultNext')), el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
   }
   if (tool === 'bep2') {
     const from = core.recognize($('old-address').value).filter((x) => x.net.id === 'BEP2 BNB Beacon Chain (closed)');
@@ -1190,18 +1482,18 @@ const runTool = job(async (mine) => {
       el('p', { className: 'warn' }, t('tFake')),
     ] });
   }
-  const key = core.readKey($('key').value);
+  const key = core.readKey($('key').value, net);
   if (!key) return error('key', t('keyErr'));
   if (tool === 'lock') {
     if (!$('password').value) return error('password', t('passwordErr'));
     percent(0);
-    const sealed = await core.bip38Encrypt(key.priv, $('password').value, key.compressed, version, percent);
+    const sealed = await core.bip38Encrypt(key.priv, $('password').value, key.compressed, net, percent);
     if (run !== mine) return;
     return show(() => value(t('locked6p'), sealed));
   }
   const row = key.compressed ? core.keyRow(net, $('form').value, key.priv) : null;
   show(() => (row?.address ? value(`${t('address')}, ${net.name}`, row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
-    () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+    () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
 });
 
 // ---------- backups in parts ----------
@@ -1262,13 +1554,21 @@ function startPractice() {
   $('phrase').value = core.SAMPLE.phrase;
   $('target').value = core.SAMPLE.harmony;
   $('entropy').value = '4162 5534 1263 6215 4432 1365 2461 5314 6623 1452 3516 4261 3345 1624 5236 4113 6542 2315 4631 5264';
-  if (view === 'repair') $('phrase').value = core.SAMPLE.phrase.replace('burden', '?');
+  if (view === 'repair') {
+    const words = core.SAMPLE.phrase.split(' ');
+    const mode = $('fix').value;
+    if (mode === 'words') $('phrase').value = words.with(4, '?').join(' ');
+    if (mode === 'order') { $('phrase').value = [...words.slice(0, 7), ...words.slice(7).reverse()].join(' '); $('fixed').value = '1 2 3 4 5 6 7'; $('target').value = core.SAMPLE.ethereum; }
+    if (mode === 'pass') { $('target').value = core.SAMPLE.locked; $('guesses').value = 'ali\n1370'; $('mix').checked = true; }
+  }
+  $('broken').value = 'L44B5gGEpqEDRS9vVPz7QT35jc??2r3CZwSwQ4fCewXAhAhqGVpP';
   if (parts().at(-1) === 'split') $('share-in').value = core.SAMPLE.phrase;
   else if (view === 'shares') { $('share-kind').value = 'xor'; $('share-in').value = core.SAMPLE.xor.join('\n'); }
   // Public test key and password from the BIP38 document.
   $('key').value = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP';
   $('sealed').value = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
-  $('password').value = 'TestingOneTwoThree';
+  $('password').value = view === 'keystore' ? core.SAMPLE_KEYSTORE.password : 'TestingOneTwoThree';
+  $('vault').value = core.SAMPLE_KEYSTORE.file;
   for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
   $('by-hand').open = true;
   render();
@@ -1280,7 +1580,10 @@ for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('clic
 for (const id of ['target-box', 'how-box']) $(id).addEventListener('submit', (e) => { e.preventDefault(); (view === 'repair' ? repair : find)(); });
 $('target').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('phrase').focus(); } }); // an address has one line
 $('form-find').addEventListener('submit', find);
+$('fix-box').addEventListener('submit', (e) => e.preventDefault());
 $('form-repair').addEventListener('submit', repair);
+$('form-assets').addEventListener('submit', showAssets);
+$('form-fixkey').addEventListener('submit', fixKey);
 $('form-create').addEventListener('submit', create);
 $('form-keys').addEventListener('submit', makeTable);
 $('form-tool').addEventListener('submit', runTool);
@@ -1290,9 +1593,23 @@ $('phrase').addEventListener('input', phraseChanged);
 $('input').addEventListener('input', (e) => {
   if (e.target.id === 'phrase') return;
   if ($(e.target.id + '-err')) $(e.target.id + '-err').textContent = '';
+  if (e.target.name === 'fix-choice' && practice) return startPractice();
   if (e.target.id === 'request') readRequest();
   inputChanged();
   if (e.target.id === 'request' && $('request').value.trim() && !core.readRequest($('request').value)) error('request', t('requestErr'));
+});
+$('vault-pick').addEventListener('click', () => $('vault-file').click());
+$('vault-file').addEventListener('change', async () => {
+  const file = $('vault-file').files[0];
+  const mine = run;
+  // A keystore is small JSON; a MetaMask storage file can be many MB of binary, so read the bytes and keep only the vault found inside.
+  const text = file && file.size < 33_554_432 ? new TextDecoder('latin1').decode(await file.arrayBuffer()) : '';
+  $('vault-file').value = '';
+  if (!file || !usable() || practice || view !== 'keystore' || run !== mine) return;
+  const vaults = core.readKeystore(text) ? null : core.readMetaMask(text);
+  $('vault').value = vaults && vaults.length ? vaults[0].text : text;
+  inputChanged();
+  error('vault', core.readKeystore($('vault').value) || (vaults && vaults.length) ? '' : t('vaultErr'));
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);
@@ -1315,8 +1632,8 @@ for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').addEventLis
 addEventListener('online', connectionChanged);
 addEventListener('offline', connectionChanged);
 addEventListener('pagehide', () => wipe());
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); }, true);
-setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && holdsSecret()) wipe('idle'); }, 15000);
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); unseen = false; }, true);
+setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && !unseen && holdsSecret()) wipe('idle'); }, 15000);
 
 // v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');

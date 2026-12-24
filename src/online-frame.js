@@ -4,7 +4,7 @@ import { TEXT, VERSION } from './text.js';
 import { GROUPS, ICONS, MENU, THEME } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
-export const PAGES = { bep2: 'bep2.html', check: 'check.html' };
+export const PAGES = { bep2: 'bep2.html', check: 'check.html', app: 'app.html' };
 
 export function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);

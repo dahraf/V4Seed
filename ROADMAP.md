@@ -16,7 +16,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Six tasks instead of two modes, laid out for phones, tablets and computers.
 - All 205 networks of iancoleman/bip39 0.5.6 and 42 more, with extended keys, BIP38, BIP85, ten languages, entropy, QR and split cards.
 - Phrase repair, passphrase guesses, address recognition and a paper-copy quiz.
-- Not included then: Cardano, Polkadot, TON and Algorand (added later, see the changelog), Hedera, Wanchain, and BIP38 keys of the EC-multiply kind.
+- Not included then: Cardano, Polkadot, TON and Algorand (added later, see the changelog), Hedera, Wanchain, and BIP38 keys of the EC-multiply kind (also added later).
 
 ## 0.4 - done: website copy and BEP2 recovery
 - Introduction, practice and download pages in Persian and English, built into `site/`. Publishing is started by hand.

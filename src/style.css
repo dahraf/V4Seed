@@ -339,4 +339,6 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 @media (min-width:44rem){#menu-box .theme{display:none}}
 @media (min-width:60rem){#output{padding:1.5rem}}
 @media (min-width:76rem){#back,#top #menu{display:none}}
-@media print{#foot,#net,#top,#nav,#input,button{display:none!important}body{background:#fff;color:#000}#frame{display:block!important}}
+#sheet{display:none}
+.strength{color:var(--muted)}
+@media print{#foot,#net,#top,#nav,#input,button{display:none!important}body{background:#fff;color:#000}#frame{display:block!important}body.printing>*{display:none!important}body.printing #sheet{display:block!important;color:#000}.print-sheet{font-size:12pt;line-height:1.6}.print-sheet h1{font-size:18pt;margin:0 0 .6rem}.print-sheet .note-lines{margin:0 0 1rem}.print-sheet .note-line{display:flex;gap:.5rem;align-items:baseline;margin:.35rem 0}.print-sheet .note-line>span:first-child{white-space:nowrap}.print-sheet .fill{flex:1;border-bottom:1px solid #000;min-height:1.4em}.print-sheet .sheet-words{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1.5rem;list-style:none;padding:0;margin:0 0 1rem}.print-sheet .sheet-words li{display:flex;gap:.5rem;align-items:baseline}.print-sheet .sheet-words b{min-width:1.6em;text-align:right}.print-sheet .sheet-words .fill{font-family:monospace}.print-sheet .sheet-warn{margin-top:1rem}}

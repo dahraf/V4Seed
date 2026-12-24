@@ -161,7 +161,7 @@ export function readEntropy(text, type = detectEntropy(text), words = 'raw', lan
   const events = text.toLowerCase().match(kind.match) ?? [];
   let bits = events.map((e) => kind.bits[e]).join('');
   const ignored = events.join('').length < text.replace(/\s/g, '').length;
-  const info = { type, events: events.length, bits: bits.length, average: kind.average, binary: bits, ignored, weak: false, phrase: '' };
+  const info = { type, seen: events, events: events.length, bits: bits.length, average: kind.average, binary: bits, ignored, weak: false, phrase: '' };
   if (!events.length) return info;
   if (words !== 'raw') {
     // The old tool hashes dice as 0-5 and cards as spaced suit symbols.
@@ -201,7 +201,7 @@ export function splitCards(phrase) {
 export const cardYears = (count) => 2 ** ((count * 10) / 3) / 1e10 / 31557600;
 
 // ---------- repair ----------
-// Phrases that are one slip away from the typed one and pass the checksum. '?' marks a word that is not known.
+// Phrases that are one slip away from the typed one and pass the checksum. '?' marks a word that is not known, 'ab?' one that begins with ab.
 export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''))) {
   const list = LANGUAGES[lang].words.map((w) => w.normalize('NFKD'));
   const words = normalizePhrase(phrase).split(' ').filter(Boolean);
@@ -229,8 +229,9 @@ export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''
   if (words.length % 3) return;
   if (unknown.length) {
     // Close spellings first, then the whole list.
-    const near = words[unknown[0]] === '?' ? [] : suggestWords(words[unknown[0]], 20, lang).map((w) => w.normalize('NFKD'));
-    yield* replaceAt(unknown[0], [...near, ...list]);
+    const typed = words[unknown[0]];
+    const near = typed.includes('?') ? [] : suggestWords(typed, 20, lang).map((w) => w.normalize('NFKD'));
+    yield* replaceAt(unknown[0], [...near, ...(typed.endsWith('?') ? list.filter((w) => w.startsWith(typed.slice(0, -1))) : list)]); // 'ab?': begins with ab
     return;
   }
   const asTyped = test(words, { kind: 'same', at: 0, word: '' });
@@ -242,4 +243,12 @@ export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''
     }
   for (let i = 0; i < words.length; i++) yield* replaceAt(i, suggestWords(words[i], 0, lang).concat(list.filter((w) => typos(words[i], w) <= 2)));
   for (let i = 0; i < words.length; i++) yield* replaceAt(i, list);
+}
+
+// The same seed as phraseToSeedAsync, made by the browser itself where it can. Many times faster, and several can run side by side.
+export async function fastSeed(phrase, passphrase = '', rounds = 2048) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return phraseToSeedAsync(phrase, passphrase, rounds);
+  const key = await subtle.importKey('raw', utf8ToBytes(normalizePhrase(phrase)), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: salt(passphrase), iterations: rounds }, key, 512));
 }

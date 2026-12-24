@@ -5,6 +5,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 ## Rules
 - No network code, analytics, storage, remote fonts or remote scripts. Do not loosen the CSP. The only font is Vazirmatn from `vendor/`, embedded in the page; `font-src data:` is allowed for it and for nothing else.
 - Two exceptions, both online pages of their own that never ask for, accept or make words or private keys, and whose network code never enters `v4seed.html`: the BEP2 page (`src/bep2-page.*`, `site/bep2.html`) may reach only BNB Chain's recovery server and the visitor's own wallet; the address check (`src/check-page.*`, `site/check.html`) may reach only the hosts in `src/check.js` and sends them addresses only.
+- One exception to "no storage": `app.html` (`src/install-page.*`, `src/sw.js`) keeps the tool's own public files on the device after the visitor presses the button, each checked against its hash. It never stores anything a visitor types, and `v4seed.html` knows nothing of it and keeps its CSP.
 - Do not write cryptography by hand. Use the files in `vendor/`, unmodified. Record tag and commit in `vendor/VERSIONS.txt` when updating them.
 - Real phrases stay locked while online, with one exception the owner chose on 24 December 2026: on the website copy the visitor can read a warning and accept the risk. That choice is never the default, is kept only until the page closes, and does not exist in the downloaded file. Real phrases always stay locked inside a frame or on a copy served without https.
 - In "Find" and "Repair", show a key only when its address equals the address the user typed. In "Addresses" and "Tools" keys stay hidden until the user asks for them, with a warning, and private keys enter a table or CSV only by choice.
@@ -21,6 +22,6 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 ## Style
 - In Persian texts keep the English terms wallets use (Recovery Phrase, Passphrase, Seed, Derivation Path, Private Key, Extended Key, Entropy). Explain them in `INFO` in `src/text.js`, which the small i next to a field opens.
 - Network logos: `src/logos.js`. Add one only when the project itself matches, not just the ticker. Never invent a logo.
-- `src/app.js`, `src/bep2-page.js`, `src/check-page.js`, `src/donate-page.js` and `src/online-frame.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`.
+- `src/app.js`, `src/bep2-page.js`, `src/check-page.js`, `src/donate-page.js`, `src/install-page.js`, `src/sw.js` and `src/online-frame.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`, those of the help pages in `src/help-text.js`. A new key there makes a page in both languages.
 - The README has one file per language, `README.md` and `README.fa.md`, linked at the top. Change both together.
 - Every text exists in Persian and English. The page is phone-first and right-to-left by default.
