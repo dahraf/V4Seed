@@ -1,18 +1,32 @@
-# V4Seed
+<p align="center"><a href="https://dahraf.github.io/V4Seed/"><img src="docs/cover.png" alt="V4Seed: twelve sample words on a steel plate, with the Bitcoin, Ethereum, Solana and Tron addresses they make" width="860"></a></p>
 
-> **Version 0.7.1.** Checked with automated security tools and penetration tests; [see the report](SECURITY.md). No independent expert has reviewed it. Practice with the sample first, then try a small amount.
->
-> **نسخه 0.7.1.** با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شده است ([گزارش](SECURITY.md)). یک متخصص مستقل هنوز آن را بررسی نکرده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
+<h1 align="center">V4Seed</h1>
 
-One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 248 networks. Persian and English, for phones, tablets and computers, light and dark. A small **i** next to each technical field says what it is and what to choose.
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.<br>ابزار آفلاین کیف پول ارز دیجیتال</p>
 
-**Unofficial. Not affiliated with any wallet or network. This project has not had an independent security audit.**
+<p align="center">
+<a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
+<a href="https://dahraf.github.io/V4Seed/v4seed.html"><b>Open the tool</b></a> &nbsp;|&nbsp;
+<a href="SECURITY.md"><b>Security report</b></a> &nbsp;|&nbsp;
+<a href="#راهنمای-فارسی"><b>راهنمای فارسی</b></a>
+</p>
+
+<p align="center">
+<a href="https://github.com/dahraf/V4Seed/actions/workflows/test.yml"><img src="https://github.com/dahraf/V4Seed/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+<a href="https://github.com/dahraf/V4Seed/actions/workflows/codeql.yml"><img src="https://github.com/dahraf/V4Seed/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+</p>
+
+> **Never type your recovery phrase into a website while you are online, and never post it in an issue.** Nobody from this project will ask for it.
+
+**Version 0.8.** One HTML file, Persian and English, for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
+
+<p align="center"><img src="docs/find.png" alt="Find missing funds: the network of the address with its logo, the words, and the wallet that made it" width="330"> <img src="docs/result.png" alt="The result: the address, its derivation path cut into named parts, and a hidden private key" width="330"></p>
 
 ## What it does
 
 | Task | What you get |
 | --- | --- |
-| **Find missing funds** | Type the address. The network is recognized, and the usual and older wallet paths are searched. The key is shown only if its address equals yours. |
+| **Find missing funds** | Paste the address. Its network is recognized and shown with its logo, and the usual and older wallet paths are searched, or only those of the wallet you choose. The key is shown only if its address equals yours. |
 | **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV. Starts from words, a seed, an xprv, or an xpub (addresses only). |
@@ -119,8 +133,11 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/app.js`, `src/text.js` | The page and its texts |
 | `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
 | `src/site.html`, `src/site.css` | The introduction page of the website copy |
+| `docs/` | Pictures for this page and link previews |
 | `test/` | Published vectors, with source and commit, and the recorded answers of the older tool |
 | `vendor/` | Unmodified libraries. Tags and commits are in `vendor/VERSIONS.txt` |
+
+Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md). Changes of each version are in [CHANGELOG.md](CHANGELOG.md).
 
 The noble and scure projects publish audit reports for earlier versions of their code. Those reports do not cover this project.
 
@@ -138,7 +155,7 @@ MIT. Network parameters, entropy tables and the split-card method come from [ian
 
 **چه کارهایی می‌کند**
 
-- **پیدا کردن دارایی گم‌شده:** آدرس را می‌نویسید و Derivation Path‌های معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند.
+- **پیدا کردن دارایی گم‌شده:** آدرس را می‌چسبانید، شبکه با نمادش شناخته می‌شود و Derivation Path‌های معمول و قدیمی کیف پول‌ها جست‌وجو می‌شوند. اگر کیف پول را می‌شناسید، می‌توانید فقط Path همان را انتخاب کنید.
 - **تعمیر کلمات:** یک کلمه گم‌شده، غلط، اضافه یا جابه‌جا، یا Passphrase را با کمک یک آدرس پیدا می‌کند.
 - **ساخت کلمات جدید:** با تصادف مرورگر، تاس، سکه یا کارت، همراه آزمون نسخه کاغذی.
 - **آدرس‌ها و کلیدها:** جدول، xpub، QR و CSV برای ۲۴۸ شبکه.

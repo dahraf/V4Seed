@@ -1,6 +1,6 @@
 // Usage: bun build.js   -> writes v4seed.html, SHA256SUMS and the website copy in site/
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = import.meta.dir;
 const { LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.js');
@@ -28,7 +28,7 @@ console.log(sum, (html.length / 1024).toFixed(0) + ' KB');
 const { TEXT, SITE } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
-const { GROUPS, ICONS, LOCK, CHECK } = await import('./src/icons.js');
+const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED } = await import('./src/icons.js');
 const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
@@ -50,24 +50,38 @@ const logo = (name, other) => {
 };
 const tree = core.treeFromSeed(core.phraseToSeed(core.SAMPLE.phrase));
 const samples = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron'].map((id) => { const net = core.findNetwork(id); const form = net.hrp ? 'segwit' : core.formsOf(net)[0]; return `<li>${coin(id)}<b>${net.name}</b><code>${core.rowAt(tree, net, form, core.fillPath(core.pathTemplate(net, form))).address}</code></li>`; });
+const ether = core.rowAt(tree, core.findNetwork('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0");
 const wall = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'BSC Binance Smart Chain', 'ATOM Cosmos Hub', 'XLM Stellar', 'ONE Harmony', 'DASH Dash', 'ZEC Zcash', 'XTZ Tezos', 'NEAR NEAR', 'SUI Sui', 'APT Aptos', 'TIA Celestia', 'INJ Injective', 'FIL Filecoin', 'VET VeChain', 'ETC Ethereum Classic', 'RVN Ravencoin'];
 mkdirSync(`${root}/site`, { recursive: true });
 for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html', 'en', 'ltr']]) {
   const number = (n) => n.toLocaleString(lang);
   const t = (k) => { const v = SITE[k] ?? TEXT[k]; if (!v) throw Error(`no text: ${k}`); return v[i]; };
-  const job = (k) => { const text = t(k + 'Text'); return `<li>${line(ICONS[k])}<div><b>${t(k)}</b><span>${typeof text === 'function' ? text(number(NETWORKS.length)) : text}</span>${k === 'bep2' ? ` <a href="bep2.html${i ? '#en' : ''}">${t('bep2Open')}</a>` : ''}</div></li>`; };
+  const open = (k) => (k === 'bep2' ? `bep2.html${i ? '#en' : ''}` : `v4seed.html#${k}${i ? ',en' : ''}`);
+  const needs = t('needs');
+  const others = GROUPS.flatMap(([, jobs]) => jobs).filter((k) => !needs.some(([n]) => n === k));
+  // Pieces of the tool itself, made from its sample words.
+  const shots = [
+    `<div class="is">${coin('ETH Ethereum')}Ethereum</div><code>${ether.address}</code>`,
+    `<span class="lockline">${line(UNLOCKED)}${t('pillOff')}</span><ol class="plate">${items(core.SAMPLE.phrase.split(' ').slice(0, 6).map((w, n) => `<span>${n + 1}</span>${w}`))}</ol>`,
+    `<code>${ether.path}</code><ol class="path">${items(core.explainPath(ether.path).map(([step, name]) => `<b>${step}</b><span>${t('steps')[name]}</span>`))}</ol>`,
+  ];
   const words = {
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
-    size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('steps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
+    size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('useSteps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
     downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
     proofsMore: t('proofMoreList').map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
     proofs: t('proofList').map(([name, what, figure, unit, text]) => `<li><span class="badge">${logo(name, LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b>${unit}</p><p>${text}</p></li>`).join(''),
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
-    jobs: GROUPS.slice(0, 3).map(([g, jobs]) => `<div class="group"><h3>${t(g)}</h3><ul>${jobs.map(job).join('')}</ul></div>`).join(''),
+    coins: wall.slice(0, 5).map(coin).join(''), jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<div><b>${t(k)}</b><span>${t(k + 'Text')}</span></div></a>`)),
+    needs: items(needs.map(([k, name, note]) => `<a href="${open(k)}">${line(ICONS[k])}<span>${name}<small>${note}</small></span></a>`)),
+    how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
+    faq: t('faq').map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''),
   };
   writeFileSync(`${root}/site/${file}`, readFileSync(`${root}/src/site.html`, 'utf8').replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));
 }
 writeFileSync(`${root}/site/v4seed.html`, html);
+copyFileSync(`${root}/docs/cover.png`, `${root}/site/cover.png`);
+writeFileSync(`${root}/site/robots.txt`, 'User-agent: *\nAllow: /\n');
 writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 // The only page with network access. It has no field for a secret, and it is not part of v4seed.html.
 writeFileSync(`${root}/site/bep2.html`, await page('bep2-page.js', 'bep2-page.html', css + readFileSync(`${root}/src/bep2-page.css`, 'utf8'), 'https://mainnet-token-recover-api.bnbchain.org'));

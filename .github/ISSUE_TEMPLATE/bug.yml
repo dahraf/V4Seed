@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work. چیزی درست کار نمی‌کند.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a recovery phrase, private key or a screenshot of a real result. This page is public.**
+
+        **هیچ‌وقت Recovery Phrase، Private Key یا عکس نتیجه واقعی را اینجا نگذارید. این صفحه عمومی است.**
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send
+      options:
+        - label: This report has no real words, keys or addresses. در این گزارش کلمه، کلید یا آدرس واقعی نیست.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? چه شد؟
+      description: Try it with Practice with a sample. با «تمرین با نمونه» امتحان کنید.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser and version. دستگاه، مرورگر و نسخه
+    validations:
+      required: true
+  - type: dropdown
+    id: copy
+    attributes:
+      label: Which copy? کدام نسخه؟
+      options: [Website, Downloaded file, BEP2 page]

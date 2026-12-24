@@ -29,13 +29,19 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Open the page, turn the internet off, and the fields unlock. No download needed. The checked file stays the safer way.
 - GitHub Actions pinned to exact commits.
 
-## 0.7 - current: new design
+## 0.7 - done: new design
 - Three groups of tasks, with a place of its own for each expert tool, on phones, tablets and computers, light and dark.
 - A small i next to technical fields that says what it is and what to choose, and a page of terms.
 - Ready-made derivation paths and address types with their path shown. English wallet terms in the Persian texts.
 - Network picker with search and logos. Embedded Vazirmatn font.
 
-## 0.8 - more proof and real devices
+## 0.8 - current: easier steps and a landing page
+- Numbered steps. The network of an address appears with its logo as you paste it, and several fitting networks can be chosen from.
+- Ready-made wallet paths in Find and Repair, and every path cut into named parts.
+- The website opens with what the tool is for, how it works, why to trust it and common questions.
+- Movement only where something changed, and none if the device asks for less.
+
+## 0.9 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

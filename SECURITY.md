@@ -31,6 +31,6 @@ The maker ran these checks with an AI assistant that also wrote the code. They a
 
 CodeQL also runs on every pull request, and weekly. Any alert, old or new, fails that check.
 
-These checks were made on 0.7. Version 0.7.1 changes only texts and the website. The owners of the tools and names above have not endorsed V4Seed.
+These checks were made on 0.7. Version 0.7.1 changes only texts and the website. Version 0.8 changes the forms, the choice of paths to search and the website, not the code that makes keys and addresses. For 0.8 the unit tests, the penetration test and the browser tests were run again. The owners of the tools and names above have not endorsed V4Seed.
 
 Not covered: the NIST randomness suite (it could not be run), real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.

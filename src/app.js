@@ -1,6 +1,6 @@
 import * as core from './core.js';
 import { INFO, TEXT } from './text.js';
-import { GROUPS, ICONS } from './icons.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK } from './icons.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 
@@ -16,6 +16,8 @@ let healthy = false;
 let practice = false;
 let view = 'home';
 let netId = 'BTC Bitcoin';
+let picked = ''; // the network chosen for the typed address, or every fitting one
+let choosing = false; // the network dialog is open for the typed address
 let typing = false; // the word at the cursor is unfinished, so it is not a mistake yet
 let run = 0; // grows on every wipe or change, so work in progress stops
 let busy = null; // { text, value, max }
@@ -87,6 +89,7 @@ for (const [i, n] of [...document.querySelectorAll('[data-i]')].entries()) {
   const legend = n.closest('legend');
   const row = el('div', { className: 'lab' });
   if (legend) { legend.append(button); legend.after(panel); } else { n.before(row); row.append(n, button); row.after(panel); }
+  if (n.dataset.step) row.prepend(el('span', { className: 'step' }));
   about.push({ key, panel, button });
 }
 function drawInfo() {
@@ -181,8 +184,10 @@ function render() {
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('notice').textContent = notice ? t(notice) : '';
-  $('pill').className = $('net').className;
-  $('pill').replaceChildren(icon(unlocked() || practice ? 'trust' : 'bip38'), t(!healthy ? 'pillBad' : practice ? 'pillPractice' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked'));
+  const open0 = unlocked() || practice;
+  const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
+  // Redrawn only when it changes, so that the lock opens once and not at every key press.
+  if ($('pill').textContent !== pill) { $('pill').className = $('net').className; $('pill').replaceChildren(svg(32, open0 ? UNLOCKED : ICONS.bip38, true), pill); }
   $('back').textContent = t('allJobs');
   drawInfo();
 
@@ -209,7 +214,32 @@ function render() {
   for (const n of document.querySelectorAll('.act')) n.disabled = !open || !!busy;
   drawSource();
   drawOptions();
+  drawSteps();
   drawOutput();
+}
+
+// The numbers in front of the fields. A finished step shows a check mark.
+const STEPS = { find: ['target', 'source', 'how'], repair: ['target', 'source', 'how'], keys: ['source', 'network', 'place'], bip85: ['source', 'child'] };
+function sourceDone() {
+  const kind = view === 'repair' ? 'phrase' : $('src-kind').value;
+  if (kind === 'seed') return !!core.readHex($('seed').value, 16, 64);
+  if (kind === 'xkey') return !!$('xkey').value.trim();
+  const words = core.normalizePhrase($('phrase').value);
+  return view === 'repair' ? words.split(' ').length > 10 : core.checkPhrase(words).ok;
+}
+function drawSteps() {
+  const steps = STEPS[view] ?? [];
+  const done = { target: targets().length > 0, source: steps.length > 0 && sourceDone() };
+  for (const n of document.querySelectorAll('[data-step]')) {
+    const badge = n.closest('.lab').querySelector('.step');
+    const at = steps.indexOf(n.dataset.step);
+    const state = `${lang} ${at} ${!!done[n.dataset.step]}`;
+    badge.hidden = at < 0;
+    if (badge.dataset.state === state) continue;
+    badge.dataset.state = state;
+    badge.classList.toggle('done', !!done[n.dataset.step]);
+    badge.replaceChildren(done[n.dataset.step] ? svg(32, CHECK, true) : num(at + 1));
+  }
 }
 
 function drawSource() {
@@ -222,13 +252,67 @@ function drawSource() {
   for (const id of ['pass', 'password']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
   choices('src-kind', [['phrase', t('srcPhrase'), t('srcNotes').phrase], ['seed', t('srcSeed'), t('srcNotes').seed], ['xkey', t('srcXkey'), t('srcNotes').xkey]]);
   drawTarget();
+  drawHow();
   drawWords();
 }
 
+const FRONT = ['BTC Bitcoin', 'ETH Ethereum', 'BSC Binance Smart Chain', 'TRX Tron', 'ETC Ethereum Classic'];
+// Networks the typed address fits, the popular ones first, and the chosen one alone if there is one.
+const rank = (net) => { const at = FRONT.indexOf(net.id); return at >= 0 ? at : net.popular ? 10 : LOGOS[net.id] ? 11 : 12; };
+const typed = () => core.recognize($('target').value.replace(/\s+/g, '')).sort((a, b) => rank(a.net) - rank(b.net));
+const targets = () => typed().filter((x) => !picked || x.net.id === picked);
+const netsOf = (found) => [...new Map(found.map((f) => [f.net.id, f.net])).values()];
+
 function drawTarget() {
-  const found = core.recognize($('target').value);
-  const names = [...new Set(found.map((f) => f.net.name))];
-  $('target-hint').textContent = names.length ? t('targetIs', list(names.slice(0, 3)), names.length > 3 ? num(names.length - 3) : 0) : t('targetHint');
+  const text = $('target').value.trim();
+  const found = typed();
+  const nets = netsOf(found);
+  if (picked && !nets.some((n) => n.id === picked)) picked = '';
+  $('target-state').className = nets.length ? 'ok' : 'hint';
+  $('target-state').textContent = !text ? '' : !nets.length ? t('targetNot') : t(nets.length > 1 ? 'targetMany' : 'targetOne');
+  // Redrawn only when the networks change, so that the logos do not appear anew at every key press.
+  const print = JSON.stringify([lang, picked, nets.map((n) => n.id)]);
+  $('coins').hidden = !nets.length;
+  if ($('coins').dataset.print === print) return;
+  const fresh = $('coins').dataset.nets !== nets.map((n) => n.id).join();
+  $('coins').dataset.print = print;
+  $('coins').dataset.nets = nets.map((n) => n.id).join();
+  $('coins').classList.toggle('fresh', fresh);
+  $('coins').classList.toggle('one', nets.length === 1);
+  if (nets.length === 1) {
+    const forms = core.formsOf(nets[0]).length > 1 ? t('forms')[found[0].form] : '';
+    return $('coins').replaceChildren(logo(nets[0]), el('span', {}, el('b', {}, nets[0].name), forms ? el('small', {}, forms) : null));
+  }
+  const pick = (id) => { picked = id; inputChanged(); $('coins').querySelector('[aria-pressed=true]')?.focus(); };
+  const button = (id, ...inside) => el('button', { type: 'button', 'aria-pressed': String(picked === id), onclick: () => pick(id) }, ...inside);
+  const front = nets.slice(0, nets.length > 5 ? 4 : 5);
+  const chosen = nets.find((n) => n.id === picked);
+  if (chosen && !front.includes(chosen)) front[front.length - 1] = chosen;
+  $('coins').replaceChildren(button('', el('span', { className: 'stack' }, ...nets.slice(0, 3).map(logo)), t('anyNet')), ...front.map((n) => button(n.id, logo(n), n.name)),
+    ...(nets.length > 5 ? [el('button', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => openNets(true) }, el('span', { className: 'coin letter', 'aria-hidden': 'true' }, '+' + num(nets.length - front.length)), t('moreNets'))] : []));
+}
+
+// A path cut into its steps, with the meaning of each one.
+function pathParts(path) {
+  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))));
+}
+
+// Which wallet made the address: ready-made paths of the recognized network.
+function drawHow() {
+  const first = targets()[0];
+  $('how-wait').hidden = !!first;
+  $('how-open').hidden = !first;
+  if (!first) return;
+  const presets = core.pathPresets(first.net, first.form);
+  const evm = first.net.type === 'eth';
+  const show = (p) => p.template && core.fillPath(p.template);
+  options($('how'), [['auto', 'auto'], ...presets.map((p) => [p.id, p.id])]);
+  choices('how', [['auto', t('howAuto'), t('howAutoText')], ...presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind === 'standard' && evm ? 'standardEvm' : p.kind], show(p)])]);
+  const how = $('how').value;
+  $('path-box').hidden = how !== 'custom';
+  $('deep-box').hidden = view !== 'find' || how === 'custom';
+  const path = how === 'custom' ? core.normalizePath($('path').value) : how === 'auto' ? '' : show(presets.find((p) => p.id === how));
+  $('how-parts').replaceChildren(...(path && core.isValidPath(path) ? [pathParts(path)] : []));
 }
 
 function chip(word, pick) {
@@ -270,17 +354,21 @@ function drawWords() {
 
 const network = () => core.findNetwork(netId);
 
-// The dialog with every network.
+// The dialog with every network, or with those the typed address fits.
+function openNets(forTarget) { choosing = forTarget; $('filter').value = ''; drawNets(); $('nets').showModal(); }
 function drawNets() {
+  const chosen = choosing ? picked : netId;
+  const all = choosing ? netsOf(typed()) : core.NETWORKS;
   const search = $('filter').value.trim().toLowerCase();
-  const fits = core.NETWORKS.filter((n) => n.id.toLowerCase().includes(search));
-  const item = (n) => { const b = el('button', { type: 'button', onclick: () => pickNet(n.id) }, logo(n), el('b', {}, n.name), el('span', {}, n.ticker)); b.dataset.net = n.id; if (n.id === netId) b.setAttribute('aria-current', 'true'); return b; };
+  const fits = all.filter((n) => n.id.toLowerCase().includes(search));
+  const item = (n) => { const b = el('button', { type: 'button', onclick: () => pickNet(n.id) }, logo(n), el('b', {}, n.name), el('span', {}, n.ticker)); b.dataset.net = n.id; if (n.id === chosen) b.setAttribute('aria-current', 'true'); return b; };
   const group = (name, nets, className) => (nets.length ? [el('h3', {}, name), el('div', { className }, ...nets.map(item))] : []);
   $('nets-list').replaceChildren(...(!fits.length ? [el('p', { className: 'hint' }, t('noNet'))] : search ? [el('div', { className: 'rows' }, ...fits.map(item))]
     : [...group(t('popular'), fits.filter((n) => n.popular), 'grid'), ...group(t('others'), fits.filter((n) => !n.popular), 'rows')]));
 }
 function pickNet(id) {
   $('nets').close();
+  if (choosing) { picked = id; return inputChanged(); }
   if (id === netId) return;
   netId = id;
   $('form').replaceChildren();
@@ -306,9 +394,9 @@ function drawOptions() {
   options($('place'), presets.map((p) => [p.id, p.id]));
   choices('place', presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind], p.template && show(p)]));
   const preset = presets.find((p) => p.id === $('place').value);
-  const fixed = $('src-kind').value === 'xkey' || preset.id === 'custom';
-  $('path-now').hidden = fixed;
-  $('path-now').replaceChildren(...(fixed ? [] : [t('pathNow'), ' ', el('code', {}, show(preset) + (mayHarden(net, preset) && $('hardened').checked ? "'" : ''))]));
+  const base = core.normalizePath($('base').value);
+  const now = preset.id === 'custom' ? (core.isValidPath(base) ? base + '/0' : '') : show(preset) + (mayHarden(net, preset) && $('hardened').checked ? "'" : '');
+  $('place-parts').replaceChildren(...(!now || $('src-kind').value === 'xkey' ? [] : [pathParts(now)]));
   $('base-box').hidden = preset.id !== 'custom';
   $('acc-box').hidden = !preset.template.includes('A');
   $('chain-box').hidden = !preset.template.includes('C');
@@ -349,7 +437,7 @@ function drawOutput() {
     if (busy.max) bar.value = busy.value;
     box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { clear(); render(); } }, t('stop')));
   } else if (output) box.replaceChildren(...output.draw());
-  else box.replaceChildren(el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
+  else box.replaceChildren(...(t('guides')[view] ? [el('div', { className: 'guide' }, el('h2', {}, t('guide')), el('ol', {}, ...t('guides')[view].map((s) => el('li', {}, s))))] : []), el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
 }
 
 function progress(text, value, max) {
@@ -409,9 +497,11 @@ function wipe(message = '') {
   clear();
   practice = false;
   typing = false;
+  picked = '';
   for (const id of [...SECRETS, 'target', 'path', 'base', 'request', 'old-address', 'token', 'amount', 'to']) $(id).value = '';
   for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
   for (const id of ['pass', 'password']) $(id).type = 'password';
+  if ($('how').options.length) $('how').value = 'auto';
   $('hardened').checked = $('deep').checked = false;
   notice = message;
   render();
@@ -514,26 +604,35 @@ function foundDraw(row, net, wallet, before = []) {
   return () => [
     el('h2', {}, t('found')), el('p', {}, t('foundText')), ...before,
     el('div', { className: 'title' }, logo(net), el('b', {}, net.name)),
-    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet])] : []), ...value(t('priv'), row.privateKey, { secret: true })),
+    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet] ?? t('places')[wallet])] : [])), pathParts(row.path), el('dl', {}, ...value(t('priv'), row.privateKey, { secret: true })),
     /^(eth|rsk)/.test(net.type) ? el('p', { className: 'note' }, t('foundEvm')) : null,
     el('p', { className: 'warn' }, t('keyWarn')),
   ].filter(Boolean);
 }
 
-const find = job(async (mine) => {
-  const targets = core.recognize($('target').value);
+// The chosen way to search: { custom, preset }. custom is null after showing what is wrong.
+function howNow() {
+  const how = $('how').value;
+  if (how !== 'custom') return { custom: '', preset: how === 'auto' ? '' : how };
   const custom = core.normalizePath($('path').value);
-  if (!targets.length) error('target', t('targetErr'));
-  if (custom && !core.isValidPath(custom)) error('path', t('pathErr'));
-  if (!targets.length || $('path-err').textContent) return;
+  if (core.isValidPath(custom)) return { custom, preset: '' };
+  error('path', t('pathErr'));
+  return { custom: null, preset: '' };
+}
+
+const find = job(async (mine) => {
+  const fits = targets();
+  const { custom, preset } = howNow();
+  if (!fits.length) error('target', t('targetErr'));
+  if (!fits.length || custom === null) return;
   progress('…');
   await pause();
   if (run !== mine) return;
   const src = await openSource(mine);
   if (!src || run !== mine) return;
-  const usableTargets = src.tree.seed ? targets : targets.filter((x) => !core.needsSeed(x.net));
+  const usableTargets = src.tree.seed ? fits : fits.filter((x) => !core.needsSeed(x.net));
   if (!usableTargets.length) return error('xkey', t('needSeed'));
-  const work = core.findAddress(src.tree, usableTargets, { custom, deep: $('deep').checked });
+  const work = core.findAddress(src.tree, usableTargets, { custom, preset, deep: $('deep').checked });
   let match = null;
   let total = 0;
   for (let i = 1; ; i++) {
@@ -565,6 +664,7 @@ const find = job(async (mine) => {
     el('h2', {}, t('none')), el('p', {}, t('noneText', num(total))),
     el('dl', {}, ...shown.flatMap(([n, a]) => plain(n, a))),
     el('div', { className: 'acts' },
+      picked || preset ? el('button', { type: 'button', className: 'second', onclick: () => { picked = ''; $('how').value = 'auto'; find(); } }, t('tryAll')) : null,
       $('deep').checked ? null : el('button', { type: 'button', className: 'second', onclick: () => { $('deep').checked = true; find(); } }, t('tryDeep')),
       el('button', { type: 'button', className: 'second', onclick: () => go('repair') }, t('tryRepair'))),
   ] });
@@ -573,12 +673,12 @@ const find = job(async (mine) => {
 // ---------- repair ----------
 
 const repair = job(async (mine) => {
-  const targets = core.recognize($('target').value);
-  if (!targets.length) return error('target', t('targetErr'));
-  const typed = core.normalizePhrase($('phrase').value);
-  const language = core.detectLanguage(typed.replaceAll('?', ''));
-  const count = typed ? typed.split(' ').length : 0;
-  const unknown = typed.split(' ').filter((w) => !core.isWord(w, language)).length;
+  const fits = targets();
+  if (!fits.length) return error('target', t('targetErr'));
+  const words = core.normalizePhrase($('phrase').value);
+  const language = core.detectLanguage(words.replaceAll('?', ''));
+  const count = words ? words.split(' ').length : 0;
+  const unknown = words.split(' ').filter((w) => !core.isWord(w, language)).length;
   if (count < 11 || unknown > 1 || (unknown && count % 3)) return error('phrase', t('repairErr'));
   const rounds = core.parseNumber($('rounds').value);
   if (!(rounds >= 1 && rounds <= 1e7)) return error('rounds', t('roundsErr'));
@@ -586,7 +686,10 @@ const repair = job(async (mine) => {
   // The first few addresses of each kind are enough here: every try costs a slow seed calculation.
   const seen = new Set();
   const places = [];
-  for (const x of targets) for (const { path } of core.likelyPaths(x.net, x.form).slice(0, x.net.popular ? 5 : 1)) {
+  const { custom, preset } = howNow();
+  if (custom === null) return;
+  const pathsOf = (x) => (custom ? [{ path: custom }] : (preset ? core.presetPaths(x.net, x.form, preset) : core.likelyPaths(x.net, x.form)).slice(0, x.net.popular || picked ? 5 : 1));
+  for (const x of fits) for (const { path } of pathsOf(x)) {
     const key = [x.net.type, x.net.args, x.form, path, x.net.v].join();
     if (!seen.has(key)) { seen.add(key); places.push({ ...x, path }); }
   }
@@ -620,15 +723,15 @@ const repair = job(async (mine) => {
     ].filter(Boolean) });
   };
   const guesses = $('guesses').value.split(/\r?\n/).filter(Boolean);
-  if (guesses.length && core.checkPhrase(typed).ok) {
+  if (guesses.length && core.checkPhrase(words).ok) {
     for (const guess of guesses) {
-      const hit = await attempt(typed, guess);
+      const hit = await attempt(words, guess);
       if (run !== mine) return;
-      if (hit) return done({ phrase: typed, at: 0, word: '' }, hit, guess);
+      if (hit) return done({ phrase: words, at: 0, word: '' }, hit, guess);
     }
   }
   let last = Date.now();
-  for (const fix of core.repairs(typed, language)) {
+  for (const fix of core.repairs(words, language)) {
     const hit = await attempt(fix.phrase, $('pass').value);
     if (run !== mine) return;
     if (hit) return done(fix, hit);
@@ -936,7 +1039,8 @@ function startPractice() {
 // ---------- events ----------
 
 for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(b.dataset.go));
-$('target-box').addEventListener('submit', (e) => { e.preventDefault(); (view === 'repair' ? repair : find)(); });
+for (const id of ['target-box', 'how-box']) $(id).addEventListener('submit', (e) => { e.preventDefault(); (view === 'repair' ? repair : find)(); });
+$('target').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('phrase').focus(); } }); // an address has one line
 $('form-find').addEventListener('submit', find);
 $('form-repair').addEventListener('submit', repair);
 $('form-create').addEventListener('submit', create);
@@ -954,7 +1058,7 @@ $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && docu
 $('practice').addEventListener('click', startPractice);
 $('practice-end').addEventListener('click', () => wipe());
 $('wipe').addEventListener('click', () => { wipe('cleared'); });
-$('network').addEventListener('click', () => { $('filter').value = ''; drawNets(); $('nets').showModal(); });
+$('network').addEventListener('click', () => openNets(false));
 $('filter').addEventListener('input', drawNets);
 $('nets-close').addEventListener('click', () => $('nets').close());
 $('nets').addEventListener('close', () => $('nets-list').replaceChildren());
@@ -969,9 +1073,9 @@ addEventListener('pagehide', () => wipe());
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); }, true);
 setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && holdsSecret()) wipe('idle'); }, 15000);
 
-// v4seed.html#japanese starts with that word list, as in the older tool. The BEP2 page links to #bep2 or #bep2,en.
+// v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');
 if (wanted.includes('en')) lang = 'en';
-if (wanted.includes('bep2')) view = 'bep2';
+for (const [, jobs] of GROUPS) for (const j of jobs) if (wanted.includes(j)) view = j;
 render();
 for (const w of wanted) if (Object.hasOwn(core.LANGUAGES, w)) $('word-lang').value = w;

@@ -235,4 +235,54 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
   #nav button[aria-current]{background:#fff;color:#12245a;font-weight:700}
   #back{display:none}
 }
+/* Numbered fields of a task */
+.step{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;margin-inline-end:.25rem;border-radius:50%;background:var(--act);color:var(--on-act);font-weight:800;font-size:.9688rem;line-height:1}
+.step svg{width:1.05rem;height:1.05rem;stroke-width:4}
+.step.done{background:var(--ok)}
+.lab:has(.step:not([hidden]))>label,.lab:has(.step:not([hidden]))>.label{font-size:1.125rem;font-weight:700}
+.lab:has(.step:not([hidden])){margin-top:1.9rem}
+#target{resize:none;font-size:1rem;line-height:1.7;overflow-wrap:anywhere;word-break:break-all}
+#target-state:empty{display:none}
+#target-state{margin:.4rem 0 0}
+#target-state.ok{font-weight:600}
+#coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.6rem}
+#coins button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.7rem .25rem .5rem;border:1px solid var(--line);background:none;color:inherit;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+#coins button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);background:var(--tint)}
+#coins.one{display:flex;align-items:center;gap:.9rem;padding:.7rem .9rem;border-radius:.65rem;background:var(--tint)}
+#coins.one .coin{width:2.75rem;height:2.75rem}
+#coins.one b,#coins.one small{display:block;line-height:1.5}
+#coins.one b{font-size:1.125rem}
+#coins.one small{color:var(--soft)}
+#coins .letter{direction:ltr;font-size:.875rem}
+.stack{display:flex;direction:ltr}
+.stack .coin+.coin{margin-left:-1.35rem}
+.stack .coin{box-shadow:0 0 0 2px var(--field)}
+#how-open,#place-box>[role=radiogroup]{margin-top:.5rem}
+.path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;margin:.9rem 0 .25rem;padding:0;direction:ltr;text-align:center}
+.path b{display:block;padding:.35rem 0;border-radius:.4rem;background:var(--tint);color:var(--act);font:700 1rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
+.path span{display:block;margin-top:.3rem;color:var(--soft);font-size:.8125rem;line-height:1.45}
+.guide{display:none}
+@media (min-width:60rem){
+  .guide{display:block;max-width:34rem;padding-top:.5rem}
+  .guide ol{margin:0 0 1.5rem;padding-inline-start:1.5rem}
+  .guide li{margin:.6rem 0;padding-inline-start:.35rem}
+  .guide li::marker{font-weight:800;color:var(--act)}
+  html[lang=fa] .guide ol{list-style-type:persian}
+  .guide+.empty{padding-top:1rem;border-top:1px solid var(--line);max-width:34rem}
+}
+/* Movement answers what the visitor did, and stops where the device asks for less of it. */
+@media (prefers-reduced-motion:no-preference){
+  #pill,#net{transition:background-color .35s,color .35s}
+  #pill svg{animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+  #coins.fresh .coin{animation:land .4s cubic-bezier(.2,1.5,.4,1) backwards}
+  #coins.fresh button:nth-child(2) .coin{animation-delay:.05s}
+  #coins.fresh button:nth-child(3) .coin{animation-delay:.1s}
+  #coins.fresh button:nth-child(4) .coin{animation-delay:.15s}
+  #coins.fresh button:nth-child(5) .coin{animation-delay:.2s}
+  #coins.fresh button:nth-child(6) .coin{animation-delay:.25s}
+  .step.done svg{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
+  #how-open{animation:open .35s ease-out}
+  @keyframes land{from{opacity:0;transform:scale(.4)}}
+  @keyframes open{from{opacity:0;transform:translateY(-.5rem)}}
+}
 @media print{#net,#top,#nav,#input,button{display:none!important}body{background:#fff;color:#000}#frame{display:block!important}}

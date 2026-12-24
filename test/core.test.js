@@ -324,3 +324,32 @@ test('the offline page may load nothing but its own font', () => {
   const csp = page.match(/Content-Security-Policy" content="([^"]+)"/)[1].replace(/'sha256-[^']+'/g, 'HASH');
   expect(csp).toBe("default-src 'none'; script-src HASH; style-src HASH; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
 });
+
+test('chosen wallet paths', () => {
+  const eth = c.findNetwork('ETH Ethereum');
+  const btc = c.findNetwork('BTC Bitcoin');
+  expect(c.presetPaths(eth, 'legacy', 'ledgerLive').slice(0, 2).map((x) => x.path)).toEqual(["m/44'/60'/0'/0/0", "m/44'/60'/1'/0/0"]);
+  expect(c.presetPaths(btc, 'legacy', 'core').slice(0, 2).map((x) => x.path)).toEqual(["m/0'/0'/0", "m/0'/0'/0'"]);
+  expect(c.presetPaths(eth, 'legacy', 'multibit')).toEqual([]);
+  expect(c.presetPaths(eth, 'legacy', 'custom')).toEqual([]);
+  for (const net of c.NETWORKS) for (const form of c.formsOf(net)) for (const p of c.pathPresets(net, form)) for (const { path } of c.presetPaths(net, form, p.id)) if (!c.isValidPath(path)) throw Error(`${net.id} ${path}`);
+
+  const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
+  const run = (path, preset) => {
+    const work = c.findAddress(tree, [{ net: eth, form: 'legacy', address: c.rowAt(tree, eth, 'legacy', path).address }], { preset });
+    let step = work.next();
+    while (!step.done) step = work.next();
+    return step.value;
+  };
+  expect(run("m/44'/60'/7'/0/0", 'ledgerLive')).toMatchObject({ path: "m/44'/60'/7'/0/0", wallet: 'ledgerLive' });
+  expect(run("m/44'/60'/0'/3", 'standard')).toBe(null);
+});
+
+test('meaning of each step of a path', () => {
+  const names = (p) => c.explainPath(p).map(([, n]) => n);
+  expect(c.explainPath("m/84'/0'/2'/1/5")).toEqual([["84'", 'purpose'], ["0'", 'coin'], ["2'", 'account'], ['1', 'change'], ['5', 'index']]);
+  expect(names("m/44'/60'/0'/3")).toEqual(['purpose', 'coin', 'account', 'index']);
+  expect(names("m/0'/0/3")).toEqual(['step', 'step', 'index']);
+  expect(names("m/44'/501'/0'")).toEqual(['purpose', 'coin', 'account']);
+  expect(c.explainPath("m/48'/0'/0'/2'/0/4").length).toBe(6);
+});

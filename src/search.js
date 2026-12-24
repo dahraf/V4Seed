@@ -151,10 +151,33 @@ export function likelyPaths(net, form, deep = false) {
   return out.filter(({ path }) => !seen.has(path) && seen.add(path));
 }
 
+// Paths of one chosen preset, most likely first. Empty when the network does not have it.
+export function presetPaths(net, form, id, deep = false) {
+  const preset = pathPresets(net, form).find((p) => p.id === id && p.template);
+  if (!preset) return [];
+  const { template, kind } = preset;
+  const out = [];
+  // Old Bitcoin Core hardens the last step.
+  const put = (a, c, i) => { const path = fillPath(template, a, c, i); out.push({ path, wallet: kind }); if (kind === 'core') out.push({ path: path + "'", wallet: kind }); };
+  const many = deep ? 100 : 20;
+  for (let i = 0; i < many; i++) put(0, 0, i);
+  if (template.includes('C')) for (let i = 0; i < many; i++) put(0, 1, i);
+  if (template.includes('A')) for (let a = 1; a < (deep ? 20 : 10); a++) for (let i = 0; i < 5; i++) put(a, 0, i);
+  return out;
+}
+
+// What each step of a path stands for: [[step, meaning]].
+export function explainPath(path) {
+  const steps = path.replace(/^m\//, '').split('/');
+  const bip = /^(44|49|84|86)'$/.test(steps[0]) && steps.length > 2;
+  const names = bip ? ['purpose', 'coin', 'account', ...(steps.length > 4 ? ['change'] : []), 'index'].slice(0, steps.length) : steps.map((_, i) => (i === steps.length - 1 ? 'index' : 'step'));
+  return steps.map((s, i) => [s, names[i] ?? 'step']);
+}
+
 // Checks paths one by one so a page can pause between them. Yields progress; returns the match or null.
-export function* findAddress(tree, targets, { custom = '', deep = false } = {}) {
+export function* findAddress(tree, targets, { custom = '', deep = false, preset = '' } = {}) {
   const jobs = [];
-  const lists = targets.map((t) => [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...likelyPaths(t.net, t.form, deep)].map((p) => ({ ...t, ...p })));
+  const lists = targets.map((t) => [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...(preset ? presetPaths(t.net, t.form, preset, deep) : likelyPaths(t.net, t.form, deep))].map((p) => ({ ...t, ...p })));
   for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) jobs.push(l[i]);
   // Networks that share a path and a kind of address give the same answer once.
   const seen = new Set();
