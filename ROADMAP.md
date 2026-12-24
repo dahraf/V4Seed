@@ -43,4 +43,4 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## 1.0 - public release
 - Signed release tag and published SHA-256.
 - Review by at least one independent person with cryptography experience.
-- Until then the README keeps saying that no independent audit has been done.
+- Until then the README and the page keep saying that no independent audit has been done.

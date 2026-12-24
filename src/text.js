@@ -252,7 +252,7 @@ export const TEXT = {
     'Leftovers in memory. JavaScript cannot guarantee that a secret is erased.',
     'The offline check relies on what the browser reports. Look at airplane mode yourself.',
   ]],
-  tAudit: ['هنوز هیچ متخصص مستقلی این ابزار را بررسی امنیتی نکرده است. اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'No independent expert has reviewed the security of this tool yet. Try the sample first, then a small amount.'],
+  tAudit: ['نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount.'],
   tCheck: ['فایل را خودتان بررسی کنید', 'Check the file yourself'],
   tCheckText: ['هش فایل دانلودشده باید با خط داخل SHA256SUMS در مخزن یکی باشد.', 'The hash of the downloaded file must equal the line in SHA256SUMS in the repository.'],
   tBest: ['امن‌ترین روش', 'The safest way'],
@@ -262,7 +262,7 @@ export const TEXT = {
   tListA: ['سنجیده با داده منتشرشده', 'Checked with published vectors'], tListB: ['فقط مقایسه با ابزار قدیمی', 'Only compared with the older tool'],
   tFake: ['هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.', 'Real support never asks for your words or key. Any site or person that does is a scammer.'],
   selfOk: ['خودآزمایی این دستگاه درست بود.', 'This device passed the self-test.'],
-  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7 آزمایشی. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, experimental version 0.7. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
+  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, version 0.7. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
 };
 
 // What the small i next to a field says: name, what it is, what to do.
@@ -294,6 +294,7 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
+  report: ['گزارش کامل بررسی', 'The full report'],
   description: ['ابزار آفلاین و متن‌باز برای Recovery Phrase کیف پول', 'Offline open-source tool for wallet recovery words'],
   never: ['تا وقتی اینترنت وصل است، کلمات کیف پولتان را در هیچ سایتی ننویسید، حتی این‌جا.', 'While you are online, never type your wallet words into any website, not even this one.'],
   title: ['همه آدرس‌ها از همین دوازده کلمه می‌آیند', 'Every address comes from the same twelve words'],
