@@ -21,7 +21,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 
 ## Style
 - In Persian texts keep the English terms wallets use (Recovery Phrase, Passphrase, Seed, Derivation Path, Private Key, Extended Key, Entropy). Explain them in `INFO` in `src/text.js`, which the small i next to a field opens.
-- Network logos: `src/logos.js`. Add one only when the project itself matches, not just the ticker. Never invent a logo.
-- `src/app.js`, `src/bep2-page.js`, `src/check-page.js`, `src/donate-page.js`, `src/install-page.js`, `src/sw.js` and `src/online-frame.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`, those of the help pages in `src/help-text.js`. A new key there makes a page in both languages.
+- Network logos: `src/logos.js`. Add one only when the project itself matches, not just the ticker. Never invent a logo. Logos of wallets, systems and services are in `BRAND_LOGOS` there, line signs in `src/icons.js`. `src/draw.js` puts both in front of names (`data-sign` in the pages).
+- `src/app.js`, `src/bep2-page.js`, `src/check-page.js`, `src/donate-page.js`, `src/install-page.js`, `src/sw.js`, `src/online-frame.js` and `src/draw.js`: pages only. Every other file in `src/` holds pure functions without DOM. Texts are in `src/text.js`, those of the help pages in `src/help-text.js`. A new key there makes a page in both languages.
 - The README has one file per language, `README.md` and `README.fa.md`, linked at the top. Change both together.
 - Every text exists in Persian and English. The page is phone-first and right-to-left by default.

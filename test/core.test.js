@@ -6,7 +6,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
 import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, INSTALL_TEXT, SITE, TEXT } from '../src/text.js';
-import { LOGOS, logoFile } from '../src/logos.js';
+import { BRAND_LOGOS, LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
 import parity from './parity.json';
@@ -523,6 +523,12 @@ test('every explanation has a name, a meaning and an advice in both languages', 
   for (const [k, both] of Object.entries(INFO)) { expect([k, both.length]).toEqual([k, 2]); for (const x of both) { expect(x.length).toBe(3); for (const s of x) expect(s.length).toBeGreaterThan(1); } }
   for (const [, k] of readFileSync(new URL('../src/index.html', import.meta.url), 'utf8').matchAll(/data-i="(\w+)"/g)) expect([k, !!INFO[k]]).toEqual([k, true]);
 });
+test('logos of services and wallets hold no script, link or style, and every help page is in one group', async () => {
+  for (const [file] of Object.values(BRAND_LOGOS)) expect(readFileSync(new URL(`../vendor/${file}`, import.meta.url), 'utf8')).not.toMatch(/<script|<style|<image|<foreignObject|\son\w+=|javascript:|href="(?!#)/i);
+  const { HELP, HELP_GROUPS } = await import('../src/help-text.js');
+  expect(HELP_GROUPS.flatMap(([, slugs]) => slugs).sort()).toEqual(Object.keys(HELP).sort());
+});
+
 test('logos belong to known networks and hold no script, link or style', () => {
   for (const [id, key] of Object.entries(LOGOS)) {
     expect([id, !!c.findNetwork(id)]).toEqual([id, true]);

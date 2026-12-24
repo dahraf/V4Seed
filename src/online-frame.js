@@ -2,6 +2,7 @@
 import encodeQR from 'qr';
 import { TEXT, VERSION } from './text.js';
 import { GROUPS, ICONS, MENU, THEME } from './icons.js';
+import { label, pictureOf, sign } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
 export const PAGES = { bep2: 'bep2.html', check: 'check.html', app: 'app.html' };
@@ -32,9 +33,7 @@ export function qrImage(text, name) {
 }
 // A logo put in by build.js.
 export function coin(svg) {
-  const s = document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true);
-  s.setAttribute('aria-hidden', 'true');
-  return el('span', { className: 'coin' }, s);
+  return el('span', { className: 'coin' }, pictureOf(svg, svg, ''));
 }
 // The address of a task: one of the online pages, or the tool.
 export const place = (job, lang, theme) => (PAGES[job] ?? 'v4seed.html') + '#' + [!PAGES[job] && job, lang === 'en' && 'en', theme].filter(Boolean).join();
@@ -42,11 +41,11 @@ export const place = (job, lang, theme) => (PAGES[job] ?? 'v4seed.html') + '#' +
 // `page`: the job of the page itself. `texts`: its own texts, used before the common ones.
 export function drawFrame({ page, texts, lang, theme }) {
   const t = (k) => (texts[k] ?? TEXT[k])[lang === 'fa' ? 0 : 1];
-  const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  const out = (href, name, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, sign(name), text);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
   document.title = `${t('title')} | V4Seed`;
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+  for (const n of document.querySelectorAll('[data-t]')) label(n, t(n.dataset.t));
   for (const n of document.querySelectorAll('[data-list]')) n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x)));
   if (theme) document.documentElement.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
@@ -68,8 +67,8 @@ export function drawFrame({ page, texts, lang, theme }) {
     $(id).setAttribute('aria-label', t('menu'));
     $(id).replaceChildren(el('ul', {}, item('home', 'M4 15 16 5l12 10M8 12v15h16V12', t('allJobs'))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => item(j, ICONS[j], t(j))))]));
   }
-  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, ...[`${t('version')} ${Number(VERSION).toLocaleString(lang)}`, el('a', { href: place('trust', lang, theme) }, t('trust')), el('a', { href: 'licenses.txt' }, t('licenses')),
-    out('https://t.me/Dahraf_m', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', t('problem')), out('https://github.com/dahraf/V4Seed', t('source1'))].map((x) => el('li', {}, x))), el('p', {}, t('footer')));
+  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, ...[`${t('version')} ${Number(VERSION).toLocaleString(lang)}`, el('a', { href: place('trust', lang, theme) }, sign('trust'), t('trust')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses')),
+    out('https://t.me/Dahraf_m', 'telegram', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', 'bug', t('problem')), out('https://github.com/dahraf/V4Seed', 'github', t('source1'))].map((x) => el('li', {}, x))), el('p', {}, t('footer')));
 }
 
 // Language and theme from the address of the page.
@@ -83,6 +82,8 @@ export function startFrame(state, change) {
   const dark = () => (state().theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
   for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => change({ theme: dark() ? 'light' : 'dark' }));
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => change({}));
+  // Beside the work there is room for it from the start.
+  if ($('know')) $('know').open = matchMedia('(min-width:76rem)').matches;
   $('menu').addEventListener('click', () => $('menu-box').showModal());
   $('menu-close').addEventListener('click', () => $('menu-box').close());
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
+- Wide screens are used in full, in the tool and on the online pages. No card stands alone in its row.
+- Addresses and keys: the columns are chosen above the table, not below it. The other parts stand in two groups, keys and details, and keeping the words.
+- Private keys enter the table and the CSV only after a warning is shown and answered with a button. The warning no longer shows while they are off.
+- Website: the common questions are one panel, the help pages stand in three groups, and a help page has the related ones beside it.
+- Website: opening, downloading and installing are compared side by side, under the same names as the buttons.
+- The install page also covers computers: Chrome, Edge, and Safari on a Mac.
+
 ## 0.9 - 24 December 2026
 
 - New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.

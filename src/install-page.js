@@ -1,6 +1,7 @@
 // app.html: keeps a checked copy of the tool on the device, so that it opens without internet. Nothing is kept before the visitor asks.
 import { BEP2_TEXT, INSTALL_TEXT } from './text.js';
 import { drawFrame, place, startFrame, wanted } from './online-frame.js';
+import { sign } from './draw.js';
 
 const TEXTS = { ...BEP2_TEXT, ...INSTALL_TEXT };
 const $ = (id) => document.getElementById(id);
@@ -47,6 +48,8 @@ $('remove').addEventListener('click', remove);
 $('add').addEventListener('click', async () => { const p = prompt; prompt = null; render(); await p?.prompt(); });
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; render(); });
 addEventListener('appinstalled', () => { prompt = null; render(); });
+$('os-android').prepend(sign('android'));
+$('os-apple').prepend(sign('apple'));
 startFrame(() => ({ lang, theme }), (x) => { ({ lang, theme } = { lang, theme, ...x }); render(); });
 if (!able) state = 'unable';
 render();

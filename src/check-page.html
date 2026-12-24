@@ -10,16 +10,16 @@
 <style>/*CSS*/</style>
 </head>
 <body class="online">
-<div id="net" data-t="never"></div>
+<div id="net" data-t="never" data-sign="lock"></div>
 <header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
 <noscript>This page needs JavaScript.</noscript>
 <div id="frame">
 <nav id="nav"></nav>
 <main id="main">
-  <h1 data-t="title"></h1>
+  <h1 data-t="title" data-sign="check"></h1>
   <p class="lead" data-t="lead"></p>
   <p id="secret" class="err" role="alert"></p>
-  <details><summary data-t="know"></summary><ul data-list="knowList"></ul></details>
+  <div class="beside"><aside><details id="know" class="panel"><summary data-t="know" data-sign="help"></summary><div><ul data-list="knowList"></ul></div></details></aside><div>
 
   <section>
     <form id="form" autocomplete="off" novalidate>
@@ -32,7 +32,8 @@
 
   <div id="results" aria-live="polite"></div>
 
-  <div id="after" class="note" hidden><h2 data-t="nextTitle"></h2><p data-t="nextText"></p><a id="open-tool" class="second" data-t="nextButton"></a></div>
+  <div id="after" class="note" hidden><h2 data-t="nextTitle"></h2><p data-t="nextText"></p><a id="open-tool" class="second" data-t="nextButton" data-sign="find"></a></div>
+  </div></div>
   <footer id="foot"></footer>
 </main>
 </div>

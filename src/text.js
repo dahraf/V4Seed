@@ -314,7 +314,7 @@ export const TEXT = {
   sealDone: [(n) => `${n} کلید قفل شد. پیش از تکیه به آن‌ها، یکی را با «باز کردن کلید 6P» امتحان کنید.`, (n) => `${n} keys are locked. Before you rely on them, try one with Open a 6P key.`],
   badPath: ['این Path با این شبکه یا این کلید کار نمی‌کند. شبکه‌های ed25519 فقط شماره‌های Hardened را قبول می‌کنند، و xpub شماره Hardened را قبول نمی‌کند.', 'This path does not work with this network or key. ed25519 networks accept only hardened steps, and an xpub accepts none.'],
   index: ['Index', 'Index'], address: ['آدرس', 'Address'], pathCol: ['Derivation Path', 'Derivation path'], pub: ['Public Key', 'Public key'], priv: ['Private Key', 'Private key'],
-  columns: ['ستون‌ها', 'Columns'],
+  columns: ['ستون‌ها', 'Columns'], foldKeys: ['کلیدها و جزئیات', 'Keys and details'], foldBackup: ['نگه‌داری کلمات', 'Keeping the words'],
   withKeys: ['نمایش Private Key‌ها در جدول و CSV', 'Show private keys in the table and CSV'],
   withKeysWarn: ['هر کس این جدول یا فایل را ببیند، همه این آدرس‌ها را خالی می‌کند. فایل CSV روی دستگاه می‌ماند.', 'Anyone who sees this table or file can empty all these addresses. The CSV file stays on the device.'],
   csv: ['دانلود CSV', 'Download CSV'], csvCopy: ['کپی CSV', 'Copy CSV'], csvHint: ['CSV نشان می‌دهد همه این آدرس‌ها مال یک نفر است. آن را منتشر نکنید.', 'The CSV shows that all these addresses belong to one person. Do not publish it.'],
@@ -463,17 +463,26 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
-  modeTitle: ['آنلاین یا آفلاین؟ خودتان انتخاب کنید', 'Online or offline? You choose'],
-  modeOnline: ['نسخه آنلاین', 'Online version'], modeOnlineText: ['همین حالا در مرورگر، بدون دانلود. پیش از نوشتن کلمات هشدار می‌دهد. برای تمرین و مبلغ کم.', 'Right now in the browser, no download. It warns you before you type any words. For practice and small amounts.'],
-  modeOffline: ['نسخه آفلاین (امن‌تر)', 'Offline version (safer)'], modeOfflineText: ['یک فایل دانلود می‌کنید و بدون اینترنت باز می‌کنید. تا اینترنت وصل است قفل می‌ماند. برای مبلغ زیاد.', 'You download one file and open it without internet. It stays locked while you are online. For large amounts.'],
+  modeTitle: ['سه راه برای یک ابزار', 'Three ways to the same tool'],
+  modeLead: ['هر سه همان V4Seed هستند. فرقشان این است که نسخه از کجا می‌آید و کادر کلمات کی باز می‌شود.', 'All three are the same V4Seed. They differ in where the copy comes from and when the word fields open.'],
+  // [sign, action, kind, [[question, answer]...]]. The actions carry the names of the buttons at the top of the page.
+  modes: [[
+    ['check', 'باز کردن ابزار', 'نسخه آنلاین، در همین مرورگر', [['نسخه', 'هر بار از سایت می‌آید.'], ['کادر کلمات', 'با قطع اینترنت، یا بعد از پذیرفتن هشدار.'], ['مناسب', 'تمرین و مبلغ کم.']]],
+    ['download', 'دانلود فایل', 'نسخه آفلاین، امن‌ترین راه', [['نسخه', 'یک فایل پیش شما. تا خودتان دوباره دانلود نکنید عوض نمی‌شود.'], ['کادر کلمات', 'فقط با قطع اینترنت.'], ['مناسب', 'مبلغ زیاد.']]],
+    ['phone', 'نصب روی گوشی یا کامپیوتر', 'مثل یک برنامه، با آیکن خودش', [['نسخه', 'روی دستگاه می‌ماند و وقتی آنلاین باشید از سایت به‌روز می‌شود.'], ['کادر کلمات', 'با قطع اینترنت، یا بعد از پذیرفتن هشدار.'], ['مناسب', 'کسی که زیاد به ابزار سر می‌زند.']]],
+  ], [
+    ['check', 'Open the tool', 'Online version, in this browser', [['The copy', 'Comes from the website each time.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'Practice and small amounts.']]],
+    ['download', 'Download the file', 'Offline version, the safest way', [['The copy', 'One file that you keep. It changes only when you download it again.'], ['Word fields', 'Open only with the internet off.'], ['Good for', 'Large amounts.']]],
+    ['phone', 'Install on a phone or computer', 'Like an app, with its own icon', [['The copy', 'Stays on the device and updates from the website while you are online.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'People who use the tool often.']]],
+  ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
   needTitle: ['مشکلتان کدام است؟', 'What do you need?'],
   needs: [[
-    ['find', 'موجودی‌ام دیده نمی‌شود', 'آدرس را دارم، کیف پول نشانش نمی‌دهد'], ['repair', 'کلمه‌ای گم، غلط یا جابه‌جاست', 'تعمیر Recovery Phrase'], ['assets', 'نمی‌دانم کلماتم چه ارزی دارد', 'دیدن آدرس‌های شبکه‌های معروف'],
-    ['keys', 'آدرس و کلید می‌خواهم', 'از کلمات خودم، با QR و CSV'], ['create', 'کلمات تازه می‌خواهم', 'برای یک کیف پول جدید، بدون اینترنت'], ['bep2', 'توکن BEP2 دارم', 'انتقال از شبکه بسته‌شده به BSC'],
+    ['find', 'موجودی‌ام دیده نمی‌شود', 'آدرس را دارم، کیف پول نشانش نمی‌دهد'], ['check', 'می‌خواهم موجودی یک آدرس را ببینم', 'فقط با آدرس، بدون کلمات و کلید'], ['repair', 'کلمه‌ای گم، غلط یا جابه‌جاست', 'تعمیر Recovery Phrase'], ['assets', 'نمی‌دانم کلماتم چه ارزی دارد', 'دیدن آدرس‌های شبکه‌های معروف'],
+    ['keys', 'آدرس و کلید می‌خواهم', 'از کلمات خودم، با QR و CSV'], ['create', 'کلمات تازه می‌خواهم', 'برای یک کیف پول جدید، بدون اینترنت'], ['fixkey', 'Private Key من ناخواناست', 'تعمیر چند حرف پاک یا اشتباه'], ['bep2', 'توکن BEP2 دارم', 'انتقال از شبکه بسته‌شده به BSC'],
   ], [
-    ['find', 'My balance does not show', 'I know the address, my wallet does not show it'], ['repair', 'Words are missing, wrong or mixed up', 'Repair the recovery phrase'], ['assets', 'I do not know what my words hold', 'See the addresses of well-known networks'],
-    ['keys', 'I need addresses and keys', 'From my own words, with QR and CSV'], ['create', 'I need new words', 'For a new wallet, made without internet'], ['bep2', 'I have BEP2 tokens', 'Move them from the closed chain to BSC'],
+    ['find', 'My balance does not show', 'I know the address, my wallet does not show it'], ['check', 'I want to see what an address holds', 'Address only, no words or keys'], ['repair', 'Words are missing, wrong or mixed up', 'Repair the recovery phrase'], ['assets', 'I do not know what my words hold', 'See the addresses of well-known networks'],
+    ['keys', 'I need addresses and keys', 'From my own words, with QR and CSV'], ['create', 'I need new words', 'For a new wallet, made without internet'], ['fixkey', 'My private key is unreadable in places', 'Repair a few faded or wrong characters'], ['bep2', 'I have BEP2 tokens', 'Move them from the closed chain to BSC'],
   ]],
   howTitle: ['چطور کار می‌کند', 'How it works'],
   how: [[
@@ -670,8 +679,7 @@ export const CHECK_TEXT = {
 // The donation page (site/donate.html). It exists only when src/donate.js has addresses. Its common words come from BEP2_TEXT.
 // The page that keeps the tool on a phone (app.html).
 export const INSTALL_TEXT = {
-  title: ['نصب روی گوشی', 'Install on your phone'],
-  siteText: ['یک بار آماده کنید و بعد بدون اینترنت از صفحه اصلی گوشی باز کنید.', 'Prepare it once, then open it from your home screen without internet.'],
+  title: ['نصب روی گوشی یا کامپیوتر', 'Install on a phone or computer'],
   lead: ['یک نسخه از ابزار روی همین دستگاه می‌ماند و بدون اینترنت هم باز می‌شود. چیزی که در ابزار می‌نویسید ذخیره نمی‌شود.', 'A copy of the tool stays on this device and opens without internet. Nothing you type in the tool is saved.'],
   keepTitle: ['۱. آماده کردن', '1. Prepare'], keep: ['نگه داشتن ابزار روی این دستگاه', 'Keep the tool on this device'],
   stateNone: ['هنوز چیزی روی این دستگاه نگه داشته نشده است.', 'Nothing is kept on this device yet.'],
@@ -680,11 +688,13 @@ export const INSTALL_TEXT = {
   stateFailed: ['نشد. اینترنت را بررسی کنید و دوباره بزنید، یا فایل را از صفحه اول دانلود کنید.', 'That did not work. Check your connection and try again, or download the file from the first page.'],
   stateUnable: ['این مرورگر نمی‌تواند صفحه را نگه دارد. در Chrome یا Safari باز کنید، نه داخل برنامه‌ای مثل تلگرام و نه در حالت خصوصی.', 'This browser cannot keep the page. Open it in Chrome or Safari, not inside another app such as Telegram and not in a private window.'],
   openTool: ['باز کردن ابزار', 'Open the tool'],
-  homeTitle: ['۲. گذاشتن روی صفحه اصلی گوشی', '2. Put it on the home screen'], add: ['افزودن به صفحه اصلی', 'Add to the home screen'],
+  homeTitle: ['۲. نصب با آیکن', '2. Install it with an icon'], add: ['نصب V4Seed', 'Install V4Seed'],
+  computer: [['در Chrome یا Edge، نماد نصب در نوار آدرس را بزنید.', 'در Safari روی Mac، از منوی File گزینه «Add to Dock» را بزنید.', 'Firefox شاید این گزینه را نداشته باشد. آنجا فایل را دانلود کنید.'], ['In Chrome or Edge, press the install icon in the address bar.', 'In Safari on a Mac, choose Add to Dock from the File menu.', 'Firefox may not offer this. Download the file there.']],
+  computerTitle: ['کامپیوتر', 'Computer'],
   android: [['در Chrome، منوی سه‌نقطه را باز کنید.', '«Add to Home screen» یا «Install app» را بزنید.'], ['In Chrome, open the menu with three dots.', 'Tap Add to Home screen or Install app.']],
   iphone: [['در Safari، دکمه Share را بزنید.', '«Add to Home Screen» را بزنید.', 'یک بار آن را از صفحه اصلی باز کنید. اگر دوباره دکمه «نگه داشتن» را دیدید، بزنید؛ آیفون این نسخه را جدا نگه می‌دارد.'], ['In Safari, tap the Share button.', 'Tap Add to Home Screen.', 'Open it once from the home screen. If you see the Keep button again, tap it: an iPhone may store that copy separately.']],
   useTitle: ['هر بار که کار دارید', 'Each time you use it'],
-  use: [['حالت پرواز را روشن و Wi-Fi را خاموش کنید.', 'V4Seed را از صفحه اصلی باز کنید.', 'بعد از کار «پاک کردن همه‌چیز» را بزنید و برنامه را ببندید. بعد آنلاین شوید.'], ['Turn on airplane mode and turn Wi-Fi off.', 'Open V4Seed from the home screen.', 'When done, press Clear everything and close the app. Only then go online.']],
+  use: [['اینترنت را قطع کنید: روی گوشی حالت پرواز، و Wi-Fi هم خاموش.', 'V4Seed را از آیکن خودش باز کنید.', 'بعد از کار «پاک کردن همه‌چیز» را بزنید و برنامه را ببندید. بعد آنلاین شوید.'], ['Go offline: airplane mode on a phone, and Wi-Fi off.', 'Open V4Seed from its own icon.', 'When done, press Clear everything and close the app. Only then go online.']],
   risk: ['این نسخه از سایت می‌آید و وقتی آنلاین باشید خودش را به‌روز می‌کند. اگر سایت هک شود، به‌روزرسانی هم می‌تواند تقلبی باشد. برای مبلغ زیاد، فایل دانلودی را با هش GitHub مقایسه کنید.', 'This copy comes from the website and updates itself while you are online. If the website is hacked, the update could be fake too. For large amounts, download the file and compare its hash with GitHub.'],
   remove: ['پاک کردن نسخه نگه‌داشته‌شده', 'Delete the kept copy'],
 };

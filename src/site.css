@@ -130,13 +130,10 @@ html[dir=rtl] footer .hash code{text-align:right}
 .path{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;margin:0;padding:0;direction:ltr;text-align:center}
 .path b{margin:0;padding:.3rem 0;border-radius:.4rem;background:#474d54;font:700 .9688rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
 .path span{display:block;margin-top:.25rem;color:var(--on-frame);font-size:.8125rem;line-height:1.4}
-details{border-top:1px solid var(--line);padding:.35rem 0}
-details:last-of-type{border-bottom:1px solid var(--line)}
 summary{min-height:2.75rem;padding:.6rem 0;font-weight:700;cursor:pointer}
-summary::marker{color:var(--act)}
 details p{margin:.1rem 0 1rem;color:var(--soft)}
 @media (max-width:35.99rem){.shot{display:none}.how{gap:.75rem}.how b{margin-top:0}.wall li:nth-child(n+13){display:none}}
-@media (min-width:36rem){.need:not(.mode){grid-template-columns:1fr 1fr}.need li:first-child{grid-column:1/-1}.need .first{flex-wrap:nowrap;align-items:center;padding:1.75rem}.need i{flex:none;min-width:11rem}}
+@media (min-width:36rem){.need{grid-template-columns:1fr 1fr}.need li:first-child,.need li:nth-child(2){grid-column:1/-1}.need .first{flex-wrap:nowrap;align-items:center;padding:1.75rem}.need i{flex:none;min-width:11rem}}
 @media (min-width:48rem){.how{grid-template-columns:repeat(3,1fr);gap:1.5rem}.shot{min-height:15rem}}
 /* The one scene of the page: the words settle on the plate, then their addresses slide out from under it. */
 @media (prefers-reduced-motion:no-preference){
@@ -162,21 +159,81 @@ details p{margin:.1rem 0 1rem;color:var(--soft)}
   @keyframes settle{from{opacity:0;transform:translateY(-.6rem)}}
   @keyframes out{from{opacity:0;transform:translateY(-1.6rem)}}
 }
-@media (min-width:48rem){.need.mode{grid-template-columns:1fr 1fr 1fr}.need.mode li:first-child{grid-column:auto}}
 /* A calm box near the end of the page. */
 #donate{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem 2rem;margin-top:3.5rem;padding:1.75rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
 #donate div{flex:1 1 18rem}
 #donate h2{margin:0 0 .25rem}
 #donate p{margin:0;color:var(--soft)}
 #donate a{display:grid;place-items:center;flex:0 1 auto;min-height:3.4rem;padding:.6rem 1.75rem;border-radius:.65rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}
-.guides{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:0 2rem}
-.guides li{border-top:1px solid var(--line)}
-.guides a{display:flex;font-weight:600;padding:.5rem 0}
+/* Signs and logos in front of names */
+.sign{display:inline-block;flex:none;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:.45em}
+.warn{position:relative;padding-inline-start:3rem}
+.warn>.sign:first-child{position:absolute;inset-inline-start:1rem;top:1.05rem;margin:0;color:var(--warn)}
+.ways .warn{padding-inline-start:2.6rem}
+.ways .warn>.sign:first-child{top:.2rem;inset-inline-start:.75rem}
+.sign:not(.brand){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Panels with rows: questions, and help pages by group. */
+.panel{border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+.panel ul{list-style:none;margin:0;padding:0}
+.panel li+li,.panel details+details{border-top:1px solid var(--line)}
+.panel a{position:relative;display:flex;align-items:center;gap:.85rem;min-height:3.75rem;padding:.6rem 1.1rem;padding-inline-end:2.6rem;color:inherit;font-weight:600;line-height:1.5;text-decoration:none}
+.panel a::after,.panel summary::after{content:"";position:absolute;inset-inline-end:1.25rem;top:50%;width:.5rem;height:.5rem;margin-top:-.3rem;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg)}
+html[dir=rtl] .panel a::after{transform:rotate(-135deg)}
+.panel a:hover,.panel summary:hover{background:var(--tint)}
+.panel a:hover span,.panel a:focus-visible span{text-decoration:underline;text-underline-offset:.25em}
+.panel a>.coin{width:1.75rem;height:1.75rem}
+.panel a>.line,.panel a>.sign{width:1.75rem;height:1.75rem;margin:0;padding:.1rem}
+.panel>h3,.panel>h2{margin:0;padding:1rem 1.1rem .8rem;border-bottom:1px solid var(--line);font-size:1.125rem}
+.panel>:last-child li:last-child a{border-radius:0 0 .7rem .7rem}
+.panel summary{position:relative;display:flex;align-items:center;gap:.85rem;min-height:4rem;padding:.75rem 1.25rem;padding-inline-end:3rem;list-style:none;line-height:1.55}
+.panel summary::-webkit-details-marker{display:none}
+details.panel{margin-top:1.5rem}
+details.panel>ul,details.panel>div{margin:0;padding:.5rem 1.25rem 1.5rem}
+details.panel>.more li+li{border:0}
+.panel summary .sign{width:1.6rem;height:1.6rem;margin:0}
+.panel summary::after{margin-top:-.45rem;transform:rotate(135deg)}
+.panel [open]>summary::after,.panel[open]>summary::after{margin-top:-.1rem;transform:rotate(-45deg)}
+.panel details p{max-width:none;margin:0;padding:0 1.25rem 1.25rem;padding-inline-start:3.7rem}
+.guides{display:grid;gap:1rem}
+#faq .hint a{display:flex;gap:.5rem;color:inherit;text-decoration:none}
+#faq .hint a:hover{text-decoration:underline}
+#faq .hint .sign{width:1.5rem;height:1.5rem;margin:.1rem 0 0}
+@media (min-width:62rem){.guides{grid-template-columns:repeat(3,1fr)}#faq{display:grid;grid-template-columns:19rem 1fr;gap:2.5rem}}
+/* What protects, what does not */
+#honest .marks{list-style:none;padding:0}
+#honest .marks li{display:flex;gap:.6rem;padding:0}
+.marks .sign{margin:.3em 0 0;stroke-width:3.5}
+.yes .sign{color:var(--ok)}
+.no .sign{color:var(--bad)}
 /* The help pages. */
 #hero.short{padding-bottom:2rem}
 #hero.short .in{padding-top:1.5rem}
 #hero.short h1{font-size:clamp(1.75rem,1.2rem + 2vw,2.6rem)}
 .article section{padding-top:2.5rem}
 .article .steps{max-width:44rem}
+.article aside{margin-top:2.5rem;align-self:start}
+.list>div>.guides{padding-top:2.5rem}
+@media (min-width:62rem){.article{display:grid;grid-template-columns:1fr 24rem;gap:3.5rem}.article aside{position:sticky;top:4rem}}
+#hero.short h1{display:flex;align-items:center;gap:1rem}
+#hero.short h1>svg{flex:none;width:1.25em;height:1.25em;margin:0}
 .article h2{font-size:1.375rem;margin-bottom:.5rem}
 .article .go{display:inline-flex;align-items:center;min-height:3.25rem;padding:.5rem 1.5rem;border-radius:.75rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}
+/* Three beside each other, every row full */
+@media (min-width:62rem){.need{grid-template-columns:repeat(3,1fr)}.need li:first-child{grid-column:span 2}.need li:nth-child(2){grid-column:auto}.need li:nth-child(2) a{align-items:center}}
+@media (max-width:35.99rem){.acts a{max-width:none;flex-basis:100%}}
+/* The three ways, compared line by line: each row starts at the same height in all three. */
+.modes{display:grid;gap:1rem;list-style:none;margin:0;padding:0}
+.modes li{display:grid;grid-template-columns:auto 1fr;gap:0 .9rem;align-content:start;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+.modes li:nth-child(2){background:var(--safe)}
+.modes .sign{grid-row:span 2;width:2.2rem;height:2.2rem;margin:.2rem 0 0}
+.modes h3{margin:0;font-size:1.1875rem}
+.modes p{margin:0;color:var(--soft)}
+.modes dl,.modes a{grid-column:1/-1}
+.modes dl{margin:1rem 0 1.25rem}
+.modes dl>div{padding:.6rem 0;border-top:1px solid var(--line)}
+.modes dt{color:var(--soft);font-size:.875rem}
+.modes dd{margin:0;line-height:1.6}
+.modes a{display:grid;place-items:center;align-self:end;min-height:3rem;padding:.5rem 1rem;border:1.5px solid var(--act);border-radius:.6rem;font-weight:700;text-align:center;text-decoration:none}
+.modes a:hover{background:var(--act);color:var(--on-act)}
+@media (min-width:62rem){.modes{grid-template-columns:repeat(3,1fr)}.modes li{grid-template-rows:auto auto 1fr auto;grid-row:span 4}.modes dl{display:grid;grid-template-rows:repeat(3,auto)}
+@supports (grid-template-rows:subgrid){.modes{grid-template-rows:auto auto auto auto auto auto}.modes li{grid-row:span 6;grid-template-rows:subgrid}.modes dl{grid-row:span 3;grid-template-rows:subgrid}}}

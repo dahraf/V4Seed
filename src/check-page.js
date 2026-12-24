@@ -4,6 +4,7 @@ import { MAX_ADDRESSES, SERVICES, question, readAddresses, readAnswer } from './
 import { CHECK_TEXT } from './text.js';
 import { LOGOS } from './logos.js';
 import { coin, drawFrame, el, place, startFrame, wanted } from './online-frame.js';
+import { sign } from './draw.js';
 import PICTURES from 'pictures'; // put in by build.js
 
 const $ = (id) => document.getElementById(id);
@@ -45,7 +46,7 @@ function render() {
   $('addresses-hint').textContent = t('addressesHint', SERVICES.map((s) => s.name).join(lang === 'fa' ? '، ' : ', '), num(MAX_ADDRESSES));
   $('addresses-err').textContent = problem && problem !== 'secret' ? t(problem) : '';
   $('secret').textContent = problem === 'secret' ? t('secret') : '';
-  $('run').textContent = t(waiting() ? 'wait' : 'run');
+  $('run').replaceChildren(...(waiting() ? [t('wait')] : [sign('find'), t('run')]));
   $('run').disabled = waiting();
   $('results').replaceChildren(...(rows ?? []).map(drawRow), ...(many ? [el('p', { className: 'hint' }, t('many', num(MAX_ADDRESSES)))] : []));
   $('after').hidden = !rows || waiting();

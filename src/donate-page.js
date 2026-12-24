@@ -2,6 +2,7 @@
 import { DONATIONS } from './donate.js';
 import { BEP2_TEXT, DONATE_TEXT } from './text.js';
 import { coin, drawFrame, el, qrImage, startFrame, wanted } from './online-frame.js';
+import { sign } from './draw.js';
 import PICTURES from 'donation-pictures'; // put in by build.js
 
 const TEXTS = { ...BEP2_TEXT, ...DONATE_TEXT };
@@ -20,7 +21,7 @@ function draw({ network, logo, coins, address }) {
   return el('section', {}, el('h2', { className: 'gives' }, picture(logo, network), el('bdi', {}, network)),
     el('ul', { className: 'coins' }, ...coins.map(([name, file]) => el('li', {}, picture(file, name), el('bdi', {}, name)))),
     el('p', {}, t('only', coins.map(([name]) => name), network)), text,
-    el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: copy, ariaLabel: t('copyOf', network) }, t('copy'))), note,
+    el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: copy, ariaLabel: t('copyOf', network) }, sign('copy'), t('copy'))), note,
     qrImage(address, t('qrOf', network)));
 }
 // Nothing is chosen at first, so that nobody copies the address of a network they do not use.

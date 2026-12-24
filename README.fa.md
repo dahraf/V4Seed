@@ -49,7 +49,7 @@
 
 کنار هر بخش تخصصی یک **i** هست که توضیح می‌دهد چیست و چه انتخاب کنید.
 
-سایت [راهنمای حل مشکل](https://dahraf.github.io/V4Seed/help.html) و صفحه‌ای برای [نصب روی گوشی](https://dahraf.github.io/V4Seed/app.html) و کار بدون اینترنت هم دارد.
+سایت [راهنمای حل مشکل](https://dahraf.github.io/V4Seed/help.html) و صفحه‌ای برای [نصب روی گوشی یا کامپیوتر](https://dahraf.github.io/V4Seed/app.html) و کار بدون اینترنت هم دارد.
 
 Hedera و کلمات Electrum با 2FA در ابزار نیستند.
 

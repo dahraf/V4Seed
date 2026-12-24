@@ -325,3 +325,12 @@ export const HELP = {
     ], button: ['create', 'Open Make a new wallet'],
   }],
 };
+
+// The help pages in groups, in the order they are listed: [name, pages].
+export const HELP_GROUPS = [
+  [['کلمات و رمز', 'Words and passwords'], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'backup-parts', 'electrum']],
+  [['موجودی، کلید و فایل', 'Balance, keys and files'], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'compare', 'scams']],
+  [['یک ارز خاص', 'One particular coin'], ['bep2', 'cardano', 'ton', 'polkadot', 'algorand', 'monero', 'lightning']],
+];
+export const HELP_ALL = ['همه راهنماها', 'All help pages'];
+export const HELP_ASK = ['جواب خود را پیدا نکردید؟ در تلگرام بپرسید. هیچ‌وقت کلمات یا کلیدتان را نفرستید.', 'No answer here? Ask on Telegram. Never send your words or keys.'];

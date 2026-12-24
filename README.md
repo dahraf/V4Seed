@@ -41,7 +41,7 @@
 | **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
-The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [keeps the tool on your phone](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
+The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [installs the tool on a phone or computer](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
 
 Hedera and Electrum words with 2FA are not included.
 
