@@ -5,6 +5,10 @@ scure-bip32 2.5.0 b2e0f2091c648d9d3acb4a82a17b8c73c0fe6b9d
 scure-bip39 2.5.0 889821b951ee23d4a50c1610f8a52143c8da479c
 noble-ciphers 2.5.0 32885b0cc92b7e7b3ffb69bc777501dba5fd7ab9
 qr 0.7.2 951806df842fb7c9214012a73b00e60b259243d3
+scure-sr25519 2.5.0 51bf724fb84b56ff699d92a5612ec976d10bf9df
+bip32ed25519 2.0.0 3829ba2e790328a7ff723892b93234353b333562
+slip39-js 0.1.9 d316ee6a929ab645fe5462ef1c91720eb66889c8
+electrum main 397b390ddacdd891c4f7a284ee15598bde53299e (old word list only)
 groestl-hash-js 1.0.0 ef6a04f1c4d2f0448f0882b5f213ef7a0659baee
 cryptocurrency-icons main 1a63530be6e374711a8554f31b17e4cb92c25fa5
 web3icons main a894e5907b2ecb96802ccf743e439ac8806e7e86 (networks/background/ton.svg is the copy in the npm package @web3icons/core 4.1.1, built from this commit)

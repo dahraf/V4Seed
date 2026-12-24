@@ -196,3 +196,51 @@ export const BEP299 = {
 //   (entropy, phrase and seed for each language; passphrase TREZOR).
 // test/parity.json, test/entropy.json: answers of iancoleman/bip39 0.5.6, commit de71c22, recorded by running
 //   its own page for "abandon abandon ability". They show that both tools agree, not that both are right.
+
+// Networks with rules of their own: [network, form, path, master, address] for each phrase.
+export const OWN = [
+  // trustwallet/wallet-core, commit 71059267f03eaf5f4024da36aa9717857ebdadc7, tests/chains/Cardano
+  ['cost dash dress stove morning robust group affair stomach vacant route volume yellow salute laugh', [
+    ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/1", '', 'addr1q9068st87h22h3l6w6t5evnlm067rag94llqya2hkjrsd3wvvjljtzuwxvx0pnwelkcruy95ujkq3aw6rl0vvg32x35qpmxzjt'],
+    ['ADA Cardano', 'byron', "m/44'/1815'/0'/0/2", '', 'Ae2tdPwUPEZ8LAVy21zj4BF97iWxKCmPv12W6a18zLX3V7rZDFFVgqUBkKw']]],
+  // the same repository, tests/chains/TheOpenNetwork
+  ['stuff diamond cycle federal scan spread pigeon people engage teach snack grain', [
+    ['TON TON', 'v4r2', "m/44'/607'/0'", '', 'UQDYW_1eScJVxtitoBRksvoV9cCYo4uKGWLVNIHB1JqRRyQx']]],
+  // trezor/trezor-firmware, commit 39182c9e6f4ae693a6cf82c84a7da881df94af09, common/tests/fixtures/cardano
+  ['all all all all all all all all all all all all', [
+    ['ADA Cardano', 'enterprise', "m/1852'/1815'/0'/0/0", '', 'addr1vxq0nckg3ekgzuqg7w5p9mvgnd9ym28qh5grlph8xd2z92su77c6m'],
+    ['ADA Cardano', 'reward', "m/1852'/1815'/0'/2/0", '', 'stake1uyfz49rtntfa9h0s98f6s28sg69weemgjhc4e8hm66d5yacalmqha']]],
+  ['very improve such purity recipe deer giggle shuffle bamboo sorry galaxy damp confirm note easy pause coast purse often hint west angle spare north', [
+    ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/0", 'ledger', 'addr1q8afdsv8q9hr4z8qljl3qz3rvm048g8j506j6umrpg63nytg4txp8fd25x5lnmkdh5p9wudkh4llu4dxyc3jyjef0gwqa5dzfd'],
+    ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/0", '', 'addr1q996av5n0379tp8yllaxtgj3ffntmlrsl9sah237h65x6yt76a24dxtkgy59n8tvk00jf5dwfp8cz50g0uheuzfddcnqxp4njq'],
+    ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/0", 'trezor', 'addr1q8g9th06vccxzl96nr905al0vgg2t0fqfxrxmv7ecye3x2e66sl9kvzd905ad5natzd5wghy2w3a9lm0y7u7c5sv0c2snql3c4']]],
+  // paritytech/polkadot-sdk, commit e7a14dc004d2ad9e4be2faea85d134503c3b04cf, substrate/bin/utils/subkey/README.md
+  ['hotel forest jar hover kite book view eight stuff angle legend defense', [['DOT Polkadot', 'legacy', 'm', '', '5Hpm9fq3W3dQgwWpAwDS2ZHKAdnk86QRCu7iX4GnmDxycrte']]],
+  ['bottom drive obey lake curtain smoke basket hold race lonely fit walk', [['DOT Polkadot', 'legacy', '//Alice', '', '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY']]],
+  // Zondax/ledger-kusama 1da9159b96cd4e81891df2659e965594a6c96465 and Zondax/ledger-polkadot ec357ecdf3e119e1d4462cc666c049e6fb9a1e6b, tests_zemu
+  ['equip will roof matter pink blind book anxiety banner elbow sun young', [
+    ['KSM Kusama', 'legacy', "m/44'/434'/0'/0'/0'", 'ledger', 'JMdbWK5cy3Bm4oCyhWNLQJoC4cczNgJsyk7nLZHMqFT7z7R'],
+    ['DOT Polkadot', 'legacy', "m/44'/354'/0'/0'/0'", 'ledger', '166wVhuQsKFeb7bd1faydHgVvX1bZU2rUuY7FJmWApNz2fQY']]],
+  // Zondax/ledger-algorand, commit ff482d6a8a0c889738578296c6b14fc6975792a9, tests_zemu
+  ['glory promote mansion idle axis finger extra february uncover one trip resource lawn turtle enact monster seven myth punch hobby comfort wild raise skin', [
+    ['ALGO Algorand', 'legacy', "m/44'/283'/123'/0/0", 'ledger', 'BX63ZW4O5PWWFDH3J33QEB5YN7IN5XOKPDUQ5DCZ232EDY4DWN3XKUQRCA']]],
+];
+// spesmilo/electrum, commit 397b390ddacdd891c4f7a284ee15598bde53299e, tests/test_wallet_vertical.py: [words, kind, form, path, address]
+export const ELECTRUM = [
+  ['cycle rocket west magnet parrot shuffle foot correct salt library feed song', 'electrum', 'legacy', 'm/0/0', '1NNkttn1YvVGdqBW4PR6zvc3Zx3H5owKRf'],
+  ['bitter grass shiver impose acquire brush forget axis eager alone wine silver', 'electrumSegwit', 'segwit', "m/0'/0/0", 'bc1q3g5tmkmlvxryhh843v4dz026avatc0zzr6h3af'],
+  ['powerful random nobody notice nothing important anyway look away hidden message over', 'electrumOld', 'legacy', 'm/0/0', '1FJEEB8ihPMbzs2SkLmr37dHyRFzakqUmo'],
+  ['powerful random nobody notice nothing important anyway look away hidden message over', 'electrumOld', 'legacy', 'm/1/0', '1KRW8pH6HFHZh889VDq6fEKvmrsmApwNfe'],
+];
+export const ELECTRUM_2FA = 'kiss live scene rude gate step hip quarter bunker oxygen motor glove';
+// Public words of a test of @ton/crypto; the addresses are the answers of @ton/ton 16.3.0 for them.
+export const TON_WORDS = ['hospital stove relief fringe tongue always charge angry urge sentence again match nerve inquiry senior coconut label tumble carry category beauty bean road solution', [
+  ['v3r2', 'UQDbuMbjSKj1IkoMU-whUDd5v2Om4G6tVwrwBxlrBmBtq12L'], ['v4r2', 'UQAYZ-rchbaHK4IUkCvcyl3V8spcAnO8IBRCNvS3are-CbyQ'], ['v5r1', 'UQDSLOFVamNZzdy4LulclcCBEFkRReZ7WscBCLAw3Pg53h3h']]];
+// Coldcard/firmware, commit 8ba875bd8c253572133be3b560c5309b1b1dcafc, docs/seed-xor.md: three parts and their result
+export const XOR = [
+  'romance wink lottery autumn shop bring dawn tongue range crater truth ability miss spice fitness easy legal release recall obey exchange recycle dragon room',
+  'lion misery divide hurry latin fluid camp advance illegal lab pyramid unaware eager fringe sick camera series noodle toy crowd jeans select depth lounge',
+  'vault nominee cradle silk own frown throw leg cactus recall talent worry gadget surface shy planet purpose coffee drip few seven term squeeze educate',
+  'silent toe meat possible chair blossom wait occur this worth option bag nurse find fish scene bench asthma bike wage world quit primary indoor',
+];
+// test/slip39.json: trezor/python-shamir-mnemonic, commit 4c63da0a50696e58b48f300737c4b540928d134c, vectors.json (passphrase TREZOR).

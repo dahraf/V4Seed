@@ -4,7 +4,7 @@ export const LOGOS = Object.freeze({
   'BTC Bitcoin': 'cc/btc',
   'ETH Ethereum': 'cc/eth',
   'SOL Solana': 'cc/sol',
-  'TRX Tron': 'cc/trx',
+  'TRX Tron': 'cc/trx', 'ADA Cardano': 'cc/ada', 'ALGO Algorand': 'cc/algo', 'DOT Polkadot': 'cc/dot', 'KSM Kusama': 'cc/ksm', 'TON TON': 'w3/networks/ton',
   'XRP Ripple': 'cc/xrp',
   'LTC Litecoin': 'cc/ltc',
   'DOGE Dogecoin': 'cc/doge',

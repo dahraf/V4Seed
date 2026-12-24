@@ -175,6 +175,27 @@
         <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
       </fieldset></div>
 
+      <form id="form-shares" class="for-shares" autocomplete="off" novalidate>
+        <fieldset class="tabs"><legend data-t="shareMode"></legend>
+          <label><input type="radio" name="share-mode" value="join" checked><span data-t="shareJoin"></span></label>
+          <label><input type="radio" name="share-mode" value="split"><span data-t="shareSplit"></span></label>
+        </fieldset>
+        <p class="label" id="share-kind-label" data-t="shareKind" data-i="shares"></p><select id="share-kind" hidden></select><div id="share-kind-choices" role="radiogroup" aria-labelledby="share-kind-label"></div>
+        <label for="share-in" id="share-in-label"></label>
+        <p class="hint" id="share-in-hint"></p>
+        <textarea id="share-in" class="secret" dir="auto" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="share-in-hint share-in-err"></textarea>
+        <p class="err" id="share-in-err" role="alert"></p>
+        <div class="pair for-split">
+          <div id="share-need-box"><label for="share-need" data-t="shareNeed"></label><select id="share-need"></select></div>
+          <div><label for="share-count" data-t="shareCount"></label><select id="share-count"></select></div>
+        </div>
+        <div id="share-pass-box"><label for="share-pass" data-t="sharePass"></label>
+          <p class="hint" id="share-pass-hint"></p>
+          <div class="with-button"><input id="share-pass" class="secret" dir="ltr" type="password" autocomplete="off" aria-describedby="share-pass-hint share-pass-err"><button type="button" id="share-pass-show" class="second"></button></div>
+          <p class="err" id="share-pass-err" role="alert"></p></div>
+        <button type="submit" class="main act" id="run-shares"></button>
+      </form>
+
       <div id="net-box" class="for-keys for-lock for-unlock for-key">
         <p class="label" id="network-label" data-t="network" data-i="network" data-step="network"></p>
         <button type="button" id="network" aria-haspopup="dialog" aria-describedby="network-label"></button>
