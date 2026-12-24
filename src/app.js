@@ -266,6 +266,7 @@ function render() {
   for (const n of document.querySelectorAll('.act')) n.disabled = !open || !!busy;
   drawSource();
   drawOptions();
+  drawStrength();
   drawSteps();
   drawOutput();
 }
@@ -503,10 +504,19 @@ function drawOptions() {
 }
 
 const entropyNow = () => core.readEntropy($('entropy').value, $('ent-type').value || undefined, $('length').value, $('word-lang').value);
+const guessTime = (bits, rate) => t('howLong', core.crackSeconds(bits, rate));
 function drawEntropy() {
   const info = entropyNow();
   $('entropy-info').textContent = info.events ? t('entInfo', t('entNames')[info.type], num(info.events), num(info.bits)) : '';
+  $('entropy-strength').textContent = info.events ? t('entStrength', guessTime(core.entropyStrength(info.seen, info.bits), core.RATE.PHRASE)) : '';
   error('entropy', [info.events && info.weak ? t('entWeak') : '', info.ignored ? t('entIgnored') : ''].filter(Boolean).join(' '));
+}
+// A rough, deliberately low estimate of how long guessing a chosen password would take, shown where the visitor types one.
+function drawStrength() {
+  const pass = $('pass').value;
+  $('pass-strength').textContent = pass ? t('passStrength', guessTime(core.passwordStrength(pass), core.RATE.PHRASE)) : '';
+  const lock = $('password').value;
+  $('lock-strength').textContent = lock && parts().at(-1) === 'lock' ? t('lockStrength', guessTime(core.passwordStrength(lock), core.RATE.LOCK)) : '';
 }
 
 function drawShares() {
@@ -615,6 +625,8 @@ function wipe(message = '') {
   $('hardened').checked = $('deep').checked = $('by-hand').open = $('mix').checked = $('tries-mix').checked = $('tries-box').open = $('resume-box').open = false;
   agreed = false;
   notice = message;
+  document.body.classList.remove('printing');
+  $('sheet').replaceChildren();
   render();
 }
 
@@ -1085,6 +1097,24 @@ const fixKey = job(async (mine) => {
 
 // ---------- create ----------
 
+// A sheet to keep the words on paper. The filled one carries the words; a passphrase is never printed, only a reminder that one is needed.
+function backupSheet(words, filled) {
+  const line = (label) => el('div', { className: 'note-line' }, el('span', {}, label), el('span', { className: 'fill' }));
+  return el('div', { className: 'print-sheet' },
+    el('h1', {}, t('sheetTitle')),
+    el('div', { className: 'note-lines' }, line(t('sheetWallet')), line(t('sheetDate')), line(t('sheetPath')), line(t('sheetPass'))),
+    el('ol', { className: 'sheet-words' }, ...words.map((w, i) => el('li', {}, el('b', {}, num(i + 1)), el('span', { className: 'fill' }, filled ? w : '')))),
+    el('p', { className: 'sheet-warn' }, t('sheetWarn')),
+  );
+}
+function printSheet(words, filled) {
+  $('sheet').replaceChildren(backupSheet(words, filled));
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); $('sheet').replaceChildren(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => print(), 0);
+}
+
 function phraseDetails(phrase, seed, root) {
   const check = core.checkPhrase(phrase);
   if (!check.ok) return [];
@@ -1104,6 +1134,10 @@ function phraseDetails(phrase, seed, root) {
       ...(seed ? value(t('dSeed'), seed, { secret: true }) : []), ...(root ? value(t('dRoot'), root, { secret: true }) : []))),
     el('details', {}, el('summary', {}, t('translate')), el('p', { className: 'hint' }, t('translateWarn')), pick, out),
     el('details', {}, el('summary', {}, t('split')), el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),
+    el('details', {}, el('summary', {}, t('backupSheet')), el('p', { className: 'hint' }, t('backupSheetText')), el('p', { className: 'warn' }, t('sheetPrinterWarn')),
+      el('div', { className: 'acts' },
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), true) }, t('sheetFilled')),
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), false) }, t('sheetBlank')))),
   ];
 }
 
@@ -1381,14 +1415,25 @@ const runTool = job(async (mine) => {
     return show(() => right(key), () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
   }
   if (tool === 'keystore') {
-    if (!core.readKeystore($('vault').value)) return error('vault', t('vaultErr'));
+    const isMeta = !core.readKeystore($('vault').value) && core.readMetaMask($('vault').value).length > 0;
+    if (!isMeta && !core.readKeystore($('vault').value)) return error('vault', t('vaultErr'));
     let box;
-    try { box = await guess((word, say) => core.openKeystore($('vault').value, word, say)); } catch (e) {
+    try { box = await guess((word, say) => (isMeta ? core.openMetaMask($('vault').value, word, say).then((rings) => ({ rings })) : core.openKeystore($('vault').value, word, say))); } catch (e) {
       if (run !== mine) return;
       if (e.message !== 'format') throw e;
       return error('vault', t('vaultErr'));
     }
     if (!box || run !== mine) return;
+    if (box.rings) {
+      const phrases = box.rings.filter((r) => r.phrase);
+      const keys = box.rings.flatMap((r) => r.keys ?? []);
+      const other = box.rings.filter((r) => r.other);
+      return finish({ draw: () => [el('h2', {}, t('result')), ...right(box).length ? [el('dl', {}, ...right(box))] : [],
+        ...phrases.map((r) => el('dl', {}, ...value(t('phrase'), r.phrase, { secret: true, words: true }))),
+        ...keys.length ? [el('dl', {}, ...keys.flatMap((k, i) => value(keys.length > 1 ? t('priv') + ' ' + num(i + 1) : t('priv'), '0x' + k, { secret: true })))] : [],
+        ...other.map((r) => el('p', { className: 'note' }, t('vaultSkip', r.other))),
+        el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
+    }
     if (box.phrase) return show(() => right(box), () => value(t('phrase'), box.phrase, { secret: true, words: true }));
     const { address } = core.keyRow(core.findNetwork('ETH Ethereum'), 'legacy', box.priv);
     const text = '0x' + hex(box.priv);
@@ -1557,12 +1602,14 @@ $('vault-pick').addEventListener('click', () => $('vault-file').click());
 $('vault-file').addEventListener('change', async () => {
   const file = $('vault-file').files[0];
   const mine = run;
-  const text = file && file.size < 65536 ? await file.text() : '';
+  // A keystore is small JSON; a MetaMask storage file can be many MB of binary, so read the bytes and keep only the vault found inside.
+  const text = file && file.size < 33_554_432 ? new TextDecoder('latin1').decode(await file.arrayBuffer()) : '';
   $('vault-file').value = '';
   if (!file || !usable() || practice || view !== 'keystore' || run !== mine) return;
-  $('vault').value = text;
+  const vaults = core.readKeystore(text) ? null : core.readMetaMask(text);
+  $('vault').value = vaults && vaults.length ? vaults[0].text : text;
   inputChanged();
-  error('vault', core.readKeystore(text) ? '' : t('vaultErr'));
+  error('vault', core.readKeystore($('vault').value) || (vaults && vaults.length) ? '' : t('vaultErr'));
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);

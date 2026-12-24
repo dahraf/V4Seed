@@ -35,7 +35,9 @@
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
 | **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets and the 25 words of Algorand wallets are recognized and opened by their own rules ([sources](docs/other-words.md)). |
 | **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
-| **Keystore file** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. |
+| **Keystore file or MetaMask data** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. It also opens MetaMask's stored data (its browser storage file, such as a `.log` file, or the text that starts with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys inside it. |
+| **Guessing-time estimate** | A rough, deliberately low estimate of how long guessing would take, shown under a chosen password, passphrase, BIP38 password, and under dice or coins typed by hand. |
+| **Printable backup sheet** | A sheet to print for keeping the words on paper: filled with the words, or blank with only the numbers to write by hand. The passphrase is never printed. |
 | **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
@@ -166,7 +168,8 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/recover.js` | Long searches: several words, word order, passwords from pieces, damaged keys |
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
-| `src/keystore.js` | Keystore files |
+| `src/keystore.js` | Keystore files and MetaMask stored data |
+| `src/strength.js` | Rough guessing-time estimates |
 | `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
 | `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |
 | `src/check.js`, `src/check-page.*` | The online address check. Not in `v4seed.html` |
