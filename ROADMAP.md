@@ -16,7 +16,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Six tasks instead of two modes, laid out for phones, tablets and computers.
 - All 205 networks of iancoleman/bip39 0.5.6 and 42 more, with extended keys, BIP38, BIP85, ten languages, entropy, QR and split cards.
 - Phrase repair, passphrase guesses, address recognition and a paper-copy quiz.
-- Not included: Cardano, Polkadot, TON, Algorand, Hedera, Wanchain, and BIP38 keys of the EC-multiply kind.
+- Not included then: Cardano, Polkadot, TON and Algorand (added later, see the changelog), Hedera, Wanchain, and BIP38 keys of the EC-multiply kind (also added later).
 
 ## 0.4 - done: website copy and BEP2 recovery
 - Introduction, practice and download pages in Persian and English, built into `site/`. Publishing is started by hand.
@@ -41,12 +41,10 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - The website opens with what the tool is for, how it works, why to trust it and common questions.
 - Movement only where something changed, and none if the device asks for less.
 
-## 0.9 - current: steel and charcoal, one frame for all pages
+## 0.9 - current: new design, more networks, online or offline
 - New colours, menu, header and footer. Shorter forms, with rare choices folded.
 - BEP2 as three steps that link the tool and the online page. The page notices the Trust Wallet extension.
 - BIP38 for a whole table, an address table that follows typing, contact, and all license texts.
-
-## Next release - online or offline
 - The website copy can be used online after an accepted warning. The downloaded file keeps its lock.
 - More wallet paths in "Find missing funds", each with its source.
 - A separate page checks addresses online, without words or keys.

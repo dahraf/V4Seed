@@ -4,7 +4,7 @@
 
 <p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
 
-<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.</p>
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 278 networks.</p>
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
@@ -28,13 +28,22 @@
 | Task | What you get |
 | --- | --- |
 | **Find missing funds** | Paste the address. Its network is recognized and shown with its logo, and the usual and older wallet paths are searched ([list with sources](docs/wallet-paths.md)), or only those of the wallet you choose. The key is shown only if its address equals yours. |
-| **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
+| **Repair the words** | With the help of one address from the wallet, finds one missing, wrong, extra or swapped word, up to three unknown words whose places you know, two whose places you do not, or the order of the words (at most 12 out of place). Known first letters (`ab?`) make it faster. Also tests passphrase guesses, or builds them from the pieces you remember. Before a long search it shows the time on your device, and a stopped one can go on later from a number that holds none of your words. |
+| **See what the words hold** | Makes the first addresses of the well-known networks from your words, to look up online. |
+| **Repair a private key** | Finds up to four unreadable characters, or up to two wrong ones, in a WIF or BIP38 key by its checksum, or in a hex key by its address. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
-| **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
+| **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets, the 25 words of Algorand wallets, Aezeed words of Lightning wallets (LND) and Monero's 25 or 13 words are recognized and opened by their own rules ([sources](docs/other-words.md)). |
+| **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
+| **Keystore file or MetaMask data** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. It also opens MetaMask's stored data (its browser storage file, such as a `.log` file, or the text that starts with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys inside it. |
+| **Guessing-time estimate** | A rough, deliberately low estimate of how long guessing would take, shown under a chosen password, passphrase, BIP38 password, and under dice or coins typed by hand. |
+| **Printable backup sheet** | A sheet to print for keeping the words on paper: filled with the words, or blank with only the numbers to write by hand. The passphrase is never printed. |
+| **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
-BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polkadot, TON, Algorand and Hedera are not included.
+The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [keeps the tool on your phone](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
+
+Hedera and Electrum words with 2FA are not included.
 
 ## Recovering BEP2 and BEP8 tokens
 
@@ -90,7 +99,7 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 - Closing the page or ten idle minutes clears the secrets. So does going online, unless you accepted the warning on the website.
 - One button next to the words and results blurs them, so that people nearby cannot read them.
 - Private keys stay hidden until you ask. They enter the table or the CSV only if you tick the box for it.
-- Nothing is written to browser storage. The only file it can save is the CSV, when you press the button.
+- Nothing you type is written to browser storage. The only file it can save is the CSV, when you press the button. If you ask for it on the install page, the website keeps a copy of the tool's own public files on your device, each checked against its published hash, and nothing else.
 - A self-test with four published answers runs each time the page opens. If it fails, the page stays locked.
 
 ## What it cannot protect you from
@@ -100,11 +109,11 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 - A modified copy of this file. Get it only from a source you trust, and check the hash.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
-- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2 page, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
+- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2, address check and donation pages, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
 
 ## How the networks were checked
 
-- 79 of 248 networks have a published test vector, mostly from Trust Wallet Core. All 43 networks that are not in the older tool are among them.
+- 109 of 278 networks have a published test vector, mostly from Trust Wallet Core. All 73 networks that are not in the older tool are among them.
 - For another 126, the address and private key prefixes equal those in the project's own code. That corrected mistakes of the older tool in 16 networks. [Sources and corrections](docs/networks.md)
 - The remaining 43 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
@@ -123,7 +132,27 @@ bun build.js
 sha256sum -c SHA256SUMS
 ```
 
+`bun test` also feeds random and hostile input to everything that reads text, new input on every run. `FUZZ_ROUNDS=20000 bun test test/fuzz.test.js` looks longer.
+
+Copies published after version 0.9 carry a build record from GitHub, so you can check that a file was built from this repository: `gh attestation verify v4seed.html --repo dahraf/V4Seed`. This shows where the file came from, not that it has no mistakes.
+
 The published file was built with Bun 1.4.5. Another version may produce different bytes from the same source.
+
+## Support the project
+
+V4Seed is free and has no ads. If it helped you, your support goes to developing and improving the project and keeping it going. Any amount helps, and so does a star or telling a friend. Donations are voluntary and unlock nothing.
+
+The [donation page](https://dahraf.github.io/V4Seed/donate.html#en) shows the same addresses with QR codes. Compare them with this list; if even one character differs, send nothing and tell us.
+
+| Network | Coins | Address |
+| --- | --- | --- |
+| Tron (TRC20) | USDT, TRX | `TRpF6YcwF7i93BRbk5QyNhbBEPn9wuRhWT` |
+| BNB Smart Chain (BEP20) | USDT, BNB | `0xC09Be1DD12bc5EE2A72A0b24B6b27A999936Df70` |
+| Ethereum (ERC20) | USDT, ETH | `0xC09Be1DD12bc5EE2A72A0b24B6b27A999936Df70` |
+| TON | USDT, Gram (Toncoin) | `UQAkISB8Xmi5ZmA_zkkP8pTQXdpAM-dnQ7Jzk6exQAM-o_Jb` |
+| Bitcoin | BTC | `bc1qsffygs9naxg7z6wa0qv8tplnmnlm3252td8ykr` |
+
+Send only the named coins, and only on the named network. A transaction cannot be undone, and a donation never needs your words or keys.
 
 ## Contact
 
@@ -136,11 +165,17 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/engine.js` | Keys, addresses and extended keys of every network |
 | `src/networks.js` | Network parameters |
 | `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
+| `src/recover.js` | Long searches: several words, word order, passwords from pieces, damaged keys |
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
+| `src/keystore.js` | Keystore files and MetaMask stored data |
+| `src/strength.js` | Rough guessing-time estimates |
 | `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
 | `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |
 | `src/check.js`, `src/check-page.*` | The online address check. Not in `v4seed.html` |
+| `src/donate.js`, `src/donate-page.*` | The donation addresses and their page. Not in `v4seed.html` |
+| `src/install-page.*`, `src/sw.js` | The install page and the part that keeps the tool on a device. Not in `v4seed.html` |
+| `src/help-text.js`, `src/help.html` | The help pages, one per problem |
 | `src/online-frame.js` | Menu, header and footer of the two online pages |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |

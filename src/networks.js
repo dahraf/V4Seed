@@ -256,9 +256,44 @@ const ADDED = [
   ['ICX', 'ICON', 74, 'icx'],
   ['NEO', 'NEO', 888, 'neo'],
   ['ONT', 'Ontology', 1024, 'neo'],
+  ['ADA', 'Cardano', 1815, 'ada'],
+  ['ALGO', 'Algorand', 283, 'algo', { path: "m/44'/283'/0'/0'/I'" }],
+  ['DOT', 'Polkadot', 354, 'dot:0', { path: '//I' }],
+  ['KSM', 'Kusama', 434, 'dot:2', { path: '//I' }],
+  ['TAO', 'Bittensor', 1005, 'dot:42', { path: '//I' }],
+  ['ACA', 'Acala', 787, 'dot:10', { path: '//I' }],
+  ['POLYX', 'Polymesh', 595, 'dot:12', { path: '//I' }],
+  ['XMR', 'Monero', 128, 'xmr'],
+  ['XEC', 'eCash', 899, 'xec', { v: [0, 5, 128] }],
+  ['QTUM', 'Qtum', 2301, '', { v: [58, 50, 128], hrp: 'qc' }],
+  ['DCR', 'Decred', 42, 'dcr'],
+  ['FLUX', 'Flux (Zelcash)', 19167, '', { v: [0x1cb8, 0x1cbd, 128] }],
+  ['ICP', 'Internet Computer', 223, 'icp'],
+  ['CKB', 'Nervos', 309, 'ckb'],
+  ['RON', 'Ronin', 60, 'ron'],
+  ['ROSE', 'Oasis', 474, 'oasis', { path: "m/44'/474'/I'" }],
+  ['AE', 'Aeternity', 457, 'ae', { path: "m/44'/457'/0'/0'/I'" }],
+  ['AION', 'Aion', 425, 'aion', { path: "m/44'/425'/0'/0'/I'" }],
+  ['NIM', 'Nimiq', 242, 'nim', { path: "m/44'/242'/0'/I'" }],
+  ['PAC', 'Pactus', 21888, 'pac', { path: "m/44'/21888'/3'/I'" }],
+  ['NULS', 'NULS', 8964, 'nuls'],
+  ['ZETA', 'ZetaChain', 60, 'ethbech:zeta'],
+  ['CRE', 'Crescent', 118, 'cosmos:cre:hex'],
+  ['CMDX', 'Comdex', 118, 'cosmos:comdex:hex'],
+  ['SOMM', 'Sommelier', 118, 'cosmos:somm:hex'],
+  ['UMEE', 'Umee', 118, 'cosmos:umee:hex'],
+  ['MARS', 'Mars Hub', 118, 'cosmos:mars:hex'],
+  ['QSR', 'Quasar', 118, 'cosmos:quasar:hex'],
+  ['BLZ', 'Bluzelle', 483, 'cosmos:bluzelle:hex'],
+  ['TON', 'TON', 607, 'ton', { path: "m/44'/607'/I'" }],
 ];
 
-const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar'];
+const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar', 'ADA Cardano', 'TON TON', 'DOT Polkadot'];
+
+// Networks that use the address of another one here, so a search for them finds it. The same key opens the same address there.
+const SAME = {
+  'ETH Ethereum': ['Polygon (POL, MATIC)', 'Base', 'Arbitrum', 'Optimism (OP)', 'Avalanche C-Chain (AVAX)', 'Linea', 'zkSync Era', 'Scroll', 'Mantle (MNT)', 'Blast', 'Fantom (FTM)', 'Sonic', 'Cronos EVM', 'Gnosis Chain (xDAI)', 'Celo', 'Moonbeam (GLMR)', 'Berachain (BERA)', 'Monad (MON)', 'Hyperliquid (HYPE)', 'opBNB', 'World Chain', 'Unichain'],
+};
 
 // Networks of the first list that also have a published vector in test/vectors.js. The second list always has one.
 const PUBLISHED = [
@@ -299,7 +334,7 @@ const SOURCED = [
 const make = (classic) => ([ticker, name, coin, kind, options = {}]) => {
   const [type, ...args] = kind.split(':');
   const id = `${ticker} ${name}`;
-  return Object.freeze({ id, ticker, name, coin, type: type || 'btc', args, classic, published: !classic || PUBLISHED.includes(id), sourced: SOURCED.includes(id), popular: POPULAR.includes(id), x: [0x0488ade4, 0x0488b21e], ...options });
+  return Object.freeze({ id, ticker, name, coin, type: type || 'btc', args, classic, published: !classic || PUBLISHED.includes(id), sourced: SOURCED.includes(id), popular: POPULAR.includes(id), same: SAME[id] ?? [], x: [0x0488ade4, 0x0488b21e], ...options });
 };
 
 export const NETWORKS = Object.freeze([...CLASSIC.map(make(true)), ...ADDED.map(make(false))]

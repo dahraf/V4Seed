@@ -2,7 +2,7 @@
 
 Never post a recovery phrase, private key or screenshot of a real result in an issue.
 
-Report a vulnerability through GitHub's private vulnerability reporting (Security tab), if the repository owner has turned it on. Describe the steps using only the public sample phrase.
+Report a vulnerability through GitHub's private vulnerability reporting ([Security tab](https://github.com/dahraf/V4Seed/security/advisories/new)). It is turned on, and only the owner sees the report. Describe the steps using only the public sample phrase.
 
 Nobody from this project will contact you to offer recovery help.
 
@@ -31,8 +31,23 @@ The maker ran these checks with an AI assistant that also wrote the code. They a
 
 CodeQL also runs on every pull request, and weekly. Any alert, old or new, fails that check.
 
-These checks were made on 0.7. Version 0.7.1 changes only texts and the website. Version 0.8 changes the forms, the choice of paths to search and the website, not the code that makes keys and addresses. For 0.8 the unit tests, the penetration test and the browser tests were run again. Version 0.9 changes the design and the forms and adds BIP38 for a whole table, which calls the same tested function once per key. The files that make keys and addresses are unchanged. For 0.9 the unit tests, a short penetration test (ten ways to send data out, an injected script, an event handler and `eval`, on the tool) and new browser tests were run; the other checks in the table were not repeated. The owners of the tools and names above have not endorsed V4Seed.
+These checks were made on 0.7. Version 0.7.1 changes only texts and the website. Version 0.8 changes the forms, the choice of paths to search and the website, not the code that makes keys and addresses. For 0.8 the unit tests, the penetration test and the browser tests were run again. The redesign in 0.9 changes the look and the forms and adds BIP38 for a whole table, which calls the same tested function once per key. It did not touch the files that make keys and addresses. The networks, corrections and kinds of words added later in 0.9 did, and each has tests with published examples or the project's own code. For the redesign the unit tests, a short penetration test (ten ways to send data out, an injected script, an event handler and `eval`, on the tool) and new browser tests were run; the other checks in the table were not repeated. The owners of the tools and names above have not endorsed V4Seed.
 
-After 0.9, by the owner's decision, the website copy can also be used online once the visitor accepts a warning. This is less safe than working offline: a hacked website, a bad browser extension or a bad keyboard could steal the words at once. The content policy of the tool still blocks its own requests. The downloaded file has no such choice. The new online address check was tested by its maker only.
+Also in 0.9, by the owner's decision, the website copy can also be used online once the visitor accepts a warning. This is less safe than working offline: a hacked website, a bad browser extension or a bad keyboard could steal the words at once. The content policy of the tool still blocks its own requests. The downloaded file has no such choice. The new online address check was tested by its maker only.
+
+The parts added last in 0.9 (long word searches, passwords from pieces, damaged keys, the address overview, Keystore files, MetaMask stored data, the guessing-time estimate, the printable backup sheet, BIP38 of the EC-multiply kind, the install page and the help pages) were checked on 24 December 2026, again by the maker with an AI assistant that also wrote them:
+
+| Check | Result |
+| --- | --- |
+| Keystore: the two examples of its document, and 20 random files made by ethers 6 | Same keys |
+| MetaMask: a vault of the public example phrase made with MetaMask's own `@metamask/browser-passworder`, and the nine real storage files of the MetaMask vault-decryptor fixtures (10,000 to 900,000 rounds) | The phrase and keys came back correctly; eight of the nine storage files were read, one of them held the phrase in the clear |
+| The guessing-time estimate, against patterns such as counting runs and repeats | Low rather than high; plain patterns counted as weak |
+| BIP38 EC multiply: the four examples of its document, and 12 random keys made by bip_utils | Same keys |
+| BIP38 for Groestlcoin, against the library inside iancoleman/bip39 0.5.6 | Same result for 2 keys |
+| Random and hostile text to 24 functions that read input, now part of `bun test` | No crash, no answer slower than 2 seconds |
+| Chromium: 16 ways to send data out, injected script, event handler and `eval`, on the tool, the install page and two help pages | Nothing reached the test server, nothing ran, nothing stored |
+| Install page with a changed `v4seed.html` | Refused, nothing kept |
+| Semgrep, public JavaScript, workflow and secrets rules; the JavaScript rules again after the long searches were added | 48 notes, then 19 in the changed files, on code style, templates and patterns of the project's own texts, read by hand, no real problem |
+| zizmor on the GitHub workflows, offline rules | No finding |
 
 Not covered: the NIST randomness suite (it could not be run), real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.

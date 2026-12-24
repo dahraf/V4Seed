@@ -80,6 +80,7 @@ body.home #main{max-width:68rem;margin:0 auto}
 .warn{padding:.75rem 1rem;border-inline-start:.35rem solid var(--saffron);background:var(--field)}
 #notice{margin:0 0 1rem;padding:.75rem 1rem;background:var(--tint);font-weight:600;border-radius:.5rem}
 #notice:empty{display:none}
+#notice a{color:inherit}
 
 #subtitle{color:var(--soft);margin:.25rem 0 1.25rem}
 #input{min-width:0}
@@ -142,6 +143,7 @@ code{direction:ltr;unicode-bidi:isolate;font:.9375rem/1.6 ui-monospace,"Roboto M
 #nets-list .rows button{border-radius:0;min-height:3.75rem;border-bottom:1px solid var(--line)}
 #nets-list .rows b{flex:1}
 #nets-list .rows button>span:last-child{color:var(--soft);font-size:.875rem;font-weight:400}
+#nets-list .rows b small{display:block;color:var(--soft);font-size:.8125rem;font-weight:400}
 .title{display:flex;align-items:center;gap:.8rem;margin-bottom:.5rem}
 .title h2{margin:0}
 .title .coin{width:2.75rem;height:2.75rem}
@@ -338,4 +340,6 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 @media (min-width:44rem){#menu-box .theme{display:none}}
 @media (min-width:60rem){#output{padding:1.5rem}}
 @media (min-width:76rem){#back,#top #menu{display:none}}
-@media print{#foot,#net,#top,#nav,#input,button{display:none!important}body{background:#fff;color:#000}#frame{display:block!important}}
+#sheet{display:none}
+.strength{color:var(--muted)}
+@media print{#foot,#net,#top,#nav,#input,button{display:none!important}body{background:#fff;color:#000}#frame{display:block!important}body.printing>*{display:none!important}body.printing #sheet{display:block!important;color:#000}.print-sheet{font-size:12pt;line-height:1.6}.print-sheet h1{font-size:18pt;margin:0 0 .6rem}.print-sheet .note-lines{margin:0 0 1rem}.print-sheet .note-line{display:flex;gap:.5rem;align-items:baseline;margin:.35rem 0}.print-sheet .note-line>span:first-child{white-space:nowrap}.print-sheet .fill{flex:1;border-bottom:1px solid #000;min-height:1.4em}.print-sheet .sheet-words{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1.5rem;list-style:none;padding:0;margin:0 0 1rem}.print-sheet .sheet-words li{display:flex;gap:.5rem;align-items:baseline}.print-sheet .sheet-words b{min-width:1.6em;text-align:right}.print-sheet .sheet-words .fill{font-family:monospace}.print-sheet .sheet-warn{margin-top:1rem}}

@@ -25,6 +25,8 @@ A path in this list is one the wallet used at that commit. Other versions may di
 
 The old Sollet path was searched as `m/501'/I'/0'/0'` with SLIP-0010 keys. Sollet's code derives `m/501'/I'/0/0` with BIP32. Both are searched now.
 
+Electrum, Cardano, Algorand, Polkadot, Kusama and TON have rules of their own: see `other-words.md`.
+
 ## Not covered
 
-Wallets with their own word list or their own way from words to seed (Electrum seeds, Aezeed), wallets with keys shared between phone and server, and multisignature wallets.
+Aezeed words (LND), wallets with keys shared between phone and server, and multisignature wallets.

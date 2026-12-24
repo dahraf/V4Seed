@@ -1,15 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- Two versions to choose from. Online: the website copy can be used with the internet on, after the visitor reads a warning and accepts the risk. The choice is forgotten when the page closes. Offline: the downloaded file stays locked while the internet is on, as before.
-- New online page that shows what an address holds on Bitcoin, Ethereum, BNB Smart Chain and Arbitrum One, with USDT and USDC. It takes addresses only and clears words or keys that are pasted.
-- 126 more networks were compared with the project's own code. The page names three levels of checking instead of two.
-- Corrected, because the older tool had them wrong: SegWit addresses of Bitcoin Atom, Bitcore and Litecoin Testnet; SegWit no longer offered for Dogecoin Testnet; the WIF form of private keys for Aryacoin, Auroracoin, Bata, Defcoin, Einsteinium, Gulden, Kobocoin, Okcash, Slimcoin and its testnet, Smileycoin and Stratis Testnet. The keys themselves and their legacy addresses are the same as before. Details in `docs/networks.md`.
-- "Find missing funds" searches more wallet paths, taken from the wallets' own code: change addresses and further accounts of BRD, Hodl Wallet and MultiBit HD, change addresses of old Bitcoin Core, Samourai's separate accounts, Ledger for Ethereum Classic, SingularDTV, funds under the coin number of another Ethereum-like network, the Solana command line tool, and more forms for Tezos, NEAR, ICON and Filecoin. Sources in `docs/wallet-paths.md`.
-- Corrected: addresses of the old Sollet wallet for Solana were not found, because its path was derived the wrong way.
-
-## 0.9
+## 0.9 - 24 December 2026
 
 - New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.
 - One menu in separate groups, on every page and also on phones. The first page of the tool shows the most common task first.
@@ -19,6 +10,34 @@
 - The address table appears by itself once the words are complete and correct. This can be turned off.
 - Hiding words and keys from people nearby has a clear name and stands next to them, not in the header.
 - Footer with version, hash, contact (Telegram and GitHub) and licenses. The full license texts of iancoleman/bip39 and of all libraries are now in the repository and in the tool.
+- 25 networks more, 278 in all, each with a published example: Monero, eCash, Qtum, Decred, Bittensor, Internet Computer, Nervos, Ronin, Flux, Oasis, Aeternity, Aion, Nimiq, Pactus, NULS, Acala, Polymesh, ZetaChain, Crescent, Comdex, Sommelier, Umee, Mars Hub, Quasar and Bluzelle.
+- Aezeed words of LND (Lightning) wallets and the 25 or 13 words of Monero wallets are recognized and opened.
+- Searching the network list for Polygon, Base, Arbitrum, Avalanche and similar networks finds Ethereum, whose addresses they share.
+- Bitcoin Cash addresses are recognized only if their checksum is right.
+- Repair finds up to three unknown words at known places, two at unknown places, and the order of the words. `ab?` stands for a word that begins with ab.
+- Passphrase, BIP38 and Keystore passwords can be guessed from remembered pieces, such as a name and a year.
+- Long searches go over one network and one path, show their time before they start, and can go on later from a number.
+- New task "Which addresses do my words have?" for words whose coins are not known.
+- New task "Repair a damaged private key" for WIF, BIP38 and hex keys with a few unreadable or wrong characters.
+- New task "Open a Keystore file" for the password-locked JSON files of Ethereum wallets. It also opens MetaMask's stored data (its browser storage, such as a `.log` file, or the text starting with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys it holds.
+- A rough, deliberately low estimate of how long guessing would take is shown under a chosen password, passphrase, BIP38 password, and under dice or coins typed by hand.
+- A backup sheet to print: a filled one with the words, or a blank one with only the numbers to write by hand. The passphrase is never printed.
+- BIP38 keys made without knowing the password (EC multiply, 6Pf and 6Pn) can be opened. BIP38 and WIF use Groestlcoin's own checksum on that network, as the older tool does.
+- The address table holds up to 5,000 rows instead of 500.
+- New page `app.html` that keeps the tool on a phone for use without internet. It stores only the tool's own files, each checked against its hash.
+- Help pages in Persian and English, one per problem, and a sitemap. Among them pages for Electrum, Algorand, Monero and Aezeed words, backups in parts, Cardano, TON and Polkadot, and how to compare the tool with your own wallet.
+- Corrected: the card "Check an address online" on the home page showed the wrong text.
+- Random and hostile input is tested on every run, and published copies carry a build record from GitHub.
+- Electrum words, from before 2014 and new, are recognized and opened with Electrum's own rules. So are the 24 words of TON wallets and the 25 words of Algorand wallets.
+- Five networks more, 253 in all: Cardano, Algorand, Polkadot, Kusama and TON, with the separate ways of Ledger, Trezor and Trust Wallet where they have one.
+- New task "Backup in parts": joins the parts of a SLIP39 or Seed XOR backup, or splits words into parts. Parts are shown only after they gave the words back. Sources in `docs/other-words.md`.
+- Two versions to choose from. Online: the website copy can be used with the internet on, after the visitor reads a warning and accepts the risk. The choice is forgotten when the page closes. Offline: the downloaded file stays locked while the internet is on, as before.
+- New online page that shows what an address holds on Bitcoin, Ethereum, BNB Smart Chain and Arbitrum One, with USDT and USDC. It takes addresses only and clears words or keys that are pasted.
+- 126 more networks were compared with the project's own code. The page names three levels of checking instead of two.
+- Corrected, because the older tool had them wrong: SegWit addresses of Bitcoin Atom, Bitcore and Litecoin Testnet; SegWit no longer offered for Dogecoin Testnet; the WIF form of private keys for Aryacoin, Auroracoin, Bata, Defcoin, Einsteinium, Gulden, Kobocoin, Okcash, Slimcoin and its testnet, Smileycoin and Stratis Testnet. The keys themselves and their legacy addresses are the same as before. Details in `docs/networks.md`.
+- "Find missing funds" searches more wallet paths, taken from the wallets' own code: change addresses and further accounts of BRD, Hodl Wallet and MultiBit HD, change addresses of old Bitcoin Core, Samourai's separate accounts, Ledger for Ethereum Classic, SingularDTV, funds under the coin number of another Ethereum-like network, the Solana command line tool, and more forms for Tezos, NEAR, ICON and Filecoin. Sources in `docs/wallet-paths.md`.
+- Corrected: addresses of the old Sollet wallet for Solana were not found, because its path was derived the wrong way.
+- Donation page with a copy button and QR codes, linked from the home page. The same addresses are in the README. The tool holds no address; it links to the page only after Clear everything.
 
 ## 0.8
 
