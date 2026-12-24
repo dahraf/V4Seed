@@ -3,16 +3,21 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = import.meta.dir;
+const { LOGOS, logoFile } = await import('./src/logos.js');
+const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
+const plugin = { name: 'pictures', setup(b) { b.onResolve({ filter: /^pictures$/ }, () => ({ path: 'pictures', namespace: 'pictures' })); b.onLoad({ filter: /.*/, namespace: 'pictures' }, () => ({ contents: `export default ${JSON.stringify(pictures)}`, loader: 'js' })); } };
+// The font is inside the page, so nothing is fetched. font-src data: allows only that.
+const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 // One self-contained page. The policy lets it run only its own script and style, and reach only `connect`.
 async function page(entry, template, css, connect) {
-  const out = await Bun.build({ entrypoints: [`${root}/src/${entry}`], target: 'browser', format: 'iife', minify: false });
+  const out = await Bun.build({ entrypoints: [`${root}/src/${entry}`], target: 'browser', format: 'iife', minify: false, plugins: [plugin] });
   if (!out.success) { console.error(out.logs); process.exit(1); }
   const js = '\n' + (await out.outputs[0].text()).replaceAll('</script', '<\\/script') + '\n';
-  const csp = ["default-src 'none'", `script-src ${hash(js)}`, `style-src ${hash(css)}`, `connect-src ${connect}`, "form-action 'none'", "base-uri 'none'"].join('; ');
+  const csp = ["default-src 'none'", `script-src ${hash(js)}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, "form-action 'none'", "base-uri 'none'"].join('; ');
   return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 }
-const css = '\n' + readFileSync(`${root}/src/style.css`, 'utf8');
+const css = '\n' + font + '\n' + readFileSync(`${root}/src/style.css`, 'utf8');
 const html = await page('app.js', 'index.html', css, "'none'");
 writeFileSync(`${root}/v4seed.html`, html);
 const sum = createHash('sha256').update(html).digest('hex');
@@ -22,17 +27,29 @@ console.log(sum, (html.length / 1024).toFixed(0) + ' KB');
 // The website copy: introduction in two languages next to the same file. Not committed; see .github/workflows/site.yml.
 const { TEXT, SITE } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
-const siteCss = '\n' + css.split('\n').filter((l) => /^(:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
-const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, "form-action 'none'", "base-uri 'none'"].join('; ');
+const core = await import('./src/core.js');
+const { GROUPS, ICONS } = await import('./src/icons.js');
+const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
+const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
+const line = (d) => `<svg class="line" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>`;
+// A picture inside the page. Its ids get a number of their own, so that gradients do not mix.
+let copies = 0;
+const coin = (id) => { const mark = `-${++copies}`; return pictures[LOGOS[id]].replace(/<\?xml[^>]*>/, '').replace(/ id="([^"]+)"/g, ` id="$1${mark}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${mark})`).replace(/href="#([^"]+)"/g, `href="#$1${mark}"`).replace('<svg ', '<svg class="coin" aria-hidden="true" '); };
+const tree = core.treeFromSeed(core.phraseToSeed(core.SAMPLE.phrase));
+const samples = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron'].map((id) => { const net = core.findNetwork(id); const form = net.hrp ? 'segwit' : core.formsOf(net)[0]; return `<li>${coin(id)}<b>${net.name}</b><code>${core.rowAt(tree, net, form, core.fillPath(core.pathTemplate(net, form))).address}</code></li>`; });
+const wall = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'BSC Binance Smart Chain', 'ATOM Cosmos Hub', 'XLM Stellar', 'ONE Harmony', 'DASH Dash', 'ZEC Zcash', 'XTZ Tezos', 'NEAR NEAR', 'SUI Sui', 'APT Aptos', 'TIA Celestia', 'INJ Injective', 'FIL Filecoin', 'VET VeChain', 'ETC Ethereum Classic', 'RVN Ravencoin'];
 mkdirSync(`${root}/site`, { recursive: true });
 for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html', 'en', 'ltr']]) {
   const number = (n) => n.toLocaleString(lang);
-  const t = (k) => (SITE[k] ?? TEXT[k])[i];
+  const t = (k) => { const v = SITE[k] ?? TEXT[k]; if (!v) throw Error(`no text: ${k}`); return v[i]; };
+  const job = (k) => { const text = t(k + 'Text'); return `<li>${line(ICONS[k])}<div><b>${t(k)}</b><span>${typeof text === 'function' ? text(number(NETWORKS.length)) : text}</span>${k === 'bep2' ? ` <a href="bep2.html${i ? '#en' : ''}">${t('bep2Open')}</a>` : ''}</div></li>`; };
   const words = {
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
     size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('steps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
-    jobs: ['find', 'repair', 'create', 'keys', 'tools', 'tBep2'].map((k) => { const text = t(k === 'tBep2' ? 'bep2Short' : k + 'Text'); return `<div><dt>${t(k)}</dt><dd>${typeof text === 'function' ? text(number(NETWORKS.length)) : text}${k === 'tBep2' ? ` <a href="bep2.html${i ? '#en' : ''}">${t('bep2Open')}</a>` : ''}</dd></div>`; }).join(''),
+    downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
+    plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
+    jobs: GROUPS.slice(0, 3).map(([g, jobs]) => `<div class="group"><h3>${t(g)}</h3><ul>${jobs.map(job).join('')}</ul></div>`).join(''),
   };
   writeFileSync(`${root}/site/${file}`, readFileSync(`${root}/src/site.html`, 'utf8').replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));
 }

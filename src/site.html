@@ -11,26 +11,32 @@
 </head>
 <body>
 <p id="never">%never%</p>
-<header><b>V4Seed</b><a href="%otherFile%" lang="%otherLang%">%other%</a></header>
-<main>
-<section id="hero">
+<div id="hero">
+<header><b>V4Seed</b><nav><a href="#jobs">%navJobs%</a><a href="#nets">%navNets%</a><a href="#ways">%navWays%</a><a href="#check">%navCheck%</a><a href="#honest">%navSafe%</a><a href="https://github.com/dahraf/V4Seed">GitHub</a></nav><a href="%otherFile%" lang="%otherLang%">%other%</a></header>
+<div class="two">
   <div>
     <h1>%title%</h1>
     <p class="lead">%lead%</p>
-    <p class="acts"><a class="main" href="v4seed.html%toolHash%">%practice%</a><a class="second" href="v4seed.html" download="v4seed.html">%download%</a></p>
-    <p class="hint">%size%</p>
+    <p class="acts"><a class="main" href="v4seed.html%toolHash%">%practice%</a><a class="second" href="v4seed.html" download="v4seed.html">%downIcon%%download%</a></p>
+    <p class="size">%size%</p>
   </div>
-  <ol class="plate" aria-hidden="true"><li><span>1</span>shoot</li><li><span>2</span>island</li><li><span>3</span>position</li><li><span>4</span>soft</li><li class="wrong"><span>5</span>?</li><li><span>6</span>budget</li><li><span>7</span>tooth</li><li><span>8</span>cruel</li><li><span>9</span>issue</li><li><span>10</span>economy</li><li><span>11</span>destroy</li><li><span>12</span>above</li></ol>
-</section>
-<section><h2>%jobsTitle%</h2><dl id="jobs">%jobs%</dl></section>
-<section><h2>%fastTitle%</h2><ol class="steps">%fastSteps%</ol><p class="warn">%fastRisk%</p></section>
-<section><h2>%useTitle%</h2><ol class="steps">%steps%</ol></section>
-<section><h2>%checkTitle%</h2><p>%checkText%</p>
+  <figure>
+    <ol class="plate">%plate%</ol>
+    <ul class="out">%addresses%</ul>
+    <figcaption>%sample%</figcaption>
+  </figure>
+</div>
+</div>
+<main>
+<section id="jobs"><h2>%jobsTitle%</h2>%jobs%</section>
+<section id="nets"><h2>%netsTitle%</h2><ul class="wall">%wall%</ul><p class="hint">%netsText%</p></section>
+<section id="ways"><h2>%waysTitle%</h2><div class="ways"><div><h3>%fastTitle%</h3><ol class="steps">%fastSteps%</ol><p class="warn">%fastRisk%</p></div><div class="safe"><h3>%useTitle%</h3><ol class="steps">%steps%</ol></div></div></section>
+<section id="check"><h2>%checkTitle%</h2><p>%checkText%</p>
   <p class="hint">SHA-256, v4seed.html</p><pre id="hash">%HASH%</pre>
-  <h3>Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre><h3>macOS</h3><pre>shasum -a 256 v4seed.html</pre><h3>Linux, Android (Termux)</h3><pre>sha256sum v4seed.html</pre>
+  <div class="three"><div><h3>Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h3>macOS</h3><pre>shasum -a 256 v4seed.html</pre></div><div><h3>Linux, Android (Termux)</h3><pre>sha256sum v4seed.html</pre></div></div>
   <p><a href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS">%repoHash%</a></p></section>
 <section id="honest"><div><h2>%tWhat%</h2><ul>%tWhatList%</ul></div><div><h2>%tNot%</h2><ul>%tNotList%</ul></div></section>
-<section><p class="warn">%tAudit%</p><p class="warn">%tFake%</p></section>
+<section><p class="warn">%tAudit% <a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md">%report%</a></p><p class="warn">%tFake%</p></section>
 </main>
 <footer><p>%footer%</p><p><a href="https://github.com/dahraf/V4Seed">%code%</a></p></footer>
 </body>
