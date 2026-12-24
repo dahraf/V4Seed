@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9
+
+- New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.
+- One menu in separate groups, on every page and also on phones. The first page of the tool shows the most common task first.
+- Forms are shorter: rare address types and paths are folded under "Other choices".
+- BEP2 is shown as three steps, and the tool now links to the online page and back. The online page notices the Trust Wallet extension and otherwise starts with the offline way.
+- All keys of an address table can be locked with BIP38, with progress and a stop button. The CSV then holds the locked keys.
+- The address table appears by itself once the words are complete and correct. This can be turned off.
+- Hiding words and keys from people nearby has a clear name and stands next to them, not in the header.
+- Footer with version, hash, contact (Telegram and GitHub) and licenses. The full license texts of iancoleman/bip39 and of all libraries are now in the repository and in the tool.
+
 ## 0.8
 
 - The network of an address appears with its logo as soon as you paste it. If several networks share the address, you can choose one or leave it open.

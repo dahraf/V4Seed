@@ -1,10 +1,13 @@
 /* Added to style.css for the online BEP2 page. */
-body.online #main{max-width:44rem;margin:0 auto;padding:0 1rem 4rem}
 #net{margin:0;border-radius:0;text-align:center}
-#main{padding-top:1.5rem!important}
+body.online #main{max-width:48rem}
+@media (max-width:75.99rem){body.online #main{margin:0 auto}}
 #brand{text-decoration:none;display:flex;align-items:center;min-height:2.75rem}
-a{color:var(--act);text-underline-offset:.25em}
-section{margin-top:2rem}
+#main a{color:var(--act);text-underline-offset:.25em}
+#foot a{color:inherit!important}
+section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+.route{margin-top:1.25rem}
+#ext{margin:.75rem 0 0}
 #send:focus{outline:0}
 .tabs label{align-items:start;padding:.85rem .9rem}
 .tabs input{margin-top:.2rem}
@@ -12,8 +15,10 @@ section{margin-top:2rem}
 @media (max-width:30rem){.tabs{grid-template-columns:1fr}}
 #connect,.back{margin-top:1.25rem}
 #secret{padding:.75rem 1rem;border-inline-start:.35rem solid var(--bad);background:var(--field);font-size:1rem}
-.tokens{list-style:none;margin:1.5rem 0 0;padding:0}
-.tokens li{padding:1rem 0;border-top:1px solid var(--line)}
+.tokens{list-style:none;margin:1.25rem 0 0;padding:0;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+.tokens li{margin:0;padding:1rem 1.25rem}
+.tokens li+li{border-top:1px solid var(--line)}
+.tokens .name{display:flex;align-items:center;gap:.75rem}
 .tokens .hint{display:block}
 html[dir=rtl] .data{display:block;text-align:right}
 ol li{margin:.4rem 0}

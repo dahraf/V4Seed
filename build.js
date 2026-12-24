@@ -5,7 +5,12 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = import.meta.dir;
 const { LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.js');
 const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
-const plugin = { name: 'pictures', setup(b) { b.onResolve({ filter: /^pictures$/ }, () => ({ path: 'pictures', namespace: 'pictures' })); b.onLoad({ filter: /.*/, namespace: 'pictures' }, () => ({ contents: `export default ${JSON.stringify(pictures)}`, loader: 'js' })); } };
+// Full license texts: `inside` for everything that is part of the pages, `shown` for logos the website only shows.
+const license = ([name, file]) => [name, readFileSync(`${root}/${file}`, 'utf8').trim()];
+const inside = [['V4Seed', 'LICENSE'], ['iancoleman/bip39', 'vendor/iancoleman-bip39/LICENSE'], ['noble-hashes', 'vendor/noble-hashes/LICENSE'], ['noble-curves', 'vendor/noble-curves/LICENSE'], ['noble-ciphers', 'vendor/noble-ciphers/LICENSE'], ['scure-base', 'vendor/scure-base/LICENSE'], ['scure-bip32', 'vendor/scure-bip32/LICENSE'], ['scure-bip39', 'vendor/scure-bip39/LICENSE'], ['qr', 'vendor/qr/LICENSE-MIT'], ['groestl-hash-js', 'vendor/groestl-hash-js/LICENSE'], ['web3icons', 'vendor/web3icons/LICENCE'], ['cryptocurrency-icons', 'vendor/cryptocurrency-icons/LICENSE.md'], ['Vazirmatn', 'vendor/vazirmatn/OFL.txt']].map(license);
+const shown = [['browser-logos', 'vendor/browser-logos/LICENSE.txt'], ['vscode-codeql', 'vendor/vscode-codeql/LICENSE.md'], ['semgrep', 'vendor/semgrep/LICENSE'], ['openssf-artwork', 'vendor/openssf-artwork/LICENSE'], ['lighthouse', 'vendor/lighthouse/LICENSE'], ['zizmor', 'vendor/zizmor/LICENSE'], ['simple-icons', 'vendor/simple-icons/LICENSE.md']].map(license);
+const values = { pictures, licenses: inside };
+const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|licenses)$/ }, (x) => ({ path: x.path, namespace: 'values' })); b.onLoad({ filter: /.*/, namespace: 'values' }, (x) => ({ contents: `export default ${JSON.stringify(values[x.path])}`, loader: 'js' })); } };
 // The font is inside the page, so nothing is fetched. font-src data: allows only that.
 const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
@@ -24,8 +29,11 @@ const sum = createHash('sha256').update(html).digest('hex');
 writeFileSync(`${root}/SHA256SUMS`, `${sum}  v4seed.html\n`);
 console.log(sum, (html.length / 1024).toFixed(0) + ' KB');
 
+const licenses = [...inside, ...shown].map(([name, text]) => `${'='.repeat(72)}\n${name}\n${'='.repeat(72)}\n\n${text}\n`).join('\n');
+writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everything V4Seed contains or shows, with the full license texts.\n\n${licenses}`);
+
 // The website copy: introduction in two languages next to the same file. Not committed; see .github/workflows/site.yml.
-const { TEXT, SITE } = await import('./src/text.js');
+const { TEXT, SITE, VERSION } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
 const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED } = await import('./src/icons.js');
@@ -66,14 +74,15 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     `<code>${ether.path}</code><ol class="path">${items(core.explainPath(ether.path).map(([step, name]) => `<b>${step}</b><span>${t('steps')[name]}</span>`))}</ol>`,
   ];
   const words = {
-    LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
+    LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, selfFile: file, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
     size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('useSteps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
     downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
     proofsMore: t('proofMoreList').map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
     proofs: t('proofList').map(([name, what, figure, unit, text]) => `<li><span class="badge">${logo(name, LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b>${unit}</p><p>${text}</p></li>`).join(''),
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
-    coins: wall.slice(0, 5).map(coin).join(''), jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<div><b>${t(k)}</b><span>${t(k + 'Text')}</span></div></a>`)),
-    needs: items(needs.map(([k, name, note]) => `<a href="${open(k)}">${line(ICONS[k])}<span>${name}<small>${note}</small></span></a>`)),
+    jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[t(k + 'Text')].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
+    needs: items(needs.map(([k, name, note], n) => `<a href="${open(k)}"${n ? '' : ' class="first"'}>${line(ICONS[k])}<span><b>${name}</b><small>${note}</small></span>${n ? '' : `<i>${t('begin')}</i>`}</a>`)),
+    comma: i ? ',' : '،', versionNumber: number(Number(VERSION)),
     how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
     faq: t('faq').map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''),
   };
@@ -81,6 +90,7 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
 }
 writeFileSync(`${root}/site/v4seed.html`, html);
 copyFileSync(`${root}/docs/cover.png`, `${root}/site/cover.png`);
+writeFileSync(`${root}/site/licenses.txt`, readFileSync(`${root}/THIRD-PARTY-LICENSES.txt`));
 writeFileSync(`${root}/site/robots.txt`, 'User-agent: *\nAllow: /\n');
 writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 // The only page with network access. It has no field for a secret, and it is not part of v4seed.html.

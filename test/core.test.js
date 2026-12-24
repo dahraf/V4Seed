@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { INFO, TEXT } from '../src/text.js';
+import { BEP2_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
@@ -278,6 +278,32 @@ test('CSV holds private keys only when asked', () => {
   expect(c.toCsv(rows, 'Ethereum')).toBe('network,path,address,public key\r\nEthereum,m/0,0xabc,02\r\n');
   expect(c.toCsv(rows, 'A, "B"', true)).toBe('network,path,address,public key,private key\r\n"A, ""B""",m/0,0xabc,02,secret\r\n');
 });
+test('keys of a table locked with BIP38 open again, and the CSV holds them without the plain key', async () => {
+  const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
+  const net = c.findNetwork('BTC Bitcoin');
+  const row = c.rowAt(tree, net, 'segwit', "m/84'/0'/0'/0/0");
+  const key = c.readKey(row.privateKey);
+  row.sealed = await c.bip38Encrypt(key.priv, 'test', key.compressed, net.v[0]);
+  const back = await c.bip38Decrypt(row.sealed, 'test', net.v[0]);
+  expect([bytesToHex(back.priv), back.compressed]).toEqual([bytesToHex(key.priv), true]);
+  const csv = c.toCsv([row, { ...row, sealed: undefined }]);
+  expect(csv).toContain('bip38');
+  expect(csv).toContain(row.sealed);
+  expect(csv).not.toContain(row.privateKey);
+});
+
+test('the file holds the license of everything inside it', () => {
+  const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');
+  for (const owner of ['Ian Coleman', 'Paul Miller', 'V4Seed contributors', 'SIL OPEN FONT LICENSE']) expect([owner, page.includes(owner)]).toEqual([owner, true]);
+  const names = readFileSync(new URL('../vendor/VERSIONS.txt', import.meta.url), 'utf8').trim().split('\n').map((l) => l.split(' ')[0]);
+  const all = readFileSync(new URL('../THIRD-PARTY-LICENSES.txt', import.meta.url), 'utf8').toLowerCase();
+  for (const name of names) expect([name, all.includes(name === 'iancoleman-bip39' ? 'iancoleman/bip39' : name)]).toEqual([name, true]);
+});
+
+test('every text exists in Persian and English', () => {
+  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+});
+
 test('paths and numbers as people type them', () => {
   expect(c.normalizePath(' m/44h/60H/0’/0/1 ')).toBe("m/44'/60'/0'/0/1");
   for (const p of ["m/44'/1023'/0'/0/0", 'm/0']) expect(c.isValidPath(p)).toBe(true);

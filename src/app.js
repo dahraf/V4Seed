@@ -1,8 +1,9 @@
 import * as core from './core.js';
-import { INFO, TEXT } from './text.js';
-import { GROUPS, ICONS, UNLOCKED, CHECK } from './icons.js';
+import { INFO, TEXT, VERSION } from './text.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU } from './icons.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
+import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
 
 const $ = (id) => document.getElementById(id);
 const hosted = /^https?:$/.test(location.protocol);
@@ -10,8 +11,13 @@ const hosted = /^https?:$/.test(location.protocol);
 const exposed = self !== top || (hosted && !isSecureContext);
 const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'password'];
 const IDLE = 10 * 60 * 1000;
+const REPO = 'https://github.com/dahraf/V4Seed';
+const TELEGRAM = 'https://t.me/Dahraf_m';
+// The only page with network access. This file never opens it by itself, the visitor presses a link.
+const online = () => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}bep2.html#${[lang, theme].filter(Boolean).join()}`;
 
 let lang = 'fa';
+let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
 let healthy = false;
 let practice = false;
 let view = 'home';
@@ -26,6 +32,9 @@ let showKeys = false;
 let columns = { pathCol: false, pub: false };
 let lastTouch = Date.now();
 let notice = ''; // key of the message at the top
+let sealing = false; // the keys of a table are being locked, which can take longer than the idle limit
+let quiet = 0; // the time a table was started by typing: it must not take the focus or flash
+let soon = 0; // timer of the next such table
 
 const num = (n) => (lang === 'fa' ? Number(n).toLocaleString('fa') : Number(n).toLocaleString('en'));
 const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
@@ -101,14 +110,18 @@ function drawInfo() {
 }
 
 // Radio cards for a hidden <select>: [value, name, note, code].
-function choices(id, list) {
+// The first `top` are always visible, the rare rest is folded.
+function choices(id, list, top = list.length) {
   const box = $(id + '-choices');
   const print = JSON.stringify([lang, list]);
+  if (list.length <= top + 1) top = list.length;
   if (box.dataset.print !== print) {
+    const open = !!box.querySelector('details')?.open || list.findIndex(([v]) => String(v) === $(id).value) >= top;
     box.dataset.print = print;
-    box.replaceChildren(...list.map(([v, name, note, code]) => el('label', { className: 'choice' },
+    const cards = list.map(([v, name, note, code]) => el('label', { className: 'choice' },
       el('input', { type: 'radio', name: id + '-choice', value: v, oninput: () => { $(id).value = v; } }),
-      el('span', {}, el('b', {}, name), code ? el('code', {}, code) : null, note ? el('small', {}, note) : null))));
+      el('span', {}, el('b', {}, name), code ? el('code', {}, code) : null, note ? el('small', {}, note) : null)));
+    box.replaceChildren(...cards.slice(0, top), ...(cards.length > top ? [el('details', { open }, el('summary', {}, t('moreChoices')), el('div', { className: 'rest' }, ...cards.slice(top)))] : []));
   }
   for (const n of box.querySelectorAll('input')) n.checked = n.value === $(id).value;
 }
@@ -145,6 +158,12 @@ function value(name, text, { secret = false, qr = true, words = false } = {}) {
   draw(!secret, false);
   return [el('dt', {}, name), body];
 }
+// Covers words, keys and QR codes from people nearby. It stands next to what it covers.
+function eye() {
+  const on = document.body.classList.contains('private');
+  return el('button', { type: 'button', className: 'quiet eye', 'aria-pressed': String(on), onclick: (e) => { const place = e.currentTarget.parentElement; document.body.classList.toggle('private'); render(); place.querySelector('.eye')?.focus(); } }, svg(32, on ? EYE_OFF : EYE, true), t(on ? 'privacyOff' : 'privacy'));
+}
+const link = (href, text, props = {}) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', ...props }, text);
 const plain = (name, text) => [el('dt', {}, name), el('dd', {}, el('span', { className: 'data' }, text))];
 
 function plate(words, wrong = []) {
@@ -175,25 +194,45 @@ function render() {
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
   for (const n of document.querySelectorAll('[data-placeholder]')) n.placeholder = t(n.dataset.placeholder);
   for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
+  if (theme) root.dataset.theme = theme;
+  const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  for (const n of document.querySelectorAll('.theme')) n.replaceChildren(svg(32, THEME, true), el('span', {}, t(dark ? 'toLight' : 'toDark')));
+  $('menu').replaceChildren(svg(32, MENU, true), t('menu'));
   $('lang').textContent = t('other');
   $('lang').lang = lang === 'fa' ? 'en' : 'fa';
-  $('privacy').setAttribute('aria-pressed', String(document.body.classList.contains('private')));
   document.body.classList.toggle('home', view === 'home');
 
-  $('net').className = !healthy ? 'bad' : unlocked() && !practice ? 'off' : '';
+  $('net').className = !healthy ? 'bad' : unlocked() && !practice ? 'off' : practice || exposed ? '' : 'on';
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('notice').textContent = notice ? t(notice) : '';
   const open0 = unlocked() || practice;
   const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
   // Redrawn only when it changes, so that the lock opens once and not at every key press.
-  if ($('pill').textContent !== pill) { $('pill').className = $('net').className; $('pill').replaceChildren(svg(32, open0 ? UNLOCKED : ICONS.bip38, true), pill); }
-  $('back').textContent = t('allJobs');
+  if ($('pill').textContent !== pill) { $('pill').className = $('net').className; $('pill').replaceChildren(svg(32, open0 ? UNLOCKED : CLOSED, true), pill); }
+  $('back').replaceChildren(svg(32, 'M12 5l11 11-11 11', true), t('allJobs'));
   drawInfo();
 
-  const open1 = (j, ...inside) => { const b = el('button', { type: 'button', onclick: () => go(j) }, icon(j), ...inside); b.dataset.job = j; if (j === view) b.setAttribute('aria-current', 'page'); return b; };
-  $('nav').replaceChildren(...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, t(j)))))]));
-  $('jobs').replaceChildren(...GROUPS.map(([g, jobs]) => el('section', {}, el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, el('b', {}, t(j)), el('span', {}, t(j + 'Text', num(core.NETWORKS.length))))))))));
+  // While online, the task that begins online opens there. Its page looks the same and leads back here for the signature.
+  const open1 = (j, className, ...inside) => {
+    const away = j === 'bep2' && hosted && navigator.onLine;
+    const b = away ? el('a', { href: online(), className }, ...inside) : el('button', { type: 'button', className, onclick: () => { if ($('menu-box').open) $('menu-box').close(); go(j); } }, ...inside);
+    b.dataset.job = j;
+    if (j === view) b.setAttribute('aria-current', 'page');
+    return b;
+  };
+  const menu = () => [el('ul', {}, el('li', {}, open1('home', '', svg(32, 'M4 15 16 5l12 10M8 12v15h16V12', true), t('allJobs')))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', icon(j), t(j)))))])];
+  $('nav').replaceChildren(...menu());
+  $('menu-list').replaceChildren(...menu());
+  const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
+  const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
+  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), ...['repair', 'keys', 'create', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  for (const n of document.querySelectorAll('[data-online]')) n.href = online();
+  $('foot').replaceChildren(
+    el('p', { className: 'ask' }, t('neverAsk')),
+    el('ul', {}, el('li', {}, `${t('version')} ${num(Number(VERSION))}`), el('li', {}, open1('trust', 'link', t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, t('licenses'))),
+      el('li', {}, link(TELEGRAM, t('telegram'))), el('li', {}, link(`${REPO}/issues`, t('problem'))), el('li', {}, link(REPO, t('source1')))),
+    el('p', {}, t('footer')));
   $('get').hidden = !hosted;
   $('view-home').hidden = view !== 'home';
   $('view-trust').hidden = view !== 'trust';
@@ -209,6 +248,8 @@ function render() {
   for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
   for (const n of document.querySelectorAll('.not-repair')) n.hidden = view === 'repair';
   $('practice').hidden = practice || !healthy;
+  $('wipe').disabled = !practice && !holdsSecret() && !['target', 'request', 'old-address', 'token', 'amount', 'to'].some((id) => $(id).value);
+  if (view === 'bep2') drawRoute();
   const open = usable();
   for (const id of SECRETS) { $(id).disabled = !open; $(id).readOnly = practice; }
   for (const n of document.querySelectorAll('.act')) n.disabled = !open || !!busy;
@@ -216,6 +257,13 @@ function render() {
   drawOptions();
   drawSteps();
   drawOutput();
+}
+
+// The three steps of moving a BEP2 token. This tool is the middle one.
+function drawRoute() {
+  $('route').replaceChildren(...t('route').map(([net, name, text], i) => el('li', { className: i === 1 ? 'now' : '' }, el('small', {}, net), el('b', {}, `${num(i + 1)}. ${name}`), el('span', {}, text))));
+  if ($('route').children[1]) $('route').children[1].setAttribute('aria-current', 'step');
+  $('to-online').hidden = practice || !!$('request').value.trim();
 }
 
 // The numbers in front of the fields. A finished step shows a check mark.
@@ -307,7 +355,7 @@ function drawHow() {
   const evm = first.net.type === 'eth';
   const show = (p) => p.template && core.fillPath(p.template);
   options($('how'), [['auto', 'auto'], ...presets.map((p) => [p.id, p.id])]);
-  choices('how', [['auto', t('howAuto'), t('howAutoText')], ...presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind === 'standard' && evm ? 'standardEvm' : p.kind], show(p)])]);
+  choices('how', [['auto', t('howAuto'), t('howAutoText')], ...presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind === 'standard' && evm ? 'standardEvm' : p.kind], show(p)])], 3);
   const how = $('how').value;
   $('path-box').hidden = how !== 'custom';
   $('deep-box').hidden = view !== 'find' || how === 'custom';
@@ -342,6 +390,8 @@ function drawWords() {
   $('ideas').replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
   const wrong = words.map((w, i) => ({ ...w, i })).filter((w) => w.i !== at && w.word !== '?' && !core.isWord(w.word, language));
   $('plate').hidden = !words.length;
+  $('phrase-eye').hidden = !words.length;
+  $('phrase-eye').replaceChildren(eye());
   $('plate').replaceChildren(...plate(words.map((w) => w.word.normalize('NFC')), wrong.map((w) => w.i + 1)).childNodes);
   const check = words.length ? core.checkPhrase(phrase, language) : null;
   $('phrase-ok').textContent = check?.ok ? t(check.short ? 'goodShort' : 'good', num(check.count), core.LANGUAGES[check.lang].name) : '';
@@ -387,12 +437,12 @@ function drawOptions() {
   const usual = forms.includes('segwit') && ['BTC', 'LTC'].includes(net.ticker) ? ['segwit', ...forms.filter((f) => f !== 'segwit')] : forms;
   options($('form'), usual.map((f) => [f, f]));
   $('form-box').hidden = usual.length < 2 || !['keys', 'key'].includes(view);
-  choices('form', usual.map((f) => [f, t('forms')[f], t('formNotes')[f]]));
+  choices('form', usual.map((f) => [f, t('forms')[f], t('formNotes')[f]]), 4);
 
   const presets = core.pathPresets(net, $('form').value);
   const show = (p) => core.fillPath(p.template, core.parseNumber($('account').value) || 0, $('chain').value || 0, core.parseNumber($('start').value) || 0);
   options($('place'), presets.map((p) => [p.id, p.id]));
-  choices('place', presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind], p.template && show(p)]));
+  choices('place', presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind], p.template && show(p)]), 2);
   const preset = presets.find((p) => p.id === $('place').value);
   const base = core.normalizePath($('base').value);
   const now = preset.id === 'custom' ? (core.isValidPath(base) ? base + '/0' : '') : show(preset) + (mayHarden(net, preset) && $('hardened').checked ? "'" : '');
@@ -436,11 +486,12 @@ function drawOutput() {
     const bar = el('progress', { max: busy.max || 1 });
     if (busy.max) bar.value = busy.value;
     box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { clear(); render(); } }, t('stop')));
-  } else if (output) box.replaceChildren(...output.draw());
+  } else if (output) box.replaceChildren(el('div', { className: 'acts tools' }, eye()), ...output.draw(), el('div', { className: 'acts' }, el('button', { type: 'button', className: 'danger', onclick: () => wipe('cleared') }, t('wipe'))));
   else box.replaceChildren(...(t('guides')[view] ? [el('div', { className: 'guide' }, el('h2', {}, t('guide')), el('ol', {}, ...t('guides')[view].map((s) => el('li', {}, s))))] : []), el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
 }
 
 function progress(text, value, max) {
+  if (quiet && Date.now() - quiet < 900) return;
   const first = !busy;
   busy = { text, value, max };
   if (first) return render();
@@ -454,6 +505,7 @@ function finish(answer) {
   busy = null;
   output = answer;
   render();
+  if (quiet) return;
   $('output').focus({ preventScroll: true });
   if (matchMedia('(max-width:47.99rem)').matches) $('output').scrollIntoView({ block: 'start' });
 }
@@ -474,6 +526,7 @@ function drawTrust() {
     el('h2', {}, t('tCheck')), el('p', {}, t('tCheckText')),
     ...[['Windows', 'certutil -hashfile v4seed.html SHA256'], ['macOS', 'shasum -a 256 v4seed.html'], ['Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([os, cmd]) => [el('h3', {}, os), el('pre', {}, cmd)]),
     el('h2', {}, t('tBest')), el('p', {}, t('tBestText')),
+    el('details', { id: 'licenses' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
     el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(compared.length), num(core.NETWORKS.length))),
     el('details', {}, el('summary', {}, t('tListA')), el('p', { dir: 'ltr' }, names(published))),
     el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared))),
@@ -484,7 +537,10 @@ function drawTrust() {
 
 function clear() {
   run++;
+  clearTimeout(soon);
   busy = null;
+  sealing = false;
+  quiet = 0;
   output?.wipe?.();
   output = null;
   showKeys = false;
@@ -502,7 +558,7 @@ function wipe(message = '') {
   for (const [id, v] of [['rounds', '2048'], ['account', '0'], ['start', '0'], ['rows', '10'], ['child-index', '0'], ['src-kind', 'phrase']]) $(id).value = v;
   for (const id of ['pass', 'password']) $(id).type = 'password';
   if ($('how').options.length) $('how').value = 'auto';
-  $('hardened').checked = $('deep').checked = false;
+  $('hardened').checked = $('deep').checked = $('by-hand').open = false;
   notice = message;
   render();
 }
@@ -516,9 +572,22 @@ function connectionChanged() {
 
 // An old answer must not stay next to changed input.
 function inputChanged() {
-  if (output || busy) clear();
+  if (output || busy || quiet) clear();
   notice = '';
   render();
+  liveTable();
+}
+
+// The table of addresses follows the typing, but only once the words are complete and correct, so never half a phrase.
+// Searching and repairing are far slower and keep their button.
+function liveTable() {
+  clearTimeout(soon);
+  if (view !== 'keys' || !$('live').checked || !usable() || !sourceDone()) return;
+  if ($('src-kind').value === 'xkey' && !core.parseExtendedKey($('xkey').value, network())) return;
+  const count = core.parseNumber($('rows').value);
+  if (!(count >= 1 && count <= 50) || $('rounds').value.trim() !== '2048') return;
+  if ($('place').value === 'custom' && !core.isValidPath(core.normalizePath($('base').value))) return;
+  soon = setTimeout(() => { if (view === 'keys' && !busy && !output) makeTable(null, true); }, 600);
 }
 
 function phraseChanged() {
@@ -576,11 +645,12 @@ const focusError = () => { const bad = [...document.querySelectorAll('#input .er
 
 // Common start and end of every job.
 function job(work) {
-  return async (event) => {
+  return async (event, byTyping = false) => {
     event?.preventDefault?.();
     if (busy || !usable()) return;
     clear();
-    typing = false;
+    quiet = byTyping ? Date.now() : 0;
+    if (!byTyping) typing = false;
     const mine = run;
     try {
       await work(mine);
@@ -589,12 +659,14 @@ function job(work) {
       busy = null;
       notice = 'badPath';
       render();
+      if (quiet) return void (quiet = 0);
       $('notice').scrollIntoView({ block: 'center' });
       return;
     }
     if (run !== mine) return;
     if (busy) { busy = null; render(); }
-    if (!output) { render(); focusError(); }
+    if (!output) { render(); if (!quiet) focusError(); }
+    quiet = 0;
   };
 }
 
@@ -856,6 +928,42 @@ const makeTable = job(async (mine) => {
   const pathOf = (i) => core.fillPath(template, account, chain, i);
   const keep = src.tree;
   const rows = [];
+  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey)); // BIP38 takes only these keys
+  let password = '';
+  let sealNote = '';
+  // Locks one key after the other. The table keeps what is done if it is stopped.
+  const seal = async () => {
+    if (busy || sealing || !usable()) return;
+    const left = fits().filter((r) => !r.sealed);
+    if (!password) { sealNote = t('passwordErr'); return drawOutput(); }
+    const word = password;
+    const began = Date.now();
+    sealing = true;
+    sealNote = '';
+    let done = 0;
+    drawOutput();
+    for (const r of left) {
+      await new Promise((done) => setTimeout(done, 50)); // lets the page draw and Stop answer
+      if (run !== mine) return;
+      if (!sealing) break;
+      const key = core.readKey(r.privateKey);
+      const text = await core.bip38Encrypt(key.priv, word, key.compressed, net.v?.[0] ?? 0, (p) => {
+        if (run !== mine || !sealing) return;
+        const bar = $('seal-bar');
+        const min = done ? Math.ceil(((Date.now() - began) / done) * (left.length - done) / 60000) : 0;
+        if (bar) { bar.value = done + p; $('seal-text').textContent = t('sealBusy', num(done + 1), num(left.length), min ? num(min) : ''); }
+      });
+      key.priv.fill(0);
+      if (run !== mine) return;
+      if (!sealing) break;
+      r.sealed = text;
+      done++;
+    }
+    if (sealing) { password = ''; showKeys = false; }
+    sealing = false;
+    sealNote = '';
+    drawOutput();
+  };
   const add = async (from, n) => {
     for (let i = from; i < Math.min(from + n, 0x80000000); i++) {
       rows.push(core.rowAt(keep, net, form, pathOf(i)));
@@ -884,18 +992,20 @@ const makeTable = job(async (mine) => {
     const note = el('p', { className: 'hint' });
     note.setAttribute('aria-live', 'polite');
     const keysOn = showKeys && rows.some((r) => r.privateKey);
-    const wide = columns.pathCol || columns.pub || keysOn;
+    const sealed = rows.filter((r) => r.sealed).length;
+    const open6p = fits().length - sealed;
+    const wide = columns.pathCol || columns.pub || keysOn || sealed;
     const cell = (name, node) => { const td = el('td', {}, node); td.dataset.name = t(name); return td; };
     const data = (text, secret) => el('span', { className: 'data' + (secret ? ' blur' : '') }, text);
     const tick = (name, on, set) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: on, onchange: (e) => { set(e.target.checked); drawOutput(); } }), t(name));
     return [
       el('div', { className: 'title' }, logo(net), el('h2', {}, `${net.name}: ${t('tableTitle')}`)), el('p', { className: 'hint' }, t('tapRow')),
       el('table', { className: wide ? 'wide' : '' },
-        el('thead', {}, el('tr', {}, ...['index', 'address', ...(columns.pathCol ? ['pathCol'] : []), ...(columns.pub ? ['pub'] : []), ...(keysOn ? ['priv'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
+        el('thead', {}, el('tr', {}, ...['index', 'address', ...(columns.pathCol ? ['pathCol'] : []), ...(columns.pub ? ['pub'] : []), ...(keysOn ? ['priv'] : []), ...(sealed ? ['sealed'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
         el('tbody', {}, ...rows.map((r, i) => el('tr', {}, cell('index', data(String(start + i))),
           cell('address', el('button', { type: 'button', onclick: () => openRow(r, net) }, data(r.address || r.publicKey))),
-          columns.pathCol ? cell('pathCol', data(r.path)) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null)))),
-      rows.length < core.MAX_ROWS ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: async () => {
+          columns.pathCol ? cell('pathCol', data(r.path)) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null, sealed ? cell('sealed', data(r.sealed ?? '')) : null)))),
+      rows.length < core.MAX_ROWS && !sealing ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: async () => {
         if (busy || !usable()) return;
         const more = Math.min(count, core.MAX_ROWS - rows.length);
         progress('…');
@@ -904,6 +1014,14 @@ const makeTable = job(async (mine) => {
       el('details', { open: showKeys || columns.pathCol || columns.pub }, el('summary', {}, t('columns')),
         el('div', { className: 'columns' }, tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('withKeys', showKeys, (v) => { showKeys = v; }) : null),
         el('p', { className: 'warn' }, t('withKeysWarn'))),
+      fits().length ? el('details', { id: 'seal', open: sealing || !!sealed || !!sealNote || !!password }, el('summary', {}, t('sealAll')),
+        sealed && !sealing ? el('p', { className: 'ok', role: 'status' }, t('sealDone', num(sealed))) : null,
+        ...(sealing ? [el('p', { id: 'seal-text' }, t('sealBusy', num(1), num(open6p), '')), el('progress', { id: 'seal-bar', max: open6p, value: 0 }), el('button', { type: 'button', className: 'danger', onclick: () => { sealing = false; drawOutput(); } }, t('stop'))]
+          : open6p ? [el('p', {}, t('sealText')), el('p', { className: 'hint' }, t('sealSlow')),
+            el('form', { autocomplete: 'off', noValidate: true, onsubmit: (e) => { e.preventDefault(); seal(); } },
+              el('label', { htmlFor: 'seal-word' }, t('password')), el('p', { className: 'hint' }, t('lockHint')),
+              el('input', { id: 'seal-word', className: 'secret', type: 'password', dir: 'auto', autocomplete: 'off', value: password, oninput: (e) => { password = e.target.value; } }),
+              el('p', { className: 'err', role: 'alert' }, sealNote), el('button', { className: 'main' }, t('sealRun', num(open6p))))] : [])) : null,
       el('p', { className: 'hint' }, t('csvHint')),
       el('div', { className: 'acts' },
         el('button', { type: 'button', className: 'second', onclick: () => {
@@ -919,7 +1037,7 @@ const makeTable = job(async (mine) => {
       ...(phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : []),
     ].filter(Boolean);
   };
-  finish({ draw, wipe: () => { core.wipeTree(keep); rows.length = 0; } });
+  finish({ draw, wipe: () => { core.wipeTree(keep); rows.length = 0; password = ''; } });
 });
 
 // ---------- tools ----------
@@ -995,6 +1113,7 @@ const runTool = job(async (mine) => {
       el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), core.showBep2Amount(amount)), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
       el('details', {}, el('summary', {}, t('signedText')), el('p', { className: 'data' }, signed.message)),
       el('h3', {}, t('bep2Next')), el('ol', {}, ...t('bep2Steps').map((s) => el('li', {}, s))),
+      link(online(), t('toFinish'), { className: 'second' }),
       el('pre', {}, 'https://dahraf.github.io/V4Seed/bep2.html'),
       el('p', { className: 'warn' }, t('tFake')),
     ] });
@@ -1017,6 +1136,7 @@ const runTool = job(async (mine) => {
 function readRequest() {
   const x = core.readRequest($('request').value);
   if (x) for (const [id, v] of [['old-address', x.from], ['token', x.symbol], ['amount', core.showBep2Amount(x.amount)], ['to', x.to]]) { $(id).value = v; error(id, ''); }
+  if (x) $('by-hand').open = true; // the destination has to be compared
 }
 
 // ---------- practice ----------
@@ -1033,6 +1153,7 @@ function startPractice() {
   $('sealed').value = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
   $('password').value = 'TestingOneTwoThree';
   for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
+  $('by-hand').open = true;
   render();
 }
 
@@ -1046,6 +1167,7 @@ $('form-repair').addEventListener('submit', repair);
 $('form-create').addEventListener('submit', create);
 $('form-keys').addEventListener('submit', makeTable);
 $('form-tool').addEventListener('submit', runTool);
+$('request-box').addEventListener('submit', runTool);
 $('phrase').addEventListener('input', phraseChanged);
 $('input').addEventListener('input', (e) => {
   if (e.target.id === 'phrase') return;
@@ -1064,18 +1186,23 @@ $('nets-close').addEventListener('click', () => $('nets').close());
 $('nets').addEventListener('close', () => $('nets-list').replaceChildren());
 $('row-close').addEventListener('click', () => $('row').close());
 $('row').addEventListener('close', () => $('row-body').replaceChildren());
-$('privacy').addEventListener('click', () => { document.body.classList.toggle('private'); render(); });
+$('menu').addEventListener('click', () => $('menu-box').showModal());
+$('menu-close').addEventListener('click', () => $('menu-box').close());
+$('menu-box').addEventListener('click', (e) => { if (e.target === $('menu-box')) $('menu-box').close(); });
+for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', render);
 $('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
 for (const id of ['pass', 'password']) $(id + '-show').addEventListener('click', () => { $(id).type = $(id).type === 'password' ? 'text' : 'password'; render(); });
 addEventListener('online', connectionChanged);
 addEventListener('offline', connectionChanged);
 addEventListener('pagehide', () => wipe());
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { lastTouch = Date.now(); }, true);
-setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && holdsSecret()) wipe('idle'); }, 15000);
+setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && holdsSecret()) wipe('idle'); }, 15000);
 
 // v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');
 if (wanted.includes('en')) lang = 'en';
+for (const x of ['light', 'dark']) if (wanted.includes(x)) theme = x;
 for (const [, jobs] of GROUPS) for (const j of jobs) if (wanted.includes(j)) view = j;
 render();
 for (const w of wanted) if (Object.hasOwn(core.LANGUAGES, w)) $('word-lang').value = w;

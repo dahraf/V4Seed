@@ -13,10 +13,11 @@
 <a id="skip" href="#main" data-t="skip"></a>
 <header id="top">
   <button type="button" id="brand" data-go="home">V4Seed</button>
-  <span class="grow"></span>
   <span id="pill"></span>
-  <button type="button" id="privacy" class="quiet" aria-pressed="false" data-t="privacy"></button>
+  <span class="grow"></span>
+  <button type="button" class="quiet theme"></button>
   <button type="button" id="lang" class="quiet"></button>
+  <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
 </header>
 <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 <div id="frame">
@@ -38,13 +39,13 @@
       </div>
     </div>
     <p class="warn" data-t="tAudit"></p>
-    <footer><p data-t="footer"></p></footer>
   </section>
 
   <div id="work" hidden>
-    <div id="heading"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <div id="heading"><div><h1 id="title"></h1><p id="subtitle"></p></div>
+      <div class="acts"><button type="button" id="practice" class="second" data-t="practice"></button><button type="button" id="wipe" class="danger" data-t="wipe"></button></div></div>
+    <ol id="route" class="route for-bep2"></ol>
     <div id="input">
-      <button type="button" id="practice" class="second" data-t="practice"></button>
 
       <form id="target-box" class="for-find for-repair" autocomplete="off" novalidate>
         <label for="target" data-t="target" data-i="target" data-step="target"></label>
@@ -55,6 +56,31 @@
         <p class="err" id="target-err" role="alert"></p>
       </form>
 
+      <form id="request-box" class="for-bep2" autocomplete="off" novalidate>
+        <div id="to-online" class="note"><p data-t="toOnlineText"></p><a class="second" data-online data-t="toOnline"></a></div>
+          <label for="request" data-t="request"></label>
+          <p class="hint" id="request-hint" data-t="requestHint"></p>
+          <textarea id="request" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="request-hint request-err"></textarea>
+          <p class="err" id="request-err" role="alert"></p>
+          <details id="by-hand"><summary data-t="byHand"></summary>
+          <label for="old-address" data-t="oldAddress"></label>
+          <input id="old-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-address-err" placeholder="bnb1…">
+          <p class="err" id="old-address-err" role="alert"></p>
+          <label for="token" data-t="token"></label>
+          <p class="hint" id="token-hint" data-t="tokenHint"></p>
+          <input id="token" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-err" placeholder="TWT-8C2">
+          <p class="err" id="token-err" role="alert"></p>
+          <label for="amount" data-t="amount"></label>
+          <p class="hint" id="amount-hint" data-t="amountHint"></p>
+          <input id="amount" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="amount-hint amount-err" inputmode="decimal" placeholder="0.00000000">
+          <p class="err" id="amount-err" role="alert"></p>
+          <label for="to" data-t="to"></label>
+          <p class="hint" id="to-hint" data-t="toHint"></p>
+          <input id="to" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err" placeholder="0x…">
+          <p class="err" id="to-err" role="alert"></p>
+          </details>
+      </form>
+
       <div id="source" class="for-find for-repair for-keys for-bip85 for-bep2">
         <div id="src-phrase">
           <label for="phrase" data-t="phrase" data-i="phrase" data-step="source"></label>
@@ -63,6 +89,7 @@
           <div id="ideas" class="chips" role="group" hidden></div>
           <ol id="plate" class="plate blur" hidden></ol>
           <p class="ok" id="phrase-ok" aria-live="polite"></p>
+          <div id="phrase-eye" hidden></div>
           <p class="err" id="phrase-err" role="alert"></p>
           <div id="fixes" hidden><p class="hint" data-t="fixHint"></p><ul id="fix-list"></ul></div>
         </div>
@@ -173,6 +200,7 @@
           </div>
           <p class="err" id="rows-err" role="alert"></p>
           <div id="hardened-box"><label class="check" data-i="hardened"><input type="checkbox" id="hardened"><span data-t="hardened"></span></label></div>
+          <label class="check" id="live-box"><input type="checkbox" id="live" checked><span data-t="live"></span></label>
           <label class="check" id="ltub-box"><input type="checkbox" id="ltub" checked><span data-t="ltub"></span></label>
         </details>
         <button type="submit" class="main act" data-t="makeTable"></button>
@@ -200,39 +228,18 @@
           <p class="err" id="child-err" role="alert"></p>
           <p class="hint" data-t="childHint"></p>
         </div>
-        <div class="for-bep2">
-          <p class="note" data-t="bep2Intro"></p>
-          <label for="request" data-t="request"></label>
-          <p class="hint" id="request-hint" data-t="requestHint"></p>
-          <textarea id="request" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="request-hint request-err"></textarea>
-          <p class="err" id="request-err" role="alert"></p>
-          <label for="old-address" data-t="oldAddress"></label>
-          <input id="old-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-address-err" placeholder="bnb1…">
-          <p class="err" id="old-address-err" role="alert"></p>
-          <label for="token" data-t="token"></label>
-          <p class="hint" id="token-hint" data-t="tokenHint"></p>
-          <input id="token" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-err" placeholder="TWT-8C2">
-          <p class="err" id="token-err" role="alert"></p>
-          <label for="amount" data-t="amount"></label>
-          <p class="hint" id="amount-hint" data-t="amountHint"></p>
-          <input id="amount" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="amount-hint amount-err" inputmode="decimal" placeholder="0.00000000">
-          <p class="err" id="amount-err" role="alert"></p>
-          <label for="to" data-t="to"></label>
-          <p class="hint" id="to-hint" data-t="toHint"></p>
-          <input id="to" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err" placeholder="0x…">
-          <p class="err" id="to-err" role="alert"></p>
-        </div>
         <button type="submit" class="main act" id="run-tool"></button>
       </form>
-      <button type="button" id="wipe" class="danger" data-t="wipe"></button>
     </div>
     <section id="output" tabindex="-1" aria-live="off"></section>
   </div>
 
   <section id="view-trust" class="view" hidden></section>
   <section id="view-terms" class="view" hidden></section>
+  <footer id="foot"></footer>
 </main>
 </div>
+<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title" data-t="menu"></h2><button type="button" id="menu-close" class="second" data-t="close"></button></div><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
 <dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
 <dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
   <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">

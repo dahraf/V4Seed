@@ -49,10 +49,11 @@ export function tablePaths(base, start, count, hardened) {
   return Array.from({ length: count }, (_, i) => `${base}/${start + i}${hardened ? "'" : ''}`);
 }
 
-// Keys go into the file only when the caller asks for them.
+// Keys go into the file only when the caller asks for them. Keys locked with BIP38 are written once there are any.
 export function toCsv(rows, network, withKeys = false) {
-  const head = ['network', 'path', 'address', 'public key', ...(withKeys ? ['private key'] : [])];
-  return [head, ...rows.map((r) => [network, r.path, r.address, r.publicKey, ...(withKeys ? [r.privateKey ?? ''] : [])])]
+  const sealed = rows.some((r) => r.sealed);
+  const head = ['network', 'path', 'address', 'public key', ...(withKeys ? ['private key'] : []), ...(sealed ? ['bip38'] : [])];
+  return [head, ...rows.map((r) => [network, r.path, r.address, r.publicKey, ...(withKeys ? [r.privateKey ?? ''] : []), ...(sealed ? [r.sealed ?? ''] : [])])]
     .map((cells) => cells.map((c) => (/[",\r\n]/.test(c) ? `"${c.replaceAll('"', '""')}"` : c)).join(',') + '\r\n').join('');
 }
 
