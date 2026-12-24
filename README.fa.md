@@ -2,7 +2,7 @@
 
 <h1 align="center">V4Seed</h1>
 
-<p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <b>فارسی</b></p>
+<p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <b>Persian</b></p>
 
 <p align="center" dir="rtl">ابزار آفلاین کیف پول ارز دیجیتال. دارایی گم‌شده را پیدا کنید، Recovery Phrase را تعمیر کنید و آدرس‌ها و کلیدهای ۲۴۸ شبکه را ببینید.</p>
 
