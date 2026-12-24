@@ -2,7 +2,7 @@
 
 <h1 align="center">V4Seed</h1>
 
-<p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">فارسی</a></p>
+<p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
 
 <p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.</p>
 
