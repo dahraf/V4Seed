@@ -18,6 +18,11 @@ const bytes = (...n) => Uint8Array.from(n);
 const hash160 = (b) => ripemd160(sha256(b));
 const check58 = createBase58check(sha256);
 const groestl2 = (b) => Uint8Array.from(groestl.groestl_2(Array.from(b), 1, 1));
+// Base58 with the checksum of the network: Groestlcoin has its own, every other one uses SHA-256 twice.
+export const base58Of = (net) => (net?.type !== 'grs' ? check58 : {
+  encode: (raw) => base58.encode(withSum(raw, groestl2(raw))),
+  decode: (text) => { const all = base58.decode(text); const raw = all.slice(0, -4); if (all.length < 5 || groestl2(raw).slice(0, 4).some((b, i) => b !== all[raw.length + i])) throw new Error('checksum'); return raw; },
+});
 const withSum = (b, sum) => concatBytes(b, sum.slice(0, 4));
 const version = (v) => (v > 255 ? bytes(v >> 8, v & 255) : bytes(v));
 

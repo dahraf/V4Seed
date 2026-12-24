@@ -208,14 +208,20 @@
         <button type="submit" class="main act" data-t="makeTable"></button>
       </form>
 
-      <form id="form-tool" class="for-bip38 for-bip85 for-key for-bep2" autocomplete="off" novalidate>
+      <form id="form-tool" class="for-bip38 for-keystore for-bip85 for-key for-bep2" autocomplete="off" novalidate>
         <div class="for-lock for-key"><label for="key" data-t="keyIn" data-i="priv"></label>
           <textarea id="key" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="key-err"></textarea>
           <p class="err" id="key-err" role="alert"></p></div>
         <div class="for-unlock"><label for="sealed" data-t="locked6p"></label>
           <textarea id="sealed" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sealed-err"></textarea>
           <p class="err" id="sealed-err" role="alert"></p></div>
-        <div class="for-lock for-unlock"><label for="password" data-t="password" data-i="password"></label>
+        <div class="for-keystore"><label for="vault" data-t="vault" data-i="keystore"></label>
+          <p class="hint" id="vault-hint" data-t="vaultHint"></p>
+          <textarea id="vault" class="secret" dir="ltr" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="vault-hint vault-err"></textarea>
+          <input type="file" id="vault-file" hidden>
+          <button type="button" id="vault-pick" class="second act" data-t="vaultPick"></button>
+          <p class="err" id="vault-err" role="alert"></p></div>
+        <div class="for-lock for-unlock for-keystore"><label for="password" data-t="password" data-i="password"></label>
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
           <p class="err" id="password-err" role="alert"></p></div>

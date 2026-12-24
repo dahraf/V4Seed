@@ -1,11 +1,9 @@
 // Everything the page uses. Pure functions: no DOM, no storage, no network.
 import { hexToBytes } from '@noble/hashes/utils.js';
-import { createBase58check } from '@scure/base';
-import { sha256 } from '@noble/hashes/sha2.js';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import encodeQR from 'qr';
 import { findNetwork } from './networks.js';
-import { rowAt, treeFromSeed, wipeTree } from './engine.js';
+import { base58Of, rowAt, treeFromSeed, wipeTree } from './engine.js';
 import { phraseToSeed } from './phrase.js';
 
 export * from './engine.js';
@@ -14,6 +12,7 @@ export * from './phrase.js';
 export * from './search.js';
 export * from './tools.js';
 export * from './bep2.js';
+export * from './keystore.js';
 
 // Public test phrase from Trust Wallet's own open-source test suite. NEVER fund it.
 export const SAMPLE = Object.freeze({
@@ -41,7 +40,7 @@ export function isValidPath(path) {
 }
 
 // Paths for the address table: base/start, base/start+1, ... Returns null if the input is not valid.
-export const MAX_ROWS = 500;
+export const MAX_ROWS = 5000;
 export function tablePaths(base, start, count, hardened) {
   if (base !== 'm' && !isValidPath(base)) return null;
   if (!Number.isInteger(start) || start < 0 || !Number.isInteger(count) || count < 1 || count > MAX_ROWS) return null;
@@ -63,19 +62,19 @@ export function readHex(text, min, max) {
 }
 
 // A single key typed as WIF or 64 hex digits: { priv, compressed } or null.
-export function readKey(text) {
+export function readKey(text, net = null) {
   const hex = readHex(text, 32, 32);
   let out = hex && { priv: hex, compressed: true };
   if (!out) {
     try {
-      const raw = createBase58check(sha256).decode(text.trim());
+      const raw = base58Of(net).decode(text.trim());
       if (raw.length === 33 || (raw.length === 34 && raw[33] === 1)) out = { priv: raw.slice(1, 33), compressed: raw.length === 34 };
     } catch { /* not WIF */ }
   }
   return out && secp256k1.utils.isValidSecretKey(out.priv) ? out : null;
 }
-export function writeWif(priv, compressed, version = 128) {
-  return createBase58check(sha256).encode(Uint8Array.from([version & 255, ...priv, ...(compressed ? [1] : [])]));
+export function writeWif(priv, compressed, version = 128, net = null) {
+  return base58Of(net).encode(Uint8Array.from([version & 255, ...priv, ...(compressed ? [1] : [])]));
 }
 
 // Rows of true (dark) and false squares.

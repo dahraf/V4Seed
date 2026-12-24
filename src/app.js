@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const hosted = /^https?:$/.test(location.protocol);
 // Another site must not show this page in a frame, and an unencrypted copy could have been changed on its way.
 const exposed = self !== top || (hosted && !isSecureContext);
-const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'password'];
+const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password'];
 const IDLE = 10 * 60 * 1000;
 const REPO = 'https://github.com/dahraf/V4Seed';
 const TELEGRAM = 'https://t.me/Dahraf_m';
@@ -471,7 +471,7 @@ function drawOptions() {
   options($('ent-type'), [['', t('entAuto')], ...Object.entries(t('entNames'))]);
   if (method === 'entropy') drawEntropy();
 
-  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey');
+  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', keystore: 'runVault', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey');
   options($('child-kind'), Object.entries(t('childKinds')));
   choices('child-kind', Object.entries(t('childKinds')).map(([k, name]) => [k, name, t('childNotes')[k]]));
   options($('child-words'), [12, 15, 18, 21, 24].map((n) => [n, num(n)]));
@@ -760,7 +760,8 @@ const repair = job(async (mine) => {
   const language = core.detectLanguage(words.replaceAll('?', ''));
   const count = words ? words.split(' ').length : 0;
   const unknown = words.split(' ').filter((w) => !core.isWord(w, language)).length;
-  if (count < 11 || unknown > 1 || (unknown && count % 3)) return error('phrase', t('repairErr'));
+  const pair = core.unknownPair(words, language);
+  if (count < 11 || (unknown > 1 && !pair) || (unknown && count % 3)) return error('phrase', t('repairErr'));
   const rounds = core.parseNumber($('rounds').value);
   if (!(rounds >= 1 && rounds <= 1e7)) return error('rounds', t('roundsErr'));
 
@@ -795,7 +796,7 @@ const repair = job(async (mine) => {
     const kind = pass === undefined ? fix.kind : 'pass';
     finish({ draw: () => [
       el('h2', {}, t('fixed')),
-      el('p', {}, t('fixKind')[kind](num(fix.at), fix.word.normalize('NFC'), num(fix.with ?? 0))),
+      el('p', {}, t('fixKind')[kind](num(fix.at), fix.word.normalize('NFC'), num(fix.with ?? 0), (fix.word2 ?? '').normalize('NFC'))),
       pass === undefined ? null : el('p', {}, el('span', { className: 'data blur' }, pass)),
       plate(parts),
       el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { const p = pass; clear(); if (!practice) { $('phrase').value = parts.join(' '); if (p !== undefined) $('pass').value = p; $('target').value = ''; } go('keys'); } }, t('useThese'))),
@@ -803,6 +804,47 @@ const repair = job(async (mine) => {
       el('p', { className: 'warn' }, t('keyWarn')),
     ].filter(Boolean) });
   };
+  // Two unknown words: hundreds of thousands of tries, so one network and one path only, and the browser makes the seeds side by side.
+  if (pair) {
+    const place = places[0];
+    const seeds = 32;
+    const began = Date.now();
+    const pass = $('pass').value;
+    let last = began;
+    const more = async (batch) => {
+      const made = await Promise.all(batch.map((x) => core.fastSeed(x.phrase, pass, rounds)));
+      let hit = null;
+      for (const [i, seed] of made.entries()) {
+        if (!hit && run === mine) {
+          const tree = core.treeFromSeed(seed);
+          const row = core.rowAt(tree, place.net, place.form, place.path);
+          if (row.address === place.address) hit = { row, net: place.net, fix: batch[i] };
+          core.wipeTree(tree);
+        }
+        seed.fill(0);
+        if (Date.now() - last > 40) { await pause(); last = Date.now(); }
+      }
+      tried += batch.length;
+      const left = ((Date.now() - began) / tried) * (pair.total - tried) / 60000;
+      progress(t('busyPair', num(tried), num(Math.round(pair.total)), tried > 300 ? num(Math.max(1, Math.ceil(left))) : ''), Math.min(tried, pair.total), pair.total);
+      return hit;
+    };
+    let batch = [];
+    const found = (hit) => { const [at, word, other, word2] = hit.fix.words; done({ phrase: hit.fix.phrase, kind: 'pair', at, word, with: other, word2 }, hit); };
+    for (const x of core.pairRepairs(words, language)) {
+      if (x) batch.push(x);
+      if (batch.length < seeds) continue;
+      const hit = await more(batch);
+      if (run !== mine) return;
+      if (hit) return found(hit);
+      batch = [];
+    }
+    const hit = batch.length ? await more(batch) : null;
+    if (run !== mine) return;
+    if (hit) return found(hit);
+    const n = tried;
+    return finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notPairText', num(n), place.net.name, place.path))] });
+  }
   const guesses = $('guesses').value.split(/\r?\n/).filter(Boolean);
   if (guesses.length && core.checkPhrase(words).ok) {
     for (const guess of guesses) {
@@ -900,7 +942,7 @@ function openRow(row, net) {
     ...value(t('pub'), row.publicKey),
     ...(row.privateKey ? value(t('priv'), row.privateKey, { secret: true }) : [])),
   // The key goes to the BIP38 tool, on the same network.
-  row.privateKey && !practice && core.readKey(row.privateKey) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
+  row.privateKey && !practice && core.readKey(row.privateKey, net) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
     const text = row.privateKey;
     go('bip38');
     $('key').value = text;
@@ -937,7 +979,7 @@ const makeTable = job(async (mine) => {
   const pathOf = (i) => core.fillPath(template, account, chain, i);
   const keep = src.tree;
   const rows = [];
-  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey)); // BIP38 takes only these keys
+  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey, net)); // BIP38 takes only these keys
   let password = '';
   let sealNote = '';
   // Locks one key after the other. The table keeps what is done if it is stopped.
@@ -955,8 +997,8 @@ const makeTable = job(async (mine) => {
       await new Promise((done) => setTimeout(done, 50)); // lets the page draw and Stop answer
       if (run !== mine) return;
       if (!sealing) break;
-      const key = core.readKey(r.privateKey);
-      const text = await core.bip38Encrypt(key.priv, word, key.compressed, net.v?.[0] ?? 0, (p) => {
+      const key = core.readKey(r.privateKey, net);
+      const text = await core.bip38Encrypt(key.priv, word, key.compressed, net, (p) => {
         if (run !== mine || !sealing) return;
         const bar = $('seal-bar');
         const min = done ? Math.ceil(((Date.now() - began) / done) * (left.length - done) / 60000) : 0;
@@ -1054,7 +1096,6 @@ const makeTable = job(async (mine) => {
 const runTool = job(async (mine) => {
   const tool = parts().at(-1);
   const net = network();
-  const version = net.v?.[0] ?? 0;
   const wifVersion = net.v?.[2] ?? 128;
   const percent = (p) => { if (run === mine) progress(t('busyTool', num(Math.round(p * 100))), p, 1); };
   const show = (...groups) => finish({ draw: () => [el('h2', {}, t('result')), el('dl', {}, ...groups.flatMap((g) => g())), el('p', { className: 'warn' }, t('keyWarn'))] });
@@ -1079,12 +1120,29 @@ const runTool = job(async (mine) => {
     if (!$('password').value) return error('password', t('passwordErr'));
     percent(0);
     let key;
-    try { key = await core.bip38Decrypt($('sealed').value, $('password').value, version, percent); } catch (e) {
+    try { key = await core.bip38Decrypt($('sealed').value, $('password').value, net, percent); } catch (e) {
       if (run !== mine) return;
       return e.message === 'format' ? error('sealed', t('lockedErr')) : error('password', t('wrongPassword'));
     }
     if (run !== mine) return;
-    return show(() => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+    return show(() => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+  }
+  if (tool === 'keystore') {
+    if (!core.readKeystore($('vault').value)) return error('vault', t('vaultErr'));
+    if (!$('password').value) return error('password', t('passwordErr'));
+    percent(0);
+    let box;
+    try { box = await core.openKeystore($('vault').value, $('password').value, percent); } catch (e) {
+      if (run !== mine) return;
+      return e.message === 'password' ? error('password', t('wrongPassword')) : error('vault', t('vaultErr'));
+    }
+    if (run !== mine) return;
+    if (box.phrase) return show(() => value(t('phrase'), box.phrase, { secret: true, words: true }));
+    const { address } = core.keyRow(core.findNetwork('ETH Ethereum'), 'legacy', box.priv);
+    const text = '0x' + hex(box.priv);
+    box.priv.fill(0);
+    return finish({ draw: () => [el('h2', {}, t('result')), box.same === false ? el('p', { className: 'warn' }, t('vaultOther')) : null,
+      el('dl', {}, ...value(t('address'), address), ...value(t('priv'), text, { secret: true })), el('p', { className: 'note' }, t('vaultNext')), el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
   }
   if (tool === 'bep2') {
     const from = core.recognize($('old-address').value).filter((x) => x.net.id === 'BEP2 BNB Beacon Chain (closed)');
@@ -1127,18 +1185,18 @@ const runTool = job(async (mine) => {
       el('p', { className: 'warn' }, t('tFake')),
     ] });
   }
-  const key = core.readKey($('key').value);
+  const key = core.readKey($('key').value, net);
   if (!key) return error('key', t('keyErr'));
   if (tool === 'lock') {
     if (!$('password').value) return error('password', t('passwordErr'));
     percent(0);
-    const sealed = await core.bip38Encrypt(key.priv, $('password').value, key.compressed, version, percent);
+    const sealed = await core.bip38Encrypt(key.priv, $('password').value, key.compressed, net, percent);
     if (run !== mine) return;
     return show(() => value(t('locked6p'), sealed));
   }
   const row = key.compressed ? core.keyRow(net, $('form').value, key.priv) : null;
   show(() => (row?.address ? value(`${t('address')}, ${net.name}`, row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
-    () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
+    () => value(name(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
 });
 
 // The code made by the online page fills in the four fields.
@@ -1160,7 +1218,8 @@ function startPractice() {
   // Public test key and password from the BIP38 document.
   $('key').value = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP';
   $('sealed').value = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
-  $('password').value = 'TestingOneTwoThree';
+  $('password').value = view === 'keystore' ? core.SAMPLE_KEYSTORE.password : 'TestingOneTwoThree';
+  $('vault').value = core.SAMPLE_KEYSTORE.file;
   for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
   $('by-hand').open = true;
   render();
@@ -1184,6 +1243,17 @@ $('input').addEventListener('input', (e) => {
   if (e.target.id === 'request') readRequest();
   inputChanged();
   if (e.target.id === 'request' && $('request').value.trim() && !core.readRequest($('request').value)) error('request', t('requestErr'));
+});
+$('vault-pick').addEventListener('click', () => $('vault-file').click());
+$('vault-file').addEventListener('change', async () => {
+  const file = $('vault-file').files[0];
+  const mine = run;
+  const text = file && file.size < 65536 ? await file.text() : '';
+  $('vault-file').value = '';
+  if (!file || !usable() || practice || view !== 'keystore' || run !== mine) return;
+  $('vault').value = text;
+  inputChanged();
+  error('vault', core.readKeystore(text) ? '' : t('vaultErr'));
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (typing && document.activeElement !== $('phrase')) { typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);

@@ -8,29 +8,31 @@ import { bytesToHex, concatBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { base64, createBase58check } from '@scure/base';
 import { HDKey } from '@scure/bip32';
+import { base58Of } from './engine.js';
 import { entropyToPhrase } from './phrase.js';
 
 const check58 = createBase58check(sha256);
 const xor = (a, b) => a.map((x, i) => x ^ b[i]);
 
-// The BIP38 salt is made from the key's P2PKH address, with the network's own version byte.
-function addressSalt(priv, compressed, v) {
+// The BIP38 salt is made from the key's P2PKH address, with the version byte and checksum of the network.
+function addressSalt(priv, compressed, net) {
+  const v = net?.v?.[0] ?? 0;
   const h = ripemd160(sha256(secp256k1.getPublicKey(priv, compressed)));
-  return sha256(sha256(utf8ToBytes(check58.encode(concatBytes(v > 255 ? Uint8Array.of(v >> 8, v & 255) : Uint8Array.of(v), h))))).slice(0, 4);
+  return sha256(sha256(utf8ToBytes(base58Of(net).encode(concatBytes(v > 255 ? Uint8Array.of(v >> 8, v & 255) : Uint8Array.of(v), h))))).slice(0, 4);
 }
 const stretch = (password, salt, onProgress) =>
   scryptAsync(utf8ToBytes(password.normalize('NFC')), salt, { N: 16384, r: 8, p: 8, dkLen: 64, asyncTick: 20, onProgress });
 const aes = (key) => ecb(key, { disablePadding: true });
 
-export async function bip38Encrypt(priv, password, compressed = true, v = 0, onProgress) {
-  const salt = addressSalt(priv, compressed, v);
+export async function bip38Encrypt(priv, password, compressed = true, net = null, onProgress) {
+  const salt = addressSalt(priv, compressed, net);
   const key = await stretch(password, salt, onProgress);
   const body = aes(key.slice(32)).encrypt(xor(priv, key.slice(0, 32)));
   return check58.encode(concatBytes(Uint8Array.of(1, 0x42, compressed ? 0xe0 : 0xc0), salt, body));
 }
 
 // Returns { priv, compressed }. Throws Error('password') or Error('format').
-export async function bip38Decrypt(text, password, v = 0, onProgress) {
+export async function bip38Decrypt(text, password, net = null, onProgress) {
   let raw;
   try { raw = check58.decode(text.trim()); } catch { throw new Error('format'); }
   // 0x0143 is the "EC multiply" kind, which this tool does not open.
@@ -39,7 +41,7 @@ export async function bip38Decrypt(text, password, v = 0, onProgress) {
   const salt = raw.slice(3, 7);
   const key = await stretch(password, salt, onProgress);
   const priv = xor(aes(key.slice(32)).decrypt(raw.slice(7)), key.slice(0, 32));
-  if (!secp256k1.utils.isValidSecretKey(priv) || addressSalt(priv, compressed, v).some((b, i) => b !== salt[i])) throw new Error('password');
+  if (!secp256k1.utils.isValidSecretKey(priv) || addressSalt(priv, compressed, net).some((b, i) => b !== salt[i])) throw new Error('password');
   return { priv, compressed };
 }
 
