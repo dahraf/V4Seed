@@ -11,8 +11,10 @@
 </head>
 <body class="online">
 <div id="net" data-t="never"></div>
-<header id="top"><a id="brand" href="./">V4Seed</a><span class="grow"></span><button type="button" id="lang" class="quiet"></button></header>
+<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
 <noscript>This page needs JavaScript.</noscript>
+<div id="frame">
+<nav id="nav"></nav>
 <main id="main">
   <h1 data-t="title"></h1>
   <p class="lead" data-t="lead"></p>
@@ -23,6 +25,8 @@
     <label><input type="radio" name="way" value="trust"><span><b data-t="wayTrust"></b><small data-t="wayTrustText"></small></span></label>
     <label><input type="radio" name="way" value="file"><span><b data-t="wayFile"></b><small data-t="wayFileText"></small></span></label>
   </fieldset>
+
+  <p id="ext" class="hint" role="status"></p>
 
   <section id="trust">
     <ol data-list="trustHow"></ol>
@@ -36,6 +40,8 @@
     </form>
     <div id="account" aria-live="polite"></div>
   </section>
+
+  <ol id="route" class="route"></ol>
 
   <section id="step1"><h2 data-t="s1"></h2>
     <form id="form-look" autocomplete="off" novalidate>
@@ -77,7 +83,10 @@
     <div id="send" tabindex="-1" hidden></div>
     <button type="button" class="link back" data-t="back"></button>
   </section>
+  <footer id="foot"></footer>
 </main>
+</div>
+<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

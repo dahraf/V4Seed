@@ -16,3 +16,4 @@ openssf-artwork main a2fab1660b77cafa00925666bb8f07596e86e1a9
 lighthouse main a2ec8185553e62b8342381642b6c647c1a130a9a
 zizmor main af64eb3b9658e16fb4b1c846a9a4093e045dce07
 simple-icons 16.41.0 1dcf5fd8a77c6e9ab8ece2ec8037a8e5a1bcc391
+iancoleman-bip39 0.5.6 (license text only; its data is in src/networks.js, src/phrase.js and test/)

@@ -35,13 +35,18 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Ready-made derivation paths and address types with their path shown. English wallet terms in the Persian texts.
 - Network picker with search and logos. Embedded Vazirmatn font.
 
-## 0.8 - current: easier steps and a landing page
+## 0.8 - done: easier steps and a landing page
 - Numbered steps. The network of an address appears with its logo as you paste it, and several fitting networks can be chosen from.
 - Ready-made wallet paths in Find and Repair, and every path cut into named parts.
 - The website opens with what the tool is for, how it works, why to trust it and common questions.
 - Movement only where something changed, and none if the device asks for less.
 
-## 0.9 - more proof and real devices
+## 0.9 - current: steel and charcoal, one frame for all pages
+- New colours, menu, header and footer. Shorter forms, with rare choices folded.
+- BEP2 as three steps that link the tool and the online page. The page notices the Trust Wallet extension.
+- BIP38 for a whole table, an address table that follows typing, contact, and all license texts.
+
+## 0.10 - more proof and real devices
 - Published vectors for the 170 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
