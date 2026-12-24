@@ -12,6 +12,7 @@
 - Donation page with a copy button and QR codes, linked from the home page. The same addresses are in the README. The tool itself has no donation link.
 - "Find missing funds" searches more wallet paths, taken from the wallets' own code: change addresses and further accounts of BRD, Hodl Wallet and MultiBit HD, change addresses of old Bitcoin Core, Samourai's separate accounts, Ledger for Ethereum Classic, SingularDTV, funds under the coin number of another Ethereum-like network, the Solana command line tool, and more forms for Tezos, NEAR, ICON and Filecoin. Sources in `docs/wallet-paths.md`.
 - Corrected: addresses of the old Sollet wallet for Solana were not found, because its path was derived the wrong way.
+- Donation page with a copy button and QR codes, linked from the home page. The same addresses are in the README. The tool holds no address; it links to the page only after Clear everything.
 
 ## 0.9
 
