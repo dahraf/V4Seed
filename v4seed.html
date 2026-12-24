@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vN5pgsK9mhD23CQn83iCZc0ZMmtdN0I0az4fQIUvxQQ='; style-src 'sha256-l7ExlDg/ozLL76qY9Fd19U+gBCUL9VpZq0XeeMBrHO8='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v2DidMYodAUQxVajSfEF+5qOd4IYTnne8xaLbP3uQdg='; style-src 'sha256-l7ExlDg/ozLL76qY9Fd19U+gBCUL9VpZq0XeeMBrHO8='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -575,14 +575,20 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
         <button type="submit" class="main act" data-t="makeTable"></button>
       </form>
 
-      <form id="form-tool" class="for-bip38 for-bip85 for-key for-bep2" autocomplete="off" novalidate>
+      <form id="form-tool" class="for-bip38 for-keystore for-bip85 for-key for-bep2" autocomplete="off" novalidate>
         <div class="for-lock for-key"><label for="key" data-t="keyIn" data-i="priv"></label>
           <textarea id="key" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="key-err"></textarea>
           <p class="err" id="key-err" role="alert"></p></div>
         <div class="for-unlock"><label for="sealed" data-t="locked6p"></label>
           <textarea id="sealed" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sealed-err"></textarea>
           <p class="err" id="sealed-err" role="alert"></p></div>
-        <div class="for-lock for-unlock"><label for="password" data-t="password" data-i="password"></label>
+        <div class="for-keystore"><label for="vault" data-t="vault" data-i="keystore"></label>
+          <p class="hint" id="vault-hint" data-t="vaultHint"></p>
+          <textarea id="vault" class="secret" dir="ltr" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="vault-hint vault-err"></textarea>
+          <input type="file" id="vault-file" hidden>
+          <button type="button" id="vault-pick" class="second act" data-t="vaultPick"></button>
+          <p class="err" id="vault-err" role="alert"></p></div>
+        <div class="for-lock for-unlock for-keystore"><label for="password" data-t="password" data-i="password"></label>
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
           <p class="err" id="password-err" role="alert"></p></div>
@@ -6813,594 +6819,6 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   // src/core.js
   init_utils();
 
-  // vendor/scure-base/index.ts
-  /*! scure-base - MIT License (c) 2022 Paul Miller (paulmillr.com) */
-  var freeze = (fn) => Object.freeze(fn());
-  function isBytes2(a) {
-    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
-  }
-  function abytes2(b) {
-    if (!isBytes2(b))
-      throw new TypeError("Uint8Array expected");
-  }
-  function isArrayOf(isString, arr) {
-    if (!Array.isArray(arr))
-      return false;
-    if (arr.length === 0)
-      return true;
-    if (isString) {
-      return arr.every((item) => typeof item === "string");
-    } else {
-      return arr.every((item) => Number.isSafeInteger(item));
-    }
-  }
-  function afn(input) {
-    if (typeof input !== "function")
-      throw new TypeError("function expected");
-    return true;
-  }
-  function astr(label, input) {
-    if (typeof input !== "string")
-      throw new TypeError(`${label}: string expected`);
-    return true;
-  }
-  function anumber2(n, title = "number") {
-    if (typeof n !== "number")
-      throw new TypeError(`${title}: expected number, got ${typeof n}`);
-    if (!Number.isSafeInteger(n))
-      throw new RangeError(`${title}: expected safe integer, got ${n}`);
-  }
-  function anumArr(label, input) {
-    if (!isArrayOf(false, input))
-      throw new TypeError(`${label}: array of numbers expected`);
-  }
-  function chain(...args) {
-    const id = (a) => a;
-    const wrap = (a, b) => (c) => a(b(c));
-    const encode = args.map((x) => x.encode).reduceRight(wrap, id);
-    const decode = args.map((x) => x.decode).reduce(wrap, id);
-    return { encode, decode };
-  }
-  function bytesChain(...args) {
-    const res = chain(...args);
-    return res;
-  }
-  var powers = /* @__PURE__ */ (() => {
-    let res = [];
-    for (let i = 0;i < 40; i++)
-      res.push(2 ** i);
-    return res;
-  })();
-  function u8ToNumArr(u8, len = u8.length) {
-    const res = new Array(len);
-    for (let i = 0;i < len; i++)
-      res[i] = u8[i];
-    return res;
-  }
-  var asciiDecoder = /* @__PURE__ */ (() => {
-    try {
-      const decoder = new TextDecoder;
-      return decoder.decode(Uint8Array.of(65, 48, 43, 127)) === "A0+" ? decoder : undefined;
-    } catch (e) {
-      return;
-    }
-  })();
-  var B2S_CHUNK = 8192;
-  function charcodesToString(codes) {
-    const len = codes.length;
-    if (asciiDecoder !== undefined && len >= 12)
-      return asciiDecoder.decode(codes);
-    if (len <= B2S_CHUNK)
-      return String.fromCharCode.apply(null, codes);
-    let res = "";
-    for (let i = 0;i < len; i += B2S_CHUNK)
-      res += String.fromCharCode.apply(null, codes.subarray(i, i + B2S_CHUNK));
-    return res;
-  }
-  function radix2(bits) {
-    anumber2(bits);
-    if (bits <= 0 || bits > 8)
-      throw new RangeError("radix2: bits should be in (0..8]");
-    const mask = powers[bits] - 1;
-    return {
-      encode: (bytes) => {
-        abytes2(bytes);
-        const len = bytes.length;
-        const res = new Uint8Array(Math.ceil(len * 8 / bits));
-        let carry = 0;
-        let pos = 0;
-        let j = 0;
-        for (let i = 0;i < len; ) {
-          if (i + 2 < len) {
-            carry = carry << 24 | bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
-            pos += 24;
-            i += 3;
-          } else {
-            carry = (carry << 8 | bytes[i]) & 65535;
-            pos += 8;
-            i++;
-          }
-          for (;; ) {
-            pos -= bits;
-            res[j++] = carry >> pos & mask;
-            if (pos < bits)
-              break;
-          }
-        }
-        if (pos > 0)
-          res[j] = carry << bits - pos & mask;
-        return res;
-      },
-      decode: (digits) => {
-        const len = digits.length;
-        const res = new Uint8Array(Math.floor(len * bits / 8));
-        let carry = 0;
-        let pos = 0;
-        let j = 0;
-        for (let i = 0;i < len; i++) {
-          carry = (carry << bits | digits[i]) & 65535;
-          pos += bits;
-          for (;pos >= 8; pos -= 8)
-            res[j++] = carry >> pos - 8 & 255;
-        }
-        carry = carry << 8 - pos & 255;
-        if (pos >= bits)
-          throw new Error("Excess padding");
-        if (carry > 0)
-          throw new Error(`Non-zero padding: ${carry}`);
-        return res;
-      }
-    };
-  }
-  function alphabet(letters, aliases) {
-    const len = letters.length;
-    if (len > 128)
-      throw new Error("alphabet: max 128 letters");
-    const encTable = new Uint8Array(len);
-    const decTable = new Int8Array(128).fill(-1);
-    for (let i = 0;i < len; i++) {
-      const code = letters.charCodeAt(i);
-      if (letters.codePointAt(i) !== code || code > 127)
-        throw new Error("alphabet: single-char ASCII letters only");
-      encTable[i] = code;
-      decTable[code] = i;
-    }
-    if (aliases !== undefined) {
-      for (const alias of Object.keys(aliases)) {
-        const code = alias.charCodeAt(0);
-        const target = decTable[aliases[alias].charCodeAt(0)];
-        if (alias.length !== 1 || code > 127 || target === undefined || target === -1)
-          throw new Error(`alphabet: invalid alias ${alias}`);
-        decTable[code] = target;
-      }
-    }
-    return {
-      encode: (digits) => {
-        const codes = new Uint8Array(digits.length);
-        for (let i = 0;i < digits.length; i++) {
-          const d = digits[i];
-          const code = encTable[d];
-          if (code === undefined)
-            throw new Error(`alphabet.encode: invalid digit ${d}`);
-          codes[i] = code;
-        }
-        return charcodesToString(codes);
-      },
-      decode: (input) => {
-        astr("decode", input);
-        const slen = input.length;
-        const digits = new Uint8Array(slen);
-        for (let i = 0;i < slen; i++) {
-          const code = input.charCodeAt(i);
-          const digit = code < 128 ? decTable[code] : -1;
-          if (digit === -1)
-            throw new Error(`Unknown letter "${input[i]}". Allowed: ${letters}`);
-          digits[i] = digit;
-        }
-        return digits;
-      }
-    };
-  }
-  function padding(bits, chr = "=") {
-    anumber2(bits);
-    astr("padding", chr);
-    return {
-      encode(data) {
-        while (data.length * bits % 8)
-          data += chr;
-        return data;
-      },
-      decode(input) {
-        astr("decode", input);
-        let end = input.length;
-        if (end * bits % 8)
-          throw new Error("padding: invalid length");
-        for (;end > 0 && input[end - 1] === chr; end--) {
-          const byte = (end - 1) * bits;
-          if (byte % 8 === 0)
-            throw new Error("padding: excess padding");
-        }
-        return input.slice(0, end);
-      }
-    };
-  }
-  function unsafeWrapper(fn) {
-    afn(fn);
-    return function(...args) {
-      try {
-        return fn.apply(null, args);
-      } catch (e) {}
-    };
-  }
-  function checksum(len, fn) {
-    anumber2(len);
-    if (len <= 0)
-      throw new RangeError(`checksum length must be positive: ${len}`);
-    afn(fn);
-    const _fn = fn;
-    return {
-      encode(data) {
-        abytes2(data);
-        const sum = _fn(data).slice(0, len);
-        const res = new Uint8Array(data.length + len);
-        res.set(data);
-        res.set(sum, data.length);
-        return res;
-      },
-      decode(data) {
-        abytes2(data);
-        const payload = data.slice(0, -len);
-        const oldChecksum = data.slice(-len);
-        const newChecksum = _fn(payload).slice(0, len);
-        for (let i = 0;i < len; i++)
-          if (newChecksum[i] !== oldChecksum[i])
-            throw new Error("Invalid checksum");
-        return payload;
-      }
-    };
-  }
-  var base32nopad = /* @__PURE__ */ freeze(() => bytesChain(radix2(5), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")));
-  var hasBase64Builtin = /* @__PURE__ */ (() => typeof Uint8Array.from([]).toBase64 === "function" && typeof Uint8Array.fromBase64 === "function")();
-  var ASCII_WHITESPACE = /[\t\n\f\r ]/;
-  var decodeBase64Builtin = (s, isUrl) => {
-    astr("base64", s);
-    const alphabet = isUrl ? "base64url" : "base64";
-    if (s.length > 0 && ASCII_WHITESPACE.test(s))
-      throw new Error("invalid base64");
-    return Uint8Array.fromBase64(s, { alphabet, lastChunkHandling: "strict" });
-  };
-  var base64Fallback = /* @__PURE__ */ freeze(() => bytesChain(radix2(6), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"), padding(6)));
-  var base64 = /* @__PURE__ */ freeze(() => hasBase64Builtin ? {
-    encode(b) {
-      abytes2(b);
-      return b.toBase64();
-    },
-    decode(s) {
-      return decodeBase64Builtin(s, false);
-    }
-  } : base64Fallback);
-  var base64urlnopad = /* @__PURE__ */ freeze(() => bytesChain(radix2(6), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")));
-  var B58_GROUP = 656356768;
-  var RADIX_BASE_N_MAX_LENGTH = 65536;
-  var BASE_N_MAX_BYTES = 2048;
-  var BASE_N_MAX_CHARS = 4096;
-  var radixBaseN = (BASE, GROUP) => ({
-    encode: (bytes) => {
-      abytes2(bytes);
-      const blen = bytes.length;
-      if (blen === 0)
-        return new Uint8Array(0);
-      if (blen >= RADIX_BASE_N_MAX_LENGTH)
-        throw new Error("invalid length");
-      let zeros = 0;
-      while (zeros < blen - 1 && bytes[zeros] === 0)
-        zeros++;
-      const nlimbs = Math.ceil(blen / 2);
-      const limbs = new Uint16Array(nlimbs);
-      const odd = blen & 1;
-      if (odd)
-        limbs[0] = bytes[0];
-      for (let i = odd, j = odd;i < blen; i += 2, j++)
-        limbs[j] = bytes[i] << 8 | bytes[i + 1];
-      const groups = [];
-      let pos = 0;
-      while (pos < nlimbs) {
-        let carry = 0;
-        for (let i = pos;i < nlimbs; i++) {
-          const cur = carry * 65536 + limbs[i];
-          const q = Math.floor(cur / GROUP);
-          carry = cur - q * GROUP;
-          limbs[i] = q;
-          if (q === 0 && i === pos)
-            pos++;
-        }
-        groups.push(carry);
-      }
-      const top2 = groups.length - 1;
-      let sig = top2 * 5;
-      for (let v = groups[top2];; v = Math.floor(v / BASE)) {
-        sig++;
-        if (v < BASE)
-          break;
-      }
-      const res = new Uint8Array(zeros + sig);
-      let j = res.length - 1;
-      for (let g = 0;g < top2; g++) {
-        let v = groups[g];
-        for (let k = 0;k < 5; k++) {
-          res[j--] = v % BASE;
-          v = Math.floor(v / BASE);
-        }
-      }
-      for (let v = groups[top2];j >= zeros; v = Math.floor(v / BASE))
-        res[j--] = v % BASE;
-      return res;
-    },
-    decode: (digits) => {
-      abytes2(digits);
-      const dlen = digits.length;
-      if (dlen === 0)
-        return new Uint8Array(0);
-      if (dlen >= RADIX_BASE_N_MAX_LENGTH)
-        throw new Error("invalid length");
-      let zeros = 0;
-      while (zeros < dlen - 1 && digits[zeros] === 0)
-        zeros++;
-      const limbs = new Uint16Array(Math.ceil(dlen * 6 / 16) + 1);
-      let used = 0;
-      let i = 0;
-      let group = dlen % 5 || 5;
-      while (i < dlen) {
-        let gval = 0;
-        let factor = 1;
-        for (const end = i + group;i < end; i++) {
-          const d = digits[i];
-          if (d >= BASE)
-            throw new Error(`invalid integer: ${d}`);
-          gval = gval * BASE + d;
-          factor *= BASE;
-        }
-        group = 5;
-        let carry = gval;
-        for (let k = 0;k < used; k++) {
-          const cur = limbs[k] * factor + carry;
-          carry = Math.floor(cur / 65536);
-          limbs[k] = cur - carry * 65536;
-        }
-        for (;carry > 0; carry = Math.floor(carry / 65536))
-          limbs[used++] = carry % 65536;
-      }
-      const valueBytes = used === 0 ? 1 : used * 2 - (limbs[used - 1] < 256 ? 1 : 0);
-      const res = new Uint8Array(zeros + valueBytes);
-      let j = res.length - 1;
-      for (let k = 0;k < used; k++) {
-        const limb = limbs[k];
-        res[j--] = limb & 255;
-        if (j >= zeros)
-          res[j--] = limb >> 8;
-      }
-      return res;
-    }
-  });
-  var genBaseN = (radix, abc) => {
-    const letters = alphabet(abc);
-    return {
-      encode(bytes) {
-        abytes2(bytes);
-        if (bytes.length > BASE_N_MAX_BYTES)
-          throw new Error("invalid length");
-        return letters.encode(radix.encode(bytes));
-      },
-      decode(str) {
-        astr("baseN.decode", str);
-        if (str.length > BASE_N_MAX_CHARS)
-          throw new Error("invalid length");
-        return radix.decode(letters.decode(str));
-      }
-    };
-  };
-  var radix58 = /* @__PURE__ */ radixBaseN(58, B58_GROUP);
-  var genBase58 = (abc) => genBaseN(radix58, abc);
-  var base58 = /* @__PURE__ */ freeze(() => genBase58("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"));
-  var XMR_BLOCK_LEN = [0, 2, 3, 5, 6, 7, 9, 10, 11];
-  var base58xmr = /* @__PURE__ */ freeze(() => ({
-    encode(data) {
-      abytes2(data);
-      let res = "";
-      for (let i = 0;i < data.length; i += 8) {
-        const block = data.subarray(i, i + 8);
-        res += base58.encode(block).padStart(XMR_BLOCK_LEN[block.length], "1");
-      }
-      return res;
-    },
-    decode(str) {
-      astr("base58xmr.decode", str);
-      const strLen = str.length;
-      const tailChars = strLen % 11;
-      const tailBytes = tailChars === 0 ? 0 : XMR_BLOCK_LEN.indexOf(tailChars);
-      if (tailBytes === -1)
-        throw new Error(`base58xmr: invalid block length ${tailChars}`);
-      const res = new Uint8Array(Math.floor(strLen / 11) * 8 + tailBytes);
-      let w = 0;
-      for (let i = 0;i < strLen; i += 11) {
-        const slice = str.slice(i, i + 11);
-        const blockLen = slice.length === 11 ? 8 : tailBytes;
-        const block = base58.decode(slice);
-        for (let j = 0;j < block.length - blockLen; j++) {
-          if (block[j] !== 0)
-            throw new Error("base58xmr: wrong padding");
-        }
-        for (let j = block.length - blockLen;j < block.length; j++)
-          res[w++] = block[j];
-      }
-      return res;
-    }
-  }));
-  var createBase58check = (sha256) => {
-    afn(sha256);
-    const _sha256 = sha256;
-    return bytesChain(checksum(4, (data) => _sha256(_sha256(data))), base58);
-  };
-  var BECH_ALPHABET = /* @__PURE__ */ alphabet("qpzry9x8gf2tvdw0s3jn54khce6mua7l");
-  var BECH_UPPERCASE_PRINTABLE = /^[\x21-\x60\x7b-\x7e]+$/;
-  function assertBech32Printable(label, value) {
-    for (let i = 0;i < value.length; i++) {
-      const c = value.charCodeAt(i);
-      if (c < 33 || c > 126)
-        throw new Error(`${label}: printable ASCII expected`);
-    }
-  }
-  function wordsToU8(words) {
-    const len = words.length;
-    const res = new Uint8Array(len);
-    for (let i = 0;i < len; i++) {
-      const w = words[i];
-      if (w < 0 || w >= 32)
-        throw new Error(`alphabet.encode: invalid digit ${w}`);
-      res[i] = w;
-    }
-    return res;
-  }
-  var POLYMOD_GENERATORS = [996825010, 642813549, 513874426, 1027748829, 705979059];
-  function bech32Polymod(pre) {
-    const b = pre >> 25;
-    let chk = (pre & 33554431) << 5;
-    for (let i = 0;i < POLYMOD_GENERATORS.length; i++) {
-      if ((b >> i & 1) === 1)
-        chk ^= POLYMOD_GENERATORS[i];
-    }
-    return chk;
-  }
-  function bechChecksum(prefix, words, encodingConst = 1) {
-    const len = prefix.length;
-    let chk = 1;
-    for (let i = 0;i < len; i++) {
-      const c = prefix.charCodeAt(i);
-      if (c < 33 || c > 126)
-        throw new Error(`Invalid prefix (${prefix})`);
-      chk = bech32Polymod(chk) ^ c >> 5;
-    }
-    chk = bech32Polymod(chk);
-    for (let i = 0;i < len; i++)
-      chk = bech32Polymod(chk) ^ prefix.charCodeAt(i) & 31;
-    for (let v of words)
-      chk = bech32Polymod(chk) ^ v;
-    for (let i = 0;i < 6; i++)
-      chk = bech32Polymod(chk);
-    chk ^= encodingConst;
-    const sum = new Uint8Array(6);
-    for (let i = 0;i < 6; i++)
-      sum[i] = chk >>> 5 * (5 - i) & 31;
-    return BECH_ALPHABET.encode(sum);
-  }
-  function genBech32(encoding) {
-    const ENCODING_CONST = encoding === "bech32" ? 1 : 734539939;
-    const _words = radix2(5);
-    const toWords = (from) => {
-      abytes2(from);
-      const len = from.length;
-      const res = new Array(Math.ceil(len * 8 / 5));
-      let carry = 0;
-      let pos = 0;
-      let j = 0;
-      for (let i = 0;i < len; i++) {
-        carry = carry << 8 | from[i];
-        pos += 8;
-        for (;pos >= 5; pos -= 5)
-          res[j++] = carry >> pos - 5 & 31;
-      }
-      if (pos > 0)
-        res[j] = carry << 5 - pos & 31;
-      return res;
-    };
-    const fromWords = (to) => {
-      anumArr("radix2.decode", to);
-      const len = to.length;
-      const digits = new Uint8Array(len);
-      for (let i = 0;i < len; i++) {
-        const w = to[i];
-        if (w < 0 || w >= 32)
-          throw new Error(`convertRadix2: invalid word=${w}`);
-        digits[i] = w;
-      }
-      return _words.decode(digits);
-    };
-    const fromWordsUnsafe = unsafeWrapper(fromWords);
-    function encode(prefix, words, limit = 90) {
-      astr("bech32.encode prefix", prefix);
-      if (limit !== false)
-        anumber2(limit, "limit");
-      if (isBytes2(words))
-        words = u8ToNumArr(words);
-      anumArr("bech32.encode", words);
-      const plen = prefix.length;
-      if (plen === 0)
-        throw new TypeError(`Invalid prefix length ${plen}`);
-      const actualLength = plen + 7 + words.length;
-      if (limit !== false && actualLength > limit)
-        throw new TypeError(`Length ${actualLength} exceeds limit ${limit}`);
-      assertBech32Printable("bech32.encode prefix", prefix);
-      const lowered = prefix.toLowerCase();
-      const sum = bechChecksum(lowered, words, ENCODING_CONST);
-      return `${lowered}1${BECH_ALPHABET.encode(wordsToU8(words))}${sum}`;
-    }
-    function decode(str, limit = 90) {
-      astr("bech32.decode input", str);
-      if (limit !== false)
-        anumber2(limit, "limit");
-      const slen = str.length;
-      if (slen < 8 || limit !== false && slen > limit)
-        throw new TypeError(`invalid string length ${slen}, expected (8..${limit})`);
-      const lowered = str.toLowerCase();
-      if (str !== lowered) {
-        if (!BECH_UPPERCASE_PRINTABLE.test(str)) {
-          assertBech32Printable("bech32.decode input", str);
-          throw new Error(`mixed-case string not allowed`);
-        }
-      }
-      const sepIndex = lowered.lastIndexOf("1");
-      if (sepIndex === 0 || sepIndex === -1)
-        throw new Error(`invalid separator "1"`);
-      const prefix = lowered.slice(0, sepIndex);
-      const data = lowered.slice(sepIndex + 1);
-      if (data.length < 6)
-        throw new Error("invalid data length");
-      const digits = BECH_ALPHABET.decode(data);
-      const words = u8ToNumArr(digits, digits.length - 6);
-      const sum = bechChecksum(prefix, words, ENCODING_CONST);
-      if (!data.endsWith(sum))
-        throw new Error(`Invalid checksum in ${str}`);
-      return { prefix, words };
-    }
-    const decodeUnsafe = unsafeWrapper(decode);
-    function decodeToBytes(str, limit = 90) {
-      const { prefix, words } = decode(str, limit);
-      return {
-        prefix,
-        words,
-        bytes: fromWords(words)
-      };
-    }
-    function encodeFromBytes(prefix, bytes) {
-      return encode(prefix, toWords(bytes));
-    }
-    return {
-      encode,
-      decode,
-      encodeFromBytes,
-      decodeToBytes,
-      decodeUnsafe,
-      fromWords,
-      fromWordsUnsafe,
-      toWords
-    };
-  }
-  var bech32 = /* @__PURE__ */ freeze(() => genBech32("bech32"));
-  var bech32m = /* @__PURE__ */ freeze(() => genBech32("bech32m"));
-
-  // src/core.js
-  init_sha2();
-
   // vendor/noble-curves/src/secp256k1.ts
   init_sha2();
   init_utils();
@@ -7415,8 +6833,8 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       inner(item[i], `${title}[${i}]`);
     return item;
   }
-  var abytes3 = (value, length, title) => abytes(value, length, title);
-  var anumber3 = anumber;
+  var abytes2 = (value, length, title) => abytes(value, length, title);
+  var anumber2 = anumber;
   function astring(value, title = "") {
     if (typeof value !== "string") {
       const prefix = title && `"${title}" `;
@@ -7453,7 +6871,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   var bytesToHex2 = bytesToHex;
   var concatBytes2 = (...arrays) => concatBytes(...arrays);
   var hexToBytes2 = (hex) => hexToBytes(hex);
-  var isBytes3 = isBytes;
+  var isBytes2 = isBytes;
   var randomBytes2 = (bytesLength) => randomBytes(bytesLength);
   var _0n = /* @__PURE__ */ BigInt(0);
   var _1n = /* @__PURE__ */ BigInt(1);
@@ -7468,7 +6886,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       if (!isPosBig(n))
         throw new RangeError("positive bigint expected, got " + n);
     } else
-      anumber3(n);
+      anumber2(n);
     return n;
   }
   function asafenumber(value, title = "") {
@@ -7511,8 +6929,8 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     return numberToBytesBE(n, len).reverse();
   }
   function equalBytes(a, b) {
-    a = abytes3(a);
-    b = abytes3(b);
+    a = abytes2(a);
+    b = abytes2(b);
     if (a.length !== b.length)
       return false;
     let diff = 0;
@@ -7521,7 +6939,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     return diff === 0;
   }
   function copyBytes2(bytes) {
-    return Uint8Array.from(abytes3(bytes));
+    return Uint8Array.from(abytes2(bytes));
   }
   function asciiToBytes(ascii) {
     if (typeof ascii !== "string")
@@ -7550,7 +6968,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     return n === _0n ? 0 : n.toString(2).length;
   }
   var bitMask = (n) => {
-    anumber3(n, "n");
+    anumber2(n, "n");
     return (_1n << BigInt(n)) - _1n;
   };
   function createHmacDrbg(hashLen, qByteLen, hmacFn) {
@@ -7923,7 +7341,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   }
   function nLength(n, nBitLength) {
     if (nBitLength !== undefined)
-      anumber3(nBitLength);
+      anumber2(nBitLength);
     if (n <= _0n2)
       throw new Error("invalid n length: expected positive n, got " + n);
     if (nBitLength !== undefined && nBitLength < 1)
@@ -8047,7 +7465,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       return this.isLE ? numberToBytesLE(num, this.BYTES) : numberToBytesBE(num, this.BYTES);
     }
     fromBytes(bytes, skipValidation = false) {
-      abytes3(bytes);
+      abytes2(bytes);
       abool2(skipValidation, "skipValidation");
       const { _lengths: allowedLengths, BYTES, isLE, ORDER, _mod: modFromBytes } = this;
       if (allowedLengths) {
@@ -8094,7 +7512,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     return length + Math.ceil(length / 2);
   }
   function mapHashToField(key, fieldOrder, isLE = false) {
-    abytes3(key);
+    abytes2(key);
     abool2(isLE, "isLE");
     const len = key.length;
     const fieldLen = getFieldBytesLength(fieldOrder);
@@ -8134,7 +7552,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     return points.map((p, i) => c.fromAffine(p.toAffine(invertedZs[i])));
   }
   function validateW(W, bits, min = 1) {
-    anumber3(W, "windowSize");
+    anumber2(W, "windowSize");
     if (W < min || W > bits)
       throw new RangeError("invalid window size, expected [" + min + ".." + bits + "], got W=" + W);
   }
@@ -8149,7 +7567,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     afunction(randomBytes, "randomBytes");
     try {
       const probe = randomBytes(length);
-      if (!isBytes3(probe) || probe.length !== length)
+      if (!isBytes2(probe) || probe.length !== length)
         return;
     } catch {
       return;
@@ -8331,7 +7749,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
         throw new Error("randomBytes is required for scalar blinding");
       const bits = this.Point.Fn.BITS + BLIND_BITS;
       const blind = this.randomBytes(BLIND_BYTES);
-      if (!isBytes3(blind) || blind.length !== BLIND_BYTES)
+      if (!isBytes2(blind) || blind.length !== BLIND_BYTES)
         throw new Error("randomBytes returned invalid byte array");
       blind[0] = blind[0] & 63 | 128;
       const n = scalar + bytesToNumberBE(blind) * this.Point.Fn.ORDER;
@@ -8492,7 +7910,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       },
       decode(tag, data) {
         const { Err: E } = _DER;
-        data = abytes3(data, undefined, "DER data");
+        data = abytes2(data, undefined, "DER data");
         let pos = 0;
         if (tag < 0 || tag > 255)
           throw new E("tlv.decode: wrong tag");
@@ -8553,11 +7971,11 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     toSig(bytes, maxScalarBytes) {
       const { Err: E, _int: int, _tlv: tlv } = _DER;
       if (maxScalarBytes !== undefined) {
-        anumber3(maxScalarBytes, "maxScalarBytes");
+        anumber2(maxScalarBytes, "maxScalarBytes");
         if (maxScalarBytes < 1)
           throw new E("invalid signature: maxScalarBytes must be positive");
       }
-      const data = abytes3(bytes, undefined, "signature");
+      const data = abytes2(bytes, undefined, "signature");
       const { v: seqBytes, l: seqLeftBytes } = tlv.decode(48, data);
       if (seqLeftBytes.length)
         throw new E("invalid signature: left bytes after parsing");
@@ -8685,7 +8103,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       }
     }
     function pointFromBytes(bytes) {
-      abytes3(bytes, undefined, "Point");
+      abytes2(bytes, undefined, "Point");
       const { publicKey: comp, publicKeyUncompressed: uncomp } = lengths;
       const length = bytes.length;
       const head = bytes[0];
@@ -8804,7 +8222,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
         return new Point(x, y, Fp.ONE);
       }
       static fromBytes(bytes) {
-        const P = Point.fromAffine(decodePoint(abytes3(bytes, undefined, "point")));
+        const P = Point.fromAffine(decodePoint(abytes2(bytes, undefined, "point")));
         P.assertValidity();
         return P;
       }
@@ -9164,7 +8582,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     function randomSecretKey(seed) {
       seed = seed === undefined ? randomBytes_(lengths.seed) : seed;
-      return mapHashToField(abytes3(seed, lengths.seed, "seed"), Fn.ORDER);
+      return mapHashToField(abytes2(seed, lengths.seed, "seed"), Fn.ORDER);
     }
     function getPublicKey(secretKey, isCompressed = true) {
       return Point.BASE.multiply(Fn.fromBytes(secretKey)).toBytes(isCompressed);
@@ -9172,9 +8590,9 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     function isProbPub(item) {
       const { secretKey, publicKey, publicKeyUncompressed } = lengths;
       const allowedLengths = Fn._lengths;
-      if (!isBytes3(item))
+      if (!isBytes2(item))
         return;
-      const l = abytes3(item, undefined, "key").length;
+      const l = abytes2(item, undefined, "key").length;
       const isPub = l === publicKey || l === publicKeyUncompressed;
       const isSec = l === secretKey || !!allowedLengths?.includes(l);
       if (isPub && isSec)
@@ -9258,7 +8676,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       validateSigFormat(format);
       const size = lengths.signature;
       const sizer = format === "compact" ? size : format === "recovered" ? size + 1 : undefined;
-      return abytes3(bytes, sizer);
+      return abytes2(bytes, sizer);
     }
 
     class Signature {
@@ -9282,7 +8700,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
         if (format === "der") {
           if (bytes.length > 2 * Fn.BYTES + 16)
             throw new DER.Err("invalid signature: DER signature too long");
-          const { r, s } = DER.toSig(abytes3(bytes), Fn.BYTES + 1);
+          const { r, s } = DER.toSig(abytes2(bytes), Fn.BYTES + 1);
           return new Signature(r, s);
         }
         if (format === "recovered") {
@@ -9316,7 +8734,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
         const x = Fp.toBytes(radj);
         const R = Point.fromBytes(concatBytes2(pprefix((recovery & 1) === 0), x));
         const ir = Fn.inv(radj);
-        const h = bits2int_modN(abytes3(messageHash, undefined, "msgHash"));
+        const h = bits2int_modN(abytes2(messageHash, undefined, "msgHash"));
         const u1 = Fn.create(-h * ir);
         const u2 = Fn.create(s * ir);
         const Q = Point.BASE.mulAddUnsafe(u1, R, u2);
@@ -9363,8 +8781,8 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       return Fn.toBytes(num);
     }
     function validateMsgAndHash(message, prehash) {
-      abytes3(message, undefined, "message");
-      return prehash ? abytes3(hash_(message), undefined, "prehashed message") : message;
+      abytes2(message, undefined, "message");
+      return prehash ? abytes2(hash_(message), undefined, "prehashed message") : message;
     }
     function prepSig(message, secretKey, opts) {
       const { lowS, prehash, extraEntropy, format } = validateSigOpts(opts, defaultSigOpts);
@@ -9376,7 +8794,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       const seedArgs = [int2octets(d), int2octets(h1int)];
       if (extraEntropy !== false) {
         const e = extraEntropy === true ? randomBytes(lengths.secretKey) : extraEntropy;
-        seedArgs.push(abytes3(e, undefined, "extraEntropy"));
+        seedArgs.push(abytes2(e, undefined, "extraEntropy"));
       }
       const seed = concatBytes2(...seedArgs);
       const m = h1int;
@@ -9438,12 +8856,12 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     function verify(signature, message, publicKey, opts = {}) {
       const { lowS, prehash, format } = validateSigOpts(opts, defaultSigOpts);
-      publicKey = abytes3(publicKey, undefined, "publicKey");
+      publicKey = abytes2(publicKey, undefined, "publicKey");
       const pubLens = getPublicKeyLengths();
       if (!pubLens.includes(publicKey.length))
         throw new RangeError(`"publicKey" expected Uint8Array of length ${pubLens.join(" or ")}, got length=${publicKey.length}`);
       message = validateMsgAndHash(message, prehash);
-      if (!isBytes3(signature)) {
+      if (!isBytes2(signature)) {
         const end = signature instanceof Signature ? ", use sig.toBytes()" : "";
         throw new TypeError("verify expects Uint8Array signature" + end);
       }
@@ -9551,7 +8969,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   var hasEven = (y) => !Fpk1.isOdd(y);
   function schnorrGetExtPubKey(priv) {
     const { Fn, BASE } = Pointk1;
-    const d_ = Fn.fromBytes(abytes3(priv, 32, "secretKey"));
+    const d_ = Fn.fromBytes(abytes2(priv, 32, "secretKey"));
     const p = BASE.multiply(d_);
     const affine = p.toAffine();
     const scalar = hasEven(affine.y) ? d_ : Fn.neg(d_);
@@ -9579,9 +8997,9 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   }
   function schnorrSign(message, secretKey, auxRand = randomBytes(32)) {
     const { Fn, BASE } = Pointk1;
-    const m = copyBytes2(abytes3(message, undefined, "message"));
+    const m = copyBytes2(abytes2(message, undefined, "message"));
     const { bytes: px, scalar: d } = schnorrGetExtPubKey(secretKey);
-    const a = abytes3(auxRand, 32, "auxRand");
+    const a = abytes2(auxRand, 32, "auxRand");
     const t = Fn.toBytes(d ^ num(taggedHash("BIP0340/aux", a)));
     const rand = taggedHash("BIP0340/nonce", t, px, m);
     const k_ = Fn.create(num(rand));
@@ -9601,9 +9019,9 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   }
   function schnorrVerify(signature, message, publicKey) {
     const { Fp, Fn, BASE } = Pointk1;
-    const sig = copyBytes2(abytes3(signature, 64, "signature"));
-    const m = abytes3(message, undefined, "message");
-    const pub = abytes3(publicKey, 32, "publicKey");
+    const sig = copyBytes2(abytes2(signature, 64, "signature"));
+    const m = abytes2(message, undefined, "message");
+    const pub = abytes2(publicKey, 32, "publicKey");
     try {
       const P = lift_x(num(pub));
       const rBytes = sig.subarray(0, 32);
@@ -9628,7 +9046,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     const seedLength = 48;
     const randomSecretKey = (seed) => {
       seed = seed === undefined ? randomBytes(seedLength) : seed;
-      return mapHashToField(abytes3(seed, seedLength, "seed"), secp256k1_CURVE.n);
+      return mapHashToField(abytes2(seed, seedLength, "seed"), secp256k1_CURVE.n);
     };
     return Object.freeze({
       keygen: createKeygen(randomSecretKey, schnorrGetPublicKey),
@@ -12439,6 +11857,593 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
   // vendor/scure-bip32/index.ts
   init_sha2();
   init_utils();
+
+  // vendor/scure-base/index.ts
+  /*! scure-base - MIT License (c) 2022 Paul Miller (paulmillr.com) */
+  var freeze = (fn) => Object.freeze(fn());
+  function isBytes3(a) {
+    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+  }
+  function abytes3(b) {
+    if (!isBytes3(b))
+      throw new TypeError("Uint8Array expected");
+  }
+  function isArrayOf(isString, arr) {
+    if (!Array.isArray(arr))
+      return false;
+    if (arr.length === 0)
+      return true;
+    if (isString) {
+      return arr.every((item) => typeof item === "string");
+    } else {
+      return arr.every((item) => Number.isSafeInteger(item));
+    }
+  }
+  function afn(input) {
+    if (typeof input !== "function")
+      throw new TypeError("function expected");
+    return true;
+  }
+  function astr(label, input) {
+    if (typeof input !== "string")
+      throw new TypeError(`${label}: string expected`);
+    return true;
+  }
+  function anumber3(n, title = "number") {
+    if (typeof n !== "number")
+      throw new TypeError(`${title}: expected number, got ${typeof n}`);
+    if (!Number.isSafeInteger(n))
+      throw new RangeError(`${title}: expected safe integer, got ${n}`);
+  }
+  function anumArr(label, input) {
+    if (!isArrayOf(false, input))
+      throw new TypeError(`${label}: array of numbers expected`);
+  }
+  function chain(...args) {
+    const id = (a) => a;
+    const wrap = (a, b) => (c) => a(b(c));
+    const encode = args.map((x) => x.encode).reduceRight(wrap, id);
+    const decode = args.map((x) => x.decode).reduce(wrap, id);
+    return { encode, decode };
+  }
+  function bytesChain(...args) {
+    const res = chain(...args);
+    return res;
+  }
+  var powers = /* @__PURE__ */ (() => {
+    let res = [];
+    for (let i = 0;i < 40; i++)
+      res.push(2 ** i);
+    return res;
+  })();
+  function u8ToNumArr(u8, len = u8.length) {
+    const res = new Array(len);
+    for (let i = 0;i < len; i++)
+      res[i] = u8[i];
+    return res;
+  }
+  var asciiDecoder = /* @__PURE__ */ (() => {
+    try {
+      const decoder = new TextDecoder;
+      return decoder.decode(Uint8Array.of(65, 48, 43, 127)) === "A0+" ? decoder : undefined;
+    } catch (e) {
+      return;
+    }
+  })();
+  var B2S_CHUNK = 8192;
+  function charcodesToString(codes) {
+    const len = codes.length;
+    if (asciiDecoder !== undefined && len >= 12)
+      return asciiDecoder.decode(codes);
+    if (len <= B2S_CHUNK)
+      return String.fromCharCode.apply(null, codes);
+    let res = "";
+    for (let i = 0;i < len; i += B2S_CHUNK)
+      res += String.fromCharCode.apply(null, codes.subarray(i, i + B2S_CHUNK));
+    return res;
+  }
+  function radix2(bits) {
+    anumber3(bits);
+    if (bits <= 0 || bits > 8)
+      throw new RangeError("radix2: bits should be in (0..8]");
+    const mask = powers[bits] - 1;
+    return {
+      encode: (bytes) => {
+        abytes3(bytes);
+        const len = bytes.length;
+        const res = new Uint8Array(Math.ceil(len * 8 / bits));
+        let carry = 0;
+        let pos = 0;
+        let j = 0;
+        for (let i = 0;i < len; ) {
+          if (i + 2 < len) {
+            carry = carry << 24 | bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+            pos += 24;
+            i += 3;
+          } else {
+            carry = (carry << 8 | bytes[i]) & 65535;
+            pos += 8;
+            i++;
+          }
+          for (;; ) {
+            pos -= bits;
+            res[j++] = carry >> pos & mask;
+            if (pos < bits)
+              break;
+          }
+        }
+        if (pos > 0)
+          res[j] = carry << bits - pos & mask;
+        return res;
+      },
+      decode: (digits) => {
+        const len = digits.length;
+        const res = new Uint8Array(Math.floor(len * bits / 8));
+        let carry = 0;
+        let pos = 0;
+        let j = 0;
+        for (let i = 0;i < len; i++) {
+          carry = (carry << bits | digits[i]) & 65535;
+          pos += bits;
+          for (;pos >= 8; pos -= 8)
+            res[j++] = carry >> pos - 8 & 255;
+        }
+        carry = carry << 8 - pos & 255;
+        if (pos >= bits)
+          throw new Error("Excess padding");
+        if (carry > 0)
+          throw new Error(`Non-zero padding: ${carry}`);
+        return res;
+      }
+    };
+  }
+  function alphabet(letters, aliases) {
+    const len = letters.length;
+    if (len > 128)
+      throw new Error("alphabet: max 128 letters");
+    const encTable = new Uint8Array(len);
+    const decTable = new Int8Array(128).fill(-1);
+    for (let i = 0;i < len; i++) {
+      const code = letters.charCodeAt(i);
+      if (letters.codePointAt(i) !== code || code > 127)
+        throw new Error("alphabet: single-char ASCII letters only");
+      encTable[i] = code;
+      decTable[code] = i;
+    }
+    if (aliases !== undefined) {
+      for (const alias of Object.keys(aliases)) {
+        const code = alias.charCodeAt(0);
+        const target = decTable[aliases[alias].charCodeAt(0)];
+        if (alias.length !== 1 || code > 127 || target === undefined || target === -1)
+          throw new Error(`alphabet: invalid alias ${alias}`);
+        decTable[code] = target;
+      }
+    }
+    return {
+      encode: (digits) => {
+        const codes = new Uint8Array(digits.length);
+        for (let i = 0;i < digits.length; i++) {
+          const d = digits[i];
+          const code = encTable[d];
+          if (code === undefined)
+            throw new Error(`alphabet.encode: invalid digit ${d}`);
+          codes[i] = code;
+        }
+        return charcodesToString(codes);
+      },
+      decode: (input) => {
+        astr("decode", input);
+        const slen = input.length;
+        const digits = new Uint8Array(slen);
+        for (let i = 0;i < slen; i++) {
+          const code = input.charCodeAt(i);
+          const digit = code < 128 ? decTable[code] : -1;
+          if (digit === -1)
+            throw new Error(`Unknown letter "${input[i]}". Allowed: ${letters}`);
+          digits[i] = digit;
+        }
+        return digits;
+      }
+    };
+  }
+  function padding(bits, chr = "=") {
+    anumber3(bits);
+    astr("padding", chr);
+    return {
+      encode(data) {
+        while (data.length * bits % 8)
+          data += chr;
+        return data;
+      },
+      decode(input) {
+        astr("decode", input);
+        let end = input.length;
+        if (end * bits % 8)
+          throw new Error("padding: invalid length");
+        for (;end > 0 && input[end - 1] === chr; end--) {
+          const byte = (end - 1) * bits;
+          if (byte % 8 === 0)
+            throw new Error("padding: excess padding");
+        }
+        return input.slice(0, end);
+      }
+    };
+  }
+  function unsafeWrapper(fn) {
+    afn(fn);
+    return function(...args) {
+      try {
+        return fn.apply(null, args);
+      } catch (e) {}
+    };
+  }
+  function checksum(len, fn) {
+    anumber3(len);
+    if (len <= 0)
+      throw new RangeError(`checksum length must be positive: ${len}`);
+    afn(fn);
+    const _fn = fn;
+    return {
+      encode(data) {
+        abytes3(data);
+        const sum = _fn(data).slice(0, len);
+        const res = new Uint8Array(data.length + len);
+        res.set(data);
+        res.set(sum, data.length);
+        return res;
+      },
+      decode(data) {
+        abytes3(data);
+        const payload = data.slice(0, -len);
+        const oldChecksum = data.slice(-len);
+        const newChecksum = _fn(payload).slice(0, len);
+        for (let i = 0;i < len; i++)
+          if (newChecksum[i] !== oldChecksum[i])
+            throw new Error("Invalid checksum");
+        return payload;
+      }
+    };
+  }
+  var base32nopad = /* @__PURE__ */ freeze(() => bytesChain(radix2(5), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")));
+  var hasBase64Builtin = /* @__PURE__ */ (() => typeof Uint8Array.from([]).toBase64 === "function" && typeof Uint8Array.fromBase64 === "function")();
+  var ASCII_WHITESPACE = /[\t\n\f\r ]/;
+  var decodeBase64Builtin = (s, isUrl) => {
+    astr("base64", s);
+    const alphabet = isUrl ? "base64url" : "base64";
+    if (s.length > 0 && ASCII_WHITESPACE.test(s))
+      throw new Error("invalid base64");
+    return Uint8Array.fromBase64(s, { alphabet, lastChunkHandling: "strict" });
+  };
+  var base64Fallback = /* @__PURE__ */ freeze(() => bytesChain(radix2(6), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"), padding(6)));
+  var base64 = /* @__PURE__ */ freeze(() => hasBase64Builtin ? {
+    encode(b) {
+      abytes3(b);
+      return b.toBase64();
+    },
+    decode(s) {
+      return decodeBase64Builtin(s, false);
+    }
+  } : base64Fallback);
+  var base64urlnopad = /* @__PURE__ */ freeze(() => bytesChain(radix2(6), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")));
+  var B58_GROUP = 656356768;
+  var RADIX_BASE_N_MAX_LENGTH = 65536;
+  var BASE_N_MAX_BYTES = 2048;
+  var BASE_N_MAX_CHARS = 4096;
+  var radixBaseN = (BASE, GROUP) => ({
+    encode: (bytes) => {
+      abytes3(bytes);
+      const blen = bytes.length;
+      if (blen === 0)
+        return new Uint8Array(0);
+      if (blen >= RADIX_BASE_N_MAX_LENGTH)
+        throw new Error("invalid length");
+      let zeros = 0;
+      while (zeros < blen - 1 && bytes[zeros] === 0)
+        zeros++;
+      const nlimbs = Math.ceil(blen / 2);
+      const limbs = new Uint16Array(nlimbs);
+      const odd = blen & 1;
+      if (odd)
+        limbs[0] = bytes[0];
+      for (let i = odd, j = odd;i < blen; i += 2, j++)
+        limbs[j] = bytes[i] << 8 | bytes[i + 1];
+      const groups = [];
+      let pos = 0;
+      while (pos < nlimbs) {
+        let carry = 0;
+        for (let i = pos;i < nlimbs; i++) {
+          const cur = carry * 65536 + limbs[i];
+          const q = Math.floor(cur / GROUP);
+          carry = cur - q * GROUP;
+          limbs[i] = q;
+          if (q === 0 && i === pos)
+            pos++;
+        }
+        groups.push(carry);
+      }
+      const top2 = groups.length - 1;
+      let sig = top2 * 5;
+      for (let v = groups[top2];; v = Math.floor(v / BASE)) {
+        sig++;
+        if (v < BASE)
+          break;
+      }
+      const res = new Uint8Array(zeros + sig);
+      let j = res.length - 1;
+      for (let g = 0;g < top2; g++) {
+        let v = groups[g];
+        for (let k = 0;k < 5; k++) {
+          res[j--] = v % BASE;
+          v = Math.floor(v / BASE);
+        }
+      }
+      for (let v = groups[top2];j >= zeros; v = Math.floor(v / BASE))
+        res[j--] = v % BASE;
+      return res;
+    },
+    decode: (digits) => {
+      abytes3(digits);
+      const dlen = digits.length;
+      if (dlen === 0)
+        return new Uint8Array(0);
+      if (dlen >= RADIX_BASE_N_MAX_LENGTH)
+        throw new Error("invalid length");
+      let zeros = 0;
+      while (zeros < dlen - 1 && digits[zeros] === 0)
+        zeros++;
+      const limbs = new Uint16Array(Math.ceil(dlen * 6 / 16) + 1);
+      let used = 0;
+      let i = 0;
+      let group = dlen % 5 || 5;
+      while (i < dlen) {
+        let gval = 0;
+        let factor = 1;
+        for (const end = i + group;i < end; i++) {
+          const d = digits[i];
+          if (d >= BASE)
+            throw new Error(`invalid integer: ${d}`);
+          gval = gval * BASE + d;
+          factor *= BASE;
+        }
+        group = 5;
+        let carry = gval;
+        for (let k = 0;k < used; k++) {
+          const cur = limbs[k] * factor + carry;
+          carry = Math.floor(cur / 65536);
+          limbs[k] = cur - carry * 65536;
+        }
+        for (;carry > 0; carry = Math.floor(carry / 65536))
+          limbs[used++] = carry % 65536;
+      }
+      const valueBytes = used === 0 ? 1 : used * 2 - (limbs[used - 1] < 256 ? 1 : 0);
+      const res = new Uint8Array(zeros + valueBytes);
+      let j = res.length - 1;
+      for (let k = 0;k < used; k++) {
+        const limb = limbs[k];
+        res[j--] = limb & 255;
+        if (j >= zeros)
+          res[j--] = limb >> 8;
+      }
+      return res;
+    }
+  });
+  var genBaseN = (radix, abc) => {
+    const letters = alphabet(abc);
+    return {
+      encode(bytes) {
+        abytes3(bytes);
+        if (bytes.length > BASE_N_MAX_BYTES)
+          throw new Error("invalid length");
+        return letters.encode(radix.encode(bytes));
+      },
+      decode(str) {
+        astr("baseN.decode", str);
+        if (str.length > BASE_N_MAX_CHARS)
+          throw new Error("invalid length");
+        return radix.decode(letters.decode(str));
+      }
+    };
+  };
+  var radix58 = /* @__PURE__ */ radixBaseN(58, B58_GROUP);
+  var genBase58 = (abc) => genBaseN(radix58, abc);
+  var base58 = /* @__PURE__ */ freeze(() => genBase58("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"));
+  var XMR_BLOCK_LEN = [0, 2, 3, 5, 6, 7, 9, 10, 11];
+  var base58xmr = /* @__PURE__ */ freeze(() => ({
+    encode(data) {
+      abytes3(data);
+      let res = "";
+      for (let i = 0;i < data.length; i += 8) {
+        const block = data.subarray(i, i + 8);
+        res += base58.encode(block).padStart(XMR_BLOCK_LEN[block.length], "1");
+      }
+      return res;
+    },
+    decode(str) {
+      astr("base58xmr.decode", str);
+      const strLen = str.length;
+      const tailChars = strLen % 11;
+      const tailBytes = tailChars === 0 ? 0 : XMR_BLOCK_LEN.indexOf(tailChars);
+      if (tailBytes === -1)
+        throw new Error(`base58xmr: invalid block length ${tailChars}`);
+      const res = new Uint8Array(Math.floor(strLen / 11) * 8 + tailBytes);
+      let w = 0;
+      for (let i = 0;i < strLen; i += 11) {
+        const slice = str.slice(i, i + 11);
+        const blockLen = slice.length === 11 ? 8 : tailBytes;
+        const block = base58.decode(slice);
+        for (let j = 0;j < block.length - blockLen; j++) {
+          if (block[j] !== 0)
+            throw new Error("base58xmr: wrong padding");
+        }
+        for (let j = block.length - blockLen;j < block.length; j++)
+          res[w++] = block[j];
+      }
+      return res;
+    }
+  }));
+  var createBase58check = (sha256) => {
+    afn(sha256);
+    const _sha256 = sha256;
+    return bytesChain(checksum(4, (data) => _sha256(_sha256(data))), base58);
+  };
+  var BECH_ALPHABET = /* @__PURE__ */ alphabet("qpzry9x8gf2tvdw0s3jn54khce6mua7l");
+  var BECH_UPPERCASE_PRINTABLE = /^[\x21-\x60\x7b-\x7e]+$/;
+  function assertBech32Printable(label, value) {
+    for (let i = 0;i < value.length; i++) {
+      const c = value.charCodeAt(i);
+      if (c < 33 || c > 126)
+        throw new Error(`${label}: printable ASCII expected`);
+    }
+  }
+  function wordsToU8(words) {
+    const len = words.length;
+    const res = new Uint8Array(len);
+    for (let i = 0;i < len; i++) {
+      const w = words[i];
+      if (w < 0 || w >= 32)
+        throw new Error(`alphabet.encode: invalid digit ${w}`);
+      res[i] = w;
+    }
+    return res;
+  }
+  var POLYMOD_GENERATORS = [996825010, 642813549, 513874426, 1027748829, 705979059];
+  function bech32Polymod(pre) {
+    const b = pre >> 25;
+    let chk = (pre & 33554431) << 5;
+    for (let i = 0;i < POLYMOD_GENERATORS.length; i++) {
+      if ((b >> i & 1) === 1)
+        chk ^= POLYMOD_GENERATORS[i];
+    }
+    return chk;
+  }
+  function bechChecksum(prefix, words, encodingConst = 1) {
+    const len = prefix.length;
+    let chk = 1;
+    for (let i = 0;i < len; i++) {
+      const c = prefix.charCodeAt(i);
+      if (c < 33 || c > 126)
+        throw new Error(`Invalid prefix (${prefix})`);
+      chk = bech32Polymod(chk) ^ c >> 5;
+    }
+    chk = bech32Polymod(chk);
+    for (let i = 0;i < len; i++)
+      chk = bech32Polymod(chk) ^ prefix.charCodeAt(i) & 31;
+    for (let v of words)
+      chk = bech32Polymod(chk) ^ v;
+    for (let i = 0;i < 6; i++)
+      chk = bech32Polymod(chk);
+    chk ^= encodingConst;
+    const sum = new Uint8Array(6);
+    for (let i = 0;i < 6; i++)
+      sum[i] = chk >>> 5 * (5 - i) & 31;
+    return BECH_ALPHABET.encode(sum);
+  }
+  function genBech32(encoding) {
+    const ENCODING_CONST = encoding === "bech32" ? 1 : 734539939;
+    const _words = radix2(5);
+    const toWords = (from) => {
+      abytes3(from);
+      const len = from.length;
+      const res = new Array(Math.ceil(len * 8 / 5));
+      let carry = 0;
+      let pos = 0;
+      let j = 0;
+      for (let i = 0;i < len; i++) {
+        carry = carry << 8 | from[i];
+        pos += 8;
+        for (;pos >= 5; pos -= 5)
+          res[j++] = carry >> pos - 5 & 31;
+      }
+      if (pos > 0)
+        res[j] = carry << 5 - pos & 31;
+      return res;
+    };
+    const fromWords = (to) => {
+      anumArr("radix2.decode", to);
+      const len = to.length;
+      const digits = new Uint8Array(len);
+      for (let i = 0;i < len; i++) {
+        const w = to[i];
+        if (w < 0 || w >= 32)
+          throw new Error(`convertRadix2: invalid word=${w}`);
+        digits[i] = w;
+      }
+      return _words.decode(digits);
+    };
+    const fromWordsUnsafe = unsafeWrapper(fromWords);
+    function encode(prefix, words, limit = 90) {
+      astr("bech32.encode prefix", prefix);
+      if (limit !== false)
+        anumber3(limit, "limit");
+      if (isBytes3(words))
+        words = u8ToNumArr(words);
+      anumArr("bech32.encode", words);
+      const plen = prefix.length;
+      if (plen === 0)
+        throw new TypeError(`Invalid prefix length ${plen}`);
+      const actualLength = plen + 7 + words.length;
+      if (limit !== false && actualLength > limit)
+        throw new TypeError(`Length ${actualLength} exceeds limit ${limit}`);
+      assertBech32Printable("bech32.encode prefix", prefix);
+      const lowered = prefix.toLowerCase();
+      const sum = bechChecksum(lowered, words, ENCODING_CONST);
+      return `${lowered}1${BECH_ALPHABET.encode(wordsToU8(words))}${sum}`;
+    }
+    function decode(str, limit = 90) {
+      astr("bech32.decode input", str);
+      if (limit !== false)
+        anumber3(limit, "limit");
+      const slen = str.length;
+      if (slen < 8 || limit !== false && slen > limit)
+        throw new TypeError(`invalid string length ${slen}, expected (8..${limit})`);
+      const lowered = str.toLowerCase();
+      if (str !== lowered) {
+        if (!BECH_UPPERCASE_PRINTABLE.test(str)) {
+          assertBech32Printable("bech32.decode input", str);
+          throw new Error(`mixed-case string not allowed`);
+        }
+      }
+      const sepIndex = lowered.lastIndexOf("1");
+      if (sepIndex === 0 || sepIndex === -1)
+        throw new Error(`invalid separator "1"`);
+      const prefix = lowered.slice(0, sepIndex);
+      const data = lowered.slice(sepIndex + 1);
+      if (data.length < 6)
+        throw new Error("invalid data length");
+      const digits = BECH_ALPHABET.decode(data);
+      const words = u8ToNumArr(digits, digits.length - 6);
+      const sum = bechChecksum(prefix, words, ENCODING_CONST);
+      if (!data.endsWith(sum))
+        throw new Error(`Invalid checksum in ${str}`);
+      return { prefix, words };
+    }
+    const decodeUnsafe = unsafeWrapper(decode);
+    function decodeToBytes(str, limit = 90) {
+      const { prefix, words } = decode(str, limit);
+      return {
+        prefix,
+        words,
+        bytes: fromWords(words)
+      };
+    }
+    function encodeFromBytes(prefix, bytes) {
+      return encode(prefix, toWords(bytes));
+    }
+    return {
+      encode,
+      decode,
+      encodeFromBytes,
+      decodeToBytes,
+      decodeUnsafe,
+      fromWords,
+      fromWordsUnsafe,
+      toWords
+    };
+  }
+  var bech32 = /* @__PURE__ */ freeze(() => genBech32("bech32"));
+  var bech32m = /* @__PURE__ */ freeze(() => genBech32("bech32m"));
+
+  // vendor/scure-bip32/index.ts
   /*! scure-bip32 - MIT License (c) 2022 Patricio Palladino, Paul Miller (paulmillr.com) */
   var Point = /* @__PURE__ */ (() => secp256k1.Point)();
   var Fn = /* @__PURE__ */ (() => Point.Fn)();
@@ -12803,7 +12808,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       static fromBytes(bytes, zip215 = false) {
         const len = Fp.BYTES;
         const { a, d } = CURVE;
-        bytes = copyBytes2(abytes3(bytes, len, "point"));
+        bytes = copyBytes2(abytes2(bytes, len, "point"));
         abool2(zip215, "zip215");
         const normed = copyBytes2(bytes);
         const lastByte = bytes[len - 1];
@@ -13111,8 +13116,8 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     function getPrivateScalar(key) {
       const len = lengths.secretKey;
-      abytes3(key, lengths.secretKey, "secretKey");
-      const hashed = abytes3(hash(key), 2 * len, "hashedSecretKey");
+      abytes2(key, lengths.secretKey, "secretKey");
+      const hashed = abytes2(hash(key), 2 * len, "hashedSecretKey");
       const head = adjustScalarBytes(hashed.slice(0, len));
       const prefix = hashed.slice(len, 2 * len);
       const scalar = modN_LE(head);
@@ -13129,14 +13134,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     }
     function hashDomainToScalar(context = Uint8Array.of(), ...msgs) {
       const msg = concatBytes2(...msgs);
-      return modN_LE(hash(domain(msg, abytes3(context, undefined, "context"), !!prehash)));
+      return modN_LE(hash(domain(msg, abytes2(context, undefined, "context"), !!prehash)));
     }
     function sign(msg, secretKey, options = {}) {
       validateObject(options, {}, {}, "options");
-      msg = copyBytes2(abytes3(msg, undefined, "message"));
+      msg = copyBytes2(abytes2(msg, undefined, "message"));
       let context = _getOwnOption(options, "context");
       if (context !== undefined)
-        context = copyBytes2(abytes3(context, undefined, "context"));
+        context = copyBytes2(abytes2(context, undefined, "context"));
       if (prehash)
         msg = prehash(msg);
       const { prefix, scalar, pointBytes } = getExtendedPublicKey(secretKey);
@@ -13147,7 +13152,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       if (!Fn.isValid(s))
         throw new Error("sign failed: invalid s");
       const rs = concatBytes2(R, Fn.toBytes(s));
-      return abytes3(rs, lengths.signature, "result");
+      return abytes2(rs, lengths.signature, "result");
     }
     const verifyOpts = {
       zip215: _getOwnOption(opts, "zip215")
@@ -13158,12 +13163,12 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
       const zip215Option = _getOwnOption(options, "zip215");
       const zip215 = zip215Option === undefined ? !!verifyOpts.zip215 : zip215Option;
       const len = lengths.signature;
-      sig = copyBytes2(abytes3(sig, len, "signature"));
-      msg = abytes3(msg, undefined, "message");
-      publicKey = copyBytes2(abytes3(publicKey, lengths.publicKey, "publicKey"));
+      sig = copyBytes2(abytes2(sig, len, "signature"));
+      msg = abytes2(msg, undefined, "message");
+      publicKey = copyBytes2(abytes2(publicKey, lengths.publicKey, "publicKey"));
       if (zip215 !== undefined)
         abool2(zip215, "zip215");
-      domain(Uint8Array.of(), context === undefined ? Uint8Array.of() : abytes3(context, undefined, "context"), !!prehash);
+      domain(Uint8Array.of(), context === undefined ? Uint8Array.of() : abytes2(context, undefined, "context"), !!prehash);
       if (prehash)
         msg = prehash(msg);
       const mid = len / 2;
@@ -13192,10 +13197,10 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     };
     function randomSecretKey(seed) {
       seed = seed === undefined ? randomBytes(lengths.seed) : seed;
-      return abytes3(seed, lengths.seed, "seed");
+      return abytes2(seed, lengths.seed, "seed");
     }
     function isValidSecretKey(key) {
-      return isBytes3(key) && key.length === lengths.secretKey;
+      return isBytes2(key) && key.length === lengths.secretKey;
     }
     function isValidPublicKey(key, zip215) {
       if (zip215 !== undefined)
@@ -17444,12 +17449,12 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
   function toData(d) {
     if (typeof d === "string")
       return utf8ToBytes(d);
-    if (isBytes3(d))
+    if (isBytes2(d))
       return d;
     throw new TypeError("Wrong data");
   }
   function abytes4(title, b, ...lengths) {
-    if (!isBytes3(b))
+    if (!isBytes2(b))
       throw new TypeError(`${title}: Uint8Array expected`);
     if (lengths.length && !lengths.includes(b.length))
       throw new RangeError(`${title}: Uint8Array expected of length ${lengths}, not of length=${b.length}`);
@@ -17950,6 +17955,16 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
   var hash1602 = (b) => ripemd160(sha256(b));
   var check58 = createBase58check(sha256);
   var groestl2 = (b) => Uint8Array.from(import_groestl_hash_js.default.groestl_2(Array.from(b), 1, 1));
+  var base58Of = (net) => net?.type !== "grs" ? check58 : {
+    encode: (raw) => base58.encode(withSum(raw, groestl2(raw))),
+    decode: (text) => {
+      const all = base58.decode(text);
+      const raw = all.slice(0, -4);
+      if (all.length < 5 || groestl2(raw).slice(0, 4).some((b, i) => b !== all[raw.length + i]))
+        throw new Error("checksum");
+      return raw;
+    }
+  };
   var withSum = (b, sum) => concatBytes(b, sum.slice(0, 4));
   var version = (v) => v > 255 ? bytes2(v >> 8, v & 255) : bytes2(v);
   var DEFAULT_X = [76066276, 76067358];
@@ -37062,6 +37077,55 @@ zvyk`.split(`
     for (let i = 0;i < words.length; i++)
       yield* replaceAt(i, list);
   }
+  function unknownPair(phrase, lang = detectLanguage(phrase.replaceAll("?", ""))) {
+    const words = normalizePhrase(phrase).split(" ").filter(Boolean);
+    const places = words.flatMap((w, i) => indexOf(w, lang) < 0 ? [i] : []);
+    return words.length >= 12 && words.length <= 24 && words.length % 3 === 0 && places.length === 2 ? { words, places, total: 2048 * 2048 / 2 ** (words.length / 3) } : null;
+  }
+  function* pairRepairs(phrase, lang = detectLanguage(phrase.replaceAll("?", ""))) {
+    const pair = unknownPair(phrase, lang);
+    if (!pair)
+      return;
+    const { words, places: [a, b] } = pair;
+    const list = LANGUAGES[lang].words.map((w) => w.normalize("NFKD"));
+    const all = [...list.keys()];
+    const order = (w) => [...new Set([...w === "?" ? [] : suggestWords(w, 20, lang).map((x) => indexOf(x, lang)).filter((i) => i >= 0), ...all])];
+    const [first, second] = [order(words[a]), order(words[b])];
+    const checksum = words.length / 3;
+    const size = words.length * 4 / 3;
+    const bits = new Uint8Array(size + 1);
+    const put = (at, index) => {
+      for (let i = 0;i < 11; i++) {
+        const n = at * 11 + i;
+        const mask = 128 >> (n & 7);
+        if (index >> 10 - i & 1)
+          bits[n >> 3] |= mask;
+        else
+          bits[n >> 3] &= ~mask;
+      }
+    };
+    words.forEach((w, i) => {
+      if (i !== a && i !== b)
+        put(i, indexOf(w, lang));
+    });
+    const entropy = bits.subarray(0, size);
+    for (const x of first) {
+      put(a, x);
+      for (const y of second) {
+        put(b, y);
+        if (sha256(entropy)[0] >> 8 - checksum === bits[size] >> 8 - checksum)
+          yield { phrase: words.with(a, list[x]).with(b, list[y]).join(" "), words: [a + 1, list[x], b + 1, list[y]] };
+      }
+      yield null;
+    }
+  }
+  async function fastSeed(phrase, passphrase = "", rounds = 2048) {
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle)
+      return phraseToSeedAsync(phrase, passphrase, rounds);
+    const key = await subtle.importKey("raw", utf8ToBytes(normalizePhrase(phrase)), "PBKDF2", false, ["deriveBits"]);
+    return new Uint8Array(await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: salt(passphrase), iterations: rounds }, key, 512));
+  }
   // src/search.js
   init_sha2();
   init_utils();
@@ -37945,7 +38009,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
       p[i] = x;
     return p;
   })();
+  var XK = /* @__PURE__ */ new Int32Array(60);
+  var BLK = /* @__PURE__ */ new Int32Array(4);
+  var IO_CHUNK = /* @__PURE__ */ new Int32Array(1024);
+  var CTR_TAIL = /* @__PURE__ */ new Uint8Array(BLOCK_SIZE);
   var le32 = (b, i) => b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24;
+  var putLE32 = (o, i, v) => {
+    o[i] = v;
+    o[i + 1] = v >>> 8;
+    o[i + 2] = v >>> 16;
+    o[i + 3] = v >>> 24;
+  };
   var subWord = (w) => sbox[w & 255] | sbox[w >>> 8 & 255] << 8 | sbox[w >>> 16 & 255] << 16 | sbox[w >>> 24] << 24;
   function expandKeyInto(key, out) {
     abytes5(key, undefined, "aes key");
@@ -37995,6 +38069,32 @@ thigh throne total unseen weapon weary`.split(/\s/);
     const xk = new Uint32Array(key.length + 28);
     expandKeyDecInto(key, xk);
     return xk;
+  }
+  function aesEncBlockXK(s0, s1, s2, s3, totalWords) {
+    const rkEnd = totalWords - 4;
+    s0 ^= XK[0];
+    s1 ^= XK[1];
+    s2 ^= XK[2];
+    s3 ^= XK[3];
+    let t0 = 0, t1 = 0, t2 = 0, t3 = 0;
+    for (let k = 4;k < rkEnd - 4; k += 8) {
+      t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ XK[k];
+      t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ XK[k + 1];
+      t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ XK[k + 2];
+      t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ XK[k + 3];
+      s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ XK[k + 4];
+      s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ XK[k + 5];
+      s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ XK[k + 6];
+      s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ XK[k + 7];
+    }
+    t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ XK[rkEnd - 4];
+    t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ XK[rkEnd - 3];
+    t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ XK[rkEnd - 2];
+    t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ XK[rkEnd - 1];
+    BLK[0] = (sbox[t0 & 255] | sbox[t1 >>> 8 & 255] << 8 | sbox[t2 >>> 16 & 255] << 16 | sbox[t3 >>> 24] << 24) ^ XK[rkEnd];
+    BLK[1] = (sbox[t1 & 255] | sbox[t2 >>> 8 & 255] << 8 | sbox[t3 >>> 16 & 255] << 16 | sbox[t0 >>> 24] << 24) ^ XK[rkEnd + 1];
+    BLK[2] = (sbox[t2 & 255] | sbox[t3 >>> 8 & 255] << 8 | sbox[t0 >>> 16 & 255] << 16 | sbox[t1 >>> 24] << 24) ^ XK[rkEnd + 2];
+    BLK[3] = (sbox[t3 & 255] | sbox[t0 >>> 8 & 255] << 8 | sbox[t1 >>> 16 & 255] << 16 | sbox[t2 >>> 24] << 24) ^ XK[rkEnd + 3];
   }
   function encrypt(xk, s0, s1, s2, s3) {
     const rkEnd = xk.length - 4;
@@ -38052,6 +38152,269 @@ thigh throne total unseen weapon weary`.split(/\s/);
       s3: (invSbox[t3 & 255] | invSbox[t2 >>> 8 & 255] << 8 | invSbox[t1 >>> 16 & 255] << 16 | invSbox[t0 >>> 24] << 24) ^ xk[rkEnd + 3]
     };
   }
+  function ctrChunkR12Univ(r1_t0_base, u0_base, u1_base, u2_base, u3_base, lo, kb, isCtrLE, src32, dst32, p, end, o) {
+    const m0 = XK[o], m1 = XK[o + 1], m2 = XK[o + 2], m3 = XK[o + 3];
+    const m4 = XK[o + 4], m5 = XK[o + 5], m6 = XK[o + 6], m7 = XK[o + 7];
+    const m8 = XK[o + 8], m9 = XK[o + 9], m10 = XK[o + 10], m11 = XK[o + 11];
+    const m12 = XK[o + 12], m13 = XK[o + 13], m14 = XK[o + 14], m15 = XK[o + 15];
+    const m16 = XK[o + 16], m17 = XK[o + 17], m18 = XK[o + 18], m19 = XK[o + 19];
+    const m20 = XK[o + 20], m21 = XK[o + 21], m22 = XK[o + 22], m23 = XK[o + 23];
+    const m24 = XK[o + 24], m25 = XK[o + 25], m26 = XK[o + 26], m27 = XK[o + 27];
+    const m28 = XK[o + 28], m29 = XK[o + 29], m30 = XK[o + 30], m31 = XK[o + 31];
+    const k12 = XK[12], k13 = XK[13], k14 = XK[14], k15 = XK[15];
+    const k16 = XK[16], k17 = XK[17], k18 = XK[18], k19 = XK[19];
+    const k20 = XK[20], k21 = XK[21], k22 = XK[22], k23 = XK[23];
+    const k24 = XK[24], k25 = XK[25], k26 = XK[26], k27 = XK[27];
+    for (;p < end; p += 4, lo++) {
+      const rt0 = r1_t0_base ^ (isCtrLE ? TE0[lo ^ kb] : TE3[lo ^ kb]);
+      let s0 = u0_base ^ TE0[rt0 & 255];
+      let s1 = u1_base ^ TE3[rt0 >>> 24];
+      let s2 = u2_base ^ TE2[rt0 >>> 16 & 255];
+      let s3 = u3_base ^ TE1[rt0 >>> 8 & 255];
+      let t0 = 0, t1 = 0, t2 = 0, t3 = 0;
+      if (o > 12) {
+        t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ k12;
+        t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ k13;
+        t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ k14;
+        t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ k15;
+        s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ k16;
+        s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ k17;
+        s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ k18;
+        s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ k19;
+        if (o > 20) {
+          t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ k20;
+          t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ k21;
+          t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ k22;
+          t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ k23;
+          s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ k24;
+          s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ k25;
+          s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ k26;
+          s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ k27;
+        }
+      }
+      t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ m0;
+      t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ m1;
+      t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ m2;
+      t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ m3;
+      s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ m4;
+      s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ m5;
+      s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ m6;
+      s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ m7;
+      t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ m8;
+      t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ m9;
+      t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ m10;
+      t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ m11;
+      s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ m12;
+      s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ m13;
+      s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ m14;
+      s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ m15;
+      t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ m16;
+      t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ m17;
+      t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ m18;
+      t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ m19;
+      s0 = TE0[t0 & 255] ^ TE1[t1 >>> 8 & 255] ^ TE2[t2 >>> 16 & 255] ^ TE3[t3 >>> 24] ^ m20;
+      s1 = TE0[t1 & 255] ^ TE1[t2 >>> 8 & 255] ^ TE2[t3 >>> 16 & 255] ^ TE3[t0 >>> 24] ^ m21;
+      s2 = TE0[t2 & 255] ^ TE1[t3 >>> 8 & 255] ^ TE2[t0 >>> 16 & 255] ^ TE3[t1 >>> 24] ^ m22;
+      s3 = TE0[t3 & 255] ^ TE1[t0 >>> 8 & 255] ^ TE2[t1 >>> 16 & 255] ^ TE3[t2 >>> 24] ^ m23;
+      t0 = TE0[s0 & 255] ^ TE1[s1 >>> 8 & 255] ^ TE2[s2 >>> 16 & 255] ^ TE3[s3 >>> 24] ^ m24;
+      t1 = TE0[s1 & 255] ^ TE1[s2 >>> 8 & 255] ^ TE2[s3 >>> 16 & 255] ^ TE3[s0 >>> 24] ^ m25;
+      t2 = TE0[s2 & 255] ^ TE1[s3 >>> 8 & 255] ^ TE2[s0 >>> 16 & 255] ^ TE3[s1 >>> 24] ^ m26;
+      t3 = TE0[s3 & 255] ^ TE1[s0 >>> 8 & 255] ^ TE2[s1 >>> 16 & 255] ^ TE3[s2 >>> 24] ^ m27;
+      dst32[p] = src32[p] ^ (sbox[t0 & 255] | sbox[t1 >>> 8 & 255] << 8 | sbox[t2 >>> 16 & 255] << 16 | sbox[t3 >>> 24] << 24) ^ m28;
+      dst32[p + 1] = src32[p + 1] ^ (sbox[t1 & 255] | sbox[t2 >>> 8 & 255] << 8 | sbox[t3 >>> 16 & 255] << 16 | sbox[t0 >>> 24] << 24) ^ m29;
+      dst32[p + 2] = src32[p + 2] ^ (sbox[t2 & 255] | sbox[t3 >>> 8 & 255] << 8 | sbox[t0 >>> 16 & 255] << 16 | sbox[t1 >>> 24] << 24) ^ m30;
+      dst32[p + 3] = src32[p + 3] ^ (sbox[t3 & 255] | sbox[t0 >>> 8 & 255] << 8 | sbox[t1 >>> 16 & 255] << 16 | sbox[t2 >>> 24] << 24) ^ m31;
+    }
+  }
+  function ctrWordsXK(totalWords, isCtrLE, isCtr32, c0, c1, c2, c3, src32, dst32, n32) {
+    let ctrNum = (isCtrLE ? c0 : byteSwap2(c3)) >>> 0;
+    if (n32 <= 8) {
+      for (let p = 0;p < n32; p += 4) {
+        if (isCtrLE)
+          c0 = ctrNum;
+        else
+          c3 = byteSwap2(ctrNum);
+        aesEncBlockXK(c0, c1, c2, c3, totalWords);
+        dst32[p] = src32[p] ^ BLK[0];
+        dst32[p + 1] = src32[p + 1] ^ BLK[1];
+        dst32[p + 2] = src32[p + 2] ^ BLK[2];
+        dst32[p + 3] = src32[p + 3] ^ BLK[3];
+        ctrNum = ctrNum + 1 >>> 0;
+        if (!isCtr32 && !isCtrLE && ctrNum === 0) {
+          const w2 = byteSwap2(c2) + 1 >>> 0;
+          c2 = byteSwap2(w2);
+          if (w2 === 0) {
+            const w1 = byteSwap2(c1) + 1 >>> 0;
+            c1 = byteSwap2(w1);
+            if (w1 === 0)
+              c0 = byteSwap2(byteSwap2(c0) + 1 >>> 0);
+          }
+        }
+      }
+      if (isCtrLE)
+        c0 = ctrNum;
+      else
+        c3 = byteSwap2(ctrNum);
+      BLK[0] = c0;
+      BLK[1] = c1;
+      BLK[2] = c2;
+      BLK[3] = c3;
+      return;
+    }
+    const k0 = XK[0], k1 = XK[1], k2 = XK[2], k3 = XK[3];
+    const k4 = XK[4], k5 = XK[5], k6 = XK[6], k7 = XK[7];
+    const k8 = XK[8], k9 = XK[9], k10 = XK[10], k11 = XK[11];
+    const o = totalWords - 32;
+    const kb = isCtrLE ? k0 & 255 : k3 >>> 24;
+    let r1_t0_base, r1_t1_part, r1_t2_part, r1_t3_part;
+    if (isCtrLE) {
+      const s1c = c1 ^ k1, s2c = c2 ^ k2, s3c = c3 ^ k3;
+      r1_t0_base = TE1[s1c >>> 8 & 255] ^ TE2[s2c >>> 16 & 255] ^ TE3[s3c >>> 24] ^ k4;
+      r1_t1_part = TE0[s1c & 255] ^ TE1[s2c >>> 8 & 255] ^ TE2[s3c >>> 16 & 255] ^ k5;
+      r1_t2_part = TE0[s2c & 255] ^ TE1[s3c >>> 8 & 255] ^ TE3[s1c >>> 24] ^ k6;
+      r1_t3_part = TE0[s3c & 255] ^ TE2[s1c >>> 16 & 255] ^ TE3[s2c >>> 24] ^ k7;
+    } else {
+      const s0c = c0 ^ k0, s1c = c1 ^ k1, s2c = c2 ^ k2;
+      r1_t0_base = TE0[s0c & 255] ^ TE1[s1c >>> 8 & 255] ^ TE2[s2c >>> 16 & 255] ^ k4;
+      r1_t1_part = TE0[s1c & 255] ^ TE1[s2c >>> 8 & 255] ^ TE3[s0c >>> 24] ^ k5;
+      r1_t2_part = TE0[s2c & 255] ^ TE2[s0c >>> 16 & 255] ^ TE3[s1c >>> 24] ^ k6;
+      r1_t3_part = TE1[s0c >>> 8 & 255] ^ TE2[s1c >>> 16 & 255] ^ TE3[s2c >>> 24] ^ k7;
+    }
+    let p = 0;
+    while (p < n32) {
+      const lo = ctrNum & 255;
+      const remWords = 256 - lo << 2;
+      const end = p + remWords < n32 ? p + remWords : n32;
+      let t1i, t2i, t3i;
+      if (isCtrLE) {
+        const s0i = ctrNum ^ k0;
+        t1i = r1_t1_part ^ TE3[s0i >>> 24];
+        t2i = r1_t2_part ^ TE2[s0i >>> 16 & 255];
+        t3i = r1_t3_part ^ TE1[s0i >>> 8 & 255];
+      } else {
+        const s3i = byteSwap2(ctrNum) ^ k3;
+        t1i = r1_t1_part ^ TE2[s3i >>> 16 & 255];
+        t2i = r1_t2_part ^ TE1[s3i >>> 8 & 255];
+        t3i = r1_t3_part ^ TE0[s3i & 255];
+      }
+      const u0_base = TE1[t1i >>> 8 & 255] ^ TE2[t2i >>> 16 & 255] ^ TE3[t3i >>> 24] ^ k8;
+      const u1_base = TE0[t1i & 255] ^ TE1[t2i >>> 8 & 255] ^ TE2[t3i >>> 16 & 255] ^ k9;
+      const u2_base = TE0[t2i & 255] ^ TE1[t3i >>> 8 & 255] ^ TE3[t1i >>> 24] ^ k10;
+      const u3_base = TE0[t3i & 255] ^ TE2[t1i >>> 16 & 255] ^ TE3[t2i >>> 24] ^ k11;
+      ctrChunkR12Univ(r1_t0_base, u0_base, u1_base, u2_base, u3_base, lo, kb, isCtrLE, src32, dst32, p, end, o);
+      const blocksDone = end - p >>> 2;
+      const nextCtr = ctrNum + blocksDone >>> 0;
+      if (!isCtr32 && !isCtrLE && nextCtr < ctrNum) {
+        const w2 = byteSwap2(c2) + 1 >>> 0;
+        c2 = byteSwap2(w2);
+        if (w2 === 0) {
+          const w1 = byteSwap2(c1) + 1 >>> 0;
+          c1 = byteSwap2(w1);
+          if (w1 === 0)
+            c0 = byteSwap2(byteSwap2(c0) + 1 >>> 0);
+        }
+        const s0c = c0 ^ k0, s1c = c1 ^ k1, s2c = c2 ^ k2;
+        r1_t0_base = TE0[s0c & 255] ^ TE1[s1c >>> 8 & 255] ^ TE2[s2c >>> 16 & 255] ^ k4;
+        r1_t1_part = TE0[s1c & 255] ^ TE1[s2c >>> 8 & 255] ^ TE3[s0c >>> 24] ^ k5;
+        r1_t2_part = TE0[s2c & 255] ^ TE2[s0c >>> 16 & 255] ^ TE3[s1c >>> 24] ^ k6;
+        r1_t3_part = TE1[s0c >>> 8 & 255] ^ TE2[s1c >>> 16 & 255] ^ TE3[s2c >>> 24] ^ k7;
+      }
+      ctrNum = nextCtr;
+      p = end;
+    }
+    if (isCtrLE)
+      c0 = ctrNum;
+    else
+      c3 = byteSwap2(ctrNum);
+    BLK[0] = c0;
+    BLK[1] = c1;
+    BLK[2] = c2;
+    BLK[3] = c3;
+  }
+  var MAX_ALIGNED_CHUNK = 1073741824;
+  function ctrCoreXK(totalWords, isCtrLE, isCtr32, c0, c1, c2, c3, src, dst) {
+    const len = src.length;
+    const full = len - len % BLOCK_SIZE;
+    if (full > 0) {
+      if (isLE2 && ((src.byteOffset | dst.byteOffset) & 3) === 0) {
+        let off = 0;
+        while (off < full) {
+          const chunk = full - off > MAX_ALIGNED_CHUNK ? MAX_ALIGNED_CHUNK : full - off;
+          const n32 = chunk >>> 2;
+          const s32 = new Int32Array(src.buffer, src.byteOffset + off, n32);
+          const d32 = new Int32Array(dst.buffer, dst.byteOffset + off, n32);
+          ctrWordsXK(totalWords, isCtrLE, isCtr32, c0, c1, c2, c3, s32, d32, n32);
+          c0 = BLK[0];
+          c1 = BLK[1];
+          c2 = BLK[2];
+          c3 = BLK[3];
+          off += chunk;
+        }
+      } else {
+        try {
+          let off = 0;
+          while (off < full) {
+            const chunk = full - off > 4096 ? 4096 : full - off;
+            const n32 = chunk >>> 2;
+            for (let i = 0, p = off;i < n32; i++, p += 4)
+              IO_CHUNK[i] = le32(src, p);
+            ctrWordsXK(totalWords, isCtrLE, isCtr32, c0, c1, c2, c3, IO_CHUNK, IO_CHUNK, n32);
+            c0 = BLK[0];
+            c1 = BLK[1];
+            c2 = BLK[2];
+            c3 = BLK[3];
+            for (let i = 0, p = off;i < n32; i++, p += 4)
+              putLE32(dst, p, IO_CHUNK[i]);
+            off += chunk;
+          }
+        } finally {
+          IO_CHUNK.fill(0);
+        }
+      }
+    }
+    if (full < len) {
+      aesEncBlockXK(c0, c1, c2, c3, totalWords);
+      try {
+        putLE32(CTR_TAIL, 0, BLK[0]);
+        putLE32(CTR_TAIL, 4, BLK[1]);
+        putLE32(CTR_TAIL, 8, BLK[2]);
+        putLE32(CTR_TAIL, 12, BLK[3]);
+        for (let i = full, pos = 0;i < len; i++, pos++)
+          dst[i] = src[i] ^ CTR_TAIL[pos];
+      } finally {
+        CTR_TAIL.fill(0);
+      }
+    }
+    BLK[0] = c0;
+    BLK[1] = c1;
+    BLK[2] = c2;
+    BLK[3] = c3;
+  }
+  function processCtr(key, nonce, buf, dst) {
+    abytes5(buf);
+    if (dst !== undefined) {
+      abytes5(dst);
+      if (!isAligned32(dst))
+        throw new Error("unaligned destination");
+      getOutput(buf.length, dst);
+      complexOverlapBytes(buf, dst);
+    }
+    try {
+      const tw = expandKeyInto(key, XK);
+      const out = dst ?? new Uint8Array(buf.length);
+      ctrCoreXK(tw, false, false, le32(nonce, 0), le32(nonce, 4), le32(nonce, 8), le32(nonce, 12), buf, out);
+      return out;
+    } finally {
+      XK.fill(0);
+      BLK.fill(0);
+    }
+  }
+  var ctr = /* @__PURE__ */ wrapCipher({ blockSize: 16, nonceLength: 16 }, function aesctr(key, nonce) {
+    return {
+      encrypt: (plaintext, dst) => processCtr(key, nonce, plaintext, dst),
+      decrypt: (ciphertext, dst) => processCtr(key, nonce, ciphertext, dst)
+    };
+  });
   function validateBlockDecrypt(data, dst) {
     abytes5(data);
     if (data.length % BLOCK_SIZE !== 0) {
@@ -38177,32 +38540,58 @@ thigh throne total unseen weapon weary`.split(/\s/);
   init_utils();
   var check583 = createBase58check(sha256);
   var xor2 = (a, b) => a.map((x, i) => x ^ b[i]);
-  function addressSalt(priv, compressed, v) {
+  function addressSalt(priv, compressed, net) {
+    const v = net?.v?.[0] ?? 0;
     const h = ripemd160(sha256(secp256k1.getPublicKey(priv, compressed)));
-    return sha256(sha256(utf8ToBytes(check583.encode(concatBytes(v > 255 ? Uint8Array.of(v >> 8, v & 255) : Uint8Array.of(v), h))))).slice(0, 4);
+    return sha256(sha256(utf8ToBytes(base58Of(net).encode(concatBytes(v > 255 ? Uint8Array.of(v >> 8, v & 255) : Uint8Array.of(v), h))))).slice(0, 4);
   }
   var stretch = (password, salt, onProgress) => scryptAsync(utf8ToBytes(password.normalize("NFC")), salt, { N: 16384, r: 8, p: 8, dkLen: 64, asyncTick: 20, onProgress });
   var aes = (key) => ecb(key, { disablePadding: true });
-  async function bip38Encrypt(priv, password, compressed = true, v = 0, onProgress) {
-    const salt = addressSalt(priv, compressed, v);
+  async function bip38Encrypt(priv, password, compressed = true, net = null, onProgress) {
+    const salt = addressSalt(priv, compressed, net);
     const key = await stretch(password, salt, onProgress);
     const body = aes(key.slice(32)).encrypt(xor2(priv, key.slice(0, 32)));
     return check583.encode(concatBytes(Uint8Array.of(1, 66, compressed ? 224 : 192), salt, body));
   }
-  async function bip38Decrypt(text, password, v = 0, onProgress) {
+  async function openMultiplied(raw, password, net, onProgress) {
+    const compressed = !!(raw[2] & 32);
+    const lot = !!(raw[2] & 4);
+    const [addressHash, ownerEntropy, part1, part2] = [raw.slice(3, 7), raw.slice(7, 15), raw.slice(15, 23), raw.slice(23)];
+    const twice = (b) => sha256(sha256(b));
+    let passFactor = await scryptAsync(utf8ToBytes(password.normalize("NFC")), lot ? ownerEntropy.slice(0, 4) : ownerEntropy, { N: 16384, r: 8, p: 8, dkLen: 32, asyncTick: 20, onProgress });
+    if (lot)
+      passFactor = twice(concatBytes(passFactor, ownerEntropy));
+    if (!secp256k1.utils.isValidSecretKey(passFactor))
+      throw new Error("password");
+    const key = await scryptAsync(secp256k1.getPublicKey(passFactor, true), concatBytes(addressHash, ownerEntropy), { N: 1024, r: 1, p: 1, dkLen: 64, asyncTick: 20 });
+    const cipher = () => aes(key.slice(32));
+    const second = xor2(cipher().decrypt(part2), key.slice(16, 32));
+    const first = xor2(cipher().decrypt(concatBytes(part1, second.slice(0, 8))), key.slice(0, 16));
+    const { Fn } = secp256k1.Point;
+    const factorB = twice(concatBytes(first, second.slice(8)));
+    if (!secp256k1.utils.isValidSecretKey(factorB))
+      throw new Error("password");
+    const priv = Fn.toBytes(Fn.mul(Fn.fromBytes(passFactor), Fn.fromBytes(factorB)));
+    if (addressSalt(priv, compressed, net).some((b, i) => b !== addressHash[i]))
+      throw new Error("password");
+    return { priv, compressed };
+  }
+  async function bip38Decrypt(text, password, net = null, onProgress) {
     let raw;
     try {
       raw = check583.decode(text.trim());
     } catch {
       throw new Error("format");
     }
+    if (raw.length === 39 && raw[0] === 1 && raw[1] === 67 && !(raw[2] & ~36))
+      return openMultiplied(raw, password, net, onProgress);
     if (raw.length !== 39 || raw[0] !== 1 || raw[1] !== 66 || (raw[2] & 192) !== 192)
       throw new Error("format");
     const compressed = !!(raw[2] & 32);
     const salt = raw.slice(3, 7);
     const key = await stretch(password, salt, onProgress);
     const priv = xor2(aes(key.slice(32)).decrypt(raw.slice(7)), key.slice(0, 32));
-    if (!secp256k1.utils.isValidSecretKey(priv) || addressSalt(priv, compressed, v).some((b, i) => b !== salt[i]))
+    if (!secp256k1.utils.isValidSecretKey(priv) || addressSalt(priv, compressed, net).some((b, i) => b !== salt[i]))
       throw new Error("password");
     return { priv, compressed };
   }
@@ -38285,6 +38674,67 @@ thigh throne total unseen weapon weary`.split(/\s/);
     const [name, ...rest] = text.trim().split(/\s+/);
     return name === REQUEST && rest.length === 4 ? readHead(rest) : null;
   }
+  // src/keystore.js
+  init_pbkdf2();
+  init_sha2();
+  init_utils();
+  var hex = (x) => {
+    const s = String(x ?? "").replace(/^0x/i, "");
+    return /^([0-9a-f]{2})+$/i.test(s) ? hexToBytes(s.toLowerCase()) : null;
+  };
+  var whole = (n, max) => Number.isInteger(n) && n > 0 && n <= max;
+  function readKeystore(text) {
+    let file;
+    try {
+      file = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    const box = file?.crypto ?? file?.Crypto;
+    const p = box?.kdfparams;
+    if (!p || typeof p !== "object" || Number(file.version) !== 3)
+      return null;
+    const parts = { data: hex(box.ciphertext), iv: hex(box.cipherparams?.iv), mac: hex(box.mac), salt: hex(p.salt), length: p.dklen };
+    if (!parts.data || parts.data.length > 1024 || parts.iv?.length !== 16 || parts.mac?.length !== 32 || !parts.salt || parts.salt.length > 1024 || !whole(p.dklen, 128) || p.dklen < 32)
+      return null;
+    if (box.cipher !== "aes-128-ctr")
+      return null;
+    if (box.kdf === "scrypt") {
+      if (!whole(p.n, 2 ** 20) || p.n < 2 || Math.log2(p.n) % 1 || !whole(p.r, 64) || !whole(p.p, 64) || 128 * p.n * p.r > 2 ** 30)
+        return null;
+      parts.kdf = { N: p.n, r: p.r, p: p.p };
+    } else if (box.kdf === "pbkdf2" && p.prf === "hmac-sha256" && whole(p.c, 1e7))
+      parts.kdf = { c: p.c };
+    else
+      return null;
+    const address = hex(file.address);
+    parts.address = address?.length === 20 ? address : null;
+    return parts;
+  }
+  async function openKeystore(text, password, onProgress) {
+    const box = readKeystore(text);
+    if (!box)
+      throw new Error("format");
+    const word = utf8ToBytes(password);
+    const key = box.kdf.N ? await scryptAsync(word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress }) : await pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
+    if (keccak_256(concatBytes(key.slice(16, 32), box.data)).some((b, i) => b !== box.mac[i]))
+      throw new Error("password");
+    const plain = ctr(key.slice(0, 16), box.iv).decrypt(box.data);
+    key.fill(0);
+    if (plain.length === 32 && secp256k1.utils.isValidSecretKey(plain)) {
+      const own = keccak_256(secp256k1.getPublicKey(plain, false).slice(1)).slice(12);
+      return { priv: plain, same: box.address ? own.every((b, i) => b === box.address[i]) : null };
+    }
+    const words = normalizePhrase(new TextDecoder().decode(plain).replace(/\0+$/, ""));
+    plain.fill(0);
+    if (!checkPhrase(words).ok)
+      throw new Error("format");
+    return { phrase: words, same: null };
+  }
+  var SAMPLE_KEYSTORE = Object.freeze({
+    password: "testpassword",
+    file: '{"crypto":{"cipher":"aes-128-ctr","cipherparams":{"iv":"6087dab2f9fdbbfaddc31a909735c1e6"},"ciphertext":"5318b4d5bcd28de64ee5559e671353e16f075ecae9f99c7a79a38af5f869aa46","kdf":"pbkdf2","kdfparams":{"c":262144,"dklen":32,"prf":"hmac-sha256","salt":"ae3cd4e7013836a3df6bd7241b12db061dbe2c6785853cce422d148a624ce0bd"},"mac":"517ead924a9d0dc3124507e3393d175ce3ff7c1e96529c6c555ce9e51205e9b2"},"id":"3198bc9c-6672-5ab3-d995-4942343ae5b6","version":3}'
+  });
 
   // src/core.js
   var SAMPLE = Object.freeze({
@@ -38311,7 +38761,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       return true;
     return /^m(\/\d{1,10}'?){1,10}$/.test(path) && path.split("/").slice(1).every((p) => parseInt(p, 10) < 2147483648);
   }
-  var MAX_ROWS = 500;
+  var MAX_ROWS = 5000;
   function tablePaths(base, start, count, hardened) {
     if (base !== "m" && !isValidPath(base))
       return null;
@@ -38331,20 +38781,20 @@ thigh throne total unseen weapon weary`.split(/\s/);
     const s = text.trim().replace(/^0x/i, "");
     return /^([0-9a-f]{2})+$/i.test(s) && s.length >= min * 2 && s.length <= max * 2 ? hexToBytes(s.toLowerCase()) : null;
   }
-  function readKey(text) {
+  function readKey(text, net = null) {
     const hex = readHex2(text, 32, 32);
     let out = hex && { priv: hex, compressed: true };
     if (!out) {
       try {
-        const raw = createBase58check(sha256).decode(text.trim());
+        const raw = base58Of(net).decode(text.trim());
         if (raw.length === 33 || raw.length === 34 && raw[33] === 1)
           out = { priv: raw.slice(1, 33), compressed: raw.length === 34 };
       } catch {}
     }
     return out && secp256k1.utils.isValidSecretKey(out.priv) ? out : null;
   }
-  function writeWif(priv, compressed, version = 128) {
-    return createBase58check(sha256).encode(Uint8Array.from([version & 255, ...priv, ...compressed ? [1] : []]));
+  function writeWif(priv, compressed, version = 128, net = null) {
+    return base58Of(net).encode(Uint8Array.from([version & 255, ...priv, ...compressed ? [1] : []]));
   }
   var qr = (text) => src_default(text, "raw", { ecc: "medium" });
   function selfTest() {
@@ -38427,7 +38877,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     find: ["پیدا کردن دارایی گم‌شده", "Find missing funds"],
     findText: ["آدرس را دارید، ولی کیف پول آن را نشان نمی‌دهد.", "You know the address, but your wallet does not show it."],
     repair: ["تعمیر کلمات", "Repair the words"],
-    repairText: ["یک کلمه گم شده، غلط است یا جابه‌جا شده، یا Passphrase یادتان نیست.", "One word is missing, wrong or out of place, or you forgot the passphrase."],
+    repairText: ["یک یا دو کلمه گم شده یا غلط است، دو کلمه جابه‌جا شده، یا Passphrase یادتان نیست.", "One or two words are missing or wrong, two are swapped, or you forgot the passphrase."],
     create: ["ساخت کلمات جدید", "Create new words"],
     createText: ["با تصادف مرورگر، تاس، سکه یا کارت؛ همراه آزمون نسخه کاغذی.", "From the browser’s randomness, dice, coins or cards, with a check of your paper copy."],
     keys: ["آدرس‌ها و کلیدها", "Addresses and keys"],
@@ -38486,6 +38936,15 @@ thigh throne total unseen weapon weary`.split(/\s/);
     needWords: ["این شبکه از روی خود کلمات ساخته می‌شود. به جای Seed یا Extended Key، کلمات را بنویسید.", "This network starts from the words themselves. Type the words instead of a seed or an extended key."],
     bip85: ["ساخت راز فرزند (BIP85)", "Child secrets (BIP85)"],
     bip85Text: ["وقتی چند کیف پول می‌خواهید ولی فقط یک Recovery Phrase نگه می‌دارید.", "For when you want several wallets but keep only one recovery phrase."],
+    keystore: ["باز کردن فایل Keystore", "Open a Keystore file"],
+    keystoreText: ["وقتی به جای کلمات، یک فایل JSON و رمز آن را دارید.", "For when you have a JSON file and its password instead of words."],
+    vault: ["متن فایل Keystore", "Text of the Keystore file"],
+    vaultHint: ["فایل را انتخاب کنید یا متن آن را بچسبانید. فایل فقط روی همین دستگاه خوانده می‌شود.", "Choose the file or paste its text. It is read on this device only."],
+    vaultPick: ["انتخاب فایل", "Choose the file"],
+    vaultErr: ["این متن یک فایل Keystore نسخه ۳ نیست یا کامل نیست.", "This is not a version 3 Keystore file, or it is incomplete."],
+    runVault: ["باز کردن فایل", "Open the file"],
+    vaultOther: ["رمز درست است، ولی آدرس داخل فایل با این کلید یکی نیست.", "The password is right, but the address in the file does not belong to this key."],
+    vaultNext: ["این Private Key را می‌توانید در کیف پولی مثل MetaMask یا Trust Wallet وارد کنید. همین کلید روی همه شبکه‌های شبیه Ethereum کار می‌کند.", "You can import this private key into a wallet such as MetaMask or Trust Wallet. The same key works on every Ethereum-like network."],
     key: ["تبدیل کلید (WIF و hex)", "Convert a key (WIF, hex)"],
     keyText: ["وقتی کیف پول، Private Key را به شکل دیگری می‌خواهد.", "For when a wallet asks for your private key in another form."],
     check: ["بررسی آنلاین آدرس", "Check an address online"],
@@ -38545,21 +39004,23 @@ thigh throne total unseen weapon weary`.split(/\s/);
     guide: ["چطور انجام دهم؟", "How to do it"],
     guides: [{
       find: ["آدرسی را که موجودی دارد بچسبانید. نماد شبکه‌اش زیر آن می‌آید.", "کلمات همان کیف پول را به ترتیب بنویسید.", "اگر نمی‌دانید با چه کیف پولی ساخته شده، «نمی‌دانم» را عوض نکنید.", "«پیدا کردن کلید» را بزنید. اگر آدرس مال این کلمات باشد، Path و کلید آن همین‌جا می‌آید."],
-      repair: ["یک آدرس از همان کیف پول را بچسبانید. بدون آن معلوم نمی‌شود کدام جواب درست است.", "کلمات را بنویسید و جای کلمه‌ای که نمی‌دانید ? بگذارید.", "اگر Passphrase یادتان نیست، حدس‌ها را هر کدام در یک خط بنویسید.", "«شروع تعمیر» را بزنید. این کار ممکن است چند دقیقه طول بکشد."],
+      repair: ["یک آدرس از همان کیف پول را بچسبانید. بدون آن معلوم نمی‌شود کدام جواب درست است.", "کلمات را بنویسید و جای هر کلمه‌ای که نمی‌دانید ? بگذارید، حداکثر دو تا.", "اگر Passphrase یادتان نیست، حدس‌ها را هر کدام در یک خط بنویسید.", "«شروع تعمیر» را بزنید. یک کلمه چند دقیقه و دو کلمه تا چند ساعت طول می‌کشد. برای دو کلمه کامپیوتر بهتر است."],
       keys: ["کلمات را بنویسید.", "شبکه و نوع آدرس را انتخاب کنید.", "اگر مطمئن نیستید، Path «استاندارد» را نگه دارید.", "«ساختن جدول آدرس‌ها» را بزنید و برای QR یا کلید، روی یک آدرس بزنید."],
       create: ["«مرورگر» را نگه دارید، مگر اینکه خودتان تاس یا سکه می‌اندازید.", "۱۲ یا ۲۴ کلمه انتخاب کنید و زبان را English بگذارید.", "«ساختن کلمات» را بزنید و آن‌ها را روی کاغذ بنویسید.", "«آزمون نسخه کاغذی» را بزنید تا مطمئن شوید درست نوشته‌اید."],
       bip38: ["«قفل کردن» یا «باز کردن» را انتخاب کنید.", "شبکه کلید را انتخاب کنید. برای باز کردن هم باید همان باشد.", "کلید و رمز را بنویسید. رمز فراموش‌شده راه برگشت ندارد."],
       bip85: ["Recovery Phrase اصلی را بنویسید.", "بگویید چه بسازد. برای کیف پول تازه، Recovery Phrase را نگه دارید.", "شماره Index را یادداشت کنید تا بعداً همان راز دوباره ساخته شود."],
+      keystore: ["فایل JSON را انتخاب کنید یا متن آن را بچسبانید.", "رمزی را که هنگام ساختن فایل گذاشتید بنویسید. بدون آن فایل باز نمی‌شود.", "«باز کردن فایل» را بزنید. ممکن است تا یک دقیقه طول بکشد."],
       shares: ["نوع پشتیبان را انتخاب کنید.", "هر تکه را در یک خط بنویسید.", "«وصل کردن» را بزنید و نتیجه را با یک آدرس کیف پول بسنجید."],
       key: ["شبکه را انتخاب کنید.", "Private Key را به شکل WIF یا hex بنویسید.", "«تبدیل» را بزنید تا آدرس و شکل دیگر کلید بیاید."],
       bep2: ["کد درخواست را از صفحه آنلاین بچسبانید.", "آدرس مقصد را با کیف پول خودتان مقایسه کنید.", "کلمات کیف پول قدیمی را بنویسید و «امضای آفلاین» را بزنید.", "کد جواب را کپی کنید و با آن به صفحه آنلاین برگردید."]
     }, {
       find: ["Paste the address that holds the funds. The logo of its network appears under it.", "Type the words of that wallet in order.", "If you do not know which wallet made it, leave “I do not know”.", "Press Find the key. If the address belongs to these words, its path and key appear here."],
-      repair: ["Paste one address of the same wallet. Without it, the right answer cannot be told from the others.", "Type the words, with ? in place of one you do not know.", "If you forgot the passphrase, type your guesses, one per line.", "Press Start the repair. It can take a few minutes."],
+      repair: ["Paste one address of the same wallet. Without it, the right answer cannot be told from the others.", "Type the words, with ? in place of each one you do not know, two at most.", "If you forgot the passphrase, type your guesses, one per line.", "Press Start the repair. One word takes minutes, two can take hours. A computer is better for two."],
       keys: ["Type the words.", "Choose the network and the address type.", "If you are not sure, keep the standard path.", "Press Make the address table, then tap an address for its QR or key."],
       create: ["Keep Browser, unless you throw dice or coins yourself.", "Choose 12 or 24 words and keep English.", "Press Create the words and write them on paper.", "Press Check my paper copy to be sure you wrote them correctly."],
       bip38: ["Choose Lock or Open.", "Choose the network of the key. Opening it needs the same one.", "Type the key and the password. A forgotten password cannot be recovered."],
       bip85: ["Type your main recovery phrase.", "Choose what to make. For a new wallet keep Recovery phrase.", "Write down the index, so that the same secret can be made again."],
+      keystore: ["Choose the JSON file or paste its text.", "Type the password chosen when the file was made. The file cannot be opened without it.", "Press Open the file. It can take up to a minute."],
       shares: ["Choose the kind of backup.", "Write each part on its own line.", "Press Join and compare the result with an address of your wallet."],
       key: ["Choose the network.", "Type the private key as WIF or hex.", "Press Convert for its address and other form."],
       bep2: ["Paste the request code from the online page.", "Compare the destination with your own wallet.", "Type the words of the old wallet and press Sign offline.", "Copy the answer code and take it back to the online page."]
@@ -38583,13 +39044,15 @@ thigh throne total unseen weapon weary`.split(/\s/);
     goRepair: ["شروع تعمیر", "Start the repair"],
     repairWhy: ["آدرسی از همان کیف پول لازم است تا جواب درست از جواب‌های ممکن جدا شود.", "An address from the same wallet is needed to tell the right answer from the merely possible ones."],
     busyRepair: [(a, w) => `${a} حالت بررسی شد. ${w}`, (a, w) => `Tried ${a} possibilities. ${w}`],
-    repairErr: ["حداکثر یک کلمه می‌تواند ناشناخته باشد، و باید یک کلمه کم یا زیاد یا به تعداد درست باشد.", "Only one word may be unknown, and the count may be off by one at most."],
+    busyPair: [(a, b, m, net, path) => `${net}، Path ${path}. ${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} دقیقه مانده است.` : ""} صفحه را باز و دستگاه را روشن نگه دارید.`, (a, b, m, net, path) => `${net}, path ${path}. Tried ${a} of ${b} possibilities.${m ? ` About ${m} minutes left at most.` : ""} Keep this page open and the device awake.`],
+    notPairText: [(n, net, path) => `${n} حالت برای ${net} و Path ${path} بررسی شد و هیچ‌کدام به این آدرس نرسید. شاید آدرس مال شبکه یا Path دیگری است، Passphrase دارید، یا کلمه دیگری هم غلط است. شبکه را زیر آدرس انتخاب کنید یا Path دیگری بگیرید و دوباره امتحان کنید.`, (n, net, path) => `Tried ${n} possibilities for ${net} on path ${path}, and none leads to this address. It may belong to another network or path, there may be a passphrase, or another word is wrong too. Choose the network under the address, or another path, and try again.`],
+    repairErr: ["حداکثر دو کلمه می‌تواند ناشناخته باشد. برای دو کلمه، جای هر کدام ? بگذارید تا تعداد کلمات ۱۲، ۱۵، ۱۸، ۲۱ یا ۲۴ شود. برای یک کلمه، تعداد می‌تواند یکی کم یا زیاد باشد.", "At most two words may be unknown. For two, put ? in the place of each, so that there are 12, 15, 18, 21 or 24 words. For one, the count may be off by one."],
     fixed: ["کلمات درست پیدا شد", "The right words were found"],
     fixKind: [
-      { same: () => "کلمات از اول درست بودند.", word: (a, w) => `کلمه ${a} باید ${w} باشد.`, missing: (a, w) => `کلمه ${a} جا افتاده بود: ${w}`, extra: (a, w) => `کلمه ${a} اضافه بود: ${w}`, swap: (a, w, b) => `کلمه‌های ${a} و ${b} جابه‌جا بودند.`, pass: () => "Passphrase یکی از حدس‌های شما بود:" },
-      { same: () => "The words were right already.", word: (a, w) => `Word ${a} should be ${w}.`, missing: (a, w) => `Word ${a} was missing: ${w}`, extra: (a, w) => `Word ${a} did not belong: ${w}`, swap: (a, w, b) => `Words ${a} and ${b} were swapped.`, pass: () => "The passphrase was one of your guesses:" }
+      { same: () => "کلمات از اول درست بودند.", word: (a, w) => `کلمه ${a} باید ${w} باشد.`, missing: (a, w) => `کلمه ${a} جا افتاده بود: ${w}`, extra: (a, w) => `کلمه ${a} اضافه بود: ${w}`, swap: (a, w, b) => `کلمه‌های ${a} و ${b} جابه‌جا بودند.`, pair: (a, w, b, w2) => `کلمه ${a} باید ${w} باشد و کلمه ${b} باید ${w2} باشد.`, pass: () => "Passphrase یکی از حدس‌های شما بود:" },
+      { same: () => "The words were right already.", word: (a, w) => `Word ${a} should be ${w}.`, missing: (a, w) => `Word ${a} was missing: ${w}`, extra: (a, w) => `Word ${a} did not belong: ${w}`, swap: (a, w, b) => `Words ${a} and ${b} were swapped.`, pair: (a, w, b, w2) => `Word ${a} should be ${w}, and word ${b} should be ${w2}.`, pass: () => "The passphrase was one of your guesses:" }
     ],
-    notFixed: ["با یک تغییر درست نشد", "One change does not fix it"],
+    notFixed: ["درست نشد", "Not fixed"],
     notFixedText: [(n) => `${n} حالت بررسی شد و هیچ‌کدام به این آدرس نرسید. شاید بیش از یک کلمه غلط است، Passphrase دارید یا آدرس در Path غیرمعمولی است.`, (n) => `Tried ${n} possibilities and none leads to this address. More than one word may be wrong, there may be a passphrase, or the address is on an unusual path.`],
     emptyRepair: ["کلمات درست‌شده اینجا نشان داده می‌شود. این کار ممکن است چند دقیقه طول بکشد.", "The corrected words appear here. This can take a few minutes."],
     method: ["منبع Entropy", "Source of entropy"],
@@ -38714,7 +39177,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     keyIn: ["Private Key (WIF یا hex)", "Private key (WIF or hex)"],
     keyErr: ["این کلید درست نیست. WIF یا ۶۴ رقم hex بنویسید.", "This key is not valid. Use WIF or 64 hex digits."],
     locked6p: ["کلید قفل‌شده (6P…)", "Locked key (6P…)"],
-    lockedErr: ["این کلید باید با 6P شروع شود و کامل باشد. کلیدهای نوع EC multiply (6Pf و 6Pn) پشتیبانی نمی‌شوند.", "This key must start with 6P and be complete. EC-multiplied keys (6Pf and 6Pn) are not supported."],
+    lockedErr: ["این کلید باید با 6P شروع شود و کامل باشد.", "This key must start with 6P and be complete."],
     password: ["رمز (Password)", "Password"],
     passwordErr: ["رمز را بنویسید.", "Type the password."],
     wrongPassword: ["رمز اشتباه است، یا نسخه شبکه فرق دارد.", "The password is wrong, or the network differs."],
@@ -38861,6 +39324,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     pub: [["Public Key", "از Private Key ساخته می‌شود و آدرس از آن درمی‌آید. با آن نمی‌شود پول را برداشت.", "معمولاً لازم نیست، مگر برنامه‌ای از شما بخواهد."], ["Public key", "Made from the private key; the address comes from it. It cannot spend money.", "You rarely need it, unless a program asks for it."]],
     password: [["BIP38", "روشی برای قفل کردن یک Private Key با رمز. نتیجه با 6P شروع می‌شود و بدون رمز بی‌فایده است.", "برای نگه‌داری کلید روی کاغذ خوب است. رمز را جدا از کاغذ نگه دارید."], ["BIP38", "A way to lock one private key with a password. The result starts with 6P and is useless without the password.", "Good for a key kept on paper. Keep the password somewhere else."]],
     childKind: [["BIP85", "از یک Recovery Phrase اصلی، رازهای مستقل می‌سازد. کسی که راز فرزند را ببیند، به اصلی نمی‌رسد.", "برای هر کار یک Index جدا انتخاب و یادداشت کنید. با همان Index همیشه همان راز برمی‌گردد."], ["BIP85", "Makes independent secrets from one main recovery phrase. Someone who sees a child cannot work back to the main one.", "Use a separate index for each purpose and note it. The same index always gives the same secret."]],
+    keystore: [["Keystore", "فایلی که Private Key را با یک رمز قفل‌شده نگه می‌دارد. کیف پول‌هایی مثل Geth و MyEtherWallet آن را می‌سازند و نامش معمولاً با UTC شروع می‌شود.", "رمز باید همان رمز زمان ساختن فایل باشد، نه رمز ورود به گوشی یا کیف پول دیگر."], ["Keystore", "A file that holds a private key locked with a password. Wallets such as Geth and MyEtherWallet make it, and its name usually starts with UTC.", "The password is the one chosen when the file was made, not the one of your phone or another wallet."]],
     shares: [["پشتیبان چندتکه", "کلمات به چند تکه تقسیم می‌شوند تا دزدیدن یا گم شدن یک تکه، همه چیز را از بین نبرد.", "SLIP39 برای Trezor و Seed XOR برای Coldcard است. نوعی را انتخاب کنید که تکه‌ها با آن ساخته شده‌اند."], ["Backup in parts", "The words are split into parts, so that one stolen part does not give everything away.", "SLIP39 is for Trezor and Seed XOR for Coldcard. Choose the kind your parts were made with."]],
     checksum: [["Checksum", "بخشی از کلمه آخر که درستی بقیه را نشان می‌دهد. برای همین هر ۱۲ کلمه‌ای درست نیست.", "اگر ابزار گفت کلمات با هم جور نیستند، ترتیب و املا را ببینید یا «تعمیر کلمات» را باز کنید."], ["Checksum", "Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.", "If the words do not fit together, check order and spelling, or open Repair the words."]]
   };
@@ -39026,7 +39490,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   };
 
   // src/icons.js
-  var GROUPS = [["gFix", ["check", "find", "repair"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
+  var GROUPS = [["gFix", ["check", "find", "repair"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "keystore", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
   var CHECK = "M6 17l7 7L26 9";
   var UNLOCKED = "M8 15V10a8 8 0 0 1 15-4M5 15h22v13H5zM16 20v4";
   var CLOSED = "M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4";
@@ -39042,6 +39506,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     keys: "M4 7h24M4 13h24M4 19h12M4 25h10M22 19a4 4 0 1 0 .01 0M24.500 26l3 3",
     trust: "M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM11 16l4 4 7-8",
     bip38: "M12 4a6 6 0 1 0 .01 0M12 16v12M12 22h4M12 27h3M20 21v-2.500a3 3 0 0 1 6 0V21M18 21h10v7H18z",
+    keystore: "M7 4h12l6 6v18H7zM19 4v6h6M13 18v-2a3 3 0 0 1 6 0v2M11.500 18h9v6h-9z",
     shares: "M5 4h13v9H5zM5 13h13v-9M14 19h13v9H14zM11 13v5M18 13l4 6M22 4h5v9h-5zM5 19h5v9H5z",
     bip85: "M16 4v8M16 12H7v6M16 12h9v6M16 12v6M4 18h6v7H4zM13 18h6v7h-6zM22 18h6v7h-6z",
     key: "M20 4a8 8 0 1 0 .01 0M14.500 17.500 5 27v2h5v-4h4M22 10h.01",
@@ -40529,7 +40994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var $ = (id) => document.getElementById(id);
   var hosted = /^https?:$/.test(location.protocol);
   var exposed = self !== top || hosted && !isSecureContext;
-  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "password", "share-in", "share-pass"];
+  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass"];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
   var TELEGRAM = "https://t.me/Dahraf_m";
@@ -41060,7 +41525,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     options($("ent-type"), [["", t("entAuto")], ...Object.entries(t("entNames"))]);
     if (method === "entropy")
       drawEntropy();
-    $("run-tool").textContent = t({ lock: "runLock", unlock: "runUnlock", bip85: "runChild", key: "runKey", bep2: "runBep2" }[parts().at(-1)] ?? "runKey");
+    $("run-tool").textContent = t({ lock: "runLock", unlock: "runUnlock", keystore: "runVault", bip85: "runChild", key: "runKey", bep2: "runBep2" }[parts().at(-1)] ?? "runKey");
     options($("child-kind"), Object.entries(t("childKinds")));
     choices("child-kind", Object.entries(t("childKinds")).map(([k, name]) => [k, name, t("childNotes")[k]]));
     options($("child-words"), [12, 15, 18, 21, 24].map((n) => [n, num2(n)]));
@@ -41470,7 +41935,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const language = detectLanguage(words.replaceAll("?", ""));
     const count = words ? words.split(" ").length : 0;
     const unknown = words.split(" ").filter((w) => !isWord(w, language)).length;
-    if (count < 11 || unknown > 1 || unknown && count % 3)
+    const pair = unknownPair(words, language);
+    if (count < 11 || unknown > 1 && !pair || unknown && count % 3)
       return error("phrase", t("repairErr"));
     const rounds = parseNumber($("rounds").value);
     if (!(rounds >= 1 && rounds <= 1e7))
@@ -41514,7 +41980,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       const kind = pass === undefined ? fix.kind : "pass";
       finish({ draw: () => [
         el("h2", {}, t("fixed")),
-        el("p", {}, t("fixKind")[kind](num2(fix.at), fix.word.normalize("NFC"), num2(fix.with ?? 0))),
+        el("p", {}, t("fixKind")[kind](num2(fix.at), fix.word.normalize("NFC"), num2(fix.with ?? 0), (fix.word2 ?? "").normalize("NFC"))),
         pass === undefined ? null : el("p", {}, el("span", { className: "data blur" }, pass)),
         plate(parts),
         el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
@@ -41532,6 +41998,61 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
         el("p", { className: "warn" }, t("keyWarn"))
       ].filter(Boolean) });
     };
+    if (pair) {
+      const place = places[0];
+      const seeds = 32;
+      const began = Date.now();
+      const pass = $("pass").value;
+      let last = began;
+      const more = async (batch) => {
+        const made = await Promise.all(batch.map((x) => fastSeed(x.phrase, pass, rounds)));
+        let hit = null;
+        for (const [i, seed] of made.entries()) {
+          if (!hit && run === mine) {
+            const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(batch[i].phrase).entropy, pass } : {});
+            const row = rowAt(tree, place.net, place.form, place.path);
+            if (row.address === place.address)
+              hit = { row, net: place.net, fix: batch[i] };
+            wipeTree(tree);
+          }
+          seed.fill(0);
+          if (Date.now() - last > 40) {
+            await pause();
+            last = Date.now();
+          }
+        }
+        if (run !== mine)
+          return null;
+        tried += batch.length;
+        const left = (Date.now() - began) / tried * (pair.total - tried) / 60000;
+        progress(t("busyPair", num2(tried), num2(Math.round(pair.total)), tried > 300 ? num2(Math.max(1, Math.ceil(left))) : "", place.net.name, place.path), Math.min(tried, pair.total), pair.total);
+        return hit;
+      };
+      let batch = [];
+      const found = (hit) => {
+        const [at, word, other, word2] = hit.fix.words;
+        done({ phrase: hit.fix.phrase, kind: "pair", at, word, with: other, word2 }, hit);
+      };
+      for (const x of pairRepairs(words, language)) {
+        if (x)
+          batch.push(x);
+        if (batch.length < seeds)
+          continue;
+        const hit = await more(batch);
+        if (run !== mine)
+          return;
+        if (hit)
+          return found(hit);
+        batch = [];
+      }
+      const hit = batch.length ? await more(batch) : null;
+      if (run !== mine)
+        return;
+      if (hit)
+        return found(hit);
+      const n = tried;
+      return finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notPairText", num2(n), place.net.name, place.path))] });
+    }
     const guesses = $("guesses").value.split(/\r?\n/).filter(Boolean);
     if (guesses.length && checkPhrase(words).ok) {
       for (const guess of guesses) {
@@ -41632,7 +42153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function openRow(row, net) {
     $("row-title").textContent = row.path;
     $("row-title").dir = "ltr";
-    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !practice && canSeal(net) && readKey(row.privateKey) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
+    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !practice && canSeal(net) && readKey(row.privateKey, net) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
       const text = row.privateKey;
       go("bip38");
       $("key").value = text;
@@ -41681,7 +42202,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const pathOf = (i) => fillPath(template, account, chain, i);
     const keep = src.tree;
     const rows = [];
-    const fits = () => rows.filter((r) => r.privateKey && canSeal(net) && readKey(r.privateKey));
+    const fits = () => rows.filter((r) => r.privateKey && canSeal(net) && readKey(r.privateKey, net));
     let password = "";
     let sealNote = "";
     const seal = async () => {
@@ -41704,8 +42225,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
           return;
         if (!sealing)
           break;
-        const key = readKey(r.privateKey);
-        const text = await bip38Encrypt(key.priv, word, key.compressed, net.v?.[0] ?? 0, (p) => {
+        const key = readKey(r.privateKey, net);
+        const text = await bip38Encrypt(key.priv, word, key.compressed, net, (p) => {
           if (run !== mine || !sealing)
             return;
           const bar = $("seal-bar");
@@ -41831,7 +42352,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var runTool = job(async (mine) => {
     const tool = parts().at(-1);
     const net = network();
-    const version = net.v?.[0] ?? 0;
     const wifVersion = net.v?.[2] ?? 128;
     const percent = (p) => {
       if (run === mine)
@@ -41863,7 +42383,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       percent(0);
       let key;
       try {
-        key = await bip38Decrypt($("sealed").value, $("password").value, version, percent);
+        key = await bip38Decrypt($("sealed").value, $("password").value, net, percent);
       } catch (e) {
         if (run !== mine)
           return;
@@ -41871,7 +42391,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       }
       if (run !== mine)
         return;
-      return show(() => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
+      return show(() => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
+    }
+    if (tool === "keystore") {
+      if (!readKeystore($("vault").value))
+        return error("vault", t("vaultErr"));
+      if (!$("password").value)
+        return error("password", t("passwordErr"));
+      percent(0);
+      let box;
+      try {
+        box = await openKeystore($("vault").value, $("password").value, percent);
+      } catch (e) {
+        if (run !== mine)
+          return;
+        return e.message === "password" ? error("password", t("wrongPassword")) : error("vault", t("vaultErr"));
+      }
+      if (run !== mine)
+        return;
+      if (box.phrase)
+        return show(() => value(t("phrase"), box.phrase, { secret: true, words: true }));
+      const { address } = keyRow(findNetwork("ETH Ethereum"), "legacy", box.priv);
+      const text = "0x" + hex(box.priv);
+      box.priv.fill(0);
+      return finish({ draw: () => [
+        el("h2", {}, t("result")),
+        box.same === false ? el("p", { className: "warn" }, t("vaultOther")) : null,
+        el("dl", {}, ...value(t("address"), address), ...value(t("priv"), text, { secret: true })),
+        el("p", { className: "note" }, t("vaultNext")),
+        el("p", { className: "warn" }, t("keyWarn"))
+      ].filter(Boolean) });
     }
     if (tool === "bep2") {
       const from = recognize($("old-address").value).filter((x) => x.net.id === "BEP2 BNB Beacon Chain (closed)");
@@ -41925,20 +42474,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
         el("p", { className: "warn" }, t("tFake"))
       ] });
     }
-    const key = readKey($("key").value);
+    const key = readKey($("key").value, net);
     if (!key)
       return error("key", t("keyErr"));
     if (tool === "lock") {
       if (!$("password").value)
         return error("password", t("passwordErr"));
       percent(0);
-      const sealed = await bip38Encrypt(key.priv, $("password").value, key.compressed, version, percent);
+      const sealed = await bip38Encrypt(key.priv, $("password").value, key.compressed, net, percent);
       if (run !== mine)
         return;
       return show(() => value(t("locked6p"), sealed));
     }
     const row = key.compressed ? keyRow(net, $("form").value, key.priv) : null;
-    show(() => row?.address ? value(`${t("address")}, ${net.name}`, row.address) : [], () => row ? value(t("pub"), row.publicKey) : [], () => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
+    show(() => row?.address ? value(`${t("address")}, ${net.name}`, row.address) : [], () => row ? value(t("pub"), row.publicKey) : [], () => value(name(key.compressed), writeWif(key.priv, key.compressed, wifVersion, net), { secret: true }), () => value("hex", hex(key.priv), { secret: true }));
   });
   var runShares = job(async (mine) => {
     const split = parts().at(-1) === "split";
@@ -42021,7 +42570,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     }
     $("key").value = "L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP";
     $("sealed").value = "6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo";
-    $("password").value = "TestingOneTwoThree";
+    $("password").value = view === "keystore" ? SAMPLE_KEYSTORE.password : "TestingOneTwoThree";
+    $("vault").value = SAMPLE_KEYSTORE.file;
     for (const [id, v] of [["old-address", SAMPLE.bnb], ["token", "BNB"], ["amount", "1.5"], ["to", SAMPLE.ethereum]])
       $(id).value = v;
     $("by-hand").open = true;
@@ -42058,6 +42608,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     inputChanged();
     if (e.target.id === "request" && $("request").value.trim() && !readRequest($("request").value))
       error("request", t("requestErr"));
+  });
+  $("vault-pick").addEventListener("click", () => $("vault-file").click());
+  $("vault-file").addEventListener("change", async () => {
+    const file = $("vault-file").files[0];
+    const mine = run;
+    const text = file && file.size < 65536 ? await file.text() : "";
+    $("vault-file").value = "";
+    if (!file || !usable() || practice || view !== "keystore" || run !== mine)
+      return;
+    $("vault").value = text;
+    inputChanged();
+    error("vault", readKeystore(text) ? "" : t("vaultErr"));
   });
   $("phrase").addEventListener("blur", () => setTimeout(() => {
     if (typing && document.activeElement !== $("phrase")) {

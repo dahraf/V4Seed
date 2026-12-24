@@ -243,3 +243,48 @@ export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''
   for (let i = 0; i < words.length; i++) yield* replaceAt(i, suggestWords(words[i], 0, lang).concat(list.filter((w) => typos(words[i], w) <= 2)));
   for (let i = 0; i < words.length; i++) yield* replaceAt(i, list);
 }
+
+// Phrases with two unknown words at known places that pass the checksum: { phrase, words: [at, word, at, word] }, or null now and then so that a page can draw.
+// Close spellings of a mistyped word come first. About one in 16 (12 words) to one in 256 (24 words) of 4.2 million pairs passes.
+export function unknownPair(phrase, lang = detectLanguage(phrase.replaceAll('?', ''))) {
+  const words = normalizePhrase(phrase).split(' ').filter(Boolean);
+  const places = words.flatMap((w, i) => (indexOf(w, lang) < 0 ? [i] : []));
+  return words.length >= 12 && words.length <= 24 && words.length % 3 === 0 && places.length === 2 ? { words, places, total: 2048 * 2048 / 2 ** (words.length / 3) } : null;
+}
+export function* pairRepairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''))) {
+  const pair = unknownPair(phrase, lang);
+  if (!pair) return;
+  const { words, places: [a, b] } = pair;
+  const list = LANGUAGES[lang].words.map((w) => w.normalize('NFKD'));
+  const all = [...list.keys()];
+  const order = (w) => [...new Set([...(w === '?' ? [] : suggestWords(w, 20, lang).map((x) => indexOf(x, lang)).filter((i) => i >= 0)), ...all])];
+  const [first, second] = [order(words[a]), order(words[b])];
+  const checksum = words.length / 3;
+  const size = (words.length * 4) / 3;
+  const bits = new Uint8Array(size + 1);
+  const put = (at, index) => {
+    for (let i = 0; i < 11; i++) {
+      const n = at * 11 + i;
+      const mask = 128 >> (n & 7);
+      if ((index >> (10 - i)) & 1) bits[n >> 3] |= mask; else bits[n >> 3] &= ~mask;
+    }
+  };
+  words.forEach((w, i) => { if (i !== a && i !== b) put(i, indexOf(w, lang)); });
+  const entropy = bits.subarray(0, size);
+  for (const x of first) {
+    put(a, x);
+    for (const y of second) {
+      put(b, y);
+      if (sha256(entropy)[0] >> (8 - checksum) === bits[size] >> (8 - checksum)) yield { phrase: words.with(a, list[x]).with(b, list[y]).join(' '), words: [a + 1, list[x], b + 1, list[y]] };
+    }
+    yield null;
+  }
+}
+
+// The same seed as phraseToSeedAsync, made by the browser itself where it can. Many times faster, and several can run side by side.
+export async function fastSeed(phrase, passphrase = '', rounds = 2048) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return phraseToSeedAsync(phrase, passphrase, rounds);
+  const key = await subtle.importKey('raw', utf8ToBytes(normalizePhrase(phrase)), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: salt(passphrase), iterations: rounds }, key, 512));
+}

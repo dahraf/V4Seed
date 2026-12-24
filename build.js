@@ -17,11 +17,11 @@ const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|li
 const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 // One self-contained page. The policy lets it run only its own script and style, and reach only `connect`.
-async function page(entry, template, css, connect) {
+async function page(entry, template, css, connect, more = []) {
   const out = await Bun.build({ entrypoints: [`${root}/src/${entry}`], target: 'browser', format: 'iife', minify: false, plugins: [plugin] });
   if (!out.success) { console.error(out.logs); process.exit(1); }
   const js = '\n' + (await out.outputs[0].text()).replaceAll('</script', '<\\/script') + '\n';
-  const csp = ["default-src 'none'", `script-src ${hash(js)}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, "form-action 'none'", "base-uri 'none'"].join('; ');
+  const csp = ["default-src 'none'", `script-src ${hash(js)}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, ...more, "form-action 'none'", "base-uri 'none'"].join('; ');
   return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 }
 const css = '\n' + font + '\n' + readFileSync(`${root}/src/style.css`, 'utf8');
@@ -35,7 +35,8 @@ const licenses = [...inside, ...shown].map(([name, text]) => `${'='.repeat(72)}\
 writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everything V4Seed contains or shows, with the full license texts.\n\n${licenses}`);
 
 // The website copy: introduction in two languages next to the same file. Not committed; see .github/workflows/site.yml.
-const { TEXT, SITE, DONATE_TEXT, VERSION } = await import('./src/text.js');
+const { HELP, HELP_LEAD, HELP_MORE, HELP_TITLE } = await import('./src/help-text.js');
+const { TEXT, SITE, DONATE_TEXT, INSTALL_TEXT, VERSION } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
 const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED, CLOSED } = await import('./src/icons.js');
@@ -63,6 +64,9 @@ const samples = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron'].map((i
 const ether = core.rowAt(tree, core.findNetwork('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0");
 const wall = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'BSC Binance Smart Chain', 'ATOM Cosmos Hub', 'XLM Stellar', 'ONE Harmony', 'DASH Dash', 'ZEC Zcash', 'XTZ Tezos', 'NEAR NEAR', 'SUI Sui', 'APT Aptos', 'TIA Celestia', 'INJ Injective', 'FIL Filecoin', 'VET VeChain', 'ETC Ethereum Classic', 'RVN Ravencoin'];
 mkdirSync(`${root}/site`, { recursive: true });
+const SITE_URL = 'https://dahraf.github.io/V4Seed/';
+const helpFile = (slug, i) => `help${slug ? `-${slug}` : ''}${i ? '-en' : ''}.html`;
+const guides = (i, but) => items(Object.entries(HELP).filter(([slug]) => slug !== but).map(([slug, pair]) => `<a href="${helpFile(slug, i)}">${pair[i].title}</a>`));
 for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html', 'en', 'ltr']]) {
   const number = (n) => n.toLocaleString(lang);
   const t = (k) => { const v = SITE[k] ?? TEXT[k]; if (!v) throw Error(`no text: ${k}`); return v[i]; };
@@ -82,10 +86,11 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     proofsMore: t('proofMoreList').map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
     proofs: t('proofList').map(([name, what, figure, unit, text]) => `<li><span class="badge">${logo(name, LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b>${unit}</p><p>${text}</p></li>`).join(''),
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
-    jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[t(k + 'Text')].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
+    jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[TEXT[k + 'Text'][i]].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
     needs: items(needs.map(([k, name, note], n) => `<a href="${open(k)}"${n ? '' : ' class="first"'}>${line(ICONS[k])}<span><b>${name}</b><small>${note}</small></span>${n ? '' : `<i>${t('begin')}</i>`}</a>`)),
     donateSection: DONATIONS.length ? `<section id="donate"><div><h2>${DONATE_TEXT.homeTitle[i]}</h2><p>${DONATE_TEXT.homeText[i]}</p></div><a href="donate.html${i ? '#en' : ''}">${DONATE_TEXT.homeLink[i]}</a></section>\n` : '',
     donateItem: DONATIONS.length ? `<li><a href="donate.html${i ? '#en' : ''}">${DONATE_TEXT.footLink[i]}</a></li>` : '',
+    installIcon: line('M10 3h12a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM16 9v9M12 14l4 4 4-4M14 24h4'), installTitle: INSTALL_TEXT.title[i], installText: INSTALL_TEXT.siteText[i], helpTitle: HELP_TITLE[i], guidesList: guides(i),
     onlineIcon: line(ICONS.check), offlineIcon: line(CLOSED),
     comma: i ? ',' : '،', versionNumber: number(Number(VERSION)),
     how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
@@ -93,10 +98,24 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
   };
   writeFileSync(`${root}/site/${file}`, readFileSync(`${root}/src/site.html`, 'utf8').replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));
 }
+// One help page per problem, and their list. No script, like the home page.
+for (const i of [0, 1]) for (const [slug, pair] of [['', null], ...Object.entries(HELP)]) {
+  const t = (k) => (SITE[k] ?? TEXT[k])[i];
+  const h = pair?.[i];
+  const [job, name] = h?.button ?? [];
+  const words = {
+    LANG: i ? 'en' : 'fa', DIR: i ? 'ltr' : 'rtl', CSP: siteCsp, SITE: SITE_URL, selfFile: helpFile(slug, i), otherFile: helpFile(slug, 1 - i), otherLang: i ? 'fa' : 'en', home: i ? 'en.html' : './', helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: i ? '#en' : '',
+    title: h?.title ?? HELP_TITLE[i], lead: h?.lead ?? HELP_LEAD[i],
+    body: h ? h.parts.map(([head, text]) => `<section><h2>${head}</h2>${Array.isArray(text) ? `<ol class="steps">${items(text)}</ol>` : `<p>${text}</p>`}</section>`).join('\n') + `\n<section><a class="go" href="${job === 'bep2' ? `bep2.html${i ? '#en' : ''}` : `v4seed.html#${job}${i ? ',en' : ''}`}">${name}</a></section>` : `<section><ul class="guides">${guides(i)}</ul></section>`,
+    more: h ? `<section><h2>${HELP_MORE[i]}</h2><ul class="guides">${guides(i, slug)}</ul></section>\n` : '',
+  };
+  writeFileSync(`${root}/site/${helpFile(slug, i)}`, readFileSync(`${root}/src/help.html`, 'utf8').replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)).replace('/*CSS*/', () => siteCss));
+}
 writeFileSync(`${root}/site/v4seed.html`, html);
 copyFileSync(`${root}/docs/cover.png`, `${root}/site/cover.png`);
 writeFileSync(`${root}/site/licenses.txt`, readFileSync(`${root}/THIRD-PARTY-LICENSES.txt`));
-writeFileSync(`${root}/site/robots.txt`, 'User-agent: *\nAllow: /\n');
+writeFileSync(`${root}/site/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
+writeFileSync(`${root}/site/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'en.html', 'app.html', 'bep2.html', 'check.html', ...['', ...Object.keys(HELP)].flatMap((slug) => [helpFile(slug, 0), helpFile(slug, 1)])].map((f) => `<url><loc>${SITE_URL}${f}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 // The two pages with network access. They have no field for a secret, and they are not part of v4seed.html.
 const onlineCss = css + readFileSync(`${root}/src/bep2-page.css`, 'utf8');
@@ -105,3 +124,9 @@ writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page
 // The donation page has its own copy button, so the home page stays without any script. It connects to nothing.
 if (DONATIONS.length) writeFileSync(`${root}/site/donate.html`, await page('donate-page.js', 'donate-page.html', onlineCss, "'none'"));
 else rmSync(`${root}/site/donate.html`, { force: true });
+// Installing on a phone: app.html asks, sw.js keeps checked copies of these files and of nothing else. v4seed.html knows nothing of it.
+writeFileSync(`${root}/site/app.html`, await page('install-page.js', 'install-page.html', onlineCss, "'none'", ["worker-src 'self'", "manifest-src 'self'", "img-src 'self'"]));
+writeFileSync(`${root}/site/app.webmanifest`, JSON.stringify({ name: 'V4Seed', short_name: 'V4Seed', id: './app.html', start_url: './app.html', scope: './', display: 'standalone', background_color: '#dfe2e4', theme_color: '#26292d', icons: [192, 512].map((n) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' })) }));
+for (const n of [180, 192, 512]) copyFileSync(`${root}/src/icons/icon-${n}.png`, `${root}/site/icon-${n}.png`);
+const files = Object.fromEntries(['v4seed.html', 'app.html', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].map((f) => [f, createHash('sha256').update(readFileSync(`${root}/site/${f}`)).digest('hex')]));
+writeFileSync(`${root}/site/sw.js`, readFileSync(`${root}/src/sw.js`, 'utf8').replace("'%FILES%'", () => JSON.stringify(files)).replace('%VERSION%', createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 16)));
