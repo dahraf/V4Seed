@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 25 networks more, 278 in all, each with a published example: Monero, eCash, Qtum, Decred, Bittensor, Internet Computer, Nervos, Ronin, Flux, Oasis, Aeternity, Aion, Nimiq, Pactus, NULS, Acala, Polymesh, ZetaChain, Crescent, Comdex, Sommelier, Umee, Mars Hub, Quasar and Bluzelle.
+- Aezeed words of LND (Lightning) wallets and the 25 or 13 words of Monero wallets are recognized and opened.
+- Searching the network list for Polygon, Base, Arbitrum, Avalanche and similar networks finds Ethereum, whose addresses they share.
+- Bitcoin Cash addresses are recognized only if their checksum is right.
 - Repair finds up to three unknown words at known places, two at unknown places, and the order of the words. `ab?` stands for a word that begins with ab.
 - Passphrase, BIP38 and Keystore passwords can be guessed from remembered pieces, such as a name and a year.
 - Long searches go over one network and one path, show their time before they start, and can go on later from a number.
@@ -13,7 +17,7 @@
 - BIP38 keys made without knowing the password (EC multiply, 6Pf and 6Pn) can be opened. BIP38 and WIF use Groestlcoin's own checksum on that network, as the older tool does.
 - The address table holds up to 5,000 rows instead of 500.
 - New page `app.html` that keeps the tool on a phone for use without internet. It stores only the tool's own files, each checked against its hash.
-- Help pages in Persian and English, one per problem, and a sitemap.
+- Help pages in Persian and English, one per problem, and a sitemap. Among them pages for Electrum, Algorand, Monero and Aezeed words, backups in parts, Cardano, TON and Polkadot, and how to compare the tool with your own wallet.
 - Corrected: the card "Check an address online" on the home page showed the wrong text.
 - Random and hostile input is tested on every run, and published copies carry a build record from GitHub.
 - Electrum words, from before 2014 and new, are recognized and opened with Electrum's own rules. So are the 24 words of TON wallets and the 25 words of Algorand wallets.

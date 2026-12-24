@@ -35,6 +35,12 @@
       "@scure/sr25519": [
         "./vendor/scure-sr25519/index.ts"
       ],
+      "safe-buffer": [
+        "./src/aez-shim.js"
+      ],
+      "blakejs": [
+        "./src/aez-shim.js"
+      ],
       "@stricahq/bip32ed25519": [
         "./vendor/bip32ed25519/src/index.ts"
       ]

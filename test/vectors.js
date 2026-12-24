@@ -84,6 +84,34 @@ export const TRUST = [
   ["ICX ICON", "legacy", "m/44'/74'/0'/0/0", "hx18b380b53c23dc4ee9f6666bc20d1be02f3fe106"],
   ["NEO NEO", "legacy", "m/44'/888'/0'/0/0", "AT6w7PJvwPcSqHvtbNBY2aHPDv12eW5Uuf"],
   ["ONT Ontology", "legacy", "m/44'/1024'/0'/0/0", "AHKTnybvnWo3TeY8uvNXekvYxMrXogUjeT"],
+  ["XEC eCash", 'cashaddr', "m/44'/899'/0'/0/0", 'ecash:qpelrdn7a0hcucjlf9ascz3lkxv7r3rffgzn6x5377'],
+  ["QTUM Qtum", 'legacy', "m/44'/2301'/0'/0/0", 'QhceuaTdeCZtcxmVc6yyEDEJ7Riu5gWFoF'],
+  ["DCR Decred", 'legacy', "m/44'/42'/0'/0/0", 'DsidJiDGceqHTyqiejABy1ZQ3FX4SiWZkYG'],
+  ["FLUX Flux (Zelcash)", 'legacy', "m/44'/19167'/0'/0/0", 't1UKbRPzL4WN8Rs8aZ8RNiWoD2ftCMHKGUf'],
+  ["ICP Internet Computer", 'legacy', "m/44'/223'/0'/0/0", '6f8e568160a3c8362789848dc0fa52891964473c045cc25208a305fb35b7c4ab'],
+  ["CKB Nervos", 'legacy', "m/44'/309'/0'/0/0", 'ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdtyq04tvp02wectaumxn0664yw2jd53lqk4mxg3'],
+  ["RON Ronin", 'legacy', "m/44'/60'/0'/0/0", 'ronin:8f348F300873Fd5DA36950B2aC75a26584584feE'],
+  ["ROSE Oasis", 'legacy', "m/44'/474'/0'", 'oasis1qzcpavvmuw280dk0kd4lxjhtpf0u3ll27yf7sqps'],
+  ["AE Aeternity", 'legacy', "m/44'/457'/0'/0'/0'", 'ak_QDHJSfvHG9sDHBobaWt2TAGhuhipYjEqZEH34bWugpJfJc3GN'],
+  ["AION Aion", 'legacy', "m/44'/425'/0'/0'/0'", '0xa0629f34c9ea4757ad0b275628d4d02e3db6c9009ba2ceeba76a5b55fb2ca42e'],
+  ["NIM Nimiq", 'legacy', "m/44'/242'/0'/0'", 'NQ76 7AVR EHDA N05U X7SY XB14 XJU7 8ERV GM6H'],
+  ["PAC Pactus", 'legacy', "m/44'/21888'/3'/0'", 'pc1r7ys2g5a4xc2qtm0t4q987m4mvs57w5g0v4pvzg'],
+  ["NULS NULS", 'legacy', "m/44'/8964'/0'/0/0", 'NULSd6HgU8MoRnNjBgvJpa9tqvGxYdv5ne4en'],
+  ["ZETA ZetaChain", 'legacy', "m/44'/60'/0'/0/0", 'zeta13u6g7vqgw074mgmf2ze2cadzvkz9snlwywj304'],
+  ["CRE Crescent", 'legacy', "m/44'/118'/0'/0/0", 'cre142j9u5eaduzd7faumygud6ruhdwme98q5veur7'],
+  ["CMDX Comdex", 'legacy', "m/44'/118'/0'/0/0", 'comdex142j9u5eaduzd7faumygud6ruhdwme98qhtgm0y'],
+  ["SOMM Sommelier", 'legacy', "m/44'/118'/0'/0/0", 'somm142j9u5eaduzd7faumygud6ruhdwme98quc948e'],
+  ["UMEE Umee", 'legacy', "m/44'/118'/0'/0/0", 'umee142j9u5eaduzd7faumygud6ruhdwme98qzjhxjp'],
+  ["MARS Mars Hub", 'legacy', "m/44'/118'/0'/0/0", 'mars142j9u5eaduzd7faumygud6ruhdwme98qdenqrg'],
+  ["QSR Quasar", 'legacy', "m/44'/118'/0'/0/0", 'quasar142j9u5eaduzd7faumygud6ruhdwme98q78symk'],
+  ["BLZ Bluzelle", 'legacy', "m/44'/483'/0'/0/0", 'bluzelle1xccvees6ev4wm2r49rc6ptulsdxa8x8jfpmund'],
+  ["ACA Acala", 'legacy', "m/44'/787'/0'/0'/0'", '25GGezx3LWFQj6HZpYzoWoVzLsHojGtybef3vthC9nd19ms3'],
+  ["POLYX Polymesh", 'legacy', "m/44'/595'/0'/0'/0'", '2DHK8VhBpacs9quk78AVP9TmmcG5iXi2oKtZqneSNsVXxCKw'],
+  ["DOT Polkadot", 'legacy', "m/44'/354'/0'/0'/0'", '13nN6BGAoJwd7Nw1XxeBCx5YcBXuYnL94Mh7i3xBprqVSsFk'],
+  ["KSM Kusama", 'legacy', "m/44'/434'/0'/0'/0'", 'G9xV2EatmrjRC1FLPexc3ddqNRRzCsAdURU8RFiAAJX6ppY'],
+  ["ALGO Algorand", 'legacy', "m/44'/283'/0'/0'/0'", 'JTJWO524JXIHVPGBDWFLJE7XUIA32ECOZOBLF2QP3V5TQBT3NKZSCG67BQ'],
+  ["TON TON", 'v4r2', "m/44'/607'/0'", 'UQDgEMqToTacHic7SnvnPFmvceG5auFkCcAw0mSCvzvKUaT4'],
+  ["ADA Cardano", 'base', "m/1852'/1815'/0'/0/0", 'addr1qyr8jjfnypp95eq74aqzn7ss687ehxclgj7mu6gratmg3mul2040vt35dypp042awzsjk5xm3zr3zm5qh7454uwdv08s84ray2'],
 ];
 
 // vechain/vechain-sdk-js, commit 3d7da37695122d5afb0a7102a9fc1db6a2d27f4b.
@@ -215,7 +243,9 @@ export const OWN = [
     ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/0", '', 'addr1q996av5n0379tp8yllaxtgj3ffntmlrsl9sah237h65x6yt76a24dxtkgy59n8tvk00jf5dwfp8cz50g0uheuzfddcnqxp4njq'],
     ['ADA Cardano', 'base', "m/1852'/1815'/0'/0/0", 'trezor', 'addr1q8g9th06vccxzl96nr905al0vgg2t0fqfxrxmv7ecye3x2e66sl9kvzd905ad5natzd5wghy2w3a9lm0y7u7c5sv0c2snql3c4']]],
   // paritytech/polkadot-sdk, commit e7a14dc004d2ad9e4be2faea85d134503c3b04cf, substrate/bin/utils/subkey/README.md
-  ['hotel forest jar hover kite book view eight stuff angle legend defense', [['DOT Polkadot', 'legacy', 'm', '', '5Hpm9fq3W3dQgwWpAwDS2ZHKAdnk86QRCu7iX4GnmDxycrte']]],
+  ['hotel forest jar hover kite book view eight stuff angle legend defense', [
+    ['DOT Polkadot', 'legacy', 'm', '', '5Hpm9fq3W3dQgwWpAwDS2ZHKAdnk86QRCu7iX4GnmDxycrte'],
+    ['TAO Bittensor', 'legacy', 'm', '', '5Hpm9fq3W3dQgwWpAwDS2ZHKAdnk86QRCu7iX4GnmDxycrte']]],
   ['bottom drive obey lake curtain smoke basket hold race lonely fit walk', [['DOT Polkadot', 'legacy', '//Alice', '', '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY']]],
   // Zondax/ledger-kusama 1da9159b96cd4e81891df2659e965594a6c96465 and Zondax/ledger-polkadot ec357ecdf3e119e1d4462cc666c049e6fb9a1e6b, tests_zemu
   ['equip will roof matter pink blind book anxiety banner elbow sun young', [
@@ -244,3 +274,17 @@ export const XOR = [
   'silent toe meat possible chair blossom wait occur this worth option bag nurse find fish scene bench asthma bike wage world quit primary indoor',
 ];
 // test/slip39.json: trezor/python-shamir-mnemonic, commit 4c63da0a50696e58b48f300737c4b540928d134c, vectors.json (passphrase TREZOR).
+// bitcoinjs/aezeed, commit 44c5a3ab70d0f22b9fbd087131adb12fad4d4d34, ts_src/cipherseed.spec.ts; the first two are LND's own.
+// These tests use 16 rounds instead of 32768: [words, password, the 16 bytes]
+export const AEZEED = [
+  ['ability liquid travel stem barely drastic pact cupboard apple thrive morning oak feature tissue couch old math inform success suggest drink motion know royal', '', '81b637d86359e6960de795e41e0b4cfd'],
+  ['able tree stool crush transfer cloud cross three profit outside hen citizen plate ride require leg siren drum success suggest drink require fiscal upgrade', '!very_safe_55345_password*', '81b637d86359e6960de795e41e0b4cfd'],
+  ['abandon spare anxiety dry resemble hub false behind bachelor van express chunk belt flat flash junior moon fatal success suggest drink share document thrive', 'LsD58g1jZH3dKsSpdaVa6J9Lxd', '81b637d86359e6960de795e41e0b4cfd'],
+];
+// monero-ecosystem/monero-python, commit 3f3a4cdc2a92a088172266d1916fbf2f59c23f2d, tests/test_seed.py: [words, spend key, address]
+export const MONERO = [
+  ['adjust mugged vaults atlas nasty mews damp toenail suddenly toxic possible framed succeed fuzzy return demonstrate nucleus album noises peculiar virtual rowboat inorganic jester fuzzy',
+    '482700617ba810f94035d7f4d7ccc1a29878e165b4867872b705204c85406906', '44cWztNFdAqNnycvZbUoj44vsbAEmKnx9aNgkjHdjtMsBrSeKiY8J4s2raH7EMawA2Fwo9utaRTV7Aw8EcTMNMxhH4YtKdH'],
+  ['dwelt idols lopped blender haggled rabbits piloted value swagger taunts toolbox upgrade swagger',
+    'a67505f92004dd6242b64acd16e34ecf788a2d28b6072091e054238d84591403', '47dwi1w9it69yZyTBBRD52ctQqw3B2FZx79bCEgVUKGHH2m7MjmaXrjeQfchMMkarG6AF9a36JvBWCyRaqEcUixpKLQRxdj'],
+];

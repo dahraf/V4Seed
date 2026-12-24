@@ -1,6 +1,7 @@
 // Random and hostile input to everything that reads text. New input on every run; the seed is printed when a test fails.
 import { expect, test } from 'bun:test';
 import * as c from '../src/core.js';
+import { MONERO, AEZEED, TRUST } from './vectors.js';
 
 // Only picks which test inputs are tried. Nothing secret comes from it, so the clock is enough.
 const SEED = Number(process.env.FUZZ_SEED) || Date.now() >>> 0;
@@ -8,7 +9,7 @@ const ROUNDS = Number(process.env.FUZZ_ROUNDS) || 400;
 let state = SEED;
 const rand = (n) => { state = (state + 0x6d2b79f5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
 const bytes = (n) => Uint8Array.from({ length: n }, () => rand(256));
-const good = [c.SAMPLE.phrase, c.SAMPLE.ethereum, c.SAMPLE.harmony, c.SAMPLE.bnb, c.SAMPLE_KEYSTORE.file, c.SAMPLE_META.file, "m/44'/60'/0'/0/0", '6PfQu77ygVyJLZjfvMLyhLMQbYnu5uguoJJ4kMCLqWwPEdfpwANVS76gTX', 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP', '{"version":3,"crypto":{"kdf":"scrypt","kdfparams":{}}}', '__proto__ constructor toString'];
+const good = [c.SAMPLE.phrase, c.SAMPLE.ethereum, c.SAMPLE.harmony, c.SAMPLE.bnb, c.SAMPLE_KEYSTORE.file, c.SAMPLE_META.file, "m/44'/60'/0'/0/0", '6PfQu77ygVyJLZjfvMLyhLMQbYnu5uguoJJ4kMCLqWwPEdfpwANVS76gTX', 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP', '{"version":3,"crypto":{"kdf":"scrypt","kdfparams":{}}}', '__proto__ constructor toString', MONERO[0][0], MONERO[1][0], AEZEED[0][0], MONERO[0][2], ...TRUST.slice(-28).map((x) => x[3])];
 const odd = ['\0', '\u200f', '\ud800', '😀', '?', '٣', "'", '"', '<script>', '{', '[', '-', '1e999', ' ', '\n', '\u3000', 'ß', 'İ', '__proto__', 'null'];
 function hostile() {
   let s = good[rand(good.length)];
@@ -20,7 +21,7 @@ function hostile() {
 }
 const nets = [null, c.findNetwork('GRS Groestlcoin'), c.findNetwork('BTC Bitcoin')];
 const readers = {
-  recognize: c.recognize, readKeystore: c.readKeystore, readMetaMask: c.readMetaMask, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, wordPlan: c.wordPlan, orderPlan: (s) => c.orderPlan(s, [rand(14)]), passwordPlan: (s) => c.passwordPlan(s, true), readDamaged: c.readDamaged, readResume: (s) => c.readResume(s, ['x']), languageOf: c.languageOf, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
+  recognize: c.recognize, phraseKinds: c.phraseKinds, readKeystore: c.readKeystore, readMetaMask: c.readMetaMask, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, wordPlan: c.wordPlan, orderPlan: (s) => c.orderPlan(s, [rand(14)]), passwordPlan: (s) => c.passwordPlan(s, true), readDamaged: c.readDamaged, readResume: (s) => c.readResume(s, ['x']), languageOf: c.languageOf, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
   splitWords: c.splitWords, suggestWords: c.suggestWords, readEntropy: c.readEntropy, parseNumber: c.parseNumber, normalizePath: (s) => c.isValidPath(c.normalizePath(s)), readRequest: c.readRequest, readSigned: c.readSigned, looksSecret: c.looksSecret, readBep2Amount: c.readBep2Amount, parseExtendedKey: (s) => c.parseExtendedKey(s, c.NETWORKS[rand(c.NETWORKS.length)]), readParts: c.readParts,
 };
 for (const [name, read] of Object.entries(readers)) test(`hostile text: ${name}`, () => {
