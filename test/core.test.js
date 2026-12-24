@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, INFO, SITE, TEXT } from '../src/text.js';
+import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import parity from './parity.json';
@@ -302,7 +302,7 @@ test('the file holds the license of everything inside it', () => {
 });
 
 test('every text exists in Persian and English', () => {
-  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT), ...Object.entries(DONATE_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
 });
 
 test('paths and numbers as people type them', () => {
@@ -425,4 +425,19 @@ test('the tool holds no address of the online check, and only the check page may
   expect(HOSTS.length).toBeGreaterThan(0);
   for (const host of HOSTS) expect(page).not.toContain(host);
   expect(page).toContain("connect-src 'none'");
+});
+
+// ---------- donations ----------
+test('donation addresses are valid, the same in the README, and not in the tool', async () => {
+  const { DONATIONS } = await import('../src/donate.js');
+  const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+  const section = file('README.md').split('## Support the project')[1]?.split('\n## ')[0] ?? '';
+  expect([...section.matchAll(/^\| .* \| `(.+)` \|$/gm)].map((m) => m[1])).toEqual(DONATIONS.map((d) => d.address));
+  for (const { net: id, address, coin, network } of DONATIONS) {
+    expect(c.recognize(address).some((x) => x.net.id === id)).toBe(true);
+    expect([!!coin, !!network, file('v4seed.html').includes(address)]).toEqual([true, true, false]);
+  }
+});
+test('the donation page has no network code', () => {
+  expect(readFileSync(new URL('../src/donate-page.js', import.meta.url), 'utf8')).not.toMatch(/fetch|XMLHttp|WebSocket|sendBeacon|https?:/);
 });

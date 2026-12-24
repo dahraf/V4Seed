@@ -1,6 +1,6 @@
 // Usage: bun build.js   -> writes v4seed.html, SHA256SUMS and the website copy in site/
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const root = import.meta.dir;
 const { LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.js');
@@ -33,7 +33,8 @@ const licenses = [...inside, ...shown].map(([name, text]) => `${'='.repeat(72)}\
 writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everything V4Seed contains or shows, with the full license texts.\n\n${licenses}`);
 
 // The website copy: introduction in two languages next to the same file. Not committed; see .github/workflows/site.yml.
-const { TEXT, SITE, VERSION } = await import('./src/text.js');
+const { TEXT, SITE, DONATE_TEXT, VERSION } = await import('./src/text.js');
+const { DONATIONS } = await import('./src/donate.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
 const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED, CLOSED } = await import('./src/icons.js');
@@ -82,6 +83,8 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
     jobs: items(others.map((k) => `<a href="${open(k)}">${line(ICONS[k])}<span><b>${t(k)}</b><small>${[t(k + 'Text')].map((x) => (typeof x === 'function' ? x(number(NETWORKS.length)) : x))[0]}</small></span></a>`)),
     needs: items(needs.map(([k, name, note], n) => `<a href="${open(k)}"${n ? '' : ' class="first"'}>${line(ICONS[k])}<span><b>${name}</b><small>${note}</small></span>${n ? '' : `<i>${t('begin')}</i>`}</a>`)),
+    donateSection: DONATIONS.length ? `<section id="donate"><h2>${DONATE_TEXT.homeTitle[i]}</h2><p class="lead2">${DONATE_TEXT.homeText[i]}</p><p><a href="donate.html${i ? '#en' : ''}">${DONATE_TEXT.homeLink[i]}</a></p></section>\n` : '',
+    donateItem: DONATIONS.length ? `<li><a href="donate.html${i ? '#en' : ''}">${DONATE_TEXT.homeLink[i]}</a></li>` : '',
     onlineIcon: line(ICONS.check), offlineIcon: line(CLOSED),
     comma: i ? ',' : '،', versionNumber: number(Number(VERSION)),
     how: items(t('how').map(([name, text], n) => `<div class="shot" aria-hidden="true">${shots[n]}</div><b>${number(n + 1)}. ${name}</b><p>${text}</p>`)),
@@ -98,3 +101,6 @@ writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 const onlineCss = css + readFileSync(`${root}/src/bep2-page.css`, 'utf8');
 writeFileSync(`${root}/site/bep2.html`, await page('bep2-page.js', 'bep2-page.html', onlineCss, 'https://mainnet-token-recover-api.bnbchain.org'));
 writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page.html', onlineCss, (await import('./src/check.js')).HOSTS.join(' ')));
+// The donation page has its own copy button, so the home page stays without any script. It connects to nothing.
+if (DONATIONS.length) writeFileSync(`${root}/site/donate.html`, await page('donate-page.js', 'donate-page.html', onlineCss, "'none'"));
+else rmSync(`${root}/site/donate.html`, { force: true });

@@ -5,7 +5,6 @@ import { BEP2_TEXT, TEXT } from './text.js';
 import { coin, drawFrame, el, startFrame, wanted } from './online-frame.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // put in by build.js
-import encodeQR from 'qr';
 
 const SERVER = 'https://mainnet-token-recover-api.bnbchain.org';
 const $ = (id) => document.getElementById(id);
@@ -32,17 +31,7 @@ function code(name, text, qr = true) {
   const image = el('div');
   return el('dl', {}, el('dt', {}, name), el('dd', {}, data(text), el('div', { className: 'acts' },
     button(t('copy'), async () => { try { await navigator.clipboard.writeText(text); note.textContent = t('copied'); } catch { note.textContent = t('copyFail'); } }),
-    qr ? button(t('qr'), () => (image.firstChild ? image.replaceChildren() : image.append(draw(text)))) : null), image, note));
-}
-function draw(text) {
-  const squares = encodeQR(text, 'raw', { ecc: 'medium' });
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const path = document.createElementNS(ns, 'path');
-  for (const [k, v] of [['viewBox', `0 0 ${squares.length} ${squares.length}`], ['class', 'qr'], ['role', 'img'], ['aria-label', 'QR'], ['shape-rendering', 'crispEdges']]) svg.setAttribute(k, v);
-  path.setAttribute('d', squares.flatMap((r, y) => r.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join(''));
-  svg.append(path);
-  return svg;
+    qr ? button(t('qr'), () => (image.firstChild ? image.replaceChildren() : image.append(qrImage(text, 'QR')))) : null), image, note));
 }
 
 // ---------- the recovery server ----------

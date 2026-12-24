@@ -31,3 +31,6 @@ ol li{margin:.4rem 0}
 #results .amount{display:block;font-size:1.25rem;font-weight:800}
 #results li p{margin:.15rem 0 0}
 #after.note h2{margin-top:0;font-size:1.125rem}
+/* The donation page. */
+.gives{display:flex;align-items:center;gap:.75rem;margin:0}
+#list+ul{margin-top:1.25rem}

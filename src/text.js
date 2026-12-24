@@ -571,3 +571,24 @@ export const CHECK_TEXT = {
   nextText: ['ابزار V4Seed را باز کنید. کلمات را فقط آنجا بنویسید، بهتر است با اینترنت قطع.', 'Open the V4Seed tool. Type your words only there, best with the internet off.'],
   nextButton: ['پیدا کردن کلید', 'Find the key'],
 };
+
+// The donation page (site/donate.html). It exists only when src/donate.js has addresses. Its common words come from BEP2_TEXT.
+export const DONATE_TEXT = {
+  homeTitle: ['حمایت از V4Seed', 'Support V4Seed'], homeText: ['این ابزار رایگان است. اگر به کارتان آمد، می‌توانید از ادامه آن حمایت مالی کنید.', 'This tool is free. If it helped you, you can donate to support its future.'], homeLink: ['حمایت مالی', 'Donate'],
+  title: ['حمایت مالی از V4Seed', 'Support V4Seed'],
+  lead: ['V4Seed رایگان و متن‌باز است و همیشه بدون پرداخت کار می‌کند. اگر به کارتان آمد، می‌توانید از ادامه آن حمایت کنید.', 'V4Seed is free and open source, and works without paying. If it helped you, you can support its future.'],
+  checkTitle: ['پیش از فرستادن، آدرس را مقایسه کنید', 'Compare the address before you send'],
+  checkText: ['همین آدرس‌ها در GitHub هم هستند. اگر حتی یک حرف فرق داشت، چیزی نفرستید و به ما خبر دهید.', 'The same addresses are on GitHub. If even one character differs, send nothing and tell us.'],
+  checkButton: ['دیدن آدرس‌ها در GitHub', 'See the addresses on GitHub'],
+  only: [(coin, network) => `فقط ${coin} و فقط روی شبکه ${network} بفرستید.`, (coin, network) => `Send only ${coin}, and only on the ${network} network.`],
+  copyOf: [(name) => `کپی آدرس ${name}`, (name) => `Copy the ${name} address`], qrOf: [(name) => `کد QR آدرس ${name}`, (name) => `QR code of the ${name} address`],
+  rules: [[
+    'حمایت مالی اختیاری است و امکان اضافه‌ای باز نمی‌کند.',
+    'تراکنش برگشت ندارد. بعد از کپی کردن، آدرس را در کیف پول خود دوباره نگاه کنید.',
+    'برای حمایت، کلمات یا کلید لازم نیست. هر کسی آن‌ها را بخواهد کلاهبردار است.',
+  ], [
+    'Donations are voluntary and unlock nothing.',
+    'A transaction cannot be undone. After copying, look at the address again in your wallet.',
+    'A donation never needs your words or keys. Anyone who asks for them is a scammer.',
+  ]],
+};
