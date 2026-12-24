@@ -1,0 +1,17 @@
+name: Idea
+description: A network, wallet path or function that is missing. پیشنهاد یا شبکه تازه.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste a recovery phrase or private key. This page is public.** هیچ‌وقت کلمات یا کلید واقعی را اینجا ننویسید."
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you need? چه لازم دارید؟
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Published test data, for a new network. داده آزمایشی منتشرشده، برای شبکه تازه

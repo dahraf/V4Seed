@@ -5,6 +5,9 @@ export const GROUPS = [['gFix', ['find', 'repair']], ['gMake', ['create', 'keys'
 export const CHECK = 'M6 17l7 7L26 9';
 export const LOCK = 'M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM12 21l3 3 5-5';
 
+// The open lock, for the state of the page.
+export const UNLOCKED = 'M8 15V10a8 8 0 0 1 15-4M5 15h22v13H5zM16 20v4';
+
 export const ICONS = {
   find: 'M17 17a9 9 0 1 0-1 1l9 9M7 11h8M11 7v8', repair: 'M4 8h9v7H4zM19 8h9v7h-9zM4 20h9v7H4zM23.500 19v9M19 23.500h9',
   create: 'M6 6h20v20H6zM11 11h.01M21 11h.01M16 16h.01M11 21h.01M21 21h.01', keys: 'M4 7h24M4 13h24M4 19h12M4 25h10M22 19a4 4 0 1 0 .01 0M24.500 26l3 3',
