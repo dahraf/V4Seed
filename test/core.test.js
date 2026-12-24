@@ -265,34 +265,91 @@ test('Keystore files', async () => {
   for (const bad of ['', '{}', 'null', '[]', '{"version":3,"crypto":null}', wild({ n: 2 ** 30 }), wild({ n: 1000 }), wild({ r: 1e9 }), wild({ dklen: 16 }), wild({ salt: 'zz' }), file.replace('"version":3', '"version":1')]) expect(c.readKeystore(bad)).toBe(null);
 }, 60000);
 
-test('two unknown words: every pair that passes, the right one among them', async () => {
+const right = (tries, want = c.SAMPLE.phrase) => { let n = 0; for (const x of tries) if (x && ++n && x.phrase === want) return { ...x, n }; return null; };
+test('unknown words: known places, unknown places, three words and first letters', async () => {
   const words = c.SAMPLE.phrase.split(' ');
-  const gap = words.with(3, '?').with(11, '?').join(' ');
+  const gap = c.wordPlan(words.with(0, '?').with(11, '?').join(' '));
+  expect([gap.total, gap.blocks]).toEqual([262144, 2048]);
   let n = 0;
-  let right = null;
-  for (const x of c.pairRepairs(gap)) if (x) { if (++n % 20000 === 1) expect(c.checkPhrase(x.phrase).ok).toBe(true); if (x.phrase === c.SAMPLE.phrase) right = x; }
-  expect([n, c.unknownPair(gap).total]).toEqual([262144, 262144]);
-  expect(right.words).toEqual([4, words[3], 12, words[11]]);
-  for (const bad of [c.SAMPLE.phrase, words.with(1, '?').join(' '), words.with(1, '?').with(2, '?').with(3, '?').join(' '), words.with(1, '?').with(2, '?').slice(0, 11).join(' ')]) expect(c.unknownPair(bad)).toBe(null);
-  // A close spelling is tried before the rest.
-  const typo = words.with(0, words[0] + 'x').with(5, words[5] + 'x').join(' ');
-  let tries = 0;
-  for (const x of c.pairRepairs(typo)) if (x && ++tries && x.phrase === c.SAMPLE.phrase) break;
-  expect(tries).toBeLessThan(200);
+  for (const x of c.wordTries(gap)) if (x && ++n % 20000 === 1) expect(c.checkPhrase(x.phrase).ok).toBe(true);
+  expect(n).toBe(262144);
+  const hit = right(c.wordTries(gap));
+  expect(hit.changed).toEqual([[1, 'shoot'], [12, 'above']]);
+  // Going on from its block finds it again, going on after it does not.
+  expect(right(c.wordTries(gap, hit.block)).n).toBeLessThan(200);
+  expect(right(c.wordTries({ ...gap, layouts: gap.layouts }, 2047))).toBe(null);
+  // Close spellings first.
+  expect(right(c.wordTries(c.wordPlan(words.with(1, 'islnad').with(4, 'burdem').join(' ')))).n).toBeLessThan(200);
+  // Two missing words anywhere: 66 ways to place them in 12.
+  const lost = c.wordPlan(words.toSpliced(10, 2).join(' '));
+  expect([lost.layouts.length, lost.blocks, lost.total]).toEqual([66, 66 * 2048, 66 * 262144]);
+  const at = lost.layouts.findIndex((l) => l.places.join() === '10,11');
+  expect(right(c.wordTries(lost, at * 2048 + c.indexOf('destroy'))).changed).toEqual([[11, 'destroy'], [12, 'above']]);
+  // One known and one unknown place.
+  expect(c.wordPlan(words.with(0, '?').toSpliced(5, 1).join(' ')).layouts.length).toBe(11);
+  // Three words, two of them with known letters.
+  const three = c.wordPlan(words.with(0, 'sho?').with(5, 'budg?').with(11, '?').join(' '));
+  expect(right(c.wordTries(three)).changed).toEqual([[1, 'shoot'], [6, 'budget'], [12, 'above']]);
+  expect(c.wordPlan(words.with(0, '?').with(5, '?').with(11, '?').join(' ')).total).toBe(2 ** 29);
+  for (const bad of [c.SAMPLE.phrase, 'xyzz? ' + words.slice(1).join(' '), words.fill('?', 0, 4).join(' '), words.with(0, '?').slice(0, 10).join(' '), '']) expect(c.wordPlan(bad)).toBe(null);
   expect(bytesToHex(await c.fastSeed(c.SAMPLE.phrase, 'ő', 2048))).toBe(bytesToHex(c.phraseToSeed(c.SAMPLE.phrase, 'ő')));
-}, 60000);
-// The four examples of the BIP38 document for keys made without knowing the password, two of them with lot and sequence numbers.
-for (const [password, locked, wif] of [
-  ['TestingOneTwoThree', '6PfQu77ygVyJLZjfvMLyhLMQbYnu5uguoJJ4kMCLqWwPEdfpwANVS76gTX', '5K4caxezwjGCGfnoPTZ8tMcJBLB7Jvyjv4xxeacadhq8nLisLR2'],
-  ['Satoshi', '6PfLGnQs6VZnrNpmVKfjotbnQuaJK4KZoPFrAjx1JMJUa1Ft8gnf5WxfKd', '5KJ51SgxWaAYR13zd9ReMhJpwrcX47xTJh2D3fGPG9CM8vkv5sH'],
-  ['MOLON LABE', '6PgNBNNzDkKdhkT6uJntUXwwzQV8Rr2tZcbkDcuC9DZRsS6AtHts4Ypo1j', '5JLdxTtcTHcfYcmJsNVy1v2PMDx432JPoYcBTVVRHpPaxUrdtf8'],
-  ['ΜΟΛΩΝ ΛΑΒΕ', '6PgGWtx25kUg8QWvwuJAgorN6k9FbE25rv5dMRwu5SKMnfpfVe5mar2ngH', '5KMKKuUmAkiNbA3DazMQiLfDq47qs8MAEThm4yL8R2PhV1ov33D'],
-]) test(`BIP38 vector ${locked.slice(0, 8)}`, async () => {
-  const key = await c.bip38Decrypt(locked, password);
-  expect(c.writeWif(key.priv, key.compressed)).toBe(wif);
-  if (password === 'Satoshi') await expect(c.bip38Decrypt(locked, 'satoshi')).rejects.toThrow('password');
-}, 60000);
-
+});
+test('one unknown word with known first letters', () => {
+  const found = [...c.repairs(c.SAMPLE.phrase.replace('burden', 'bur?'))];
+  expect(found.some((x) => x.phrase === c.SAMPLE.phrase) && found.every((x) => x.word.startsWith('bur'))).toBe(true);
+});
+test('words in the wrong order: every order once, equal words not twice', () => {
+  const words = c.SAMPLE.phrase.split(' ');
+  const mixed = [...words.slice(0, 5), ...words.slice(5).reverse()].join(' ');
+  const plan = c.orderPlan(mixed, [1, 2, 3, 4, 5]);
+  const hit = right(c.orderTries(plan));
+  expect(right(c.orderTries(plan, hit.block)).block).toBe(hit.block);
+  const all = [...c.orderTries(plan)].filter(Boolean).map((x) => x.phrase);
+  expect(new Set(all).size).toBe(all.length);
+  // Compared with a plain count of the 5040 orders that pass the checksum.
+  const orders = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => orders(list.toSpliced(i, 1)).map((r) => [x, ...r])));
+  expect(all.length).toBe(orders(words.slice(5)).filter((r) => c.checkPhrase([...words.slice(0, 5), ...r].join(' ')).ok).length);
+  const twice = `${'abandon '.repeat(11)}about`; // 12 orders, one for each place of "about"
+  const plan2 = c.orderPlan(twice);
+  expect(plan2.total).toBe(12 / 16);
+  const few = c.orderPlan(twice, [1, 2, 3, 4, 5, 6]);
+  expect([...c.orderTries(few)].filter(Boolean).map((x) => x.phrase)).toEqual([twice]);
+  for (const [text, fixed] of [[c.SAMPLE.phrase.replace('shoot', '?'), []], [c.SAMPLE.phrase, [13]], [c.SAMPLE.phrase, [NaN]], [`${'abandon '.repeat(23)}art`, []], [words.slice(1).join(' '), []]]) expect(c.orderPlan(text, fixed)).toBe(null);
+});
+test('passwords from pieces', () => {
+  const plan = c.passwordPlan('ali\n۱۳۷۰\n@', true);
+  const all = [...plan.guesses()];
+  expect(all.length).toBe(plan.total);
+  for (const x of ['ali', 'Ali1370', '1370Ali', 'ALI70', 'Ali@1370', 'ali-1370']) expect(all).toContain(x);
+  expect([...c.passwordPlan(' a \nb\n\nb', false).guesses()]).toEqual([' a ', 'b']);
+  expect(c.passwordPlan('1\n2\n3\n4\n5\n6\n7', true)).toBe(null);
+  const { tree } = { tree: c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase, 'Ali1370')) };
+  expect(c.rowAt(tree, c.findNetwork('ETH Ethereum'), 'legacy', "m/44'/60'/0'/0/0").address).toBe(c.SAMPLE.locked);
+});
+test('the number to continue from belongs to one search', () => {
+  const about = ['words', c.SAMPLE.ethereum, 'ETH Ethereum', "m/44'/60'/0'/0/0", 262144, 2048];
+  const code = c.resumeCode(1588, about);
+  expect([c.readResume(code, about), c.readResume(` ${code.toUpperCase()} `, about), c.readResume('', about)]).toEqual([1588, 1588, 0]);
+  for (const bad of ['1588', code + '0', 'x']) expect(c.readResume(bad, about)).toBe(NaN);
+  expect(c.readResume(code, about.with(4, 5))).toBe(NaN);
+});
+test('damaged private keys', () => {
+  const last = (work) => { for (;;) { const x = work.next(); if (x.done) return x.value; } };
+  const fix = (text, targets) => last(c.fixKey(c.readDamaged(text), targets));
+  const wif = 'L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP'; // all from the BIP38 document
+  const old = '5KN7MzqK5wt2TP1fQCYyHBtDrXdJuXbUzm4A9rKAteGu3Qi5CVR';
+  const sealed = '6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo';
+  for (const good of [wif, old, sealed]) {
+    const swapped = good.slice(0, 20) + good[21] + good[20] + good.slice(22);
+    for (const bad of [good, good.replace(good[9], '0'), good.slice(0, 20) + good.slice(21), good.slice(0, 20) + 'z' + good.slice(20), swapped, good.slice(0, 10) + '??' + good.slice(12), good.slice(0, -2) + '??', '??' + good.slice(2)]) expect([bad, fix(bad)?.text]).toEqual([bad, good]);
+  }
+  expect(fix(wif.slice(0, 1) + '1' + wif.slice(2, 5) + '1' + wif.slice(6)).text).toBe(wif);
+  const hex = 'cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5';
+  const eth = c.recognize(c.keyRow(c.findNetwork('ETH Ethereum'), 'legacy', c.readKey(hex).priv).address);
+  for (const bad of [hex, hex.replace('70470', '7?47?'), hex.replace('70470', '70471')]) expect(fix(bad, eth)?.text).toBe(hex);
+  expect(fix(hex)).toBe(null);
+  for (const bad of ['', 'hello', wif.slice(0, 40), wif.replace('L44B5', '?????'), wif.slice(2).replace('gG', '??')]) expect(c.readDamaged(bad)).toBe(null);
+});
 test('BIP38 refuses a wrong password and a damaged key', async () => {
   await expect(c.bip38Decrypt(v.BIP38[3][1], 'nope')).rejects.toThrow('password');
   await expect(c.bip38Decrypt('6P123', 'x')).rejects.toThrow('format');

@@ -28,12 +28,14 @@
 | Task | What you get |
 | --- | --- |
 | **Find missing funds** | Paste the address. Its network is recognized and shown with its logo, and the usual and older wallet paths are searched ([list with sources](docs/wallet-paths.md)), or only those of the wallet you choose. The key is shown only if its address equals yours. |
-| **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or two unknown words whose places you know (minutes to hours, best on a computer), or tests your passphrase guesses, with the help of one address from the wallet. |
+| **Repair the words** | With the help of one address from the wallet, finds one missing, wrong, extra or swapped word, up to three unknown words whose places you know, two whose places you do not, or the order of the words (at most 12 out of place). Known first letters (`ab?`) make it faster. Also tests passphrase guesses, or builds them from the pieces you remember. Before a long search it shows the time on your device, and a stopped one can go on later from a number that holds none of your words. |
+| **See what the words hold** | Makes the first addresses of the well-known networks from your words, to look up online. |
+| **Repair a private key** | Finds up to four unreadable characters, or up to two wrong ones, in a WIF or BIP38 key by its checksum, or in a hex key by its address. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
 | **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets, the 25 words of Algorand wallets, Aezeed words of Lightning wallets (LND) and Monero's 25 or 13 words are recognized and opened by their own rules ([sources](docs/other-words.md)). |
 | **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
-| **Keystore file** | Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. |
+| **Keystore file** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. |
 | **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
@@ -161,6 +163,7 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/engine.js` | Keys, addresses and extended keys of every network |
 | `src/networks.js` | Network parameters |
 | `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
+| `src/recover.js` | Long searches: several words, word order, passwords from pieces, damaged keys |
 | `src/search.js` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
 | `src/keystore.js` | Keystore files |

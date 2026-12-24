@@ -23,22 +23,22 @@ export const HELP = {
     ], button: ['find', 'Open Find missing funds'],
   }],
   'missing-word': [{
-    title: 'یک یا دو کلمه از Recovery Phrase را گم کرده‌ام',
+    title: 'یک تا سه کلمه از Recovery Phrase را گم کرده‌ام',
     lead: 'اگر بقیه کلمات و یک آدرس از همان کیف پول را دارید، معمولاً می‌شود آن را پیدا کرد.',
     parts: [
-      ['چه چیزی لازم است؟', ['بقیه کلمات، به ترتیب درست.', 'یک آدرس از همان کیف پول. بدون آن، جواب درست از هزاران جواب ممکن جدا نمی‌شود.', 'برای دو کلمه، باید بدانید جای هر کدام کجاست.']],
-      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'آدرس را بچسبانید. اگر چند شبکه نشان داد، شبکه درست را انتخاب کنید.', 'کلمات را بنویسید و جای هر کلمه گم‌شده ? بگذارید.', '«شروع تعمیر» را بزنید و صفحه را باز نگه دارید.']],
-      ['چقدر طول می‌کشد؟', 'یک کلمه معمولاً چند دقیقه. دو کلمه از ۱۲ کلمه، بسته به دستگاه از چند ده دقیقه تا چند ساعت. دو کلمه از ۲۴ کلمه سریع‌تر است، چون حالت‌های درست کمتری دارد. برای دو کلمه از کامپیوتر استفاده کنید.'],
-      ['سه کلمه یا بیشتر', 'این ابزار آن را حساب نمی‌کند، چون تعداد حالت‌ها هزاران برابر می‌شود. اول کاغذ، عکس‌ها و پشتیبان‌های قدیمی را بگردید.'],
+      ['چه چیزی لازم است؟', ['بقیه کلمات، به ترتیب درست.', 'یک آدرس از همان کیف پول. بدون آن، جواب درست از هزاران جواب ممکن جدا نمی‌شود.', 'برای سه کلمه، باید بدانید جای هر کدام کجاست.']],
+      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'آدرس را بچسبانید. اگر چند شبکه نشان داد، شبکه درست را انتخاب کنید.', 'کلمات را بنویسید و جای هر کلمه گم‌شده ? بگذارید. اگر اولش را می‌دانید، مثل ab? بنویسید.', '«شروع تعمیر» را بزنید و صفحه را باز نگه دارید.']],
+      ['چقدر طول می‌کشد؟', 'یک کلمه چند دقیقه. دو کلمه با جای معلوم از چند دقیقه تا چند ساعت. دو کلمه با جای نامعلوم چند ساعت تا چند روز، و سه کلمه از یک روز تا چند هفته. ۲۴ کلمه سریع‌تر از ۱۲ کلمه است، چون حالت‌های درست کمتری دارد. ابزار پیش از شروع، زمان را روی دستگاه خودتان حساب می‌کند.'],
+      ['چهار کلمه یا بیشتر', 'این ابزار آن را حساب نمی‌کند، چون سال‌ها طول می‌کشد. اول کاغذ، عکس‌ها و پشتیبان‌های قدیمی را بگردید.'],
     ], button: ['repair', 'باز کردن «تعمیر کلمات»'],
   }, {
-    title: 'I lost one or two words of my recovery phrase',
+    title: 'I lost one to three words of my recovery phrase',
     lead: 'With the other words and one address of the same wallet, they can usually be found.',
     parts: [
-      ['What do you need?', ['The other words, in the right order.', 'One address of the same wallet. Without it, the right answer cannot be told from thousands of possible ones.', 'For two words, you need to know the place of each.']],
-      ['The steps', ['Open the tool and turn the internet off.', 'Paste the address. If several networks appear, choose the right one.', 'Type the words, with ? in the place of each missing one.', 'Press Start the repair and keep the page open.']],
-      ['How long does it take?', 'One word usually takes minutes. Two of 12 words take from some ten minutes to several hours, depending on the device. Two of 24 words are faster, because fewer combinations are valid. Use a computer for two words.'],
-      ['Three words or more', 'This tool does not try that, because the number of possibilities grows by thousands. Search your papers, photos and old backups first.'],
+      ['What do you need?', ['The other words, in the right order.', 'One address of the same wallet. Without it, the right answer cannot be told from thousands of possible ones.', 'For three words, you need to know the place of each.']],
+      ['The steps', ['Open the tool and turn the internet off.', 'Paste the address. If several networks appear, choose the right one.', 'Type the words, with ? in the place of each missing one, or ab? if you know how it begins.', 'Press Start the repair and keep the page open.']],
+      ['How long does it take?', 'One word takes minutes. Two words at known places take minutes to hours. Two words at unknown places take hours to days, and three words a day to some weeks. 24 words are faster than 12, because fewer combinations are valid. The tool works out the time on your own device before it starts.'],
+      ['Four words or more', 'This tool does not try that, because it would take years. Search your papers, photos and old backups first.'],
     ], button: ['repair', 'Open Repair the words'],
   }],
   'passphrase': [{
@@ -46,7 +46,7 @@ export const HELP = {
     lead: 'Passphrase غلط خطا نمی‌دهد و فقط یک کیف پول خالی نشان می‌دهد. با حدس‌های خودتان می‌شود آن را پیدا کرد.',
     parts: [
       ['Passphrase چیست؟', 'یک رمز اختیاری که کنار ۱۲ یا ۲۴ کلمه گذاشته می‌شود. با پین گوشی یا رمز ورود به کیف پول فرق دارد. اگر چنین چیزی نساخته‌اید، مشکل شما احتمالاً Derivation Path است.'],
-      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'یک آدرس از همان کیف پول و همه کلمات را وارد کنید.', 'حدس‌ها را بنویسید، هر کدام در یک خط. حروف بزرگ و کوچک و فاصله مهم است.', '«شروع تعمیر» را بزنید.']],
+      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'در «تعمیر کلمات» گزینه «Passphrase یادم نیست» را انتخاب کنید و یک آدرس و همه کلمات را وارد کنید.', 'حدس‌ها را بنویسید، هر کدام در یک خط. اگر فقط تکه‌هایی مثل اسم و سال یادتان است، همان‌ها را بنویسید و گزینه ترکیب را روشن کنید.', '«شروع تعمیر» را بزنید.']],
       ['چند نکته', 'همه شکل‌های رمزهای همیشگی‌تان را بنویسید: با حرف بزرگ اول، با سال، با فاصله آخر و با صفحه‌کلید فارسی. ابزار رمزهای تصادفی را حدس نمی‌زند.'],
     ], button: ['repair', 'باز کردن «تعمیر کلمات»'],
   }, {
@@ -54,7 +54,7 @@ export const HELP = {
     lead: 'A wrong passphrase gives no error, only an empty wallet. Your own guesses can find the right one.',
     parts: [
       ['What is a passphrase?', 'An optional secret next to the 12 or 24 words. It is not the PIN of your phone or the password of the wallet app. If you never set one, your problem is probably the derivation path.'],
-      ['The steps', ['Open the tool and turn the internet off.', 'Enter one address of the same wallet and all the words.', 'Type your guesses, one per line. Capitals and spaces matter.', 'Press Start the repair.']],
+      ['The steps', ['Open the tool and turn the internet off.', 'In Repair the words choose “I forgot the passphrase”, then enter one address and all the words.', 'Type your guesses, one per line. If you remember only pieces, such as a name and a year, type those and switch on the combinations.', 'Press Start the repair.']],
       ['Some hints', 'Write every form of your usual passwords: with a capital, with a year, with a space at the end, or typed with another keyboard layout. The tool does not guess random passwords.'],
     ], button: ['repair', 'Open Repair the words'],
   }],
@@ -64,7 +64,7 @@ export const HELP = {
     parts: [
       ['این فایل چیست؟', 'فایلی که نامش معمولاً با UTC شروع می‌شود و داخلش کلمه crypto و ciphertext هست. کیف پول‌هایی مثل Geth و MyEtherWallet آن را می‌ساختند.'],
       ['قدم‌ها', ['از فایل یک کپی نگه دارید.', 'ابزار را باز کنید و اینترنت را قطع کنید.', 'فایل را انتخاب کنید و رمز زمان ساختن آن را بنویسید.', 'Private Key را در کیف پول خودتان وارد کنید و دارایی را به یک کیف پول تازه بفرستید.']],
-      ['اگر رمز را نمی‌دانید', 'بدون رمز راهی نیست. فایل را به کسی که قول باز کردنش را می‌دهد نفرستید.'],
+      ['اگر رمز را نمی‌دانید', 'در «رمز را دقیق یادم نیست» چند حدس یا تکه‌های رمز را بنویسید تا ابزار امتحانشان کند. این قفل عمداً کند است و برای تعداد کمی حدس جواب می‌دهد. فایل را به کسی که قول باز کردنش را می‌دهد نفرستید.'],
     ], button: ['keystore', 'باز کردن «فایل Keystore»'],
   }, {
     title: 'I have a Keystore file and no words',
@@ -72,7 +72,7 @@ export const HELP = {
     parts: [
       ['What is this file?', 'A file whose name usually starts with UTC, with the words crypto and ciphertext inside. Wallets such as Geth and MyEtherWallet made it.'],
       ['The steps', ['Keep a copy of the file.', 'Open the tool and turn the internet off.', 'Choose the file and type the password from the time it was made.', 'Import the private key in your own wallet and move the funds to a new wallet.']],
-      ['If you do not know the password', 'There is no way without it. Do not send the file to anyone who promises to open it.'],
+      ['If you do not know the password', 'Type some guesses, or pieces of the password, under “I am not sure of the password” and the tool tries them. This lock is slow on purpose, so it works for a small number of guesses. Do not send the file to anyone who promises to open it.'],
     ], button: ['keystore', 'Open the Keystore task'],
   }],
   'bep2': [{
@@ -253,5 +253,56 @@ export const HELP = {
       ['If they differ', 'That wallet may use another way. Type the address in Find missing funds, and the tool tries the other ways too. Also try another address type, such as Taproot instead of Native SegWit on Bitcoin.'],
       ['If it is still not found', 'Tell us on GitHub: the name and version of the wallet, the network, and the first few characters of the address. Never send words or keys, not even those of the test wallet.'],
     ], button: ['keys', 'Start comparing'],
+  }],
+  'word-order': [{
+    title: 'کلمات را دارم ولی ترتیبشان را نمی‌دانم',
+    lead: 'برای ۱۲ کلمه می‌شود ترتیب را پیدا کرد. برای ۲۴ کلمه باید جای دست‌کم نیمی از آن‌ها را بدانید.',
+    parts: [
+      ['چه چیزی لازم است؟', ['همه کلمات، با املای درست.', 'یک آدرس از همان کیف پول.', 'شماره هر کلمه‌ای که از جایش مطمئن هستید. هر کدام زمان را چند برابر کم می‌کند.']],
+      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', '«ترتیب کلمات را نمی‌دانم» را انتخاب کنید.', 'آدرس و کلمات را بنویسید و شماره کلماتی را که جایشان درست است وارد کنید.', '«شروع تعمیر» را بزنید. زمان تقریبی را پیش از جست‌وجوی طولانی می‌بینید.']],
+      ['چقدر طول می‌کشد؟', '۱۲ کلمه کاملاً به‌هم‌ریخته حدود یک روز یا بیشتر. اگر جای چهار کلمه را بدانید، معمولاً کمتر از چند دقیقه.'],
+    ], button: ['repair', 'باز کردن «تعمیر کلمات»'],
+  }, {
+    title: 'I have the words but not their order',
+    lead: 'For 12 words the order can be found. For 24 words you need to know the place of at least half of them.',
+    parts: [
+      ['What do you need?', ['All the words, spelled right.', 'One address of the same wallet.', 'The number of every word whose place you are sure of. Each one makes it several times faster.']],
+      ['The steps', ['Open the tool and turn the internet off.', 'Choose “I do not know the order”.', 'Type the address and the words, and the numbers of the words that are in the right place.', 'Press Start the repair. You see the estimated time before a long search.']],
+      ['How long does it take?', '12 words in complete disorder take about a day or more. If you know the place of four of them, it is usually a few minutes at most.'],
+    ], button: ['repair', 'Open Repair the words'],
+  }],
+  'unknown-coin': [{
+    title: 'کلمات را دارم ولی نمی‌دانم چه ارزی روی آن‌هاست',
+    lead: 'ابزار از روی کلمات، آدرس شبکه‌های معروف را می‌سازد تا موجودی آن‌ها را ببینید.',
+    parts: [
+      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'کلمات را بنویسید و «نشان دادن آدرس‌ها» را بزنید.', 'آدرس‌ها را کپی کنید و «پاک کردن همه» را بزنید.', 'اینترنت را وصل کنید و آدرس‌های Bitcoin و Ethereum را در «بررسی آنلاین آدرس» بچسبانید.', 'آدرس‌های دیگر را در سایت بررسی همان شبکه ببینید.']],
+      ['اگر همه خالی بود', 'شاید کلمات Passphrase دارند، دارایی روی Path یا شبکه دیگری است، یا قبلاً خرج شده است. اگر آدرس قدیمی‌تان را پیدا کنید، «پیدا کردن دارایی گم‌شده» دقیق‌تر است.'],
+      ['این کلمات مال کیست؟', 'کلماتی که کسی در اینترنت برایتان فرستاده یا جایی منتشر شده، معمولاً دام است. برای برداشت از شما کارمزد می‌گیرند و آن را می‌دزدند.'],
+    ], button: ['assets', 'باز کردن «کلماتم چه آدرس‌هایی دارد؟»'],
+  }, {
+    title: 'I have words but do not know what they hold',
+    lead: 'The tool makes the addresses of well-known networks from the words, so that you can look up their balance.',
+    parts: [
+      ['The steps', ['Open the tool and turn the internet off.', 'Type the words and press Show the addresses.', 'Copy the addresses and press Clear everything.', 'Go online and paste the Bitcoin and Ethereum addresses on the page Check an address online.', 'Look the others up in the explorer of their network.']],
+      ['If all are empty', 'The words may have a passphrase, the funds may be on another path or network, or they were spent. If you find your old address, Find missing funds is more exact.'],
+      ['Whose words are these?', 'Words that someone sent you or posted online are usually a trap. They make you pay a fee to withdraw, and steal it.'],
+    ], button: ['assets', 'Open Which addresses do my words have?'],
+  }],
+  'damaged-key': [{
+    title: 'چند حرف Private Key پاک یا ناخوانا شده است',
+    lead: 'بیشتر کلیدها کد کنترلی دارند و با آن می‌شود تا چهار حرف ناخوانا را پیدا کرد.',
+    parts: [
+      ['قدم‌ها', ['ابزار را باز کنید و اینترنت را قطع کنید.', 'کلید را بنویسید و جای هر حرف ناخوانا ? بگذارید.', 'اگر آدرس کلید را دارید، آن را هم بنویسید. برای کلید ۶۴ رقمی hex لازم است.', '«تعمیر کلید» را بزنید.']],
+      ['نمی‌دانم کجا اشتباه است', 'کلید را همان‌طور که دارید بنویسید. ابزار یک اشتباه، یک حرف کم یا زیاد، جابه‌جایی و سپس هر دو حرف اشتباه را امتحان می‌کند.'],
+      ['دقت کنید', 'در این کلیدها عدد 0، حرف‌های O و I بزرگ و l کوچک وجود ندارد. حروف بزرگ و کوچک فرق دارند.'],
+    ], button: ['fixkey', 'باز کردن «تعمیر Private Key خراب»'],
+  }, {
+    title: 'Some characters of my private key are unreadable',
+    lead: 'Most keys carry a checksum, which can tell up to four unreadable characters.',
+    parts: [
+      ['The steps', ['Open the tool and turn the internet off.', 'Type the key, with ? for each unreadable character.', 'If you have its address, type that too. A key of 64 hex digits needs it.', 'Press Repair the key.']],
+      ['I do not know where the mistake is', 'Type the key as you have it. The tool tries one wrong, missing, extra or swapped character, and then any two wrong ones.'],
+      ['Look closely', 'These keys never contain the digit 0, the capitals O and I, or a small l. Capitals and small letters are different.'],
+    ], button: ['fixkey', 'Open Repair a damaged private key'],
   }],
 };

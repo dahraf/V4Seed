@@ -15,6 +15,7 @@ export * from './bep2.js';
 export * from './keystore.js';
 export * from './wallets.js';
 export * from './shares.js';
+export * from './recover.js';
 
 // Public test phrase from Trust Wallet's own open-source test suite. NEVER fund it.
 export const SAMPLE = Object.freeze({
@@ -22,6 +23,7 @@ export const SAMPLE = Object.freeze({
   one: 'one12fk20wmvgypdkn59n4hq8e3aa5899xfx4vsu09',
   harmony: '0x526Ca7bB6c4102dB4E859d6E03E63deD0e529926',
   bnb: 'bnb12vtaxl9952zm6rwf7v8jerq74pvaf77fcmvzhw',
+  locked: '0x5D537830443ef4ED34B1cC57A3166281eA379C93', // the same words with the passphrase Ali1370
   ethereum: '0x8f348F300873Fd5DA36950B2aC75a26584584feE',
   // Coldcard's public example of three parts.
   xor: [

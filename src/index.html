@@ -83,7 +83,11 @@
           </details>
       </form>
 
-      <div id="source" class="for-find for-repair for-keys for-bip85 for-bep2">
+      <form id="fix-box" class="for-repair" autocomplete="off" novalidate>
+        <p class="label" id="fix-label" data-t="fix"></p><select id="fix" hidden data-options="words:fixWords order:fixOrder pass:fixPass"></select><div id="fix-choices" role="radiogroup" aria-labelledby="fix-label"></div>
+      </form>
+
+      <div id="source" class="for-find for-assets for-repair for-keys for-bip85 for-bep2">
         <div id="src-phrase">
           <label for="phrase" data-t="phrase" data-i="phrase" data-step="source"></label>
           <p class="hint" id="phrase-hint"></p>
@@ -143,11 +147,39 @@
       </form>
 
       <form id="form-repair" class="for-repair" autocomplete="off" novalidate>
-        <label for="guesses" data-t="guesses" data-i="guesses"></label>
-        <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
-        <textarea id="guesses" class="secret" dir="auto" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint"></textarea>
+        <div class="for-fix-order"><label for="fixed" data-t="fixedAt"></label>
+          <p class="hint" id="fixed-hint" data-t="fixedHint"></p>
+          <input id="fixed" dir="ltr" inputmode="text" autocomplete="off" placeholder="1 2 3" aria-describedby="fixed-hint fixed-err">
+          <p class="err" id="fixed-err" role="alert"></p></div>
+        <div class="for-fix-pass"><label for="guesses" data-t="guesses" data-i="guesses"></label>
+          <p class="hint" id="guesses-hint" data-t="guessesHint"></p>
+          <textarea id="guesses" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="guesses-hint guesses-err"></textarea>
+          <label class="check"><input type="checkbox" id="mix"><span data-t="mix"></span></label>
+          <p class="hint" id="mix-count" aria-live="polite"></p>
+          <p class="err" id="guesses-err" role="alert"></p></div>
+        <details id="resume-box"><summary data-t="resumeTitle"></summary>
+          <label for="resume" data-t="resume"></label>
+          <p class="hint" id="resume-hint" data-t="resumeHint"></p>
+          <input id="resume" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1234-ab12" aria-describedby="resume-hint resume-err">
+          <p class="err" id="resume-err" role="alert"></p></details>
         <p class="hint" data-t="repairWhy"></p>
         <button type="submit" class="main act" data-t="goRepair"></button>
+      </form>
+
+      <form id="form-assets" class="for-assets" autocomplete="off" novalidate>
+        <button type="submit" class="main act" data-t="goAssets"></button>
+      </form>
+
+      <form id="form-fixkey" class="for-fixkey" autocomplete="off" novalidate>
+        <label for="broken" data-t="broken"></label>
+        <p class="hint" id="broken-hint" data-t="brokenHint"></p>
+        <textarea id="broken" class="secret" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="broken-hint broken-err"></textarea>
+        <p class="err" id="broken-err" role="alert"></p>
+        <label for="broken-address" data-t="brokenAddress"></label>
+        <p class="hint" id="broken-address-hint" data-t="brokenAddressHint"></p>
+        <input id="broken-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="broken-address-hint broken-address-err">
+        <p class="err" id="broken-address-err" role="alert"></p>
+        <button type="submit" class="main act" data-t="goFixkey"></button>
       </form>
 
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
@@ -247,6 +279,13 @@
           <p class="hint for-lock" data-t="lockHint"></p>
           <div class="with-button"><input id="password" class="secret" dir="auto" type="password" autocomplete="off" aria-describedby="password-err"><button type="button" id="password-show" class="second"></button></div>
           <p class="err" id="password-err" role="alert"></p></div>
+        <details class="for-unlock for-keystore" id="tries-box"><summary data-t="triesTitle"></summary>
+          <label for="tries" data-t="tries"></label>
+          <p class="hint" id="tries-hint" data-t="triesHint"></p>
+          <textarea id="tries" class="secret" dir="auto" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="tries-hint tries-err"></textarea>
+          <label class="check"><input type="checkbox" id="tries-mix"><span data-t="mix"></span></label>
+          <p class="hint" id="tries-count" aria-live="polite"></p>
+          <p class="err" id="tries-err" role="alert"></p></details>
         <div class="for-bip85">
           <p class="label" id="child-kind-label" data-t="childKind" data-i="childKind" data-step="child"></p><select id="child-kind" hidden></select><div id="child-kind-choices" role="radiogroup" aria-labelledby="child-kind-label"></div>
           <div id="child-words-box"><label for="child-words" data-t="length"></label><select id="child-words"></select>

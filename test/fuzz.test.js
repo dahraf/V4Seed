@@ -21,7 +21,7 @@ function hostile() {
 }
 const nets = [null, c.findNetwork('GRS Groestlcoin'), c.findNetwork('BTC Bitcoin')];
 const readers = {
-  recognize: c.recognize, phraseKinds: c.phraseKinds, readKeystore: c.readKeystore, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, unknownPair: c.unknownPair, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
+  recognize: c.recognize, phraseKinds: c.phraseKinds, readKeystore: c.readKeystore, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, wordPlan: c.wordPlan, orderPlan: (s) => c.orderPlan(s, [rand(14)]), passwordPlan: (s) => c.passwordPlan(s, true), readDamaged: c.readDamaged, readResume: (s) => c.readResume(s, ['x']), languageOf: c.languageOf, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
   splitWords: c.splitWords, suggestWords: c.suggestWords, readEntropy: c.readEntropy, parseNumber: c.parseNumber, normalizePath: (s) => c.isValidPath(c.normalizePath(s)), readRequest: c.readRequest, readSigned: c.readSigned, looksSecret: c.looksSecret, readBep2Amount: c.readBep2Amount, parseExtendedKey: (s) => c.parseExtendedKey(s, c.NETWORKS[rand(c.NETWORKS.length)]), readParts: c.readParts,
 };
 for (const [name, read] of Object.entries(readers)) test(`hostile text: ${name}`, () => {
@@ -61,7 +61,7 @@ test('random words, keys and gaps survive the way there and back', async () => {
   }
   const words = c.entropyToPhrase(bytes(32)).split(' ');
   const [a, b] = [rand(12), 12 + rand(12)];
-  const found = [...c.pairRepairs(words.with(a, '?').with(b, '?').join(' '))].filter(Boolean);
+  const found = [...c.wordTries(c.wordPlan(words.with(a, '?').with(b, '?').join(' ')))].filter(Boolean);
   expect([SEED, found.some((x) => x.phrase === words.join(' '))]).toEqual([SEED, true]);
   expect(found.length).toBeGreaterThan(12000);
 }, 60000);
