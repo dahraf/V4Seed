@@ -1,8 +1,8 @@
 # V4Seed
 
-> **Version 0.7.** Checked with automated security tools and penetration tests; [see the report](SECURITY.md). No independent expert has reviewed it. Practice with the sample first, then try a small amount.
+> **Version 0.7.1.** Checked with automated security tools and penetration tests; [see the report](SECURITY.md). No independent expert has reviewed it. Practice with the sample first, then try a small amount.
 >
-> **نسخه 0.7.** با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شده است ([گزارش](SECURITY.md)). یک متخصص مستقل هنوز آن را بررسی نکرده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
+> **نسخه 0.7.1.** با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شده است ([گزارش](SECURITY.md)). یک متخصص مستقل هنوز آن را بررسی نکرده است. اول با نمونه و بعد با مبلغ کم امتحان کنید. [راهنمای فارسی](#راهنمای-فارسی)
 
 One offline file for people who work with BIP39 recovery words: find an address your wallet does not show, repair a phrase, create a new one, or list addresses and keys for 248 networks. Persian and English, for phones, tablets and computers, light and dark. A small **i** next to each technical field says what it is and what to choose.
 

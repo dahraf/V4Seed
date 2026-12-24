@@ -28,7 +28,7 @@ console.log(sum, (html.length / 1024).toFixed(0) + ' KB');
 const { TEXT, SITE } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
-const { GROUPS, ICONS } = await import('./src/icons.js');
+const { GROUPS, ICONS, PROOF_ICONS, GITHUB } = await import('./src/icons.js');
 const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const siteCsp = ["default-src 'none'", `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
@@ -48,6 +48,7 @@ for (const [i, file, lang, dir] of [[0, 'index.html', 'fa', 'rtl'], [1, 'en.html
     LANG: lang, DIR: dir, CSP: siteCsp, HASH: sum, otherFile: i ? 'index.html' : 'en.html', otherLang: i ? 'fa' : 'en',
     size: SITE.size[i](number(Math.round(Buffer.byteLength(html) / 1024))), toolHash: i ? '#en' : '', steps: items(t('steps')), fastSteps: items(t('fastSteps')), checkTitle: t('tCheck'), tWhatList: items(t('tWhatList')), tNotList: items(t('tNotList')),
     downIcon: line('M16 4v17M9 15l7 7 7-7M5 28h22'), netsTitle: t('nets')(number(NETWORKS.length)), addresses: samples.join(''), wall: items(wall.map((id) => coin(id) + core.findNetwork(id).name)),
+    proofs: t('proofList').map(([head, text, by], n) => `<li>${line(PROOF_ICONS[n])}<div><b>${head}</b>${text}<small>${by.startsWith('GitHub') ? `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${GITHUB}"/></svg>` : ''}<bdi>${by}</bdi></small></div></li>`).join(''),
     plate: core.SAMPLE.phrase.split(' ').map((w, n) => `<li><span>${n + 1}</span>${w}</li>`).join(''),
     jobs: GROUPS.slice(0, 3).map(([g, jobs]) => `<div class="group"><h3>${t(g)}</h3><ul>${jobs.map(job).join('')}</ul></div>`).join(''),
   };

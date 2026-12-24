@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TgJxXCbmYcHAHh1PEhxD1HK6Ene/ERaW3ubod0cb8pw='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S7iNqZ/T5XyJwt5qj8ZpAiu5Vqg1x82VaR4dwome5aQ='; style-src 'sha256-314NDuD2ns1r56sDsS8/ldR5RVREnmOt/+82lBITWsc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4Seed</title>
@@ -32310,6 +32310,19 @@ zvyk`.split(`
       "Leftovers in memory. JavaScript cannot guarantee that a secret is erased.",
       "The offline check relies on what the browser reports. Look at airplane mode yourself."
     ]],
+    proof: ["چطور سنجیده شده", "How it was tested"],
+    proofList: [[
+      ["آدرس‌ها درست‌اند", "۱۴٬۱۶۸ آدرس از کلمات تصادفی تازه، در ۷۷ شبکه، با موتور متن‌باز Trust Wallet یکی بود.", "Trust Wallet Core"],
+      ["رمزنگاری سالم است", "۱٬۹۲۶ آزمون معروف برای پیدا کردن ضعف‌های رمزنگاری، بدون خطا گذشت.", "Wycheproof"],
+      ["چیزی بیرون نمی‌رود", "۱۶ راه فرستادن داده به بیرون را روی صفحه امتحان کردیم. مرورگر همه را بست.", "Chromium"],
+      ["کد زیر نظر است", "هر تغییر کد خودکار بررسی می‌شود. در بررسی این نسخه هشدار بازی نماند.", "GitHub CodeQL"]
+    ], [
+      ["The addresses are right", "14,168 addresses from fresh random words, on 77 networks, were the same in the open-source engine of Trust Wallet.", "Trust Wallet Core"],
+      ["The cryptography holds", "1,926 well-known tests that look for weak cryptography passed without an error.", "Wycheproof"],
+      ["Nothing gets out", "We tried 16 ways to send data out of the page. The browser blocked them all.", "Chromium"],
+      ["The code is watched", "Every code change is scanned automatically. No alert was left open for this version.", "GitHub CodeQL"]
+    ]],
+    proofBy: ["این آزمون‌ها را سازنده در ۲۴ دسامبر ۲۰۲۶ روی نسخه 0.7 انجام داده است، نه یک متخصص مستقل. صاحبان این نام‌ها V4Seed را تأیید نکرده‌اند.", "The maker ran these tests on version 0.7 on 24 December 2026, not an independent expert. The owners of these names have not endorsed V4Seed."],
     tAudit: ["نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.", "Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount."],
     tCheck: ["فایل را خودتان بررسی کنید", "Check the file yourself"],
     tCheckText: ["هش فایل دانلودشده باید با خط داخل SHA256SUMS در مخزن یکی باشد.", "The hash of the downloaded file must equal the line in SHA256SUMS in the repository."],
@@ -32321,7 +32334,7 @@ zvyk`.split(`
     tListB: ["فقط مقایسه با ابزار قدیمی", "Only compared with the older tool"],
     tFake: ["هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.", "Real support never asks for your words or key. Any site or person that does is a scammer."],
     selfOk: ["خودآزمایی این دستگاه درست بود.", "This device passed the self-test."],
-    footer: ["ابزار غیررسمی و متن‌باز، نسخه 0.7. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.", "Unofficial open-source tool, version 0.7. Not affiliated with any wallet or network. Names and logos belong to their owners."]
+    footer: ["ابزار غیررسمی و متن‌باز، نسخه 0.7.1. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.", "Unofficial open-source tool, version 0.7.1. Not affiliated with any wallet or network. Names and logos belong to their owners."]
   };
   var INFO = {
     target: [["آدرس (Address)", "همان متنی که دیگران برای فرستادن پول به شما استفاده می‌کنند. رازی نیست، ولی موجودی شما را نشان می‌دهد.", "آدرسی را بگذارید که دارایی در آن بوده است. آن را از کیف پول قدیمی، صرافی یا سابقه تراکنش کپی کنید."], ["Address", "The text others use to send you money. It is not a secret, but it shows your balance.", "Use the address that held the funds. Copy it from an old wallet, an exchange or a past transaction."]],
@@ -33454,7 +33467,7 @@ zvyk`.split(`
     const published = NETWORKS.filter((n) => n.published);
     const compared = NETWORKS.filter((n) => !n.published);
     const names = (nets) => nets.map((n) => n.name).join(", ");
-    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
+    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([head, text, by]) => `${head}: ${text} (${by})`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
   }
   function clear() {
     run++;

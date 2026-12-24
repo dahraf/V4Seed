@@ -252,6 +252,20 @@ export const TEXT = {
     'Leftovers in memory. JavaScript cannot guarantee that a secret is erased.',
     'The offline check relies on what the browser reports. Look at airplane mode yourself.',
   ]],
+  proof: ['چطور سنجیده شده', 'How it was tested'],
+  // Results of the checks in SECURITY.md. Change them only together with that file.
+  proofList: [[
+    ['آدرس‌ها درست‌اند', '۱۴٬۱۶۸ آدرس از کلمات تصادفی تازه، در ۷۷ شبکه، با موتور متن‌باز Trust Wallet یکی بود.', 'Trust Wallet Core'],
+    ['رمزنگاری سالم است', '۱٬۹۲۶ آزمون معروف برای پیدا کردن ضعف‌های رمزنگاری، بدون خطا گذشت.', 'Wycheproof'],
+    ['چیزی بیرون نمی‌رود', '۱۶ راه فرستادن داده به بیرون را روی صفحه امتحان کردیم. مرورگر همه را بست.', 'Chromium'],
+    ['کد زیر نظر است', 'هر تغییر کد خودکار بررسی می‌شود. در بررسی این نسخه هشدار بازی نماند.', 'GitHub CodeQL'],
+  ], [
+    ['The addresses are right', '14,168 addresses from fresh random words, on 77 networks, were the same in the open-source engine of Trust Wallet.', 'Trust Wallet Core'],
+    ['The cryptography holds', '1,926 well-known tests that look for weak cryptography passed without an error.', 'Wycheproof'],
+    ['Nothing gets out', 'We tried 16 ways to send data out of the page. The browser blocked them all.', 'Chromium'],
+    ['The code is watched', 'Every code change is scanned automatically. No alert was left open for this version.', 'GitHub CodeQL'],
+  ]],
+  proofBy: ['این آزمون‌ها را سازنده در ۲۴ دسامبر ۲۰۲۶ روی نسخه 0.7 انجام داده است، نه یک متخصص مستقل. صاحبان این نام‌ها V4Seed را تأیید نکرده‌اند.', 'The maker ran these tests on version 0.7 on 24 December 2026, not an independent expert. The owners of these names have not endorsed V4Seed.'],
   tAudit: ['نسخه 0.7 با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی را سازنده انجام داده است، نه یک متخصص مستقل. اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Version 0.7 was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. Try the sample first, then a small amount.'],
   tCheck: ['فایل را خودتان بررسی کنید', 'Check the file yourself'],
   tCheckText: ['هش فایل دانلودشده باید با خط داخل SHA256SUMS در مخزن یکی باشد.', 'The hash of the downloaded file must equal the line in SHA256SUMS in the repository.'],
@@ -262,7 +276,7 @@ export const TEXT = {
   tListA: ['سنجیده با داده منتشرشده', 'Checked with published vectors'], tListB: ['فقط مقایسه با ابزار قدیمی', 'Only compared with the older tool'],
   tFake: ['هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.', 'Real support never asks for your words or key. Any site or person that does is a scammer.'],
   selfOk: ['خودآزمایی این دستگاه درست بود.', 'This device passed the self-test.'],
-  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, version 0.7. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
+  footer: ['ابزار غیررسمی و متن‌باز، نسخه 0.7.1. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب آن است.', 'Unofficial open-source tool, version 0.7.1. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
 };
 
 // What the small i next to a field says: name, what it is, what to do.
@@ -294,7 +308,7 @@ export const INFO = {
 
 // The introduction page of the website copy.
 export const SITE = {
-  report: ['گزارش کامل بررسی', 'The full report'],
+  report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده در GitHub', 'Live results on GitHub'], navProof: ['آزمون‌ها', 'Tests'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کنید.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز برای Recovery Phrase کیف پول', 'Offline open-source tool for wallet recovery words'],
   never: ['تا وقتی اینترنت وصل است، کلمات کیف پولتان را در هیچ سایتی ننویسید، حتی این‌جا.', 'While you are online, never type your wallet words into any website, not even this one.'],
   title: ['همه آدرس‌ها از همین دوازده کلمه می‌آیند', 'Every address comes from the same twelve words'],
