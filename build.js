@@ -9,8 +9,10 @@ const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) =
 const license = ([name, file]) => [name, readFileSync(`${root}/${file}`, 'utf8').trim()];
 const inside = [['V4Seed', 'LICENSE'], ['iancoleman/bip39', 'vendor/iancoleman-bip39/LICENSE'], ['noble-hashes', 'vendor/noble-hashes/LICENSE'], ['noble-curves', 'vendor/noble-curves/LICENSE'], ['noble-ciphers', 'vendor/noble-ciphers/LICENSE'], ['scure-base', 'vendor/scure-base/LICENSE'], ['scure-bip32', 'vendor/scure-bip32/LICENSE'], ['scure-bip39', 'vendor/scure-bip39/LICENSE'], ['qr', 'vendor/qr/LICENSE-MIT'], ['groestl-hash-js', 'vendor/groestl-hash-js/LICENSE'], ['web3icons', 'vendor/web3icons/LICENCE'], ['cryptocurrency-icons', 'vendor/cryptocurrency-icons/LICENSE.md'], ['Vazirmatn', 'vendor/vazirmatn/OFL.txt']].map(license);
 const shown = [['browser-logos', 'vendor/browser-logos/LICENSE.txt'], ['vscode-codeql', 'vendor/vscode-codeql/LICENSE.md'], ['semgrep', 'vendor/semgrep/LICENSE'], ['openssf-artwork', 'vendor/openssf-artwork/LICENSE'], ['lighthouse', 'vendor/lighthouse/LICENSE'], ['zizmor', 'vendor/zizmor/LICENSE'], ['simple-icons', 'vendor/simple-icons/LICENSE.md']].map(license);
-const values = { pictures, licenses: inside };
-const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|licenses)$/ }, (x) => ({ path: x.path, namespace: 'values' })); b.onLoad({ filter: /.*/, namespace: 'values' }, (x) => ({ contents: `export default ${JSON.stringify(values[x.path])}`, loader: 'js' })); } };
+const { DONATIONS } = await import('./src/donate.js');
+const donated = Object.fromEntries(DONATIONS.flatMap((d) => [d.logo, ...d.coins.map(([, logo]) => logo)]).filter(Boolean).map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
+const values = { pictures, licenses: inside, 'donation-pictures': donated };
+const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|licenses|donation-pictures)$/ }, (x) => ({ path: x.path, namespace: 'values' })); b.onLoad({ filter: /.*/, namespace: 'values' }, (x) => ({ contents: `export default ${JSON.stringify(values[x.path])}`, loader: 'js' })); } };
 // The font is inside the page, so nothing is fetched. font-src data: allows only that.
 const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
@@ -34,7 +36,6 @@ writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everythi
 
 // The website copy: introduction in two languages next to the same file. Not committed; see .github/workflows/site.yml.
 const { TEXT, SITE, DONATE_TEXT, VERSION } = await import('./src/text.js');
-const { DONATIONS } = await import('./src/donate.js');
 const { NETWORKS } = await import('./src/networks.js');
 const core = await import('./src/core.js');
 const { GROUPS, ICONS, LOCK, CHECK, UNLOCKED, CLOSED } = await import('./src/icons.js');

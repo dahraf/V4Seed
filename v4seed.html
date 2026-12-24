@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r9rFFV/tbzgoc20CntuA9rEUAIJ3jgohZf9BqNzjVM0='; style-src 'sha256-xrTln2rxyyyM33EmIIBG1CC4TPP4dhAP2s/kYwaRH8g='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K5WWW5yIFvsEN2yyR3i1lpeOqY4+NZsig+AKBuXwiK4='; style-src 'sha256-xSJ+vaeeorqyU/zdjQWTcMtlhG85mUUznuj/gCzlxnc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -224,7 +224,7 @@ dialog::backdrop{background:#000000a6}
 #view-trust li{margin:.4rem 0}
 pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.5rem;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:.9375rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace}
 
-@media (max-width:24rem){
+@media (max-width:26rem){
   #top .quiet{padding:.4rem .4rem;font-size:.875rem}
   #brand{font-size:1.1rem}
   #pill{padding:.2rem .55rem;font-size:.8125rem}
@@ -6182,13 +6182,13 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["AC", "Asiacoin", 51, "", { v: [23, 8, 151] }],
     ["ACC", "Adcoin", 161, "", { v: [23, 5, 176] }],
     ["AGM", "Argoneum", 421, "", { v: [50, 97, 191] }],
-    ["ARYA", "Aryacoin", 357, "", { v: [23, 111, 151] }],
+    ["ARYA", "Aryacoin", 357, "", { v: [23, 111, 176] }],
     ["ATOM", "Cosmos Hub", 118, "cosmos:cosmos:amino"],
-    ["AUR", "Auroracoin", 85, "", { v: [23, 5, 151] }],
+    ["AUR", "Auroracoin", 85, "", { v: [23, 5, 176] }],
     ["AXE", "Axe", 4242, "", { v: [55, 16, 204] }],
     ["ANON", "ANON", 220, "", { v: [1410, 21385, 128] }],
     ["BOLI", "Bolivarcoin", 278, "", { v: [85, 5, 213] }],
-    ["BCA", "Bitcoin Atom", 185, "", { v: [23, 10, 128], hrp: "atom", y: [76066276, 76067358], z: [76066276, 76067358] }],
+    ["BCA", "Bitcoin Atom", 185, "", { v: [23, 10, 128], hrp: "bca", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["BCH", "Bitcoin Cash", 145, "bch", { v: [0, 5, 128], hrp: "bc", y: [77428856, 77429938], z: [78791436, 78792518], Y: [43364357, 43365439], Z: [44726937, 44728019] }],
     ["BEET", "Beetlecoin", 800, "", { v: [26, 85, 153] }],
     ["BELA", "Belacoin", 73, "", { v: [25, 5, 153] }],
@@ -6198,7 +6198,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["BRIT", "Britcoin", 70, "", { v: [25, 85, 153] }],
     ["BSD", "Bitsend", 91, "", { v: [102, 5, 204] }],
     ["BST", "BlockStamp", 254, "", { v: [0, 5, 128], hrp: "bc", y: [76066276, 76067358], z: [76066276, 76067358] }],
-    ["BTA", "Bata", 89, "", { v: [25, 5, 164], x: [2752221629, 2752284410] }],
+    ["BTA", "Bata", 89, "", { v: [25, 5, 188], x: [2752221629, 2752284410] }],
     ["BTC", "Bitcoin", 0, "", { v: [0, 5, 128], hrp: "bc", y: [77428856, 77429938], z: [78791436, 78792518], Y: [43364357, 43365439], Z: [44726937, 44728019], taproot: true }],
     ["BTC", "Bitcoin RegTest", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "bcrt", y: [71978536, 71979618], z: [73341116, 73342198], Y: [37914037, 37915119], Z: [39276616, 39277699], taproot: true }],
     ["BTC", "Bitcoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "tb", y: [71978536, 71979618], z: [73341116, 73342198], Y: [37914037, 37915119], Z: [39276616, 39277699], taproot: true }],
@@ -6210,7 +6210,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["BTCZ", "Bitcoinz", 177, "", { v: [7352, 7357, 128] }],
     ["BTDX", "BitCloud", 218, "", { v: [25, 5, 153] }],
     ["BTG", "Bitcoin Gold", 156, "", { v: [38, 23, 128], hrp: "btg", y: [77428856, 77429938], z: [78791436, 78792518] }],
-    ["BTX", "Bitcore", 160, "", { v: [3, 125, 128], hrp: "bitcore", y: [76066276, 76067358], z: [76066276, 76067358] }],
+    ["BTX", "Bitcore", 160, "", { v: [3, 125, 128], hrp: "btx", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["CCN", "Cannacoin", 19, "", { v: [28, 5, 156] }],
     ["CESC", "Cryptoescudo", 111, "", { v: [28, 5, 156] }],
     ["CDN", "Canadaecoin", 34, "", { v: [28, 5, 156] }],
@@ -6226,7 +6226,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["CSC", "CasinoCoin", 359, "csc"],
     ["DASH", "Dash", 5, "", { v: [76, 16, 204] }],
     ["DASH", "Dash Testnet", 1, "", { v: [140, 19, 239], x: [70615956, 70617039] }],
-    ["DFC", "Defcoin", 1337, "", { v: [30, 5, 158] }],
+    ["DFC", "Defcoin", 1337, "", { v: [30, 5, 176] }],
     ["DGB", "Digibyte", 20, "", { v: [30, 5, 128], hrp: "dgb", y: [77428856, 77429938], z: [78791436, 78792518], wrapped: 63 }],
     ["DGC", "Digitalcoin", 18, "", { v: [30, 5, 158], x: [76066276, 2651097266] }],
     ["DIVI", "DIVI", 301, "", { v: [30, 13, 212], x: [35729707, 36513075] }],
@@ -6234,14 +6234,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["DMD", "Diamond", 152, "", { v: [90, 8, 218] }],
     ["DNR", "Denarius", 116, "", { v: [30, 90, 158] }],
     ["DOGE", "Dogecoin", 3, "", { v: [30, 22, 158], x: [49988504, 49990397] }],
-    ["DOGEt", "Dogecoin Testnet", 1, "", { v: [113, 196, 241], x: [70615956, 70617039], hrp: "dogecointestnet", y: [70615956, 70617039], z: [70615956, 70617039] }],
+    ["DOGEt", "Dogecoin Testnet", 1, "", { v: [113, 196, 241], x: [70615956, 70617039] }],
     ["DXN", "DEXON", 237, "eth"],
     ["ECN", "Ecoin", 115, "", { v: [92, 20, 220] }],
     ["EDRC", "Edrcoin", 56, "", { v: [93, 28, 221] }],
     ["EFL", "Egulden", 78, "", { v: [48, 5, 176] }],
     ["ELA", "Elastos", 2305, "ela"],
     ["ELLA", "Ellaism", 163, "eth"],
-    ["EMC2", "Einsteinium", 41, "", { v: [33, 5, 161] }],
+    ["EMC2", "Einsteinium", 41, "", { v: [33, 5, 176] }],
     ["ERC", "Europecoin", 151, "", { v: [33, 5, 168] }],
     ["EOS", "EOSIO", 194, "eos"],
     ["ERE", "EtherCore", 466, "eth"],
@@ -6276,14 +6276,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["IXC", "Ixcoin", 86, "", { v: [138, 5, 128] }],
     ["JBS", "Jumbucks", 26, "", { v: [43, 5, 171], x: [58352736, 58353818] }],
     ["KMD", "Komodo", 141, "", { v: [60, 85, 188] }],
-    ["KOBO", "Kobocoin", 196, "", { v: [35, 28, 163] }],
+    ["KOBO", "Kobocoin", 196, "", { v: [35, 28, 153] }],
     ["LBC", "Library Credits", 140, "", { v: [85, 122, 28] }],
     ["LCC", "Litecoincash", 192, "", { v: [28, 5, 176] }],
     ["LDCN", "Landcoin", 63, "", { v: [48, 122, 176] }],
     ["LINX", "Linx", 114, "", { v: [75, 5, 203] }],
     ["LKR", "Lkrcoin", 557, "", { v: [48, 85, 176] }],
     ["LTC", "Litecoin", 2, "", { v: [48, 50, 176], x: [27106558, 27108450], hrp: "ltc", y: [28469138, 28471030], z: [78791436, 78792518] }],
-    ["LTCt", "Litecoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "litecointestnet", y: [70615956, 70617039], z: [70615956, 70617039] }],
+    ["LTCt", "Litecoin Testnet", 1, "", { v: [111, 196, 239], x: [70615956, 70617039], hrp: "tltc", wrapped: 58, y: [70615956, 70617039], z: [70615956, 70617039] }],
     ["LTZ", "LitecoinZ", 221, "", { v: [2739, 2744, 128], x: [76066275, 76067358] }],
     ["LUNA", "Terra", 330, "cosmos:terra:hex"],
     ["LYNX", "Lynx", 191, "", { v: [45, 50, 173] }],
@@ -6301,14 +6301,14 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["NEBL", "Neblio", 146, "", { v: [53, 112, 181] }],
     ["NEOS", "Neoscoin", 25, "", { v: [53, 5, 177] }],
     ["NIX", "NIX Platform", 400, "", { v: [38, 53, 128], hrp: "nix", y: [76066276, 76067358], z: [76066276, 76067358] }],
-    ["NLG", "Gulden", 87, "", { v: [38, 98, 98] }],
+    ["NLG", "Gulden", 87, "", { v: [38, 98, 166] }],
     ["NMC", "Namecoin", 7, "", { v: [52, 13, 180] }],
     ["NRG", "Energi", 204, "", { v: [33, 53, 106], x: [3621547679, 62441558] }],
     ["NRO", "Neurocoin", 110, "", { v: [53, 117, 181] }],
     ["NSR", "Nushares", 11, "", { v: [63, 64, 149] }],
     ["NYC", "Newyorkc", 179, "", { v: [60, 22, 188] }],
     ["NVC", "Novacoin", 50, "", { v: [8, 20, 136] }],
-    ["OK", "Okcash", 69, "", { v: [55, 28, 3], x: [63708275, 63710167] }],
+    ["OK", "Okcash", 69, "", { v: [55, 28, 183], x: [63708275, 63710167] }],
     ["OMNI", "Omnicore", 200, "", { v: [0, 5, 128] }],
     ["ONION", "DeepOnion", 305, "", { v: [31, 78, 159], hrp: "dpn", y: [76066276, 76067358], z: [76066276, 76067358] }],
     ["ONX", "Onixcoin", 174, "", { v: [75, 5, 203] }],
@@ -6339,18 +6339,18 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     ["SLS", "Salus", 63, "", { v: [63, 196, 191] }],
     ["SDC", "ShadowCash", 35, "", { v: [63, 125, 191], x: [4001378792, 4001376362] }],
     ["SDC", "ShadowCash Testnet", 1, "", { v: [127, 196, 255], x: [1992361850, 1992359419] }],
-    ["SLM", "Slimcoin", 63, "", { v: [63, 125, 70], x: [4016695936, 4016758544] }],
-    ["SLM", "Slimcoin Testnet", 111, "", { v: [111, 196, 87], x: [70615956, 70617039] }],
+    ["SLM", "Slimcoin", 63, "", { v: [63, 125, 191], x: [4016695936, 4016758544] }],
+    ["SLM", "Slimcoin Testnet", 111, "", { v: [111, 196, 239], x: [70615956, 70617039] }],
     ["SLP", "Simple Ledger Protocol", 245, "slp", { v: [0, 5, 128] }],
     ["SLR", "Solarcoin", 58, "", { v: [18, 5, 146] }],
-    ["SMLY", "Smileycoin", 59, "", { v: [25, 5, 5], x: [508965308, 508964250] }],
+    ["SMLY", "Smileycoin", 59, "", { v: [25, 5, 153], x: [508965308, 508964250] }],
     ["STASH", "Stash", 49344, "", { v: [76, 16, 204] }],
     ["STASH", "Stash Testnet", 51966, "", { v: [140, 19, 239], x: [70615956, 70617039] }],
     ["STRAT", "Stratis", 105, "", { v: [63, 125, 191] }],
     ["SUGAR", "Sugarchain", 408, "", { v: [63, 125, 128], hrp: "sugar", y: [77428856, 77429938], z: [78791436, 78792518] }],
     ["TUGAR", "Sugarchain Testnet", 408, "", { v: [66, 128, 239], x: [73341116, 73342198], hrp: "tugar", y: [71978536, 71979618], z: [73341116, 73342198] }],
     ["SWTC", "Jingtum", 315, "swtc"],
-    ["TSTRAT", "Stratis Testnet", 105, "", { v: [65, 125, 191] }],
+    ["TSTRAT", "Stratis Testnet", 105, "", { v: [65, 125, 193] }],
     ["SYS", "Syscoin", 57, "", { v: [63, 5, 128], hrp: "sys", y: [77428856, 77429938], z: [78791436, 78792518] }],
     ["THC", "Hempcoin", 113, "", { v: [40, 8, 168] }],
     ["THT", "Thought", 1618, "", { v: [7, 9, 123], x: [1525405894, 4224098317] }],
@@ -6466,12 +6466,141 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
     "NANO Nano",
     "EOS EOSIO",
     "FIO Foundation for Interwallet Operability",
-    "BTC Bitcoin Testnet"
+    "BTC Bitcoin Testnet",
+    "BSC Binance Smart Chain"
+  ];
+  var SOURCED = [
+    "AC Asiacoin",
+    "ACC Adcoin",
+    "AGM Argoneum",
+    "ANON ANON",
+    "ARYA Aryacoin",
+    "AUR Auroracoin",
+    "AXE Axe",
+    "BCA Bitcoin Atom",
+    "BELA Belacoin",
+    "BITG Bitcoin Green",
+    "BLK BlackCoin",
+    "BND Blocknode",
+    "BOLI Bolivarcoin",
+    "BRIT Britcoin",
+    "BSD Bitsend",
+    "BSV BitcoinSV",
+    "BTA Bata",
+    "BTC Bitcoin RegTest",
+    "BTCP Bitcoin Private",
+    "BTCPt Bitcoin Private Testnet",
+    "BTCZ Bitcoinz",
+    "BTDX BitCloud",
+    "BTX Bitcore",
+    "CCN Cannacoin",
+    "CDN Canadaecoin",
+    "CLAM Clams",
+    "CLUB Clubcoin",
+    "CMP Compcoin",
+    "CPU CPUchain",
+    "CRAVE Crave",
+    "CRP CranePay",
+    "DASH Dash Testnet",
+    "DFC Defcoin",
+    "DGC Digitalcoin",
+    "DIVI DIVI",
+    "DIVI DIVI Testnet",
+    "DNR Denarius",
+    "DOGEt Dogecoin Testnet",
+    "ECN Ecoin",
+    "EDRC Edrcoin",
+    "EFL Egulden",
+    "EMC2 Einsteinium",
+    "ERC Europecoin",
+    "FIX FIX",
+    "FIX FIX Testnet",
+    "FJC Fujicoin",
+    "FRST Firstcoin",
+    "FTC Feathercoin",
+    "GAME GameCredits",
+    "GBX Gobyte",
+    "GRC Gridcoin",
+    "GRS Groestlcoin Testnet",
+    "HUSH Hush (Legacy)",
+    "HUSH Hush3",
+    "INSN Insane",
+    "IOP Iop",
+    "IXC Ixcoin",
+    "JBS Jumbucks",
+    "KOBO Kobocoin",
+    "LBC Library Credits",
+    "LCC Litecoincash",
+    "LDCN Landcoin",
+    "LINX Linx",
+    "LKR Lkrcoin",
+    "LTCt Litecoin Testnet",
+    "LTZ LitecoinZ",
+    "MAZA Maza",
+    "MEC Megacoin",
+    "MNX Minexcoin",
+    "NAV Navcoin",
+    "NEOS Neoscoin",
+    "NIX NIX Platform",
+    "NLG Gulden",
+    "NMC Namecoin",
+    "NRG Energi",
+    "NRO Neurocoin",
+    "NVC Novacoin",
+    "NYC Newyorkc",
+    "OK Okcash",
+    "OMNI Omnicore",
+    "ONION DeepOnion",
+    "ONX Onixcoin",
+    "PART Particl",
+    "PHR Phore",
+    "PINK Pinkcoin",
+    "PIVX PIVX Testnet",
+    "POT Potcoin",
+    "PPC Peercoin",
+    "PRJ ProjectCoin",
+    "PSB Pesobit",
+    "RDD Reddcoin",
+    "RITO Ritocoin",
+    "SAFE Safecoin",
+    "SCRIBE Scribe",
+    "SDC ShadowCash",
+    "SDC ShadowCash Testnet",
+    "SLM Slimcoin",
+    "SLM Slimcoin Testnet",
+    "SLR Solarcoin",
+    "SLS Salus",
+    "SMLY Smileycoin",
+    "STRAT Stratis",
+    "SUGAR Sugarchain",
+    "tBND Blocknode Testnet",
+    "THC Hempcoin",
+    "THT Thought",
+    "TOA Toa",
+    "TSTRAT Stratis Testnet",
+    "TUGAR Sugarchain Testnet",
+    "TWINS TWINS",
+    "TWINS TWINS Testnet",
+    "UNO Unobtanium",
+    "USC Ultimatesecurecash",
+    "VASH Vpncoin",
+    "VIA Viacoin Testnet",
+    "VIVO Vivo",
+    "VTC Vertcoin",
+    "WGR Wagerr",
+    "XAX Artax",
+    "XBC Bitcoinplus",
+    "XMY Myriadcoin",
+    "XUEZ Xuez",
+    "XVG Verge",
+    "XWCC Whitecoin Classic",
+    "XZC Zcoin (rebranded to Firo)",
+    "ZCL Zclassic"
   ];
   var make = (classic) => ([ticker, name, coin, kind, options = {}]) => {
     const [type, ...args] = kind.split(":");
     const id = `${ticker} ${name}`;
-    return Object.freeze({ id, ticker, name, coin, type: type || "btc", args, classic, published: !classic || PUBLISHED.includes(id), popular: POPULAR.includes(id), x: [76066276, 76067358], ...options });
+    return Object.freeze({ id, ticker, name, coin, type: type || "btc", args, classic, published: !classic || PUBLISHED.includes(id), sourced: SOURCED.includes(id), popular: POPULAR.includes(id), x: [76066276, 76067358], ...options });
   };
   var NETWORKS = Object.freeze([...CLASSIC.map(make(true)), ...ADDED.map(make(false))].sort((a, b) => (POPULAR.indexOf(a.id) + 1 || 99) - (POPULAR.indexOf(b.id) + 1 || 99) || a.name.localeCompare(b.name, "en")));
   var findNetwork = (id) => NETWORKS.find((n) => n.id === id);
@@ -32372,6 +32501,7 @@ zvyk`.split(`
     others: ["همه شبکه‌ها", "All networks"],
     noNet: ["شبکه‌ای با این نام نیست", "No network with this name"],
     netPublished: ["سنجیده با داده آزمایشی منتشرشده.", "Checked with a published test vector."],
+    netSourced: ["پیشوند آدرس و کلید با کد خود پروژه یکی است. Path فقط با ابزار قدیمی مقایسه شده است. اول با مبلغ کم امتحان کنید.", "The address and key prefixes equal the project's own code. The path was only compared with the older tool. Try a small amount first."],
     netCompared: ["این شبکه فقط با خروجی ابزار قدیمی iancoleman مقایسه شده است. اول با مبلغ کم امتحان کنید.", "This network was only compared with the older iancoleman tool. Try a small amount first."],
     form: ["نوع آدرس (Address Type)", "Address type"],
     forms: [{ legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay" }, { legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay" }],
@@ -32553,7 +32683,8 @@ zvyk`.split(`
     tBest: ["امن‌ترین روش", "The safest way"],
     tBestText: ["یک گوشی یا کامپیوتر دوم که تازه ریست شده، بدون سیم‌کارت و وای‌فای. فایل را با کابل یا حافظه منتقل کنید و بعد از کار دستگاه را دوباره ریست کنید.", "A second phone or computer, freshly reset, without SIM or Wi-Fi. Move the file by cable or memory card, and reset the device again afterwards."],
     tNets: ["شبکه‌ها چطور سنجیده شده‌اند", "How the networks were checked"],
-    tNetsText: [(a, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. ${b} شبکه دیگر فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, b, c) => `${a} of ${c} networks were checked with published test vectors. The other ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+    tNetsText: [(a, s, b, c) => `${a} شبکه از ${c} با داده آزمایشی منتشرشده سنجیده شده‌اند. در ${s} شبکه دیگر، پیشوند آدرس و کلید با کد خود پروژه یکی است. ${b} شبکه باقی‌مانده فقط با خروجی ابزار iancoleman/bip39 مقایسه شده‌اند، پس اگر آن ابزار اشتباهی داشته باشد، اینجا هم هست.`, (a, s, b, c) => `${a} of ${c} networks were checked with published test vectors. For another ${s}, the address and key prefixes equal the project's own code. The remaining ${b} were only compared with the output of iancoleman/bip39, so a mistake there would be here too.`],
+    tListS: ["پیشوندها یکی با کد خود پروژه", "Prefixes equal to the project's own code"],
     tListA: ["سنجیده با داده منتشرشده", "Checked with published vectors"],
     tListB: ["فقط مقایسه با ابزار قدیمی", "Only compared with the older tool"],
     tFake: ["هیچ پشتیبانی واقعی کلمات یا کلید شما را نمی‌خواهد. هر سایت یا فردی که بخواهد، کلاهبردار است.", "Real support never asks for your words or key. Any site or person that does is a scammer."],
@@ -34383,7 +34514,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var mayHarden = (net, preset) => !isEd25519(net) && !["standard", "ledgerLive"].includes(preset.id);
   function drawOptions() {
     const net = network();
-    $("network").replaceChildren(logo(net), el("span", {}, el("b", {}, `${net.name} (${net.ticker})`), el("small", {}, t(net.published ? "netPublished" : "netCompared"))), el("i", {}, t("change1")));
+    $("network").replaceChildren(logo(net), el("span", {}, el("b", {}, `${net.name} (${net.ticker})`), el("small", {}, t(net.published ? "netPublished" : net.sourced ? "netSourced" : "netCompared"))), el("i", {}, t("change1")));
     const forms = formsOf(net);
     const usual = forms.includes("segwit") && ["BTC", "LTC"].includes(net.ticker) ? ["segwit", ...forms.filter((f) => f !== "segwit")] : forms;
     options($("form"), usual.map((f) => [f, f]));
@@ -34471,9 +34602,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function drawTrust() {
     const ul = (items) => el("ul", {}, ...items.map((i) => el("li", {}, i)));
     const published = NETWORKS.filter((n) => n.published);
-    const compared = NETWORKS.filter((n) => !n.published);
+    const sourced = NETWORKS.filter((n) => !n.published && n.sourced);
+    const compared = NETWORKS.filter((n) => !n.published && !n.sourced);
     const names = (nets) => nets.map((n) => n.name).join(", ");
-    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("details", { id: "licenses" }, el("summary", {}, t("licenses")), el("p", {}, t("licensesText")), ...licenses_default.flatMap(([name, text]) => [el("h3", {}, name), el("pre", {}, text)])), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
+    $("view-trust").replaceChildren(el("h1", {}, t("trust")), el("p", { className: "warn" }, t("tAudit")), el("p", { className: healthy ? "ok" : "err" }, t(healthy ? "selfOk" : "broken")), el("h2", {}, t("proof")), ul(t("proofList").map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el("p", { className: "hint" }, t("proofBy")), el("h2", {}, t("tWhat")), ul(t("tWhatList")), el("h2", {}, t("tNot")), ul(t("tNotList")), el("p", { className: "warn" }, t("tFake")), el("h2", {}, t("tCheck")), el("p", {}, t("tCheckText")), ...[["Windows", "certutil -hashfile v4seed.html SHA256"], ["macOS", "shasum -a 256 v4seed.html"], ["Linux, Android (Termux)", "sha256sum v4seed.html"]].flatMap(([os, cmd]) => [el("h3", {}, os), el("pre", {}, cmd)]), el("h2", {}, t("tBest")), el("p", {}, t("tBestText")), el("details", { id: "licenses" }, el("summary", {}, t("licenses")), el("p", {}, t("licensesText")), ...licenses_default.flatMap(([name, text]) => [el("h3", {}, name), el("pre", {}, text)])), el("h2", {}, t("tNets")), el("p", {}, t("tNetsText", num2(published.length), num2(sourced.length), num2(compared.length), num2(NETWORKS.length))), el("details", {}, el("summary", {}, t("tListA")), el("p", { dir: "ltr" }, names(published))), el("details", {}, el("summary", {}, t("tListS")), el("p", { dir: "ltr" }, names(sourced))), el("details", {}, el("summary", {}, t("tListB")), el("p", { dir: "ltr" }, names(compared))));
   }
   function clear() {
     run++;

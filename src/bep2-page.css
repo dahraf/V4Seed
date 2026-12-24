@@ -34,3 +34,6 @@ ol li{margin:.4rem 0}
 /* The donation page. */
 .gives{display:flex;align-items:center;gap:.75rem;margin:0}
 #list+ul{margin-top:1.25rem}
+.coins{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;list-style:none;margin:.9rem 0 0;padding:0}
+.coins li{display:flex;align-items:center;gap:.45rem;margin:0;font-weight:600}
+.coins .coin{width:1.5rem;height:1.5rem;font-size:.8125rem}

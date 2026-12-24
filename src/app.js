@@ -437,7 +437,7 @@ const mayHarden = (net, preset) => !core.isEd25519(net) && !['standard', 'ledger
 
 function drawOptions() {
   const net = network();
-  $('network').replaceChildren(logo(net), el('span', {}, el('b', {}, `${net.name} (${net.ticker})`), el('small', {}, t(net.published ? 'netPublished' : 'netCompared'))), el('i', {}, t('change1')));
+  $('network').replaceChildren(logo(net), el('span', {}, el('b', {}, `${net.name} (${net.ticker})`), el('small', {}, t(net.published ? 'netPublished' : net.sourced ? 'netSourced' : 'netCompared'))), el('i', {}, t('change1')));
   const forms = core.formsOf(net);
   // The usual form of today's wallets comes first.
   const usual = forms.includes('segwit') && ['BTC', 'LTC'].includes(net.ticker) ? ['segwit', ...forms.filter((f) => f !== 'segwit')] : forms;
@@ -519,7 +519,8 @@ function finish(answer) {
 function drawTrust() {
   const ul = (items) => el('ul', {}, ...items.map((i) => el('li', {}, i)));
   const published = core.NETWORKS.filter((n) => n.published);
-  const compared = core.NETWORKS.filter((n) => !n.published);
+  const sourced = core.NETWORKS.filter((n) => !n.published && n.sourced);
+  const compared = core.NETWORKS.filter((n) => !n.published && !n.sourced);
   const names = (nets) => nets.map((n) => n.name).join(', ');
   $('view-trust').replaceChildren(
     el('h1', {}, t('trust')),
@@ -533,8 +534,9 @@ function drawTrust() {
     ...[['Windows', 'certutil -hashfile v4seed.html SHA256'], ['macOS', 'shasum -a 256 v4seed.html'], ['Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([os, cmd]) => [el('h3', {}, os), el('pre', {}, cmd)]),
     el('h2', {}, t('tBest')), el('p', {}, t('tBestText')),
     el('details', { id: 'licenses' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
-    el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(compared.length), num(core.NETWORKS.length))),
+    el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
     el('details', {}, el('summary', {}, t('tListA')), el('p', { dir: 'ltr' }, names(published))),
+    el('details', {}, el('summary', {}, t('tListS')), el('p', { dir: 'ltr' }, names(sourced))),
     el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared))),
   );
 }

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
+import sources from './sources.json';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
@@ -34,8 +35,20 @@ test('each network is either checked with a published vector or marked as compar
   for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
   for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
   expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
+  expect(c.NETWORKS.filter((n) => n.sourced).map((n) => n.id).sort()).toEqual(Object.keys(sources).sort());
 });
-test('all 205 networks give the same answers as iancoleman/bip39 0.5.6', () => {
+test('sourced networks have the prefixes of the project\'s own code', () => {
+  for (const [id, s] of Object.entries(sources)) {
+    const n = net(id);
+    expect(s.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect([id, n.v[0], n.v[2]]).toEqual([id, s.pkh, s.wif]);
+    if (n.hrp) expect([id, n.hrp, n.wrapped ?? n.v[1]]).toEqual([id, s.hrp, s.sh]);
+  }
+});
+// Where the project's own code differs from the older tool, V4Seed follows the project. See docs/networks.md.
+const OTHER_WIF = ['ARYA Aryacoin', 'AUR Auroracoin', 'BTA Bata', 'DFC Defcoin', 'EMC2 Einsteinium', 'NLG Gulden', 'KOBO Kobocoin', 'OK Okcash', 'SMLY Smileycoin', 'SLM Slimcoin', 'SLM Slimcoin Testnet', 'TSTRAT Stratis Testnet'];
+const OTHER_ADDRESS = { 'BCA Bitcoin Atom': ['segwit'], 'BTX Bitcore': ['segwit'], 'LTCt Litecoin Testnet': ['wrapped', 'segwit'], 'DOGEt Dogecoin Testnet': ['wrapped', 'segwit'] };
+test('all 205 networks give the same answers as iancoleman/bip39 0.5.6, except where the project\'s code differs', () => {
   const tree = open('abandon abandon ability');
   const classic = c.NETWORKS.filter((n) => n.classic);
   expect(classic.length).toBe(205);
@@ -43,13 +56,16 @@ test('all 205 networks give the same answers as iancoleman/bip39 0.5.6', () => {
   for (const n of classic) {
     const old = parity[n.id];
     for (const [form, path, address, publicKey, privateKey] of old.rows) {
+      if (OTHER_ADDRESS[n.id]?.includes(form) && !c.formsOf(n).includes(form)) continue; // a form the network does not have
       const row = c.rowAt(tree, n, form, path);
+      if (OTHER_ADDRESS[n.id]?.includes(form)) { expect(row.address).not.toBe(address); continue; }
       if (address && !['EOS', 'FIO'].includes(n.ticker)) expect([n.id, form, row.address]).toEqual([n.id, form, address]);
       expect([n.id, row.publicKey]).toEqual([n.id, publicKey]);
-      if (privateKey) expect([n.id, row.privateKey]).toEqual([n.id, privateKey]);
+      if (OTHER_WIF.includes(n.id)) expect(row.privateKey).not.toBe(privateKey);
+      else if (privateKey) expect([n.id, row.privateKey]).toEqual([n.id, privateKey]);
       rows++;
     }
-    for (const [form, path, xprv, xpub] of old.keys ?? []) expect([n.id, form, c.extendedKeys(tree.root.derive(path), n, form)]).toEqual([n.id, form, { xprv, xpub }]);
+    for (const [form, path, xprv, xpub] of old.keys ?? []) if (c.formsOf(n).includes(form)) expect([n.id, form, c.extendedKeys(tree.root.derive(path), n, form)]).toEqual([n.id, form, { xprv, xpub }]);
   }
   expect(rows).toBeGreaterThan(250);
 });
@@ -428,14 +444,25 @@ test('the tool holds no address of the online check, and only the check page may
 });
 
 // ---------- donations ----------
-test('donation addresses are valid, the same in the README, and not in the tool', async () => {
+// Checksum of a TON address: CRC-16/XMODEM over its first 34 bytes. 0x51 means a normal mainnet address of a wallet.
+const isTon = (address) => {
+  const bytes = Buffer.from(address, 'base64url');
+  let crc = 0;
+  for (const b of bytes.subarray(0, 34)) { crc ^= b << 8; for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : crc << 1; }
+  return address.length === 48 && bytes.length === 36 && bytes[0] === 0x51 && bytes[1] === 0 && crc === bytes.readUInt16BE(34);
+};
+test('donation addresses are valid, the same in both READMEs, and not in the tool', async () => {
   const { DONATIONS } = await import('../src/donate.js');
   const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
-  const section = file('README.md').split('## Support the project')[1]?.split('\n## ')[0] ?? '';
-  expect([...section.matchAll(/^\| .* \| `(.+)` \|$/gm)].map((m) => m[1])).toEqual(DONATIONS.map((d) => d.address));
-  for (const { net: id, address, coin, network } of DONATIONS) {
-    expect(c.recognize(address).some((x) => x.net.id === id)).toBe(true);
-    expect([!!coin, !!network, file('v4seed.html').includes(address)]).toEqual([true, true, false]);
+  const listed = DONATIONS.map((d) => `| ${d.network} | ${d.coins.map(([name]) => name).join(', ')} | \`${d.address}\` |`);
+  for (const [name, title] of [['README.md', '## Support the project'], ['README.fa.md', '## حمایت مالی']]) {
+    const section = file(name).split(title)[1]?.split('\n## ')[0] ?? '';
+    expect([name, section.split('\n').filter((l) => /^\| .*`/.test(l))]).toEqual([name, listed]);
+  }
+  for (const { net: id, network, logo, coins, address } of DONATIONS) {
+    expect([network, id ? c.recognize(address).find((x) => x.net.id === id)?.address === address : isTon(address)]).toEqual([network, true]);
+    expect(file('v4seed.html').includes(address)).toBe(false);
+    for (const key of [logo, ...coins.map(([, file]) => file)].filter(Boolean)) expect(file('vendor/' + logoFile(key))).not.toMatch(/<script|<style|<image|<foreignObject|style=|\son\w+=|href="[^#]/i);
   }
 });
 test('the donation page has no network code', () => {
