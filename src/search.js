@@ -3,7 +3,9 @@ import { base58, bech32, bech32m, createBase58check } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { NETWORKS } from './networks.js';
-import { ALPHABETS, fillPath, formsOf, isEd25519, needsSeed, pathTemplate, rowAt, toChecksumAddress } from './engine.js';
+import { readOwnAddress } from './chains.js';
+import { kindFits, kindTemplate } from './wallets.js';
+import { ALPHABETS, fillPath, formsOf, isEd25519, needsSeed, needsWords, pathTemplate, rowAt, toChecksumAddress, withMaster } from './engine.js';
 
 const check58 = createBase58check(sha256);
 const EVM = ['eth', 'rsk30', 'rsk31'];
@@ -24,6 +26,9 @@ export function recognize(text) {
   const s = text.trim();
   const found = [];
   const add = (test, form, address = s) => { for (const net of NETWORKS) if (test(net)) found.push({ net, form: form ?? formsOf(net)[0], address }); };
+
+  const own = readOwnAddress(s);
+  if (own.length) return own.flatMap((x) => NETWORKS.filter((n) => n.type === x.type && (x.prefix === undefined || Number(n.args[0]) === x.prefix)).map((net) => ({ net, form: x.form, address: x.address })));
 
   const hex = readHex(s);
   if (hex) {
@@ -92,12 +97,14 @@ export function recognize(text) {
 
 // Where wallets put addresses, most likely first. Each item: { path, wallet }.
 // The source of each path, with commit, is in docs/wallet-paths.md.
-// ed25519 networks have no single agreed path. The first one of each list is the usual one: [template, wallet].
+// ed25519 networks have no single agreed path. The first one of each list is the usual one: [template, wallet, way to the first key].
 const ED_PATHS = {
   sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", 'sollet'], ["m/501'/I'/0'/0'"]],
   near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", 'ledgerLive']],
   apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
   sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
+  algo: [["m/44'/283'/0'/0'/I'"], ["m/44'/283'/I'/0/0", 'ledger', 'ledger']],
+  ton: [["m/44'/607'/I'"], ["m/44'/607'/0'/0'/I'/0'", 'ledgerLive']],
   xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]],
 };
 // Networks whose addresses look like Ethereum's share one key, so funds may sit under the coin number of another one.
@@ -108,8 +115,13 @@ const SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
 // The derivation paths a table can use: { id, kind, template } with A, C and I left open as in pathTemplate().
 export function pathPresets(net, form) {
   const list = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
-  const put = (kind, template, id = kind) => { if (!list.some((x) => x.template === template)) list.push({ id, kind, template }); };
-  if (isEd25519(net)) (ED_PATHS[net.type] ?? []).forEach(([t, wallet = 'other'], i) => put(wallet, t, wallet === 'other' ? 'other' + i : wallet));
+  const put = (kind, template, id = kind, master = '') => { if (master || !list.some((x) => x.template === template)) list.push({ id, kind, template, ...(master && { master }) }); };
+  if (net.type === 'ada') for (const master of ['ledger', 'trezor']) put(master, pathTemplate(net, form), master, master);
+  else if (net.type === 'dot') {
+    put('trust', `m/44'/${net.coin}'/0'/0'/I'`);
+    put('ledger', `m/44'/${net.coin}'/A'/0'/I'`, 'ledger', 'ledger');
+    if (net.coin !== 354) put('ledgerNew', "m/44'/354'/A'/0'/I'", 'ledgerNew', 'ledger');
+  } else if (isEd25519(net)) (ED_PATHS[net.type] ?? []).forEach(([t, wallet = 'other', master], i) => put(wallet, t, wallet === 'other' ? 'other' + i : wallet, master));
   else if (!needsSeed(net)) {
     if (!net.v) put('ledgerLive', `m/44'/${net.coin}'/I'/0/0`);
     put('coinomi', `m/44'/${net.coin}'/A'/I`);
@@ -126,15 +138,15 @@ export function pathPresets(net, form) {
 
 export function likelyPaths(net, form, deep = false) {
   const out = [];
-  const put = (path, wallet) => out.push({ path, wallet });
+  const put = (path, wallet, master) => out.push({ path, wallet, ...(master && { master }) });
   const many = deep ? 100 : 20;
   const accounts = deep ? 20 : 10;
   const main = pathTemplate(net, form);
   if (isEd25519(net)) {
-    const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = 'other'], i) => [t, i ? wallet : 'standard']);
-    for (const [t, wallet] of templates) put(fillPath(t, 0, 0, 0), wallet);
+    const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = 'other', master], i) => [t, i ? wallet : 'standard', master]);
+    for (const [t, wallet, master] of templates) put(fillPath(t, 0, 0, 0), wallet, master);
     if (net.type === 'sol') { put('m', 'solanaCli'); put("m/44'/501'", 'solanaCli'); }
-    for (const [t, wallet] of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), wallet);
+    for (const [t, wallet, master] of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), wallet, master);
     return out;
   }
   const standard = (t) => {
@@ -143,6 +155,10 @@ export function likelyPaths(net, form, deep = false) {
     for (let a = 1; a < accounts; a++) for (let i = 0; i < (deep ? 5 : 1); i++) put(fillPath(t, a, 0, i), 'standard');
   };
   standard(main);
+  if (needsWords(net)) {
+    if (main.includes('C')) for (let i = 0; i < many; i++) put(fillPath(main, 0, 1, i), 'change');
+    for (const p of pathPresets(net, form)) if (p.template && p.id !== 'standard') for (const x of presetPaths(net, form, p.id, deep)) put(x.path, x.wallet, x.master);
+  }
   if (needsSeed(net)) return out;
   if (EVM.includes(net.type) || net.type === 'ethbech') {
     const old = deep ? 100 : 10;
@@ -188,10 +204,10 @@ export function likelyPaths(net, form, deep = false) {
 export function presetPaths(net, form, id, deep = false) {
   const preset = pathPresets(net, form).find((p) => p.id === id && p.template);
   if (!preset) return [];
-  const { template, kind } = preset;
+  const { template, kind, master } = preset;
   const out = [];
   // Old Bitcoin Core hardens the last step.
-  const put = (a, c, i) => { const path = fillPath(template, a, c, i); out.push({ path, wallet: kind }); if (kind === 'core') out.push({ path: path + "'", wallet: kind }); };
+  const put = (a, c, i) => { const path = fillPath(template, a, c, i); out.push({ path, wallet: kind, ...(master && { master }) }); if (kind === 'core') out.push({ path: path + "'", wallet: kind }); };
   const many = deep ? 100 : 20;
   for (let i = 0; i < many; i++) put(0, 0, i);
   if (template.includes('C')) for (let i = 0; i < many; i++) put(0, 1, i);
@@ -199,11 +215,20 @@ export function presetPaths(net, form, id, deep = false) {
   return out;
 }
 
+// Words with rules of their own leave no choice of path.
+export function kindPaths(kind, net, form, deep = false) {
+  if (!kindFits(kind, net, form)) return [];
+  const template = kindTemplate(kind);
+  if (template === 'm') return [{ path: 'm', wallet: kind }];
+  return [0, 1].flatMap((c) => Array.from({ length: deep ? 500 : 100 }, (_, i) => ({ path: fillPath(template, 0, c, i), wallet: kind })));
+}
+
 // What each step of a path stands for: [[step, meaning]].
 export function explainPath(path) {
   if (path === 'm') return [['m', 'root']];
+  if (path[0] === '/') return path.match(/\/{1,2}[^/]+/g).map((s) => [s, 'step']);
   const steps = path.replace(/^m\//, '').split('/');
-  const bip = /^(44|49|84|86)'$/.test(steps[0]) && steps.length > 2;
+  const bip = /^(44|49|84|86|1852)'$/.test(steps[0]) && steps.length > 2;
   const names = bip ? ['purpose', 'coin', 'account', ...(steps.length > 4 ? ['change'] : []), 'index'].slice(0, steps.length) : steps.map((_, i) => (i === steps.length - 1 ? 'index' : 'step'));
   return steps.map((s, i) => [s, names[i] ?? 'step']);
 }
@@ -211,11 +236,11 @@ export function explainPath(path) {
 // Checks paths one by one so a page can pause between them. Yields progress; returns the match or null.
 export function* findAddress(tree, targets, { custom = '', deep = false, preset = '' } = {}) {
   const jobs = [];
-  const lists = targets.map((t) => [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...(preset ? presetPaths(t.net, t.form, preset, deep) : likelyPaths(t.net, t.form, deep))].map((p) => ({ ...t, ...p })));
+  const lists = targets.map((t) => (tree.kind ? kindPaths(tree.kind, t.net, t.form, deep) : [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...(preset ? presetPaths(t.net, t.form, preset, deep) : likelyPaths(t.net, t.form, deep))]).map((p) => ({ ...t, ...p, net: withMaster(t.net, p.master) })));
   for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) jobs.push(l[i]);
   // Networks that share a path and a kind of address give the same answer once.
   const seen = new Set();
-  const unique = jobs.filter((j) => { const k = [j.net.type, j.net.args, j.net.type === 'btc' ? j.net.v : '', j.form, j.path].join(); return !seen.has(k) && seen.add(k); });
+  const unique = jobs.filter((j) => { const k = [j.net.type, j.net.args, j.net.type === 'btc' ? j.net.v : '', j.net.master, j.form, j.path].join(); return !seen.has(k) && seen.add(k); });
   // Neighbors share a parent key, which saves time; the first few keep their order.
   const head = unique.slice(0, 60);
   const rest = unique.slice(60).sort((a, b) => (a.path.slice(0, a.path.lastIndexOf('/')) < b.path.slice(0, b.path.lastIndexOf('/')) ? -1 : 1));

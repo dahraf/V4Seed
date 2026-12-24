@@ -1,4 +1,5 @@
-// The menu, header and footer of the two online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
+// The menu, header, footer and QR code of the online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
+import encodeQR from 'qr';
 import { TEXT, VERSION } from './text.js';
 import { GROUPS, ICONS, MENU, THEME } from './icons.js';
 
@@ -18,6 +19,16 @@ export function line(d) {
   s.append(p);
   for (const [k, v] of [['viewBox', '0 0 32 32'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
   return s;
+}
+export function qrImage(text, name) {
+  const squares = encodeQR(text, 'raw', { ecc: 'medium' });
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  for (const [k, v] of [['viewBox', `0 0 ${squares.length} ${squares.length}`], ['class', 'qr'], ['role', 'img'], ['aria-label', name], ['shape-rendering', 'crispEdges']]) svg.setAttribute(k, v);
+  path.setAttribute('d', squares.flatMap((r, y) => r.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join(''));
+  svg.append(path);
+  return svg;
 }
 // A logo put in by build.js.
 export function coin(svg) {

@@ -256,9 +256,14 @@ const ADDED = [
   ['ICX', 'ICON', 74, 'icx'],
   ['NEO', 'NEO', 888, 'neo'],
   ['ONT', 'Ontology', 1024, 'neo'],
+  ['ADA', 'Cardano', 1815, 'ada'],
+  ['ALGO', 'Algorand', 283, 'algo', { path: "m/44'/283'/0'/0'/I'" }],
+  ['DOT', 'Polkadot', 354, 'dot:0', { path: '//I' }],
+  ['KSM', 'Kusama', 434, 'dot:2', { path: '//I' }],
+  ['TON', 'TON', 607, 'ton', { path: "m/44'/607'/I'" }],
 ];
 
-const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar'];
+const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar', 'ADA Cardano', 'TON TON', 'DOT Polkadot'];
 
 // Networks of the first list that also have a published vector in test/vectors.js. The second list always has one.
 const PUBLISHED = [

@@ -1,8 +1,8 @@
-# How the 248 networks were checked
+# How the 253 networks were checked
 
 Checked on 24 December 2026. Three levels, which the page shows next to each network:
 
-1. **Published vector (79).** A published phrase, path and address give the same answer. See `test/vectors.js`.
+1. **Published vector (84).** A published phrase, path and address give the same answer. See `test/vectors.js`.
 2. **Project's own code (126).** The address prefix and the private key (WIF) prefix equal those in the project's source code. Where the page offers SegWit, its prefixes are equal too. This does not prove the derivation path. The values and exact commits are in `test/sources.json`, and a test compares them.
 3. **Older tool only (43).** The same output as [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. For these no source was found that clearly belongs to the project, its code was gone or said something else, or the format needs another kind of check.
 

@@ -4,7 +4,7 @@
 
 <p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
 
-<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 248 networks.</p>
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 253 networks.</p>
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
@@ -31,10 +31,12 @@
 | **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
+| **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets and the 25 words of Algorand wallets are recognized and opened by their own rules ([sources](docs/other-words.md)). |
+| **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
 | **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
-BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Cardano, Polkadot, TON, Algorand and Hedera are not included.
+BIP38 keys of the "EC multiply" kind (6Pf, 6Pn) are not supported. Hedera and Electrum words with 2FA are not included.
 
 ## Recovering BEP2 and BEP8 tokens
 
@@ -100,11 +102,11 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 - A modified copy of this file. Get it only from a source you trust, and check the hash.
 - Leftovers in memory. JavaScript cannot guarantee that a secret is erased.
 - The offline check relies on what the browser reports. Check airplane mode yourself.
-- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2 page, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
+- A Content Security Policy does not stop a page from navigating to another address. This code never does so by itself. It holds a few plain links, to the BEP2, address check and donation pages, GitHub and Telegram, that open only when you press them. Being offline is the real safeguard.
 
 ## How the networks were checked
 
-- 79 of 248 networks have a published test vector, mostly from Trust Wallet Core. All 43 networks that are not in the older tool are among them.
+- 84 of 253 networks have a published test vector, mostly from Trust Wallet Core. All 48 networks that are not in the older tool are among them.
 - For another 126, the address and private key prefixes equal those in the project's own code. That corrected mistakes of the older tool in 16 networks. [Sources and corrections](docs/networks.md)
 - The remaining 43 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
@@ -125,6 +127,22 @@ sha256sum -c SHA256SUMS
 
 The published file was built with Bun 1.4.5. Another version may produce different bytes from the same source.
 
+## Support the project
+
+V4Seed is free and has no ads. If it helped you, your support goes to developing and improving the project and keeping it going. Any amount helps, and so does a star or telling a friend. Donations are voluntary and unlock nothing.
+
+The [donation page](https://dahraf.github.io/V4Seed/donate.html#en) shows the same addresses with QR codes. Compare them with this list; if even one character differs, send nothing and tell us.
+
+| Network | Coins | Address |
+| --- | --- | --- |
+| Tron (TRC20) | USDT, TRX | `TRpF6YcwF7i93BRbk5QyNhbBEPn9wuRhWT` |
+| BNB Smart Chain (BEP20) | USDT, BNB | `0xC09Be1DD12bc5EE2A72A0b24B6b27A999936Df70` |
+| Ethereum (ERC20) | USDT, ETH | `0xC09Be1DD12bc5EE2A72A0b24B6b27A999936Df70` |
+| TON | USDT, Gram (Toncoin) | `UQAkISB8Xmi5ZmA_zkkP8pTQXdpAM-dnQ7Jzk6exQAM-o_Jb` |
+| Bitcoin | BTC | `bc1qsffygs9naxg7z6wa0qv8tplnmnlm3252td8ykr` |
+
+Send only the named coins, and only on the named network. A transaction cannot be undone, and a donation never needs your words or keys.
+
 ## Contact
 
 [Telegram](https://t.me/Dahraf_m) or [GitHub issues](https://github.com/dahraf/V4Seed/issues). We never ask for your words or keys, on Telegram either. Do not put them in a message.
@@ -141,6 +159,7 @@ The published file was built with Bun 1.4.5. Another version may produce differe
 | `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
 | `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |
 | `src/check.js`, `src/check-page.*` | The online address check. Not in `v4seed.html` |
+| `src/donate.js`, `src/donate-page.*` | The donation addresses and their page. Not in `v4seed.html` |
 | `src/online-frame.js` | Menu, header and footer of the two online pages |
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |

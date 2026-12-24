@@ -31,3 +31,14 @@ ol li{margin:.4rem 0}
 #results .amount{display:block;font-size:1.25rem;font-weight:800}
 #results li p{margin:.15rem 0 0}
 #after.note h2{margin-top:0;font-size:1.125rem}
+/* The donation page. */
+.gives{display:flex;align-items:center;gap:.75rem;margin:0}
+#networks{margin-top:1.5rem}
+#networks label{align-items:center}
+#networks input{margin-top:0}
+#networks svg{display:block;width:100%;height:100%}
+#networks .coin{width:1.75rem;height:1.75rem}
+.coins{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;list-style:none;margin:.9rem 0 0;padding:0}
+.coins li{display:flex;align-items:center;gap:.45rem;margin:0;font-weight:600}
+.coins .coin{width:1.5rem;height:1.5rem;font-size:.8125rem}
+.gives svg,.coins svg{display:block;width:100%;height:100%}

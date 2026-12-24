@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, INFO, SITE, TEXT } from '../src/text.js';
+import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, SITE, TEXT } from '../src/text.js';
 import { LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
@@ -14,8 +14,12 @@ import bip39 from './bip39.json';
 import bep2 from './bep2.json';
 import { HOSTS, MAX_ADDRESSES, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
 import entropy from './entropy.json';
+import slip39 from './slip39.json';
+import { OLD_WORDS } from '../src/electrum-words.js';
+import * as shim from '../src/slip39-crypto.js';
+import * as nodeCrypto from 'node:crypto';
 
-const open = (phrase, pass) => c.treeFromSeed(c.phraseToSeed(phrase, pass));
+const open = (phrase, pass) => c.treeFromSeed(c.phraseToSeed(phrase, pass), { entropy: c.checkPhrase(phrase).entropy, pass });
 const net = c.findNetwork;
 const search = (tree, targets, options) => { let last = {}; const it = c.findAddress(tree, targets, options); for (;;) { const s = it.next(); if (s.done) return { match: s.value, ...last }; last = s.value; } };
 
@@ -31,7 +35,7 @@ for (const [id, form, path, address] of v.TRUST)
     expect(seen?.address).toBe(row.address);
   });
 test('each network is either checked with a published vector or marked as compared only', () => {
-  const published = new Set([...v.TRUST.map(([id]) => id), 'BTC Bitcoin Testnet']);
+  const published = new Set([...v.TRUST.map(([id]) => id), ...v.OWN.flatMap(([, rows]) => rows.map(([id]) => id)), 'BTC Bitcoin Testnet']);
   for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
   for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
   expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
@@ -318,7 +322,7 @@ test('the file holds the license of everything inside it', () => {
 });
 
 test('every text exists in Persian and English', () => {
-  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT), ...Object.entries(DONATE_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
 });
 
 test('paths and numbers as people type them', () => {
@@ -346,9 +350,10 @@ test('ready-made derivation paths', () => {
     for (const p of list) {
       if (p.id === 'custom') continue;
       const path = c.fillPath(p.template, 1, 1, 7);
-      expect(c.isValidPath(path) && path.includes('7')).toBe(true);
+      expect(c.isValidPath(path) && /[67]/.test(path)).toBe(true);
       expect(TEXT.places[0][p.kind] && TEXT.places[1][p.kind] && TEXT.placeNotes[0][p.kind] && TEXT.placeNotes[1][p.kind]).toBeTruthy();
-      expect(c.rowAt(trust, n, form, path).address || c.rowAt(trust, n, form, path).publicKey).toBeTruthy();
+      const row = c.rowAt(trust, c.withMaster(n, p.master), form, path);
+      expect(row.address || row.publicKey).toBeTruthy();
     }
   }
 });
@@ -375,7 +380,7 @@ test('chosen wallet paths', () => {
   expect(c.presetPaths(btc, 'legacy', 'core').slice(0, 2).map((x) => x.path)).toEqual(["m/0'/0'/0", "m/0'/0'/0'"]);
   expect(c.presetPaths(eth, 'legacy', 'multibit')).toEqual([]);
   expect(c.presetPaths(eth, 'legacy', 'custom')).toEqual([]);
-  for (const net of c.NETWORKS) for (const form of c.formsOf(net)) for (const p of c.pathPresets(net, form)) for (const { path } of c.presetPaths(net, form, p.id)) if (!c.isValidPath(path)) throw Error(`${net.id} ${path}`);
+  for (const net of c.NETWORKS) for (const form of c.formsOf(net)) for (const p of c.pathPresets(net, form)) for (const { path } of c.presetPaths(net, form, p.id)) if (path !== 'm' && !c.isValidPath(path)) throw Error(`${net.id} ${path}`);
 
   const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
   const run = (path, preset) => {
@@ -473,4 +478,98 @@ test('the tool holds no address of the online check, and only the check page may
   expect(HOSTS.length).toBeGreaterThan(0);
   for (const host of HOSTS) expect(page).not.toContain(host);
   expect(page).toContain("connect-src 'none'");
+});
+
+// ---------- donations ----------
+// Checksum of a TON address: CRC-16/XMODEM over its first 34 bytes. 0x51 means a normal mainnet address of a wallet.
+const isTon = (address) => {
+  const bytes = Buffer.from(address, 'base64url');
+  let crc = 0;
+  for (const b of bytes.subarray(0, 34)) { crc ^= b << 8; for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : crc << 1; }
+  return address.length === 48 && bytes.length === 36 && bytes[0] === 0x51 && bytes[1] === 0 && crc === bytes.readUInt16BE(34);
+};
+test('donation addresses are valid, the same in both READMEs, and not in the tool', async () => {
+  const { DONATIONS } = await import('../src/donate.js');
+  const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+  const listed = DONATIONS.map((d) => `| ${d.network} | ${d.coins.map(([name]) => name).join(', ')} | \`${d.address}\` |`);
+  for (const [name, title] of [['README.md', '## Support the project'], ['README.fa.md', '## حمایت مالی']]) {
+    const section = file(name).split(title)[1]?.split('\n## ')[0] ?? '';
+    expect([name, section.split('\n').filter((l) => /^\| .*`/.test(l))]).toEqual([name, listed]);
+  }
+  for (const { net: id, network, logo, coins, address } of DONATIONS) {
+    expect([network, id ? c.recognize(address).find((x) => x.net.id === id)?.address === address : isTon(address)]).toEqual([network, true]);
+    expect(file('v4seed.html').includes(address)).toBe(false);
+    for (const key of [logo, ...coins.map(([, file]) => file)].filter(Boolean)) expect(file('vendor/' + logoFile(key))).not.toMatch(/<script|<style|<image|<foreignObject|style=|\son\w+=|href="[^#]/i);
+  }
+});
+test('the donation page has no network code', () => {
+  expect(readFileSync(new URL('../src/donate-page.js', import.meta.url), 'utf8')).not.toMatch(/fetch|XMLHttp|WebSocket|sendBeacon|https?:/);
+});
+
+// ---------- other networks and other words ----------
+test('Cardano, Algorand, Polkadot, Kusama and TON: published addresses', () => {
+  for (const [phrase, rows] of v.OWN) for (const [id, form, path, master, address] of rows) {
+    const row = c.rowAt(open(phrase), c.withMaster(net(id), master), form, path);
+    const seen = c.recognize(address).find((x) => x.net === net(id) && x.form === form);
+    expect([id, path, row.address]).toEqual([id, path, seen?.address]);
+  }
+});
+test('the search finds each of them, with every kind of master key', () => {
+  for (const [phrase, rows] of v.OWN) for (const [id, form, path, , address] of rows) {
+    if (form === 'enterprise' || path.includes("123'") || path === '//Alice') continue;
+    const targets = c.recognize(address).filter((x) => x.net === net(id));
+    const { match } = search(open(phrase), targets, { deep: true });
+    expect([id, match?.path]).toEqual([id, path]);
+  }
+}, 60000);
+test('Cardano and Polkadot need the words, not only the seed', () => {
+  const bare = c.treeFromSeed(c.phraseToSeed(v.TRUST_PHRASE));
+  for (const id of ['ADA Cardano', 'DOT Polkadot', 'KSM Kusama']) { expect(c.needsWords(net(id))).toBe(true); expect(() => c.rowAt(bare, net(id), c.formsOf(net(id))[0], c.fillPath(c.pathTemplate(net(id), c.formsOf(net(id))[0])))).toThrow(); }
+});
+test('Electrum words, old and new', async () => {
+  for (const [words, kind, form, path, address] of v.ELECTRUM) {
+    expect(c.phraseKinds(words)).toEqual([kind]);
+    const tree = await c.openWords(kind, words, '');
+    expect(c.rowAt(tree, net('BTC Bitcoin'), form, path).address).toBe(address);
+    expect(search(tree, c.recognize(address).filter((x) => x.net === net('BTC Bitcoin')), {}).match?.path).toBe(path);
+  }
+  expect(c.phraseKinds(v.ELECTRUM_2FA)).toEqual(['electrum2fa']);
+}, 30000);
+test('the list of old Electrum words equals the one of Electrum', () => {
+  const text = readFileSync(new URL('../vendor/electrum/old_mnemonic.py', import.meta.url), 'utf8');
+  const words = [...text.matchAll(/^\s*['"]([a-z]+)['"],?\s*$/gm)].map((m) => m[1]);
+  expect(OLD_WORDS.length).toBe(1626);
+  expect(OLD_WORDS).toEqual(words.length ? words : [...text.slice(text.indexOf('_words')).matchAll(/"([a-z]+)"/g)].map((m) => m[1]));
+});
+test('24 words of a TON wallet and 25 words of an Algorand wallet', async () => {
+  const [words, rows] = v.TON_WORDS;
+  expect(c.phraseKinds(words)).toEqual(['ton']);
+  const tree = await c.openWords('ton', words, '');
+  for (const [form, address] of rows) expect(c.rowAt(tree, net('TON TON'), form, 'm').address).toBe(address);
+  const row = c.rowAt(trust, net('ALGO Algorand'), 'legacy', "m/44'/283'/0'/0'/0'");
+  expect(row.privateKey.split(' ').length).toBe(25);
+  expect(c.phraseKinds(row.privateKey)).toEqual(['algorand']);
+  expect(c.rowAt(await c.openWords('algorand', row.privateKey, ''), net('ALGO Algorand'), 'legacy', 'm').address).toBe(row.address);
+});
+const hexOf = (b) => bytesToHex(Uint8Array.from(b));
+test('Seed XOR: the example of Coldcard, and there and back', () => {
+  expect(c.joinXor(v.XOR.slice(0, 3)).phrase).toBe(v.XOR[3]);
+  for (const n of [2, 3, 4]) expect(c.joinXor(c.splitXor(v.TRUST_PHRASE, n)).phrase).toBe(v.TRUST_PHRASE);
+  expect(c.splitXor(v.TRUST_PHRASE, 5)).toBeNull();
+  expect(c.joinXor([v.XOR[0], 'abandon abandon']).bad).toBe(2);
+  expect(c.joinXor([v.XOR[0], v.XOR[0]]).bad).toBe(0);
+});
+test('SLIP-0039: all published vectors, and there and back', () => {
+  for (const [name, parts, secret, xprv] of slip39) { const r = c.joinSlip39(parts, 'TREZOR'); expect([name, r.secret ? hexOf(r.secret) : '']).toEqual([name, secret]); if (r.secret) expect(HDKey.fromMasterSeed(r.secret).privateExtendedKey).toBe(xprv); }
+  const secret = c.checkPhrase(v.TRUST_PHRASE).entropy;
+  const parts = c.splitSlip39(secret, 2, 3, 'x');
+  for (const pair of [[0, 1], [0, 2], [2, 1]]) expect(hexOf(c.joinSlip39(pair.map((i) => parts[i]), 'x').secret)).toBe(hexOf(secret));
+  expect(c.joinSlip39(parts.slice(0, 1), 'x').bad).toBe(0);
+}, 60000);
+test('the replacement for Node\'s crypto module gives the same answers', () => {
+  const [a, b] = [[1, 2, 3], [4, 5]];
+  expect(hexOf(shim.pbkdf2Sync(a, b, 1000, 40, 'sha256'))).toBe(hexOf(nodeCrypto.pbkdf2Sync(Buffer.from(a), Buffer.from(b), 1000, 40, 'sha256')));
+  const [x, y] = [shim, nodeCrypto].map((m) => { const h = m.createHmac('sha256', Buffer.from(a)); h.update(Buffer.from(b)); return hexOf(h.digest()); });
+  expect(x).toBe(y);
+  expect(shim.randomBytes(16).length).toBe(16);
 });
