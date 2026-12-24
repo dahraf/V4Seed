@@ -45,7 +45,7 @@ The new parts after 0.9 (long word searches, passwords from pieces, damaged keys
 | Random and hostile text to 23 functions that read input, now part of `bun test` | No crash, no answer slower than 2 seconds |
 | Chromium: 16 ways to send data out, injected script, event handler and `eval`, on the tool, the install page and two help pages | Nothing reached the test server, nothing ran, nothing stored |
 | Install page with a changed `v4seed.html` | Refused, nothing kept |
-| Semgrep, public JavaScript, workflow and secrets rules | 48 notes on code style, templates and patterns of the project's own texts, read by hand, no real problem |
+| Semgrep, public JavaScript, workflow and secrets rules; the JavaScript rules again after the long searches were added | 48 notes, then 19 in the changed files, on code style, templates and patterns of the project's own texts, read by hand, no real problem |
 | zizmor on the GitHub workflows, offline rules | No finding |
 
 Not covered: the NIST randomness suite (it could not be run), real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.
