@@ -1,4 +1,4 @@
-// Words that are not BIP39: Electrum (new and old), TON and Algorand. Pure functions, hashes and curves from vendor/.
+// Words that are not BIP39: Electrum (new and old), TON, Algorand, Aezeed and Monero. Pure functions, hashes and curves from vendor/.
 // Rules and sources: docs/other-words.md.
 import { pbkdf2, pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { hmac } from '@noble/hashes/hmac.js';
@@ -6,9 +6,10 @@ import { sha256, sha512 } from '@noble/hashes/sha2.js';
 import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { checkPhrase, normalizePhrase } from './phrase.js';
-import { formsOf, treeFromSeed } from './engine.js';
+import { formsOf, pathTemplate, treeFromSeed } from './engine.js';
 import { readAlgorandWords } from './chains.js';
 import { isShare } from './shares.js';
+import { isMoneroWord, openAezeed, readAezeed, readMoneroWords } from './other-words.js';
 import { OLD_WORDS } from './electrum-words.js';
 
 const old = new Map(OLD_WORDS.map((w, i) => [w, i]));
@@ -22,7 +23,7 @@ const tonEntropy = (words, pass) => hmac(sha512, utf8ToBytes(words), utf8ToBytes
 const tonBasic = (entropy) => pbkdf2(sha512, entropy, utf8ToBytes('TON seed version'), { c: Math.floor(TON_ROUNDS / 256), dkLen: 64 })[0] === 0;
 const tonLocked = (entropy) => pbkdf2(sha512, entropy, utf8ToBytes('TON fast seed version'), { c: 1, dkLen: 64 })[0] === 1;
 
-// What the words can be, the most likely first: 'bip39', 'electrumOld', 'electrum', 'electrumSegwit', 'electrum2fa', 'ton', 'algorand', 'slip39'.
+// What the words can be, the most likely first: 'bip39', 'electrumOld', 'electrum', 'electrumSegwit', 'electrum2fa', 'ton', 'algorand', 'aezeed', 'monero', 'slip39'.
 // Several can be true at once, because the checks are short. Empty: none.
 export function phraseKinds(text, pass = '') {
   const words = normalizePhrase(text);
@@ -42,14 +43,20 @@ export function phraseKinds(text, pass = '') {
     if (pass ? tonLocked(plain) && !tonBasic(plain) && tonBasic(tonEntropy(words, pass)) : tonBasic(plain)) kinds.push('ton');
   }
   if (readAlgorandWords(words)) kinds.push('algorand');
+  if (readAezeed(words)) kinds.push('aezeed');
+  if (readMoneroWords(words)) kinds.push('monero');
   if (isShare(words)) kinds.push('slip39');
   return kinds;
 }
-export const isOldWord = (word) => old.has(word);
+// Words of lists other than BIP39: old Electrum and Monero.
+export const isOldWord = (word) => old.has(word) || isMoneroWord(word);
 
 // The networks and address forms a kind of words can open.
 export function kindFits(kind, net, form) {
-  if (kind === 'bip39') return true;
+  if (kind === 'bip39') return net.type !== 'xmr';
+  if (kind === 'monero') return net.type === 'xmr';
+  // LND keeps its funds under Bitcoin's usual paths.
+  if (kind === 'aezeed') return net.id === 'BTC Bitcoin' && ['segwit', 'wrapped', 'taproot'].includes(form);
   if (kind === 'ton') return net.type === 'ton';
   if (kind === 'algorand') return net.type === 'algo';
   if (kind === 'electrumSegwit') return form === 'segwit';
@@ -57,7 +64,7 @@ export function kindFits(kind, net, form) {
   return kind === 'electrumOld' && ['btc', 'bch'].includes(net.type) && ['legacy', 'cashaddr', 'bitpay'].includes(form);
 }
 export const kindForm = (kind, net) => formsOf(net).find((form) => kindFits(kind, net, form)) ?? null;
-export const kindTemplate = (kind) => ({ electrum: 'm/C/I', electrumOld: 'm/C/I', electrumSegwit: "m/0'/C/I" }[kind] ?? 'm');
+export const kindTemplate = (kind, net, form) => (kind === 'aezeed' ? pathTemplate(net, form).replace('A', 0) : { electrum: 'm/C/I', electrumOld: 'm/C/I', electrumSegwit: "m/0'/C/I" }[kind] ?? 'm');
 
 // Four bytes from three words. A few hand-made phrases give one digit more, and Electrum keeps it.
 export function readOldWords(words) {
@@ -77,7 +84,7 @@ function oldTree(words) {
   return { old: { secret, master: Point.BASE.multiply(secret).toBytes(false).slice(1) } };
 }
 
-// The keys behind the words, for rowAt(). `kind` is one that phraseKinds() found.
+// The keys behind the words, for rowAt(). `kind` is one that phraseKinds() found. Null: wrong password.
 export async function openWords(kind, text, pass = '') {
   const words = normalizePhrase(text);
   if (kind === 'electrumOld') return { kind, ...oldTree(words) };
@@ -87,6 +94,8 @@ export async function openWords(kind, text, pass = '') {
     const seed = await pbkdf2Async(sha512, tonEntropy(words, pass), utf8ToBytes('TON default seed'), { c: TON_ROUNDS, dkLen: 64, asyncTick: 20 });
     return { kind, only: seed.slice(0, 32) };
   }
+  if (kind === 'aezeed') { const start = await openAezeed(words, pass); return start && { kind, ...treeFromSeed(start) }; }
+  if (kind === 'monero') return { kind, only: readMoneroWords(words) };
   if (kind === 'algorand') return { kind, only: readAlgorandWords(words) };
   throw new Error('kind');
 }

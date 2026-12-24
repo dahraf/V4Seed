@@ -1,11 +1,12 @@
 // Recognizing an address and finding the path that leads to it.
 import { base58, bech32, bech32m, createBase58check } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex } from '@noble/hashes/utils.js';
+import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { NETWORKS } from './networks.js';
+import { crc32 } from './other-words.js';
 import { readOwnAddress } from './chains.js';
 import { kindFits, kindTemplate } from './wallets.js';
-import { ALPHABETS, fillPath, formsOf, isEd25519, needsSeed, needsWords, pathTemplate, rowAt, toChecksumAddress, withMaster } from './engine.js';
+import { ALPHABETS, ckbAddress, decredAddress, fillPath, isCashAddress, formsOf, isEd25519, needsSeed, needsWords, pathTemplate, rowAt, toChecksumAddress, withMaster } from './engine.js';
 
 const check58 = createBase58check(sha256);
 const EVM = ['eth', 'rsk30', 'rsk31'];
@@ -35,17 +36,37 @@ export function recognize(text) {
     for (const net of NETWORKS) if (EVM.includes(net.type)) found.push({ net, form: 'legacy', address: net.type === 'eth' ? hex : toChecksumAddress(hex.slice(2), Number(net.type.slice(3))) });
     return found;
   }
-  if (/^0x[0-9a-f]{64}$/i.test(s)) { add((n) => n.type === 'apt' || n.type === 'sui', null, s.toLowerCase()); return found; }
-  if (/^[0-9a-f]{64}$/i.test(s)) { add((n) => n.type === 'near', null, s.toLowerCase()); return found; }
+  if (/^0x[0-9a-f]{64}$/i.test(s)) { add((n) => n.type === 'apt' || n.type === 'sui' || (n.type === 'aion' && /^0xa0/i.test(s)), null, s.toLowerCase()); return found; }
+  if (/^[0-9a-f]{64}$/i.test(s)) {
+    const raw = hexToBytes(s.toLowerCase());
+    add((n) => n.type === 'near' || (n.type === 'icp' && crc32(raw.slice(4)) === new DataView(raw.buffer).getUint32(0)), null, s.toLowerCase()); return found; }
+  if (/^ronin:/i.test(s)) { const sum = readHex('0x' + s.slice(6)); if (sum) add((n) => n.type === 'ron', null, 'ronin:' + sum.slice(2)); return found; }
+  if (/^NQ\d\d/i.test(s)) {
+    const plain = s.replace(/\s/g, '').toUpperCase();
+    const digits = [...plain.slice(4), ...plain.slice(0, 4)].map((c) => (/\d/.test(c) ? c : c.charCodeAt(0) - 55)).join('');
+    if (/^NQ\d\d[0-9A-HJ-NP-VXY]{32}$/.test(plain) && BigInt(digits) % 97n === 1n) add((n) => n.type === 'nim', null, plain.match(/.{4}/g).join(' '));
+    return found;
+  }
+  if (/^ak_/.test(s)) { if (attempt(() => check58.decode(s.slice(3)).length === 32)) add((n) => n.type === 'ae'); return found; }
+  if (/^NULSd/.test(s)) { const raw = attempt(() => base58.decode(s.slice(5))); if (raw?.length === 24 && raw.reduce((a, b) => a ^ b, 0) === 0) add((n) => n.type === 'nuls'); return found; }
+  if (/^ckb1/i.test(s)) {
+    const low = s.toLowerCase();
+    const full = attempt(() => bech32m.fromWords(bech32m.decode(low, false).words));
+    const short = attempt(() => bech32.fromWords(bech32.decode(low, false).words));
+    const hash = full?.length === 54 ? full.slice(34) : short?.length === 22 && short[0] === 1 && short[1] === 0 ? short.slice(2) : null;
+    if (hash && (short || ckbAddress(hash) === low)) add((n) => n.type === 'ckb', null, ckbAddress(hash));
+    return found;
+  }
   if (/^hx[0-9a-f]{40}$/i.test(s)) { add((n) => n.type === 'icx', null, s.toLowerCase()); return found; }
   if (/^G[A-Z2-7]{55}$/.test(s)) { add((n) => n.type === 'xlm'); return found; }
   if (/^(nano|xrb)_[13][1-9a-z]{59}$/i.test(s)) { add((n) => n.type === 'nano', null, s.toLowerCase().replace(/^xrb/, 'nano')); return found; }
   if (/^ZBC(_[A-Z2-7]{8}){7}$/.test(s)) { add((n) => n.type === 'zbc'); return found; }
   if (/^f1[a-z2-7]{39}$/i.test(s)) { add((n) => n.type === 'fil', null, s.toLowerCase()); return found; }
-  if (/^((bitcoincash|simpleledger):)?[qp][02-9ac-hj-np-z]{41}$/i.test(s)) {
+  if (/^((bitcoincash|simpleledger|ecash):)?[qp][02-9ac-hj-np-z]{41}$/i.test(s)) {
     const body = s.toLowerCase().split(':').at(-1);
-    if (!/^simpleledger:/i.test(s)) add((n) => n.type === 'bch', 'cashaddr', `bitcoincash:${body}`);
-    if (!/^bitcoincash:/i.test(s)) add((n) => n.type === 'slp', 'cashaddr', `simpleledger:${body}`);
+    // The checksum depends on the network, so it also tells them apart when the first part is missing.
+    for (const [type, prefix] of [['bch', 'bitcoincash'], ['slp', 'simpleledger'], ['xec', 'ecash']])
+      if ((!s.includes(':') || s.toLowerCase().startsWith(prefix)) && isCashAddress(type, body)) add((n) => n.type === type, 'cashaddr', `${prefix}:${body}`);
     return found;
   }
   if (/^XWC/.test(s) && attempt(() => base58.decode(s.slice(3)).length === 25)) add((n) => n.type === 'xwc');
@@ -59,7 +80,7 @@ export function recognize(text) {
         const form = b32.words[0] === 1 ? 'taproot' : size === 32 ? 'script' : net.type === 'hns' ? 'legacy' : 'segwit';
         if (formsOf(net).includes(form)) found.push({ net, form, address: low });
       } else if (['cosmos', 'ethbech'].includes(net.type) && net.args[0] === b32.prefix) found.push({ net, form: 'legacy', address: low });
-      else if ({ zil: 'zil', egld: 'erd' }[net.type] === b32.prefix) found.push({ net, form: 'legacy', address: low });
+      else if ({ zil: 'zil', egld: 'erd', oasis: 'oasis', pac: 'pc' }[net.type] === b32.prefix) found.push({ net, form: 'legacy', address: low });
     }
     // Harmony writes the same address as one1... and 0x...
     if (b32.prefix === 'one') {
@@ -79,6 +100,7 @@ export function recognize(text) {
       if (plain?.length === 21 && plain[0] === 0) found.push({ net, form: 'legacy', address: s });
       continue;
     }
+    if (net.type === 'dcr') { if (raw.length === 26 && decredAddress(raw.slice(2, 22)) === s) found.push({ net, form: 'legacy', address: s }); continue; }
     // Groestlcoin and Nebulas use other checksums, so there only the prefix is compared.
     const body = net.type === 'grs' ? raw.slice(0, -4) : payload;
     const v = body && body.slice(0, -20).reduce((a, b) => a * 256 + b, 0);
@@ -116,6 +138,7 @@ const SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
 export function pathPresets(net, form) {
   const list = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
   const put = (kind, template, id = kind, master = '') => { if (master || !list.some((x) => x.template === template)) list.push({ id, kind, template, ...(master && { master }) }); };
+  if (net.type === 'xmr') return list;
   if (net.type === 'ada') for (const master of ['ledger', 'trezor']) put(master, pathTemplate(net, form), master, master);
   else if (net.type === 'dot') {
     put('trust', `m/44'/${net.coin}'/0'/0'/I'`);
@@ -142,6 +165,7 @@ export function likelyPaths(net, form, deep = false) {
   const many = deep ? 100 : 20;
   const accounts = deep ? 20 : 10;
   const main = pathTemplate(net, form);
+  if (net.type === 'xmr') return out; // only Monero's own words
   if (isEd25519(net)) {
     const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = 'other', master], i) => [t, i ? wallet : 'standard', master]);
     for (const [t, wallet, master] of templates) put(fillPath(t, 0, 0, 0), wallet, master);
@@ -218,7 +242,7 @@ export function presetPaths(net, form, id, deep = false) {
 // Words with rules of their own leave no choice of path.
 export function kindPaths(kind, net, form, deep = false) {
   if (!kindFits(kind, net, form)) return [];
-  const template = kindTemplate(kind);
+  const template = kindTemplate(kind, net, form);
   if (template === 'm') return [{ path: 'm', wallet: kind }];
   return [0, 1].flatMap((c) => Array.from({ length: deep ? 500 : 100 }, (_, i) => ({ path: fillPath(template, 0, c, i), wallet: kind })));
 }

@@ -4,7 +4,7 @@
 
 <p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
 
-<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 253 networks.</p>
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 278 networks.</p>
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
@@ -31,7 +31,7 @@
 | **Repair the words** | Finds one missing, unknown, wrong, extra or swapped word, or tests your passphrase guesses, with the help of one address from the wallet. |
 | **Create new words** | 3 to 24 words in ten languages, from the browser's randomness or your own dice, coins, cards, digits or hex. A quiz checks your paper copy. |
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
-| **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets and the 25 words of Algorand wallets are recognized and opened by their own rules ([sources](docs/other-words.md)). |
+| **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets, the 25 words of Algorand wallets, Aezeed words of Lightning wallets (LND) and Monero's 25 or 13 words are recognized and opened by their own rules ([sources](docs/other-words.md)). |
 | **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
 | **Expert tools** | BIP38 lock and unlock, BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
@@ -106,7 +106,7 @@ The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate pa
 
 ## How the networks were checked
 
-- 84 of 253 networks have a published test vector, mostly from Trust Wallet Core. All 48 networks that are not in the older tool are among them.
+- 109 of 278 networks have a published test vector, mostly from Trust Wallet Core. All 73 networks that are not in the older tool are among them.
 - For another 126, the address and private key prefixes equal those in the project's own code. That corrected mistakes of the older tool in 16 networks. [Sources and corrections](docs/networks.md)
 - The remaining 43 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.

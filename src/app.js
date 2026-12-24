@@ -399,7 +399,7 @@ function drawWords() {
   const phrase = words.map((w) => w.word).join(' ');
   const language = core.detectLanguage(phrase);
   const at = typing ? words.findIndex((w) => box.selectionStart > w.start && box.selectionStart <= w.end) : -1;
-  const ideas = at < 0 || practice ? [] : core.suggestWords(words[at].word, 6, language).filter((w) => w !== words[at].word);
+  const ideas = at < 0 || practice || kindsNow().length ? [] : core.suggestWords(words[at].word, 6, language).filter((w) => w !== words[at].word);
   $('ideas').hidden = !ideas.length;
   $('ideas').setAttribute('aria-label', t('ideas'));
   $('ideas').replaceChildren(...ideas.map((w) => chip(w, () => replaceWord(words[at], w))));
@@ -427,8 +427,8 @@ function drawNets() {
   const chosen = choosing ? picked : netId;
   const all = choosing ? netsOf(typed()) : core.NETWORKS;
   const search = $('filter').value.trim().toLowerCase();
-  const fits = all.filter((n) => n.id.toLowerCase().includes(search));
-  const item = (n) => { const b = el('button', { type: 'button', onclick: () => pickNet(n.id) }, logo(n), el('b', {}, n.name), el('span', {}, n.ticker)); b.dataset.net = n.id; if (n.id === chosen) b.setAttribute('aria-current', 'true'); return b; };
+  const fits = all.filter((n) => (n.id + ' ' + n.same.join(' ')).toLowerCase().includes(search));
+  const item = (n) => { const b = el('button', { type: 'button', onclick: () => pickNet(n.id) }, logo(n), el('b', {}, n.name, search && !n.id.toLowerCase().includes(search) ? el('small', {}, t('sameAs', n.same.find((x) => x.toLowerCase().includes(search)) ?? '')) : ''), el('span', {}, n.ticker)); b.dataset.net = n.id; if (n.id === chosen) b.setAttribute('aria-current', 'true'); return b; };
   const group = (name, nets, className) => (nets.length ? [el('h3', {}, name), el('div', { className }, ...nets.map(item))] : []);
   $('nets-list').replaceChildren(...(!fits.length ? [el('p', { className: 'hint' }, t('noNet'))] : search ? [el('div', { className: 'rows' }, ...fits.map(item))]
     : [...group(t('popular'), fits.filter((n) => n.popular), 'grid'), ...group(t('others'), fits.filter((n) => !n.popular), 'rows')]));
@@ -681,11 +681,13 @@ async function openSource(mine, net, fits = (kind) => kind === 'bip39') {
     // Words made for this network come first; a phrase can by chance be valid in two ways.
     if (open.length && (!check.ok || !fits('bip39') || net?.type === 'ton')) {
       const tree = await core.openWords(open[0], phrase, $('pass').value);
+      if (!tree) { if (run === mine) error('pass', t('aezeedPass')); return null; }
       if (run !== mine) { core.wipeTree(tree); return null; }
       return { tree, phrase: '', depth: 0, kind: open[0] };
     }
     if (!check.ok && others.length) { error('phrase', others[0] === 'electrum2fa' ? t('kind2fa') : others[0] === 'slip39' ? t('kindShare') : t('kindWrong', t('kindNames')[others[0]])); return null; }
     if (!check.ok) { error('phrase', check.reason === 'checksum' ? t('checksum') : check.reason === 'word' ? t('word', list(check.badWords.map(num))) : t('count', num(check.count))); return null; }
+    if (!fits('bip39')) { error('phrase', t('moneroOnly')); return null; }
     const rounds = core.parseNumber($('rounds').value);
     if (!(rounds >= 1 && rounds <= 1e7)) { error('rounds', t('roundsErr')); return null; }
     entropy = check.entropy;
@@ -766,7 +768,14 @@ const find = job(async (mine) => {
   let before = 0;
   // The same words can by chance be valid in another way too, so that is tried as well.
   for (const next of [null, ...(src.more ?? [])]) {
-  if (next) { core.wipeTree(src.tree); src.tree = await next(); before = total; if (run !== mine) return core.wipeTree(src.tree); }
+  if (next) {
+    const tree = await next();
+    if (!tree) continue; // Aezeed with another password
+    core.wipeTree(src.tree);
+    src.tree = tree;
+    before = total;
+    if (run !== mine) return core.wipeTree(src.tree);
+  }
   const work = core.findAddress(src.tree, usableTargets, { custom, preset, deep: $('deep').checked });
   for (let i = 1; ; i++) {
     const step = work.next();
@@ -790,7 +799,7 @@ const find = job(async (mine) => {
   const seen = new Set();
   const shown = [];
   for (const { net, form } of usableTargets) {
-    const path = core.fillPath(src.tree.kind ? core.kindTemplate(src.tree.kind) : core.pathTemplate(net, form));
+    const path = core.fillPath(src.tree.kind ? core.kindTemplate(src.tree.kind, net, form) : core.pathTemplate(net, form));
     if (src.tree.kind && !core.kindFits(src.tree.kind, net, form)) continue;
     const { address } = core.rowAt(src.tree, net, form, path);
     if (!seen.has(address) && shown.length < 5) { seen.add(address); shown.push([`${net.name}  ${path}`, address]); }
@@ -811,6 +820,7 @@ const find = job(async (mine) => {
 const repair = job(async (mine) => {
   const fits = targets();
   if (!fits.length) return error('target', t('targetErr'));
+  if (fits.every((x) => !core.kindFits('bip39', x.net, x.form))) return error('target', t('repairBip39'));
   const words = core.normalizePhrase($('phrase').value);
   const language = core.detectLanguage(words.replaceAll('?', ''));
   const count = words ? words.split(' ').length : 0;
@@ -956,7 +966,7 @@ function openRow(row, net) {
     ...value(t('pub'), row.publicKey),
     ...(row.privateKey ? value(t('priv'), row.privateKey, { secret: true }) : [])),
   // The key goes to the BIP38 tool, on the same network.
-  row.privateKey && !practice && core.readKey(row.privateKey) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
+  row.privateKey && !practice && canSeal(net) && core.readKey(row.privateKey) ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => {
     const text = row.privateKey;
     go('bip38');
     $('key').value = text;
@@ -968,6 +978,9 @@ function openRow(row, net) {
   $('row').setAttribute('aria-label', net.name);
   $('row').showModal();
 }
+
+// BIP38 is made for the curve of Bitcoin, not for the keys of the networks below.
+const canSeal = (net) => !core.isEd25519(net) && !core.needsWords(net) && !['ela', 'neo'].includes(net.type);
 
 const makeTable = job(async (mine) => {
   const chosen = network();
@@ -987,7 +1000,7 @@ const makeTable = job(async (mine) => {
   if (run !== mine) return;
   const src = await openSource(mine, net, (kind) => core.kindFits(kind, net, form));
   if (!src || run !== mine) return;
-  const own = src.kind ? core.kindTemplate(src.kind) : ''; // words with rules of their own leave no choice of path
+  const own = src.kind ? core.kindTemplate(src.kind, net, form) : ''; // words with rules of their own leave no choice of path
   const single = own === 'm';
   const inner = src.depth > 0; // an account key: paths start from it
   const chain = Number($('chain').value);
@@ -1000,7 +1013,7 @@ const makeTable = job(async (mine) => {
   const pathOf = (i) => core.fillPath(template, account, chain, i);
   const keep = src.tree;
   const rows = [];
-  const fits = () => rows.filter((r) => r.privateKey && core.readKey(r.privateKey)); // BIP38 takes only these keys
+  const fits = () => rows.filter((r) => r.privateKey && canSeal(net) && core.readKey(r.privateKey)); // BIP38 takes only these keys
   let password = '';
   let sealNote = '';
   // Locks one key after the other. The table keeps what is done if it is stopped.

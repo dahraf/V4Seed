@@ -12,6 +12,8 @@ import { sha3_256 } from '@noble/hashes/sha3.js';
 import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 
+import { isMoneroAddress, moneroRow } from './other-words.js';
+
 const bytes = (...n) => Uint8Array.from(n);
 const attempt = (fn) => { try { return fn(); } catch { return null; } };
 
@@ -115,7 +117,10 @@ export function readAlgorandWords(words) {
   return key[32] === 0 && algorandWords(key.slice(0, 32)) === words ? key.slice(0, 32) : null;
 }
 
-// ---------- Polkadot and Kusama ----------
+// ---------- Polkadot and its family ----------
+
+// Polkadot, Kusama, Acala, Polymesh, and the general number, which Bittensor uses.
+const SS58 = [0, 2, 10, 12, 42];
 
 function ss58(prefix, pub) {
   const body = concatBytes(bytes(prefix), pub);
@@ -170,6 +175,7 @@ export const OWN_FORMS = { ada: ['base', 'byron', 'enterprise', 'reward'], ton: 
 
 // key: 32 bytes from SLIP-0010 or from the network's own words, if the path is of that kind.
 export function ownRow(tree, net, form, path, key) {
+  if (net.type === 'xmr') return moneroRow(key);
   if (net.type === 'ada') return cardano(tree, net, form, path);
   if (net.type === 'dot' && !path.startsWith('m/')) return substrate(tree, Number(net.args[0]), path);
   // Ledger's Polkadot and Algorand apps take the first half of the derived key as a plain ed25519 key.
@@ -183,6 +189,7 @@ export function ownRow(tree, net, form, path, key) {
 
 // Addresses of these networks: [{ type, form, address, prefix }], address as ownRow writes it.
 export function readOwnAddress(s) {
+  if (isMoneroAddress(s)) return [{ type: 'xmr', form: 'legacy', address: s }];
   if (/^(addr|stake)1/i.test(s)) {
     const low = s.toLowerCase();
     const x = (s === low || s === s.toUpperCase()) && attempt(() => bech32.decode(low, 120));
@@ -202,8 +209,8 @@ export function readOwnAddress(s) {
   if (ton) return OWN_FORMS.ton.map((form) => ({ type: 'ton', form, address: tonText(ton) }));
   const raw = /^[1-9A-HJ-NP-Za-km-z]{46,70}$/.test(s) ? attempt(() => base58.decode(s)) : null;
   if (isByron(raw)) return [{ type: 'ada', form: 'byron', address: s }];
-  // 42 is the common form of all networks of this family. Polkadot and Kusama wallets show it too: 5...
-  if (raw?.length === 35 && [0, 2, 42].includes(raw[0]) && ss58(raw[0], raw.slice(1, 33)) === s)
-    return (raw[0] === 42 ? [0, 2] : [raw[0]]).map((prefix) => ({ type: 'dot', prefix, form: 'legacy', address: ss58(prefix, raw.slice(1, 33)) }));
+  // 42 is the common form of all networks of this family. Bittensor uses it, and other wallets show it too: 5...
+  if (raw?.length === 35 && SS58.includes(raw[0]) && ss58(raw[0], raw.slice(1, 33)) === s)
+    return (raw[0] === 42 ? [42, 0, 2] : [raw[0]]).map((prefix) => ({ type: 'dot', prefix, form: 'legacy', address: ss58(prefix, raw.slice(1, 33)) }));
   return [];
 }

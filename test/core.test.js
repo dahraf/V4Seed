@@ -16,6 +16,8 @@ import { HOSTS, MAX_ADDRESSES, SERVICES, question, readAddresses, readAnswer, un
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
+import { openAezeed } from '../src/other-words.js';
+import { MONERO_WORDS } from '../src/monero-words.js';
 import * as shim from '../src/slip39-crypto.js';
 import * as nodeCrypto from 'node:crypto';
 
@@ -35,7 +37,7 @@ for (const [id, form, path, address] of v.TRUST)
     expect(seen?.address).toBe(row.address);
   });
 test('each network is either checked with a published vector or marked as compared only', () => {
-  const published = new Set([...v.TRUST.map(([id]) => id), ...v.OWN.flatMap(([, rows]) => rows.map(([id]) => id)), 'BTC Bitcoin Testnet']);
+  const published = new Set([...v.TRUST.map(([id]) => id), ...v.OWN.flatMap(([, rows]) => rows.map(([id]) => id)), 'BTC Bitcoin Testnet', 'XMR Monero']);
   for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
   for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
   expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
@@ -344,7 +346,7 @@ test('ready-made derivation paths', () => {
   expect(ids('ETH Ethereum', 'legacy')).toEqual([['standard', "m/44'/60'/A'/C/I"], ['ledgerLive', "m/44'/60'/I'/0/0"], ['coinomi', "m/44'/60'/A'/I"], ['plain', 'm/C/I'], ['custom', '']]);
   expect(ids('BTC Bitcoin', 'segwit').map(([id]) => id)).toEqual(['standard', 'coinomi', 'core', 'multibit', 'plain', 'samourai', 'custom']);
   expect(ids('SOL Solana', 'legacy').slice(0, 2)).toEqual([['standard', "m/44'/501'/I'/0'"], ['other1', "m/44'/501'/I'"]]);
-  for (const n of c.NETWORKS) for (const form of c.formsOf(n)) {
+  for (const n of c.NETWORKS) for (const form of n.type === 'xmr' ? [] : c.formsOf(n)) {
     const list = c.pathPresets(n, form);
     expect(new Set(list.map((p) => p.id)).size).toBe(list.length);
     for (const p of list) {
@@ -572,4 +574,39 @@ test('the replacement for Node\'s crypto module gives the same answers', () => {
   const [x, y] = [shim, nodeCrypto].map((m) => { const h = m.createHmac('sha256', Buffer.from(a)); h.update(Buffer.from(b)); return hexOf(h.digest()); });
   expect(x).toBe(y);
   expect(shim.randomBytes(16).length).toBe(16);
+});
+test('Aezeed words of LND, with the published vectors', async () => {
+  for (const [words, password, start] of v.AEZEED) {
+    expect(c.phraseKinds(words)).toEqual(['aezeed']);
+    expect(hexOf(await openAezeed(words, password, 16))).toBe(start);
+    expect(await openAezeed(words, 'wrong', 16)).toBeNull();
+  }
+  // Made with the npm package aezeed 0.0.5 from the same bytes, with the full number of rounds.
+  const real = 'able define concert phrase crumble glare pill wood near mix kitchen hair double flavor sword practice total high success suggest drink poverty gentle budget';
+  expect(hexOf(await openAezeed(real, 'test-pass'))).toBe(v.AEZEED[0][2]);
+  expect(await c.openWords('aezeed', real, '')).toBeNull();
+  expect(c.kindFits('aezeed', net('BTC Bitcoin'), 'segwit')).toBe(true);
+  expect(c.kindFits('aezeed', net('ETH Ethereum'), 'legacy')).toBe(false);
+}, 30000);
+test('Monero words, with published addresses', async () => {
+  for (const [words, key, address] of v.MONERO) {
+    expect(c.phraseKinds(words)).toEqual(['monero']);
+    const row = c.rowAt(await c.openWords('monero', words, ''), net('XMR Monero'), 'legacy', 'm');
+    expect([row.address, row.privateKey]).toEqual([address, key]);
+    expect(c.recognize(address).map((x) => x.net.id)).toEqual(['XMR Monero']);
+  }
+  expect(c.recognize(v.MONERO[0][2].replace('44cW', '44cX'))).toEqual([]);
+  expect(c.phraseKinds(v.MONERO[0][0].replace('jester', 'album'))).toEqual([]);
+  expect(() => c.rowAt(trust, net('XMR Monero'), 'legacy', 'm')).toThrow();
+  const text = readFileSync(new URL('../vendor/monero-python/wordlists/english.py', import.meta.url), 'utf8');
+  expect(MONERO_WORDS).toEqual([...text.slice(text.indexOf('word_list')).matchAll(/^\s*"([a-z]+)",?$/gm)].map((m) => m[1]));
+});
+test('addresses with a wrong checksum are refused', () => {
+  for (const [id, , , address] of v.TRUST.slice(-28)) {
+    const at = address.length - 3;
+    const other = [...'2345679acdefghjk'].find((x) => x !== address[at].toLowerCase());
+    const bad = address.slice(0, at) + (address[at] === address[at].toUpperCase() ? other.toUpperCase() : other) + address.slice(at + 1);
+    if (['AION Aion'].includes(id)) continue; // this kind of address has no checksum
+    expect([id, c.recognize(bad).some((x) => x.net === net(id))]).toEqual([id, false]);
+  }
 });

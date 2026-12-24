@@ -6,13 +6,15 @@ import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { p256 } from '@noble/curves/nist.js';
 import { eddsa } from '@noble/curves/abstract/edwards.js';
-import { sha256, sha512 } from '@noble/hashes/sha2.js';
+import { sha224, sha256, sha512, sha512_256 } from '@noble/hashes/sha2.js';
+import { blake256 } from '@noble/hashes/blake1.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { keccak_256, sha3_256 } from '@noble/hashes/sha3.js';
 import { blake2b } from '@noble/hashes/blake2.js';
 import { hmac } from '@noble/hashes/hmac.js';
 import { bytesToHex, hexToBytes, utf8ToBytes, concatBytes } from '@noble/hashes/utils.js';
 import groestl from 'groestl-hash-js';
+import { crc32 } from './other-words.js';
 import { OWN_FORMS, crc16, ownRow } from './chains.js';
 
 const bytes = (...n) => Uint8Array.from(n);
@@ -138,6 +140,12 @@ export function toChecksumAddress(hex40, chainId) {
   return out;
 }
 
+const CASH = { bch: 'bitcoincash', slp: 'simpleledger', xec: 'ecash' };
+// True if this is a one-key address of that network, checksum included.
+export function isCashAddress(type, body) {
+  const words = [...body].slice(0, -8).map((c) => 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'.indexOf(c));
+  try { return cashAddress(CASH[type], bech32.fromWords(words).slice(1)) === `${CASH[type]}:${body}`; } catch { return false; }
+}
 // CashAddr, https://reference.cash/protocol/blockchain/encoding/cashaddr
 function cashAddress(prefix, hash) {
   const words = bech32.toWords(concatBytes(bytes(0), hash));
@@ -175,6 +183,26 @@ function zooAddress(pub) {
   return ['ZBC', ...base32nopad.encode(concatBytes(pub, sum.slice(0, 3))).match(/.{8}/g)].join('_');
 }
 
+// Nimiq writes 20 bytes in its own base32 with two check digits, as an IBAN does.
+function nimiqAddress(hash) {
+  const text = bech32.toWords(hash).map((n) => '0123456789ABCDEFGHJKLMNPQRSTUVXY'[n]).join('');
+  const digits = [...text, 'N', 'Q', '0', '0'].map((c) => (/\d/.test(c) ? c : c.charCodeAt(0) - 55)).join('');
+  return ['NQ' + String(98n - (BigInt(digits) % 97n)).padStart(2, '0'), ...text.match(/.{4}/g)].join(' ');
+}
+// Internet Computer: the account of the key's principal, without a subaccount.
+function icpAccount(full) {
+  const principal = concatBytes(sha224(concatBytes(hexToBytes('3056301006072a8648ce3d020106052b8104000a034200'), full)), bytes(2));
+  const hash = sha224(concatBytes(utf8ToBytes('\x0aaccount-id'), principal, new Uint8Array(32)));
+  return bytesToHex(concatBytes(u32(crc32(hash)), hash));
+}
+// Decred hashes with BLAKE-256 everywhere.
+export function decredAddress(hash) {
+  const body = concatBytes(bytes(7, 63), hash);
+  return base58.encode(withSum(body, blake256(blake256(body))));
+}
+// Nervos: the usual lock with one key, whose code hash is written into the address.
+export const ckbAddress = (hash) => bech32m.encode('ckb', bech32m.toWords(concatBytes(bytes(0), hexToBytes('9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8'), bytes(1), hash)), false);
+
 // ---------- address forms ----------
 
 export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 'script', 'wrappedScript', 'cashaddr', 'bitpay', ...Object.values(OWN_FORMS).flat()]);
@@ -182,7 +210,7 @@ export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 's
 // Forms a network offers, the usual one first.
 export function formsOf(net) {
   if (net.type === 'bch') return ['cashaddr', 'legacy', 'bitpay'];
-  if (net.type === 'slp') return ['cashaddr', 'legacy'];
+  if (net.type === 'slp' || net.type === 'xec') return ['cashaddr', 'legacy'];
   if (OWN_FORMS[net.type]) return OWN_FORMS[net.type];
   const forms = ['legacy'];
   if (net.hrp) forms.push('wrapped', 'segwit');
@@ -196,6 +224,7 @@ const PURPOSE = { legacy: 44, cashaddr: 44, bitpay: 44, wrapped: 49, segwit: 84,
 // Path with A (account), C (change) and I (index) left open. ed25519 networks harden every step.
 export function pathTemplate(net, form = 'legacy') {
   if (net.path) return net.path;
+  if (net.type === 'xmr') return 'm';
   if (net.type === 'ada') return { byron: "m/44'/1815'/A'/C/I", reward: "m/1852'/1815'/A'/2/I" }[form] ?? "m/1852'/1815'/A'/C/I";
   if (isEd25519(net)) return `m/44'/${net.coin}'/I'`;
   if (form === 'script') return `m/48'/${net.coin}'/A'/2'/C/I`;
@@ -206,12 +235,12 @@ export function pathTemplate(net, form = 'legacy') {
 export const fillPath = (template, account = 0, change = 0, index = 0) => template === '//I' ? (Number(index) ? `//${index - 1}` : 'm') :
   template.replace('A', account).replace('C', change).replace('I', index);
 
-const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld', 'algo', 'ton'];
+const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld', 'algo', 'ton', 'nim', 'aion', 'ae', 'oasis', 'pac'];
 const P256 = { ela: 'Bitcoin seed', neo: 'Nist256p1 seed' };
 export const isEd25519 = (net) => ED25519.includes(net.type);
-// Cardano and Polkadot wallets start from the words themselves, not from the seed.
-export const needsWords = (net) => net.type === 'ada' || net.type === 'dot';
-const OWN = ['ada', 'dot', 'algo', 'ton'];
+// Cardano, Polkadot and Monero wallets start from the words themselves, not from the seed. Monero has words of its own.
+export const needsWords = (net) => ['ada', 'dot', 'xmr'].includes(net.type);
+const OWN = ['ada', 'dot', 'algo', 'ton', 'xmr'];
 export const needsSeed = (net) => isEd25519(net) || needsWords(net) || net.type in P256;
 // The network with another way from the words to the first key, if a path asks for one.
 export const withMaster = (net, master) => (master ? { ...net, master } : net);
@@ -250,6 +279,7 @@ function describe(net, form, pub, priv) {
   const out = (address, publicKey, privateKey) => ({ address, publicKey, privateKey: priv ? privateKey() : null });
   switch (net.type) {
     case 'eth': return out(toChecksumAddress(hex(eth())), '0x' + hex(pub), () => '0x' + hex(priv));
+    case 'ron': return out('ronin:' + toChecksumAddress(hex(eth())).slice(2), '0x' + hex(pub), () => '0x' + hex(priv));
     case 'rsk30': case 'rsk31':
       return out(toChecksumAddress(hex(eth()), Number(net.type.slice(3))), '0x' + hex(pub), () => '0x' + hex(priv));
     case 'ethbech': return out(bech(a, eth()), hex(pub), () => hex(priv));
@@ -277,11 +307,18 @@ function describe(net, form, pub, priv) {
       const h = blake2b(full(), { dkLen: 20 });
       return out('f1' + base32nopad.encode(concatBytes(h, blake2b(concatBytes(bytes(1), h), { dkLen: 4 }))).toLowerCase(), hex(pub), () => hex(priv));
     }
+    case 'dcr': return out(decredAddress(ripemd160(blake256(pub))), hex(pub), () => hex(priv));
+    case 'nuls': {
+      const body = concatBytes(bytes(1, 0, 1), hash160(pub));
+      return out('NULSd' + base58.encode(concatBytes(body, bytes(body.reduce((x, y) => x ^ y, 0)))), hex(pub), () => hex(priv));
+    }
+    case 'ckb': return out(ckbAddress(blake2b(pub, { dkLen: 32, personalization: utf8ToBytes('ckb-default-hash') }).slice(0, 20)), hex(pub), () => hex(priv));
+    case 'icp': return out(icpAccount(full()), hex(full()), () => hex(priv));
     case 'zil': return out(bech('zil', sha256(pub).slice(-20)), hex(pub), () => hex(priv));
     case 'icx': return out('hx' + hex(sha3_256(full().slice(1)).slice(-20)), hex(pub), () => hex(priv));
-    case 'bch': case 'slp': {
+    case 'bch': case 'slp': case 'xec': {
       const h = hash160(pub);
-      const address = form === 'cashaddr' ? cashAddress(net.type === 'slp' ? 'simpleledger' : 'bitcoincash', h) : check58.encode(concatBytes(bytes(form === 'bitpay' ? 28 : 0), h));
+      const address = form === 'cashaddr' ? cashAddress(CASH[net.type], h) : check58.encode(concatBytes(bytes(form === 'bitpay' ? 28 : 0), h));
       return out(address, hex(pub), () => wif(net, priv));
     }
     default: return out(bitcoinAddress(net, form, pub), hex(pub), () => wif(net, priv));
@@ -305,6 +342,11 @@ function describeEd25519(net, key) {
       publicKey: check58.encode(concatBytes(bytes(13, 15, 37, 217), pub)),
       privateKey: check58.encode(concatBytes(bytes(13, 15, 58, 7), key)),
     };
+    case 'nim': return { address: nimiqAddress(blake2b(pub, { dkLen: 32 }).slice(0, 20)), publicKey: hex, privateKey: priv };
+    case 'aion': { const h = blake2b(pub, { dkLen: 32 }); h[0] = 0xa0; return { address: '0x' + bytesToHex(h), publicKey: hex, privateKey: priv }; }
+    case 'ae': return { address: 'ak_' + check58.encode(pub), publicKey: hex, privateKey: priv };
+    case 'oasis': return { address: bech('oasis', concatBytes(bytes(0), sha512_256(concatBytes(utf8ToBytes('oasis-core/address: staking'), bytes(0), pub)).slice(0, 20))), publicKey: hex, privateKey: priv };
+    case 'pac': return { address: bech32m.encode('pc', [3, ...bech32m.toWords(ripemd160(blake2b(pub, { dkLen: 32 })))]), publicKey: hex, privateKey: priv };
     case 'egld': return { address: bech('erd', pub), publicKey: hex, privateKey: priv };
   }
 }
@@ -320,7 +362,7 @@ export function rowAt(tree, net, form, path, raw = false) {
   }
   if (tree.old) return oldElectrum(tree.old, net, form, path);
   if (OWN.includes(net.type)) {
-    if (!tree.seed) throw new Error('seed needed');
+    if (!tree.seed || net.type === 'xmr') throw new Error('other words needed');
     const slip10 = !needsWords(net) && !net.master || (net.type === 'dot' && path.startsWith('m/') && !net.master);
     const key = slip10 ? deriveEd25519(tree.seed, path) : null;
     const row = { path, ...ownRow(tree, net, form, path, key) };

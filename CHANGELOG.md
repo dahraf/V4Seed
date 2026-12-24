@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 25 networks more, 278 in all, each with a published example: Monero, eCash, Qtum, Decred, Bittensor, Internet Computer, Nervos, Ronin, Flux, Oasis, Aeternity, Aion, Nimiq, Pactus, NULS, Acala, Polymesh, ZetaChain, Crescent, Comdex, Sommelier, Umee, Mars Hub, Quasar and Bluzelle.
+- Aezeed words of LND (Lightning) wallets and the 25 or 13 words of Monero wallets are recognized and opened.
+- Searching the network list for Polygon, Base, Arbitrum, Avalanche and similar networks finds Ethereum, whose addresses they share.
+- Bitcoin Cash addresses are recognized only if their checksum is right.
 - Electrum words, from before 2014 and new, are recognized and opened with Electrum's own rules. So are the 24 words of TON wallets and the 25 words of Algorand wallets.
 - Five networks more, 253 in all: Cardano, Algorand, Polkadot, Kusama and TON, with the separate ways of Ledger, Trezor and Trust Wallet where they have one.
 - New task "Backup in parts": joins the parts of a SLIP39 or Seed XOR backup, or splits words into parts. Parts are shown only after they gave the words back. Sources in `docs/other-words.md`.
