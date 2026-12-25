@@ -1,5 +1,5 @@
 /* The home page only. Gold: the recovery words. Green: open or found. Red: a private key. Every branch: the colour of its coin. */
-:root{--lapis:#12307f;--deep:#091335;--ink:#0d1c4d;--soft:#47557f;--sky:#8fb0ff;--mint:#7ff0bd;--field:#fff;--alt:#eceff8;--card:#fff;--rule:#d5dcee;--chip:#e6ebfa;--chip-on:#d3ddfa;--press:#12307f;--on-press:#fff;--ask:#2450d8;--good:#0c8a57;color-scheme:light}
+:root{--lapis:#12307f;--deep:#091335;--ink:#0d1c4d;--soft:#47557f;--sky:#8fb0ff;--mint:#7ff0bd;--field:#fff;--alt:#eceff8;--card:#fff;--rule:#d5dcee;--chip:#e6ebfa;--chip-on:#d3ddfa;--press:#12307f;--on-press:#fff;--ask:#2450d8;--good:#0a7548;color-scheme:light}
 [data-theme=dark] #cover,[data-theme=dark] header.light{--ink:#eef2ff;--soft:#b9c6ec;--field:#0b1437;--alt:#111e4d;--card:#16235a;--rule:#2c3c74;--chip:#1c2c66;--chip-on:#2a3d83;--press:#b7caff;--on-press:#0b1437;--ask:#8fb0ff;--good:#3fd394;color-scheme:dark}
 *,:before,:after{box-sizing:border-box}
 html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:80px;background:var(--deep)}
