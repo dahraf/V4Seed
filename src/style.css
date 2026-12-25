@@ -76,8 +76,8 @@ html[dir=rtl] #jobs .set :is(button,a)::after{transform:rotate(-135deg)}
 #jobs b{font-size:1.0625rem;line-height:1.6;font-weight:700}
 #jobs small{color:var(--soft);font-size:.9063rem;line-height:1.6}
 #jobs .set>div>*+*{border-top:1px solid var(--line)}
-#audit{margin:0;color:var(--soft);font-size:.9375rem}
-#audit .link{padding:0;color:var(--act);font-size:inherit}
+#audit{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0;color:var(--soft);font-size:.9375rem}
+#audit .link{font-size:inherit;line-height:1.5}
 h1 small{display:block;margin-bottom:.1rem;color:var(--mark);font-size:1.0625rem;font-weight:600;line-height:1.6}
 .ways{display:grid;margin:.75rem 0 1.5rem;border:1px solid var(--line);border-radius:.75rem;overflow:hidden;background:var(--field)}
 .ways>div{padding:1.25rem}
@@ -278,7 +278,6 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #nav [aria-current],#menu-list [aria-current]{background:color-mix(in srgb,var(--g) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--g);color:#fff;font-weight:700}
 /* The menu of a phone: a sheet with one panel for each group. */
 #menu-box{position:fixed;z-index:2;inset:var(--top,3.75rem) 0 auto;box-sizing:border-box;width:min(30rem,100%);max-width:none;height:calc(100% - var(--top,3.75rem));height:calc(100dvh - var(--top,3.75rem));max-height:none;margin:0;margin-inline-end:auto;padding:0 1rem 1.5rem;border-radius:0;border-top:1px solid #ffffff2e;background:#091335;color:#eef2ff;box-shadow:0 0 0 200vmax #000000a6;overscroll-behavior:contain}
-#menu-box .theme{margin-top:1rem;color:#c3d0fa}
 #menu-list{display:grid;gap:.75rem;margin-top:1rem}
 #menu-list .set{padding:.35rem .35rem .5rem;border-radius:.9rem;background:color-mix(in srgb,var(--g) 15%,#0e1b47)}
 /* Pressing: the block goes down and its colour runs over the row. */
@@ -370,8 +369,8 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #subtitle{margin:.25rem 0}
 .acts .danger,.acts .second{width:auto;margin:0}
 .acts .danger:disabled{border-color:var(--edge);color:var(--soft)}
-#top svg,.eye svg,#back svg,dialog .theme svg{flex:none;width:1.35rem;height:1.35rem}
-#top .quiet,.eye,#back,dialog .theme{display:inline-flex;align-items:center;gap:.45rem}
+#top svg,.eye svg,#back svg{flex:none;width:1.35rem;height:1.35rem}
+#top .quiet,.eye,#back{display:inline-flex;align-items:center;gap:.45rem}
 .eye{border:1px solid var(--edge);font-size:.9375rem}
 .eye[aria-pressed=true]{background:var(--act);color:var(--on-act)}
 #phrase-eye{margin-top:.6rem}
@@ -429,8 +428,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 #foot .cube .sign{margin:0}
 #foot .link{background:none}
 @media (hover:hover){#foot :is(a,.link):hover{color:var(--mark)}}
-@media (max-width:43.99rem){#top .theme{display:none}#heading .acts{width:100%}#heading .acts button{flex:1}}
-@media (min-width:44rem){#menu-box .theme{display:none}}
+@media (max-width:43.99rem){#heading .acts{width:100%;gap:.5rem}#heading .acts button{flex:1 1 auto;padding-inline:.6rem;font-size:.9375rem}}
 @media (min-width:60rem){#output{padding:1.5rem}}
 @media (min-width:76rem){#back,#top #menu{display:none}}
 #sheet{display:none}
@@ -439,12 +437,11 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 
 #risk .acts{margin-top:1rem}
 #risk .acts>*{width:auto;margin:0;flex:0 1 auto;min-height:3rem;padding:.6rem 1.25rem}
-@media (max-width:43.99rem){#risk .acts>*{flex:1 0 100%}}
+@media (max-width:43.99rem){#risk .acts>*{flex:1 0 100%;padding-inline:.6rem;font-size:.9375rem}#foot ul{grid-template-columns:1fr 1fr;gap:0 .75rem}}
 .whole{white-space:nowrap}
 .acts svg:not(.sign){width:1.35rem;height:1.35rem;vertical-align:-.3em;margin-inline-end:.45rem}
 .acts .eye svg{margin:0}
 
-@media (hover:hover){#menu-box .theme:hover:enabled{background:#ffffff1f}}
 
 /* Facts and steps: a sign on a block and few words. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -517,9 +514,16 @@ html .facts,html .route,html .track{list-style:none!important}
 .draft{max-width:44rem;margin:.9rem 0;font-size:.9375rem;line-height:1.6}
 .draft svg{display:inline-block;width:1.2rem;height:1.2rem;margin-inline-end:.4rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .draft :is(a,button){display:inline;min-height:0;padding:.1rem .6rem;border-radius:1rem;background:#8fb0ff38;color:inherit;font-size:inherit;font-weight:600;text-decoration:none}
-@media (max-width:51.99rem){.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.langs summary{min-width:2.75rem;justify-content:center}}
+.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.langs summary{min-width:2.75rem;justify-content:center}
+.theme{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
+.theme:hover{background:#8fb0ff38}
+.theme svg{width:1.5rem;height:1.5rem;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.theme .line:first-child{display:none}
+.theme .line:first-child:is([data-theme=dark] *){display:block}
+.theme .line:last-child:is([data-theme=dark] *){display:none}
 @media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
-@media (max-width:22rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center}}
+@media (max-width:22rem){#top #brand{font-size:0;gap:0}}
 /* Steps: numbers on blocks along one line. */
 #main ol:not([class]),.guide ol{list-style:none!important;counter-reset:n;display:grid;gap:.85rem;margin:.75rem 0 1.25rem;padding:0}
 #main ol:not([class])>li{position:relative;counter-increment:n;margin:0;padding:.05rem 0 0;padding-inline-start:2.75rem;min-height:1.9rem}
@@ -527,3 +531,5 @@ html .facts,html .route,html .track{list-style:none!important}
 html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
 #main ol:not([class])>li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:.85rem;top:2.1rem;bottom:-.65rem;width:.2rem;border-radius:1rem;background:var(--line)}
 #view-trust .head .cube .sign{color:var(--h)}.note ol:last-child{margin-bottom:0!important}.proofs+.hint{margin-top:.9rem}
+/* Narrow phones: the menu button keeps its sign, its word stays for screen readers. */
+@media (max-width:26rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center;margin-inline-end:0}#top #menu svg{margin:0}}

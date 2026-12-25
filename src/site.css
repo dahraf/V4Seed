@@ -151,7 +151,7 @@ header nav{flex:1;gap:1.6rem}
 header .go{min-height:2.6rem;padding:.2rem 1.1rem;background:#fff;color:#0d1c4d;font-weight:700}
 header .go:hover{filter:none;background:#dbe5ff;text-decoration:none!important}
 @media (max-width:67rem){header{gap:0 1.1rem}header nav{gap:1.05rem}}
-@media (max-width:51.99rem){header .langs{margin-inline-start:auto}header .go{display:none}}
+@media (max-width:51.99rem){header .theme{margin-inline-start:auto}header .go{display:none}}
 /* Boxes side by side fill the width, so that long lists do not leave half of the page empty. */
 .about section>p{max-width:52rem}
 .boxes{gap:1rem;margin-top:1.25rem}
@@ -212,3 +212,5 @@ header a{white-space:nowrap}
 @media (max-width:96rem){[lang=ru] nav .wide{display:none}}
 @media (max-width:67rem){:is([lang=es],[lang=tr],[lang=ru],[lang=pt]) header nav>a:first-child{display:none}}
 @media (min-width:52rem) and (max-width:67.5rem){[lang=ru] header{gap:0 .8rem}[lang=ru] header nav{gap:.75rem}[lang=ru] header nav a:not(.btn),[lang=ru] header .go{font-size:.875rem}[lang=ru] header .go{padding-inline:.7rem}}
+header:has(.theme) .langs{margin-inline-start:-1rem}
+@media (max-width:22.5rem){header .menu>summary{font-size:0;gap:0}header .menu>summary svg{margin:0}}

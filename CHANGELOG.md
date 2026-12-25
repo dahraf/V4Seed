@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11 - 25 December 2026
+
+- English is the default language. The website, the online pages and the downloaded file open in the language of the browser if they have it: Persian, Arabic, Portuguese, Spanish, Turkish or Russian. A language chosen in the menu or named in a link always wins. Nothing is stored or sent for this.
+- The Persian home page has its own address, `fa.html`. Old links to the Persian help pages still work.
+- Light and dark have a button in every header, a sun or a moon next to the flag, instead of a line in the menu. The choice goes along to the next page.
+- The language button shows only the flag.
+- The home page and the help pages follow the dark theme from top to bottom.
+- Corrected: on phones the text of the home page could lie on the picture, because the bar with the address makes the window shorter than the browser first says.
+- Corrected: links and buttons that broke into two lines on phones, among them "What was checked?" and the button that accepts the risk. The footer of the tool stands in two columns there.
+
 ## 0.10 - 25 December 2026
 
 - New look on every page, with the V4 logo and slogan: a seed with twelve roots, the recovery words, and a branch for every coin. Deep blue ground, gold only for the words, green only for found or safe, red only for danger, every branch in the colour of its coin.

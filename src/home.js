@@ -137,7 +137,7 @@ function frame(now) {
   const beside = (i) => { const r = pins[Math.min(5, i)].say.getBoundingClientRect(), gap = Math.min(56, vw * .03), x0 = ltr ? r.right + gap : gap, x1 = ltr ? vw - gap : r.left - gap, top = 74, low = vh - 22; return { x: (x0 + x1) / 2 / vw - .5, y: (top + low) / 2 / vh - .5, w: (x1 - x0) / vw, h: (low - top) / vh }; };
   const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
-  const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = vh - r - 34, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
+  const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pins[Math.min(5, i)].say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
   const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
   if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
@@ -153,7 +153,7 @@ function frame(now) {
   const po = step(3, 3.04, q) * (1 - step(3.5, 3.6, q)) * regrow;
   // names of the forks, from the top down: each one below the last, none past the edge
   for (let i = 5, low = -99; i >= 0; i--) {
-    const el = pathTags[i], [x, y2] = S3.project(S3.marks[markKeys[i]]), dx = i === 5 ? (phone.matches ? 22 : 38) : 10; low = Math.max(y2, low + 28);
+    const el = pathTags[i], [x, y2] = S3.project(S3.marks[markKeys[i]]), dx = i === 5 ? (phone.matches ? 22 : 38) : 10; low = Math.max(y2, low + (phone.matches ? 33 : 32));
     el.style.opacity = i < n ? po : 0; el.style.transform = `translate(${Math.min(x + dx, vw - el.offsetWidth - 8)}px,${low}px) translateY(-50%)`;
   }
   chainTags.forEach((el, i) => put(el, S3.chainAt(i), s.chain, phone.matches ? vw * .47 - 14 : 0, phone.matches ? (i ? -34 : 36) : -17, phone.matches ? -100 : -50));
@@ -177,14 +177,14 @@ $('phrase').innerHTML = D.words.map((w, i) => `<li${i === 7 ? ' class="q"' : ''}
 const gap = $('phrase').querySelector('.q'), okWords = new Map(D.cand.map((c, i) => [c[0], i])), winCand = D.cand.findIndex((c) => c[1] === 'cruel');
 let play = 0;
 function drawDots(k) { const P = PAL; // k: seconds since the start
-  const [x, w] = paint($('dots')), c = w / 64;
+  const [x, w] = paint($('dots')), c = w / 64, night = document.documentElement.dataset.theme === 'dark';
   const cut = clamp((k - .5) / 1.5), at = Math.min(winCand, Math.floor((k - 2.5) * 17)), won = k - 2.5 > winCand / 17 + .1;
   for (let i = 0; i < 2048; i++) {
     const cx = (i % 64 + .5) * c, cy = (Math.floor(i / 64) + .5) * c, j = okWords.get(i);
     const gone = step(0, 1, clamp(cut * 2.2 - (i % 64) / 64 * 1.2));
-    let r = c * .3, col = '#12307f';
-    if (j === undefined) { r *= 1 - gone * .5; if (gone > .5) col = '#a3b2dd'; }
-    else { r *= 1 + gone * .35; if (gone > .5) col = j < at ? P.past : P.left; if (j === at && !won) { r = c * .75; col = P.now; } if (won) { col = j === winCand ? '#0c8a57' : P.past; if (j === winCand) r = c * (.9 + .5 * Math.exp(-(k - 2.5 - winCand / 17) * 3)); } }
+    let r = c * .3, col = night ? '#8fb0ff' : '#12307f';
+    if (j === undefined) { r *= 1 - gone * .5; if (gone > .5) col = night ? '#3d5096' : '#a3b2dd'; }
+    else { r *= 1 + gone * .35; if (gone > .5) col = j < at ? P.past : P.left; if (j === at && !won) { r = c * .75; col = night ? '#fff' : P.now; } if (won) { col = j === winCand ? (night ? '#3fd394' : '#0c8a57') : P.past; if (j === winCand) r = c * (.9 + .5 * Math.exp(-(k - 2.5 - winCand / 17) * 3)); } }
     x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
   }
   gap.firstChild.textContent = won ? 'cruel' : at >= 0 ? D.cand[at][1] : '?'; gap.classList.toggle('ok', won);
@@ -194,6 +194,7 @@ function drawDots(k) { const P = PAL; // k: seconds since the start
 function playDots() { const id = ++play, from = performance.now(); if (still) return void drawDots(99); const go = () => { if (id === play && !drawDots((performance.now() - from) / 1000)) requestAnimationFrame(go); }; go(); }
 drawDots(still ? 99 : 0); seen($('dots'), playDots); $('again').onclick = playDots; 
 addEventListener('resize', () => { drawDots(99); play++; });
+addEventListener('theme', () => { if (play) { drawDots(99); play++; } });
 
 // ---------- networks ----------
 $('nets').innerHTML = D.nets.filter((n) => !/^btc./.test(n.k)).map((n) => `<button type="button" data-k="${n.k}">${logo(n.k)}<span>${nameOf(n.k)}</span></button>`).join('');

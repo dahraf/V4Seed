@@ -6,7 +6,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
 import { ABOUT, BEP2_TEXT, CHAIN_TEXT, CHECK_TEXT, DONATE_TEXT, HOME, INFO, INSTALL_TEXT, SITE, TEXT, VERSION, versionIn } from '../src/text.js';
-import { LANGS } from '../src/lang.js';
+import { langIn, LANGS, siteFile, themed } from '../src/lang.js';
 import { BRAND_LOGOS, LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
@@ -814,4 +814,23 @@ test('three.js is the original except for the source of its ids', () => {
   const original = text.replace(ours, [0, 1, 2, 3].map((n) => `\tconst d${n} = Math.random() * 0xffffffff | 0;\n`).join(''));
   // The file of the npm package three 0.188.0.
   expect(new Bun.CryptoHasher('sha256').update(original).digest('hex')).toBe('d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7');
+});
+
+test('the language: the link first, then the browser, else English', () => {
+  expect(langIn(['find', 'fa'], ['en-US'])).toBe('fa');
+  expect(langIn(['find'], ['de-DE', 'PT-br', 'fa'])).toBe('pt');
+  expect(langIn([''], ['de-DE', 'zh'])).toBe('en');
+  expect(langIn([''])).toBe('en');
+});
+
+test('every language has its own home page, and Persian help pages keep their address', () => {
+  expect(LANGS.map((_, i) => siteFile('index', i))).toEqual(LANGS.map((l) => `${l.id}.html`));
+  expect([siteFile('help', 0), siteFile('help', 1)]).toEqual(['help.html', 'help-en.html']);
+});
+
+test('a chosen theme goes along to the next page and leaves the rest of the link alone', () => {
+  expect(themed('v4seed.html#find,fa', 'dark')).toBe('v4seed.html#find,fa,dark');
+  expect(themed('v4seed.html#fa,dark', 'light')).toBe('v4seed.html#fa,light');
+  expect(themed('about.html#contact', 'dark')).toBe('about.html?dark#contact');
+  expect(themed('about.html?dark#contact', '')).toBe('about.html#contact');
 });

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const root = import.meta.dir;
-const { LANGS, siteFile } = await import('./src/lang.js');
+const { IN_MENU, LANGS, siteFile } = await import('./src/lang.js');
 const { BRAND_LOGOS, LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.js');
 const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
 // Full license texts: `inside` for everything that is part of the pages, `shown` for logos the website only shows.
@@ -27,11 +27,11 @@ const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|br
 const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 // One self-contained page. The policy lets it run only its own script and style, and reach only `connect`.
-async function page(entry, template, css, connect, more = [], minify = false) {
+async function page(entry, template, css, connect, more = [], minify = false, first = '') {
   const out = await Bun.build({ entrypoints: [`${root}/src/${entry}`], target: 'browser', format: 'iife', minify, plugins: [plugin] });
   if (!out.success) { console.error(out.logs); process.exit(1); }
   const js = '\n' + (await out.outputs[0].text()).replaceAll('</script', '<\\/script') + '\n';
-  const csp = ["default-src 'none'", `script-src ${hash(js)}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, ...more, "form-action 'none'", "base-uri 'none'"].join('; ');
+  const csp = ["default-src 'none'", `script-src ${hash(js)}${first && ` ${hash(first)}`}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, ...more, "form-action 'none'", "base-uri 'none'"].join('; ');
   return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('<!--logo-->', () => MARK).replace('<!--move-->', () => LANGS.map((l, i) => `<div class="move" lang="${l.id}">${move(i)}</div>`).join('')).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 }
 const MARK = '<svg viewBox="4 3 92 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor"><path d="M10 22L40 84M70 22V84" stroke-width="11"/><path d="M47.7 68H83" stroke-width="10"/></g><path class="link" d="M40 84L70 22" stroke-width="11"/></svg>'; // the logo of V4, as in V4Hub
@@ -49,15 +49,20 @@ writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everythi
 const { HELP, HELP_ALL, HELP_ASK, HELP_GROUPS, HELP_LEAD, HELP_MORE, HELP_TITLE } = await import('./src/help-text.js');
 const { ABOUT, HOME, TEXT, SITE, DONATE_TEXT, INSTALL_TEXT, CHAIN_TEXT, versionIn } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
-const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU, CROSS } = await import('./src/icons.js');
+const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU, CROSS, SUN, MOON } = await import('./src/icons.js');
 const { treeArt, HELP_ART } = await import('./src/tree-art.js');
 // The blocks under the signs come from style.css, the menu of a phone from site.css.
-const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|@media \(max-width:51\.99rem\)\{\.langs)/.test(l)).join('\n') + '\n';
+const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|\.theme)/.test(l)).join('\n') + '\n';
 const siteCss = '\n' + cubes + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
-const policy = (script) => ["default-src 'none'", ...(script ? [`script-src ${hash(script)}`] : []), `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
+// Light and dark, and the language of the first page. In front of everything else, so that a page never flashes.
+const themeBuild = await Bun.build({ entrypoints: [`${root}/src/theme-page.js`], target: 'browser', format: 'iife', minify: true, plugins: [plugin] });
+if (!themeBuild.success) { console.error(themeBuild.logs); process.exit(1); }
+const themeJs = (await themeBuild.outputs[0].text()).trim().replaceAll('</script', '<\\/script');
+const policy = (script) => ["default-src 'none'", `script-src ${[themeJs, script].filter(Boolean).map(hash).join(' ')}`, `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const siteCsp = policy('');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
 const line = (d) => `<svg class="line" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>`;
+const themeSigns = line(SUN) + line(MOON);
 // A picture inside the page. Its ids get a number of their own, so that gradients do not mix.
 let copies = 0;
 const picture = (svg, name) => { const mark = `-${++copies}`; return svg.replace(/<\?xml[^>]*>/, '').replace(/ id="([^"]+)"/g, ` id="$1${mark}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${mark})`).replace(/href="#([^"]+)"/g, `href="#$1${mark}"`).replace('<svg ', `<svg class="${name}" aria-hidden="true" `); };
@@ -89,13 +94,13 @@ const guides = (i) => HELP_GROUPS.map(([name, slugs]) => `<div class="panel" dat
 // Next to a help page: the other pages of its group.
 const related = (i, but) => items([...HELP_GROUPS.find(([, slugs]) => slugs.includes(but))[1].filter((slug) => slug !== but).map((slug) => guide(slug, i)), `<a href="${helpFile('', i)}">${sign('guide')}<span>${HELP_ALL[i]}</span></a>`]);
 // The language in the address of a page that draws itself.
-const inHash = (i) => (i ? `#${LANGS[i].id}` : '');
+const inHash = (i) => `#${LANGS[i].id}`;
 // The menu of languages: the same page in the others. It opens without a script.
-const langs = (name, now) => `<details class="langs"><summary>${sign(LANGS[now].flag)}<span>${LANGS[now].name}</span></summary><ul>${LANGS.map((l, i) => `<li><a href="${siteFile(name, i)}" lang="${l.id}" hreflang="${l.id}"${i === now ? ' aria-current="true"' : ''}>${sign(l.flag)}${l.name}</a></li>`).join('')}</ul></details>`;
-const alternates = (name) => LANGS.map((l, i) => `<link rel="alternate" hreflang="${l.id}" href="${SITE_URL}${name === 'index' && !i ? '' : siteFile(name, i)}">`).join('\n');
+const langs = (name, now) => `<details class="langs"><summary title="${LANGS[now].name}">${sign(LANGS[now].flag)}<span>${LANGS[now].name}</span></summary><ul>${IN_MENU.map((l) => `<li><a href="${siteFile(name, LANGS.indexOf(l))}" lang="${l.id}" hreflang="${l.id}"${l === LANGS[now] ? ' aria-current="true"' : ''}>${sign(l.flag)}${l.name}</a></li>`).join('')}</ul></details>`;
+const alternates = (name) => LANGS.map((l, i) => `<link rel="alternate" hreflang="${l.id}" href="${SITE_URL}${name === 'index' && i === 1 ? '' : siteFile(name, i)}">`).join('\n') + (name === 'index' ? `\n<link rel="alternate" hreflang="x-default" href="${SITE_URL}">` : '');
 const draft = (name, i) => (LANGS[i].draft ? `<p class="draft">${sign('chat')}${LANGS[i].draft[0]} <a href="${siteFile(name, 1)}">${LANGS[i].draft[1]}</a>.</p>` : '');
 const aboutFile = (i) => siteFile('about', i);
-const open = (k, i) => (['bep2', 'check'].includes(k) ? `${k}.html${inHash(i)}` : `v4seed.html#${k}${i ? `,${LANGS[i].id}` : ''}`);
+const open = (k, i) => (['bep2', 'check'].includes(k) ? `${k}.html${inHash(i)}` : `v4seed.html#${k},${LANGS[i].id}`);
 // The end of the help pages and of the page about the project.
 const siteFoot = (i) => `<footer><div class="in"><a class="brand" href="${siteFile('index', i)}" dir="ltr" aria-label="V4Seed">${MARK}<b>V4 Seed</b></a><p class="never">${TEXT.neverAsk[i]}</p><ul>${items([
   `<a href="${aboutFile(i)}#contact">${sign('chat')}${TEXT.contact[i]}</a>`,
@@ -117,24 +122,26 @@ const move = (i) => `<svg class="moving" viewBox="0 0 400 214" direction="ltr" r
 // The two long groups stand side by side, the two short ones below them.
 const jobGroups = (i) => [0, 3, 1, 2].map((n) => GROUPS[n]).map(([g, jobs]) => `<div data-g="${g}"><h3>${TEXT[g][i]}</h3>${g === 'gOld' ? move(i) : ''}<ul>${items(jobs.map((k) => `<a href="${open(k, i)}"><i class="cube">${sign(k)}</i><span><b>${HOME.jobs[i][k][0]}</b><small>${HOME.jobs[i][k][1]}</small></span></a>`))}</ul></div>`).join('');
 const homeCss = '\n' + font + '\n' + cubes + readFileSync(`${root}/src/site.css`, 'utf8').split('\n').filter((l) => /^(\.menu|@media \(hover:hover\)\{\.menu)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/home.css`, 'utf8');
-const home = await page('home.js', 'home.html', homeCss, "'none'", ['img-src data:'], true);
-const fill = (html, words, t) => { const [head, script = ''] = html.split('<script>'); return head.replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)) + (script && '<script>' + script); };
+const home = await page('home.js', 'home.html', homeCss, "'none'", ['img-src data:'], true, themeJs);
+const fill = (html, words, t) => { const [head, script = ''] = html.split('<script>\n'); return head.replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)) + (script && '<script>\n' + script); };
 for (const i of LANGS.keys()) {
   const { id: lang, dir, num } = LANGS[i], number = (n) => n.toLocaleString(num);
   const pick = (...from) => (k) => { const v = from.find((x) => x[k])?.[k]; if (!v?.[i]) throw Error(`no text: ${k}`); return v[i]; };
   const t = pick(HOME, SITE, TEXT);
   const jobCount = number(GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs).length);
   const common = {
-    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: i ? `,${LANGS[i].id}` : '', helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
+    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: `,${LANGS[i].id}`, head: `<script>${themeJs}</script>`, themeSigns: themeSigns, helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
     donateItem: donateItem(i), comma: LANGS[i].comma, versionNumber: versionIn(i),
   };
-  writeFileSync(`${root}/site/${siteFile('index', i)}`, fill(home, {
-    ...common, selfPath: i ? siteFile('index', i) : '', langs: langs('index', i), draft: draft('index', i), alternates: alternates('index'), treeArt: treeArt(),
+  const front = fill(home, {
+    ...common, selfPath: i === 1 ? '' : siteFile('index', i), ask: '%ASK%', langs: langs('index', i), draft: draft('index', i), alternates: alternates('index'), treeArt: treeArt(),
     etherAddress: STORY.nets.find((n) => n.k === 'eth').a, etherKey: STORY.nets.find((n) => n.k === 'eth').priv,
     roundOne: t('round')(number(1)), jobsA: t('jobsA')(jobCount), jobGroups: jobGroups(i), word1: t('word1')(number(STORY.cand.length)), netsA: t('netsA')(number(NETWORKS.length)),
     modeList: SITE.modes[i].map(([mark, name, kind, rows], n) => `<li${n === 1 ? ' class="best"' : ''}><i class="cube" data-g="${['gStart', 'gFix', 'gMake'][n]}">${sign(mark)}</i><h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v], r) => `<div>${sign(['copy', 'lock', 'star'][r])}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="acts"><a class="btn${n === 1 ? '' : ' quiet'}" href="${[`v4seed.html${inHash(i)}`, 'v4seed.html" download="v4seed.html', `app.html${inHash(i)}`][n]}">${name}</a></p></li>`).join(''),
     faq: questions(i), headNav: headNav(i, true),
-  }, t));
+  }, t);
+  writeFileSync(`${root}/site/${siteFile('index', i)}`, front.replace('%ASK%', ''));
+  if (i === 1) writeFileSync(`${root}/site/index.html`, front.replace('%ASK%', ' data-ask="yes"'));
   // Who made it, what was checked and how to check it. No script.
   writeFileSync(`${root}/site/${aboutFile(i)}`, fill(readFileSync(`${root}/src/about.html`, 'utf8'), {
     ...common, headNav: headNav(i), CSP: siteCsp, SITE: SITE_URL, selfFile: aboutFile(i), langs: langs('about', i), draft: draft('about', i), alternates: alternates('about'), art: treeArt({ lit: 4 }), ...Object.fromEntries(ABOUT.checkSteps[i].flatMap(([name, text], n) => [[`check${n + 1}`, name], [`check${n + 1}Text`, text]])), reach: ABOUT.contactWays[i].map(([m, q, text, name], n) => `<li><i class="cube" data-g="${['gFix', 'gExpert', 'gMake'][n]}">${sign(n ? m : 'chat')}</i><h3>${q}</h3><p>${text}</p><a class="go" href="${['https://t.me/Dahraf_m', 'https://github.com/dahraf/V4Seed/issues', 'https://github.com/dahraf/V4Seed/security/advisories/new'][n]}" target="_blank" rel="noopener noreferrer">${name}</a></li>`).join(''), who: ABOUT.who[i].map(([m, name, text], n) => `<li><i class="cube" data-g="${['gStart', 'gExpert', 'gLearn'][n]}">${m === 'v4' ? MARK : sign(m)}</i><h3>${name}</h3><p>${text}</p></li>`).join(''), foot: siteFoot(i), tWhatList: marked(TEXT.tWhatList[i], 'yes'), tNotList: marked(TEXT.tNotList[i], 'no'),
@@ -151,7 +158,7 @@ for (const i of LANGS.keys()) for (const [slug, pair] of [['', null], ...Object.
   const h = pair?.[i];
   const [job, name] = h?.button ?? [];
   const words = {
-    LANG: LANGS[i].id, DIR: LANGS[i].dir, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
+    LANG: LANGS[i].id, DIR: LANGS[i].dir, head: `<script>${themeJs}</script>`, themeSigns, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
     titleSign: slug ? helpSign(slug) : sign('help'), title: h?.title ?? HELP_TITLE[i], lead: h?.lead ?? HELP_LEAD[i],
     kind: h ? 'article' : 'list', body: h ? (h.demo ? chainDemo(i) + '\n' : '') + h.parts.map(([head, text]) => `<section class="card" data-g="${groupOf(slug)}"><h2 class="head"><i class="cube">${sign(Array.isArray(text) ? 'path' : /[?؟]$/.test(head) ? 'help' : 'terms')}</i>${head}</h2>${Array.isArray(text) ? `<ol class="steps">${items(text)}</ol>` : `<p>${text}</p>`}</section>`).join('\n') + `\n<section class="end"><a class="go" href="${open(job, i)}">${ICONS[job] ? sign(job) : ''}${name}</a></section>` : `<section class="guides">${guides(i)}</section>`,
     give: DONATIONS.length ? `<aside class="treat" data-g="gExpert"><i class="cube">${sign('heart')}</i><p><b>${TEXT.giveTitle[i]}</b> ${TEXT.giveText[i]}</p><a class="go" href="donate.html${inHash(i)}">${TEXT.giveButton[i]}</a></aside>` : '',
@@ -163,7 +170,7 @@ writeFileSync(`${root}/site/v4seed.html`, html);
 copyFileSync(`${root}/docs/cover.png`, `${root}/site/cover.png`);
 writeFileSync(`${root}/site/licenses.txt`, readFileSync(`${root}/THIRD-PARTY-LICENSES.txt`));
 writeFileSync(`${root}/site/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
-writeFileSync(`${root}/site/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...LANGS.keys().drop(1).map((i) => siteFile('index', i)), ...LANGS.keys().map(aboutFile), 'app.html', 'bep2.html', 'check.html', ...['', ...Object.keys(HELP)].flatMap((slug) => LANGS.map((_, i) => helpFile(slug, i)))].map((f) => `<url><loc>${SITE_URL}${f}</loc></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(`${root}/site/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...LANGS.keys().filter((i) => i !== 1).map((i) => siteFile('index', i)), ...LANGS.keys().map(aboutFile), 'app.html', 'bep2.html', 'check.html', ...['', ...Object.keys(HELP)].flatMap((slug) => LANGS.map((_, i) => helpFile(slug, i)))].map((f) => `<url><loc>${SITE_URL}${f}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 // The two pages with network access. They have no field for a secret, and they are not part of v4seed.html.
 const onlineCss = css + readFileSync(`${root}/src/bep2-page.css`, 'utf8');

@@ -1,9 +1,9 @@
 import * as core from './core.js';
 import { INFO, TEXT, versionIn } from './text.js';
-import { LANGS, at as langAt, langIn, siteFile } from './lang.js';
-import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, ALL, HOUSE } from './icons.js';
+import { LANGS, at as langAt, langIn, siteFile, themed } from './lang.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, ALL, HOUSE } from './icons.js';
 import { treeArt } from './tree-art.js';
-import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign } from './draw.js';
+import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign, themeButton } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
@@ -19,10 +19,10 @@ const REPO = 'https://github.com/dahraf/V4Seed';
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
 // The page about the project says how to reach the maker, next to the warning about impostors.
-const contact = () => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${siteFile('about', langAt(lang))}#contact`;
-const siteHome = () => hosted ? siteFile('index', langAt(lang)) : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : siteFile('index', langAt(lang))}`;
+const contact = () => (hosted ? '' : 'https://dahraf.github.io/V4Seed/') + themed(`${siteFile('about', langAt(lang))}#contact`, theme);
+const siteHome = () => (hosted ? '' : 'https://dahraf.github.io/V4Seed/') + themed(siteFile('index', langAt(lang)), theme);
 
-let lang = 'fa';
+let lang = 'en';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
 let healthy = false;
 let practice = false;
@@ -199,7 +199,7 @@ function render() {
   for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
   if (theme) root.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-  for (const n of document.querySelectorAll('.theme')) n.replaceChildren(svg(32, THEME, true), el('span', {}, t(dark ? 'toLight' : 'toDark')));
+  for (const n of document.querySelectorAll('.theme')) themeButton(n, dark, t(dark ? 'toLight' : 'toDark'));
   $('menu').replaceChildren(svg(32, menuSign(), true), t('menu'));
   $('menu-box').setAttribute('aria-label', t('menu'));
   langMenu($('lang'), lang, (x) => { lang = x; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
@@ -1698,7 +1698,7 @@ setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && !u
 
 // v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');
-lang = langIn(wanted);
+lang = langIn(wanted, navigator.languages);
 for (const x of ['light', 'dark']) if (wanted.includes(x)) theme = x;
 for (const [, jobs] of GROUPS) for (const j of jobs) if (j !== 'check' && wanted.includes(j)) view = j;
 render();

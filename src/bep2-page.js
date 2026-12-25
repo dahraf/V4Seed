@@ -194,7 +194,7 @@ function render() {
   drawTokens();
   $('chosen').replaceChildren(...(chosen ? [data(`${b.showBep2Amount(chosen.amount)} ${chosen.symbol}`)] : []));
   $('after').hidden = !request;
-  $('open-tool').href = 'v4seed.html#' + ['bep2', lang !== 'fa' && lang, theme].filter(Boolean).join();
+  $('open-tool').href = 'v4seed.html#' + ['bep2', lang, theme].filter(Boolean).join();
   $('make').hidden = !!request;
   $('request').replaceChildren(...(request ? [code(t('request'), request)] : []));
   drawSend();
