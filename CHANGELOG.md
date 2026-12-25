@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.10)
+## 0.10 - 25 December 2026
 
 - New look on every page, with the V4 logo and slogan: a seed with twelve roots, the recovery words, and a branch for every coin. Deep blue ground, gold only for the words, green only for found or safe, red only for danger, every branch in the colour of its coin.
 - New home page. A 3D picture follows the scroll and shows with real sample data how words become a seed, keys and addresses, where the money is, and how a lost address is found. It respects reduced motion, and a still drawing takes its place without WebGL. The sample private key is shown beside the address with a clear warning.
