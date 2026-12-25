@@ -1,7 +1,7 @@
 // The menu, header, footer and QR code of the online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
 import encodeQR from 'qr';
 import { ABOUT, TEXT, versionIn } from './text.js';
-import { GROUPS, ICONS, MENU, THEME } from './icons.js';
+import { ALL, GROUPS, HOUSE, ICONS, MENU, THEME } from './icons.js';
 import { label, pictureOf, sign } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
@@ -59,16 +59,20 @@ export function drawFrame({ page, texts, lang, theme }) {
   $('brand').href = lang === 'fa' ? './' : 'en.html';
   $('brand').setAttribute('aria-label', `V4Seed, ${t('home')}`);
   const item = (job, d, name) => {
-    const a = el('a', { href: job === page ? '#' : place(job, lang, theme) }, line(d), name);
+    const a = el('a', { href: job === page ? '#' : place(job, lang, theme) }, el('i', { className: 'cube' }, line(d)), el('span', {}, name));
     if (job === page) { a.setAttribute('aria-current', 'page'); a.onclick = (e) => { e.preventDefault(); $('menu-box').close(); }; }
     return el('li', {}, a);
   };
+  const way = (href, d, name, here) => { const a = el('a', { href }, el('i', { className: 'cube' }, typeof d === 'string' ? line(d) : d), el('span', {}, name)); if (here) a.setAttribute('aria-current', 'page'); return el('li', {}, a); };
+  const set = (g, ...list) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), el('ul', {}, ...list)); n.dataset.g = g; return n; };
+  const fa = lang === 'fa', house = fa ? './' : 'en.html', give = `donate.html#${[!fa && 'en', theme].filter(Boolean).join()}`;
   for (const id of ['nav', 'menu-list']) {
     $(id).setAttribute('aria-label', t('menu'));
-    $(id).replaceChildren(el('ul', {}, item('home', 'M4 15 16 5l12 10M8 12v15h16V12', t('allJobs'))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => item(j, ICONS[j], t(j))))]));
+    $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))),
+      ...(g === 'gLearn' ? [way(fa ? 'help.html' : 'help-en.html', sign('help'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate')] : []))));
   }
-  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, ...[`${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}`, el('a', { href: lang === 'fa' ? 'about.html' : 'about-en.html' }, sign('trust'), ABOUT.nav[lang === 'fa' ? 0 : 1]), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses')),
-    out('https://t.me/Dahraf_m', 'telegram', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', 'bug', t('problem')), out('https://github.com/dahraf/V4Seed', 'github', t('source1'))].map((x) => el('li', {}, x))), el('p', {}, t('footer')));
+  $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, way(house, HOUSE, t('siteHome')), ...[el('a', { href: fa ? 'about.html' : 'about-en.html' }, sign('trust'), ABOUT.nav[fa ? 0 : 1]), el('a', { href: give }, sign('heart'), t('siteGive')),
+    out('https://t.me/Dahraf_m', 'telegram', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', 'bug', t('problem')), out('https://github.com/dahraf/V4Seed', 'github', t('source1')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses'))].map((x) => el('li', {}, x))), el('p', {}, `${t('version')} ${versionIn(fa ? 0 : 1)}. ${t('footer')}`));
 }
 
 // Language and theme from the address of the page.

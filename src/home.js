@@ -2,6 +2,7 @@
 import D from './story.js';
 import LOGOS from 'home-logos';
 import { HOME } from './text.js';
+import { CLOSED } from './icons.js';
 import { makeScene } from './scene.js';
 import { bitsOf, clamp, lerp, morph, paint, settle, step, still } from './mosaic.js';
 
@@ -37,7 +38,9 @@ pick('btc', 1);
 const tag = (cls, html) => { const s = document.createElement('span'); s.className = cls; s.innerHTML = html; $('tags').append(s); return s; };
 const wordTags = D.words.map((w, i) => tag('w', `<small>${D.indexes[i]}</small>${w}`));
 const rootTags = D.words.map((w) => tag('r', w));
-const chainTags = ['eth', 'bnb'].map((k) => tag('c', `${logo(k)}<b>${nameOf(k)}</b>`)), addrTag = tag('ad', '0x8f34…4feE');
+const chainTags = ['eth', 'bnb'].map((k) => tag('c', `${logo(k)}<b>${nameOf(k)}</b>`)), short = (x) => `${x.slice(0, 6)}…${x.slice(-4)}`, addrTag = tag('ad', short(net.eth.a));
+// The key of that address, at the end of its branch: a public sample, shown on purpose.
+const keyTag = tag('key-tag', `<svg class="sign" viewBox="0 0 32 32"><path d="${CLOSED}"/></svg><span>${short(net.eth.priv)}</span>`);
 const pathParts = ['m', "44'", "60'", "0'", '0', '0'];
 const pathNames = say('marks');
 const markKeys = ['m', 'purpose', 'coin', 'account', 'change', 'index'];
@@ -125,11 +128,11 @@ function frame(now) {
   };
   // the part of the screen that belongs to the picture
   const side = lang ? -1 : 1, d0 = { x: -.215 * side, y: .015, w: .52, h: .92 }, d1 = { x: -.17 * side, y: 0, w: .56, h: .86 };
-  const m7 = { x: 0, y: -.045, w: .95, h: .42 };
+  const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = vh - r - 34, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
-  const a = phone.matches ? free(at) : at ? d1 : d0, b = end ? (phone.matches ? m7 : d0) : phone.matches ? free(at + 1) : d1, k = end ? 1 : step(.5, 1, q - at);
+  const a = phone.matches ? free(at) : at ? d1 : d0, b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : d1, k = end ? 1 : step(.5, 1, q - at);
   if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
   const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) };
   $('scene').classList.toggle('top', phone.matches && q > .9 && !end);
@@ -143,7 +146,8 @@ function frame(now) {
   const po = step(3, 3.04, q) * (1 - step(3.5, 3.6, q)) * regrow;
   pathTags.forEach((el, i) => put(el, S3.marks[markKeys[i]], i < n ? po : 0, i === 5 ? (phone.matches ? 22 : 38) : 10, 0));
   chainTags.forEach((el, i) => put(el, S3.chainAt(i), s.chain, phone.matches ? vw * .47 - 14 : 0, phone.matches ? (i ? -34 : 36) : -62, phone.matches ? -100 : -50));
-  put(addrTag, S3.addrAt, s.addr, phone.matches ? -14 : 16, -2, phone.matches ? -100 : 0);
+  put(addrTag, S3.addrAt, s.addr, phone.matches ? -20 : 26, 0, phone.matches ? -100 : 0);
+  put(keyTag, S3.keyAt, s.addr, phone.matches ? -20 : 26, phone.matches ? 6 : 4, phone.matches ? -100 : 0);
   $('skip').classList.toggle('on', q > .45 && q < 5.3);
   phone.matches ? put(winTag, S3.winAt, s.found, 0, -40, -50) : put(winTag, S3.winAt, s.found, 34, 0, 0);
   if (++frames === 4) document.documentElement.dataset.ready = 1;

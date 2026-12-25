@@ -9,9 +9,8 @@
 @media (min-width:44rem){.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0 2rem}}
 #networks label:last-child:nth-child(even){grid-column:1/-1}
 #brand{text-decoration:none;min-height:2.75rem}
-#main a{color:var(--act);text-underline-offset:.25em}
-#foot a{color:inherit!important}
-section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
+#main a:not(#foot a){color:var(--act);text-underline-offset:.25em}
+#main section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
 .route{margin-top:1.25rem}
 #ext{margin:.75rem 0 0}
 #send:focus{outline:0}

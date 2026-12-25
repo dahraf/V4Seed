@@ -12,7 +12,7 @@
 <body>
 <a id="skip" href="#main" data-t="skip"></a>
 <header id="top">
-  <button type="button" id="brand" data-go="home" dir="ltr"><!--logo-->V4 Seed</button>
+  <button type="button" id="brand" dir="ltr"><!--logo-->V4 Seed</button>
   <span id="pill"></span>
   <span class="grow"></span>
   <button type="button" class="quiet theme"></button>
@@ -28,7 +28,7 @@
   <p id="notice" role="alert"></p>
 
   <section id="view-home" class="view">
-    <h1 data-t="homeTitle"></h1>
+    <h1><small data-t="homeAsk"></small><span data-t="homeTitle"></span></h1>
     <p class="lead" data-t="homeText"></p>
     <div id="jobs"></div>
     <div id="get" hidden>
@@ -38,7 +38,7 @@
         <div class="safe"><h3 data-t="getSafe" data-sign="lock"></h3><p data-t="getText"></p><a class="second" href="v4seed.html" download="v4seed.html" data-t="download" data-sign="download"></a></div>
       </div>
     </div>
-    <p class="warn" data-t="tAudit"></p>
+    <p id="audit"><span data-t="auditShort"></span> <button type="button" class="link" data-go="trust" data-t="auditMore"></button></p>
   </section>
 
   <div id="work" hidden>

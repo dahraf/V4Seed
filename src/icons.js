@@ -1,4 +1,7 @@
 // The tasks in their groups, and the line drawing of each (32 by 32).
+// The grid of all tasks, and the house of the website.
+export const ALL = 'M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z';
+export const HOUSE = 'M4 15 16 5l12 10M8 12v15h16V12M13 27v-7h6v7';
 export const GROUPS = [['gFix', ['check', 'find', 'assets', 'repair', 'fixkey']], ['gMake', ['create', 'keys']], ['gOld', ['bep2']], ['gExpert', ['shares', 'bip38', 'keystore', 'bip85', 'key']], ['gLearn', ['trust', 'terms']]];
 
 // For tests without a logo of their own.

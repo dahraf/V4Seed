@@ -1,6 +1,6 @@
 import * as core from './core.js';
 import { INFO, TEXT, versionIn } from './text.js';
-import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU } from './icons.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU, ALL, HOUSE } from './icons.js';
 import { treeArt } from './tree-art.js';
 import { label, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
@@ -17,6 +17,8 @@ const REPO = 'https://github.com/dahraf/V4Seed';
 const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
+
+const siteHome = () => hosted ? (lang === 'fa' ? './' : 'en.html') : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : 'en.html'}`;
 
 let lang = 'fa';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
@@ -204,7 +206,7 @@ function render() {
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
-  // The only place that mentions donations: everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
+  // Mentions donations when everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
   $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' ? [` ${t('thanks')} `, link(online('donate'), t('thanksLink')), '.'] : []));
   const open0 = unlocked() || practice;
   const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : risky() ? 'pillRisk' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
@@ -217,23 +219,32 @@ function render() {
   const open1 = (j, className, ...inside) => {
     const away = j === 'check' || (j === 'bep2' && hosted && navigator.onLine);
     // The address check is a page of its own. It opens in a new tab, so that nothing typed here gets lost.
-    const b = away ? el('a', { href: online(j), className, ...(j === 'check' && { target: '_blank', rel: 'noopener noreferrer' }) }, ...inside) : el('button', { type: 'button', className, onclick: () => { if ($('menu-box').open) $('menu-box').close(); go(j); } }, ...inside);
+    const b = away ? el('a', { href: online(j), className, ...(j === 'check' && { target: '_blank', rel: 'noopener noreferrer' }) }, ...inside) : el('button', { type: 'button', className, onclick: (e) => { const box = $('menu-box'); if (!box.open || matchMedia('(prefers-reduced-motion:reduce)').matches) { if (box.open) box.close(); return go(j); } e.currentTarget.classList.add('picked'); setTimeout(() => { box.close(); go(j); }, 190); } }, ...inside);
     b.dataset.job = j;
     if (j === view) b.setAttribute('aria-current', 'page');
     return b;
   };
-  const menu = () => [el('ul', {}, el('li', {}, open1('home', '', svg(32, 'M4 15 16 5l12 10M8 12v15h16V12', true), t('allJobs')))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', icon(j), t(j)))))])];
+  // Every sign stands on a block in the colour of its group (style.css), like the blocks at the forks of the tree.
+  const cube = (inner) => el('i', { className: 'cube' }, inner);
+  const set = (g, ...inside) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), ...inside); n.dataset.g = g; return n; };
+  // Ways out of the tool. The website copy opens them here while nothing would be lost, else in a new tab.
+  const out = (href, d, name, props) => el('li', {}, el('a', { href, className: 'away', ...((!hosted || holdsSecret()) && { target: '_blank', rel: 'noopener noreferrer' }), ...props }, cube(typeof d === 'string' ? svg(32, d, true) : d), el('span', {}, name)));
+  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))))),
+    ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))),
+      ...(g === 'gLearn' ? [out(online(lang === 'fa' ? 'help' : 'help-en'), sign('help'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive'))] : []))))];
   $('nav').replaceChildren(...menu());
   $('menu-list').replaceChildren(...menu());
-  const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
-  const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
-  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin')), pictureOf('tree', treeArt({ lit: 6 }), 'tree')), card('check', 'wide'), ...['repair', 'assets', 'keys', 'create', 'fixkey', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  for (const n of document.querySelectorAll('.away[href*="donate.html"]')) n.parentElement.classList.add('give');
+  hideGive();
+  const card = (j, className, ...more) => open1(j, className, cube(icon(j)), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
+  $('jobs').replaceChildren(card('find', 'first', el('i', { className: 'begin' }, t('begin')), pictureOf('tree', treeArt({ lit: 6 }), 'tree')),
+    ...GROUPS.map(([g, jobs]) => set(g, el('div', {}, ...jobs.filter((j) => j !== 'find').map((j) => card(j, ''))))));
   for (const n of document.querySelectorAll('[data-online]')) n.href = online();
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
-    el('ul', {}, el('li', {}, `${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}`), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
+    el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
       el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')]))),
-    el('p', {}, t('footer')));
+    el('p', {}, `${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}. ${t('footer')}`));
   $('get').hidden = !hosted;
   $('view-home').hidden = view !== 'home';
   $('view-trust').hidden = view !== 'trust';
@@ -360,7 +371,7 @@ function drawTarget() {
 // A path cut into its steps, with the meaning of each one.
 // `found`: the branch ends at the address that was looked for.
 function pathParts(path, found) {
-  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))), found && el('li', { className: 'leaf' }, el('b', {}, sign('yes')), el('span', {}, t('yourAddress'))));
+  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))), found && el('li', { className: 'shut' }, el('b', {}, sign('lock')), el('span', {}, t('yourKey'))), found && el('li', { className: 'leaf' }, el('b', {}, sign('yes')), el('span', {}, t('yourAddress'))));
 }
 
 // The logo of the wallet a ready-made path is named after.
@@ -627,6 +638,8 @@ function wipe(message = '') {
   render();
 }
 
+// The donation page is never offered next to words, keys or a result.
+function hideGive() { for (const n of document.querySelectorAll('.give')) n.hidden = !!output || holdsSecret(); }
 const holdsSecret = () => !practice && (!!output || !!busy || SECRETS.some((id) => $(id).value));
 
 function connectionChanged() {
@@ -1641,7 +1654,10 @@ $('nets-close').addEventListener('click', () => $('nets').close());
 $('nets').addEventListener('close', () => $('nets-list').replaceChildren());
 $('row-close').addEventListener('click', () => $('row').close());
 $('row').addEventListener('close', () => $('row-body').replaceChildren());
-$('menu').addEventListener('click', () => $('menu-box').showModal());
+$('menu').addEventListener('click', () => { render(); $('menu-box').showModal(); });
+// The logo leads to the home page of the website. The downloaded file, and a copy without a connection, stay with their own list of tasks.
+$('brand').addEventListener('click', () => { if (!hosted || !navigator.onLine) return go('home'); if (holdsSecret()) window.open(siteHome(), '_blank', 'noopener'); else location.href = siteHome(); });
+document.addEventListener('input', hideGive);
 $('menu-close').addEventListener('click', () => $('menu-box').close());
 $('menu-box').addEventListener('click', (e) => { if (e.target === $('menu-box')) $('menu-box').close(); });
 for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });

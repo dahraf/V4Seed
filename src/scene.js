@@ -232,7 +232,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
       const st = strands[i], g = step(.86, 1.02, s.grow * 1.2 - .1);
       const now = st.leaf >= 0 && Math.abs(st.leaf - s.tryAt) < .6, win = st.leaf === D.lost - 1 ? s.found : 0, past = st.leaf >= 0 && st.leaf < s.tryAt;
       dummy.position.copy(sway(p, t)); dummy.rotation.set(i * .7, i * 1.3 + (win && !still ? t * .8 : 0), 0);
-      dummy.scale.setScalar(Math.max(.0001, g * (st.coin === byKey.eth.i ? 1 : 1 - s.hide) * (.034 + (now ? .06 : 0) + win * .1 + (st.leaf === 0 ? s.addr * .09 : 0))));
+      dummy.scale.setScalar(Math.max(.0001, g * (st.coin === byKey.eth.i ? 1 : 1 - s.hide) * (.034 + (now ? .06 : 0) + win * .1 + 0)));
       dummy.updateMatrix(); beads.setMatrixAt(i, dummy.matrix);
       col.copy(own[c.i]); if (s.dim && st.coin !== byKey.eth.i) col.multiplyScalar(mix(1, .4, s.dim)); if (past && !win) col.multiplyScalar(.45); if (now) col.copy(HOT).multiplyScalar(1.6); if (win) col.lerp(MINT, win);
       beads.setColorAt(i, col); i++;
@@ -282,7 +282,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
 
   // ---------- the address on two blockchains ----------
   // A picture of how chains grow, not a record of real blocks: every block is tied to the one before it.
-  const chains = [{ k: 'eth', y: 1.12, c: TINT.eth, at: 0 }, { k: 'bnb', y: 2.02, c: '#f3ba2f', at: 2 }];
+  const chains = [{ k: 'eth', y: 1.8, c: TINT.eth, at: 0 }, { k: 'bnb', y: 2.68, c: '#f3ba2f', at: 2 }];
   const SLOTS = 9, GAP = .98, blockGeo = new RoundedBoxGeometry(.56, .56, .56, 3, .06), linkGeo = new RoundedBoxGeometry(GAP - .56, .07, .07, 2, .02);
   for (const ch of chains) {
     ch.g = new T.Group(); scene.add(ch.g);
@@ -293,7 +293,14 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
     ch.beam = new T.Mesh(new T.CylinderGeometry(.014, .014, 1, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, toneMapped: false })); scene.add(ch.beam);
     ch.glow = halo();
   }
+  // The end of a branch is a private key. The address is made from it, one way only: the arrow.
+  const LIFT = .84, metal = (c) => new T.MeshStandardMaterial({ color: c, metalness: .7, roughness: .3, envMapIntensity: 1.3 });
+  const pairOf = new T.Group(), keyCube = new T.Mesh(blockGeo, metal('#ff2f45')), addrCube = new T.Mesh(blockGeo, metal('#4fe0a4')), white = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+  const stem = new T.Mesh(new T.CylinderGeometry(.018, .018, .22, 8), white), head = new T.Mesh(new T.ConeGeometry(.065, .13, 16), white);
+  keyCube.scale.setScalar(.62); addrCube.scale.setScalar(.62); addrCube.position.y = LIFT; stem.position.y = LIFT / 2 - .05; head.position.y = LIFT / 2 + .1;
+  pairOf.add(keyCube, addrCube, stem, head); scene.add(pairOf);
   function drawChains(s, t) {
+    pairOf.visible = s.addr > .01; pairOf.position.copy(byKey.eth.end); pairOf.scale.setScalar(Math.max(.0001, s.addr));
     const E = byKey.eth.end, p = still ? 0 : t / 2.1, k = Math.floor(p), fr = still ? 0 : step(.45, 1, p - k);
     for (const ch of chains) {
       ch.g.visible = ch.beam.visible = ch.glow.visible = s.chain > .01;
@@ -308,7 +315,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
         dummy.position.x += GAP / 2; dummy.scale.set(Math.max(.0001, vis * (1 - step(1.5, 2.1, Math.abs(slot + .5)))), Math.max(.0001, vis), Math.max(.0001, vis)); dummy.updateMatrix(); ch.link.setMatrixAt(n, dummy.matrix);
       }
       ch.body.instanceMatrix.needsUpdate = ch.link.instanceMatrix.needsUpdate = ch.body.instanceColor.needsUpdate = true;
-      const a = .14, b = ch.y - .28, on = hit * s.chain, back = ch.k === 'bnb' ? -.42 : 0;
+      const a = LIFT + .17, b = ch.y - .28, on = hit * s.chain, back = ch.k === 'bnb' ? -.42 : 0;
       ch.beam.position.set(E.x, E.y + (a + b) / 2, E.z + back); ch.beam.scale.set(1, b - a, 1); ch.beam.material.opacity = on;
       ch.glow.position.set(E.x, E.y + ch.y, E.z + .34); ch.glow.scale.setScalar(1.5); ch.glow.material.color.copy(ch.color); ch.glow.material.opacity = on * .75;
     }
@@ -325,7 +332,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
     { e: V(0, 0, 12), l: V(0, 0, 0), w: 6.6, h: 6.4 },
     { e: V(4.2, 3.4, 8.2), l: V(0, 0, 0), w: 4.2, h: 4.6 },
     { e: V(-2.2, 3.4, 11), l: V(-.5, 3.9, .4), w: 6.2, h: 9.6 },
-    { e: E.clone().add(V(-1.5, 1.7, 8)), l: E.clone().add(V(0, .72, 0)), w: 5.2, h: 4.1 },
+    { e: E.clone().add(V(-1.5, 1.7, 8)), l: E.clone().add(V(0, 1.12, 0)), w: 5.2, h: 4.7 },
     { e: E.clone().add(V(1.5, 1.2, 7)), l: E.clone().add(V(0, -.5, 0)), w: 3.4, h: 4.1 },
     { e: V(-6, 5, 16.5), l: V(0, 2.8, 0), w: 10.8, h: 13.2 },
   ];
@@ -348,7 +355,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   const ethC = byKey.eth;
   const marks = { m: M, purpose: forks["44'"], coin: ethC.node, account: ethC.acct, change: ethC.change, index: ethC.end };
   return {
-    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, chains[n].y, 0)), addrAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
+    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, chains[n].y, 0)), addrAt: E.clone().add(V(0, LIFT, 0)), keyAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
     half: (up, split, out) => out ? V(0, (up ? 1 : -1) * (1.15 + split), 0) : V(1.15, (up ? 1 : -1) * (.54 + split), 1), winAt: ethC.leaves[D.lost - 1],
     pick(x, y) { ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), cam); return ray.intersectObjects(hits.filter((h) => h.parent.visible))[0]?.object.userData.k; },
     draw(s, off, t, dt) { aim(s.q, off, t); drawBits(s, dt); drawTree(s, t, dt); drawChains(s, t); drawRoots(s, t); gl.render(scene, cam); },

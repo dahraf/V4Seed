@@ -48,9 +48,11 @@ writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everythi
 const { HELP, HELP_ALL, HELP_ASK, HELP_GROUPS, HELP_LEAD, HELP_MORE, HELP_TITLE } = await import('./src/help-text.js');
 const { ABOUT, HOME, TEXT, SITE, DONATE_TEXT, INSTALL_TEXT, CHAIN_TEXT, versionIn } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
-const { GROUPS, ICONS, SIGNS, LOCK, CHECK } = await import('./src/icons.js');
+const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU } = await import('./src/icons.js');
 const { treeArt, HELP_ART } = await import('./src/tree-art.js');
-const siteCss = '\n' + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
+// The blocks under the signs come from style.css, the menu of a phone from site.css.
+const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {])/.test(l)).join('\n') + '\n';
+const siteCss = '\n' + cubes + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 const policy = (script) => ["default-src 'none'", ...(script ? [`script-src ${hash(script)}`] : []), `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const siteCsp = policy('');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
@@ -80,7 +82,7 @@ const helpFile = (slug, i) => `help${slug ? `-${slug}` : ''}${i ? '-en' : ''}.ht
 const HELP_SIGNS = { 'zero-balance': 'wallet', 'missing-word': 'repair', passphrase: 'lock', keystore: 'metamask', scams: 'warn', electrum: 'terms', 'backup-parts': 'shares', cardano: 'ADA Cardano', ton: 'TON TON', polkadot: 'DOT Polkadot', algorand: 'ALGO Algorand', monero: 'XMR Monero', lightning: 'bolt', compare: 'scale', 'word-order': 'order', 'unknown-coin': 'assets', 'damaged-key': 'fixkey', 'password-strength': 'meter', blockchain: 'link', bep2: 'BSC Binance Smart Chain' };
 const helpSign = (slug) => (LOGOS[HELP_SIGNS[slug]] ? coin(HELP_SIGNS[slug]) : sign(HELP_SIGNS[slug] ?? 'help'));
 const guide = (slug, i) => `<a href="${helpFile(slug, i)}">${helpSign(slug)}<span>${HELP[slug][i].title}</span></a>`;
-const guides = (i) => HELP_GROUPS.map(([name, slugs]) => `<div class="panel"><h3>${name[i]}</h3><ul>${items(slugs.map((slug) => guide(slug, i)))}</ul></div>`).join('');
+const guides = (i) => HELP_GROUPS.map(([name, slugs]) => `<div class="panel" data-g="${{ 'Words and passwords': 'gFix', 'Balance, keys and files': 'gMake' }[name[1]] ?? 'gExpert'}"><h3>${name[i]}</h3><ul>${items(slugs.map((slug) => guide(slug, i)))}</ul></div>`).join('');
 // Next to a help page: the other pages of its group.
 const related = (i, but) => items([...HELP_GROUPS.find(([, slugs]) => slugs.includes(but))[1].filter((slug) => slug !== but).map((slug) => guide(slug, i)), `<a href="${helpFile('', i)}">${sign('help')}<span>${HELP_ALL[i]}</span></a>`]);
 const aboutFile = (i) => (i ? 'about-en.html' : 'about.html');
@@ -88,15 +90,17 @@ const open = (k, i) => (['bep2', 'check'].includes(k) ? `${k}.html${i ? '#en' : 
 // The end of the help pages and of the page about the project.
 const siteFoot = (i) => `<footer><div class="in"><a class="brand" href="${i ? 'en.html' : './'}" dir="ltr" aria-label="V4Seed">${MARK}<b>V4 Seed</b></a><p class="never">${TEXT.neverAsk[i]}</p><ul>${items([
   `<a href="https://t.me/Dahraf_m" target="_blank" rel="noopener noreferrer">${sign('telegram')}${TEXT.telegram[i]}</a>`, `<a href="https://github.com/dahraf/V4Seed/issues" target="_blank" rel="noopener noreferrer">${sign('bug')}${TEXT.problem[i]}</a>`,
-  `<a href="https://github.com/dahraf/V4Seed" target="_blank" rel="noopener noreferrer">${sign('github')}GitHub</a>`, `<a href="${aboutFile(i)}">${sign('trust')}${ABOUT.nav[i]}</a>`, `<a href="licenses.txt">${sign('license')}${TEXT.licenses[i]}</a>`])}${donateItem(i)}<li>${TEXT.version[i]} ${versionIn(i)}</li></ul><p>${TEXT.footer[i]}</p></div></footer>`;
+  `<a href="https://github.com/dahraf/V4Seed" target="_blank" rel="noopener noreferrer">${sign('github')}GitHub</a>`, `<a href="${aboutFile(i)}">${sign('trust')}${ABOUT.nav[i]}</a>`, `<a href="licenses.txt">${sign('license')}${TEXT.licenses[i]}</a>`])}${donateItem(i)}</ul><p>${TEXT.version[i]} ${versionIn(i)}. ${TEXT.footer[i]}</p></div></footer>`;
 // The first three Bitcoin blocks, on the help page about the blockchain.
 const chainDemo = (i) => `<section><h2>${CHAIN_TEXT.title[i]}</h2><p id="chain-state" role="status">${CHAIN_TEXT.whole[i]}</p><button type="button" id="tamper" class="go">${CHAIN_TEXT.tamper[i]}</button><ol id="blocks">${STORY.blocks.map((b, n) => `${n ? '<li class="joint" aria-hidden="true"></li>' : ''}<li class="block"${n ? '' : ' id="first"'}><h3>${CHAIN_TEXT.block[i](b.n.toLocaleString(i ? 'en' : 'fa'))}</h3><dl><dt>${CHAIN_TEXT.prev[i]}</dt>${n ? `<dd>${b.prev}</dd>` : `<dd class="none">${CHAIN_TEXT.none[i]}</dd>`}<dt>Nonce</dt><dd${n ? '' : ' id="nonce"'}>${b.nonce}</dd><dt>Hash</dt><dd${n ? '' : ' id="hash"'}>${b.hash}</dd></dl></li>`).join('')}</ol></section>`;
+// The menu of the website on a phone. It opens without a script.
+const menuList = (i) => items([[i ? 'en.html' : './', HOUSE, TEXT.siteHome[i], 'gStart'], [`v4seed.html${i ? '#en' : ''}`, ALL, SITE.practice[i], 'gFix'], [helpFile('', i), SIGNS.help, TEXT.siteHelp[i], 'gMake'], [aboutFile(i), SIGNS.trust ?? ICONS.trust, ABOUT.nav[i], 'gLearn'], ...(DONATIONS.length ? [[`donate.html${i ? '#en' : ''}`, SIGNS.heart, DONATE_TEXT.footLink[i], 'gExpert']] : [])].map(([href, d, name, g]) => `<a href="${href}" data-g="${g}"><i class="cube">${line(d)}</i><span>${name}</span></a>`));
 const donateItem = (i) => (DONATIONS.length ? `<li><a href="donate.html${i ? '#en' : ''}">${sign('heart')}${DONATE_TEXT.footLink[i]}</a></li>` : '');
 // A token leaves the chain that is switched off, for the one that runs.
 const chain = (y, color, link) => [0, 1, 2, 3, 4].map((n) => `${n ? `<path d="M${n * 78 - 14} ${y + 22}h34" stroke="${link}" stroke-width="5"/>` : ''}<rect x="${20 + n * 78}" y="${y}" width="44" height="44" rx="7" fill="${color}"/>`).join('');
 const move = (i) => `<svg id="move" viewBox="0 0 400 214" direction="ltr" role="img" aria-label="${HOME.moveLabel[i]}"><text x="20" y="28">BNB Beacon Chain</text><text class="dim" x="380" y="28" text-anchor="end">${HOME.oldChain[i]}</text>${chain(40, '#33416f', '#26325a')}${chain(148, '#f3ba2f', '#fff0c2').replace(/fill="#f3ba2f"\/>$/, 'fill="#f3ba2f" class="fresh"/>')}<text x="20" y="138">BNB Smart Chain</text><text class="lit" x="380" y="138" text-anchor="end">${HOME.newChain[i]}</text><g class="run">${picture(pictures[LOGOS['BSC Binance Smart Chain']], 'token').replace('<svg ', '<svg x="26" y="46" width="32" height="32" ')}</g></svg>`;
-const jobGroups = (i) => GROUPS.slice(0, 4).map(([g, jobs]) => `<div><h3>${TEXT[g][i]}</h3>${g === 'gOld' ? move(i) : ''}<ul>${items(jobs.map((k) => `<a href="${open(k, i)}">${sign(k)}<span><b>${HOME.jobs[i][k][0]}</b><small>${HOME.jobs[i][k][1]}</small></span></a>`))}</ul></div>`).join('');
-const homeCss = '\n' + font + '\n' + readFileSync(`${root}/src/home.css`, 'utf8');
+const jobGroups = (i) => GROUPS.slice(0, 4).map(([g, jobs]) => `<div data-g="${g}"><h3>${TEXT[g][i]}</h3>${g === 'gOld' ? move(i) : ''}<ul>${items(jobs.map((k) => `<a href="${open(k, i)}"><i class="cube">${sign(k)}</i><span><b>${HOME.jobs[i][k][0]}</b><small>${HOME.jobs[i][k][1]}</small></span></a>`))}</ul></div>`).join('');
+const homeCss = '\n' + font + '\n' + cubes + readFileSync(`${root}/src/site.css`, 'utf8').split('\n').filter((l) => /^(\.menu|@media \(hover:hover\)\{\.menu)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/home.css`, 'utf8');
 const home = await page('home.js', 'home.html', homeCss, "'none'", ['img-src data:'], true);
 const fill = (html, words, t) => { const [head, script = ''] = html.split('<script>'); return head.replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)) + (script && '<script>' + script); };
 for (const i of [0, 1]) {
@@ -105,14 +109,14 @@ for (const i of [0, 1]) {
   const t = pick(HOME, SITE, TEXT);
   const jobCount = number(GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs).length);
   const common = {
-    LANG: lang, DIR: dir, HASH: sum, mark: MARK, otherLang: i ? 'fa' : 'en', toolHash: i ? '#en' : '', lang2: i ? ',en' : '', helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: i ? 'en.html' : './',
+    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, otherLang: i ? 'fa' : 'en', toolHash: i ? '#en' : '', lang2: i ? ',en' : '', helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: i ? 'en.html' : './',
     donateItem: donateItem(i), comma: i ? ',' : '،', versionNumber: versionIn(i),
   };
   writeFileSync(`${root}/site/${i ? 'en' : 'index'}.html`, fill(home, {
     ...common, selfPath: i ? 'en.html' : '', otherFile: i ? './' : 'en.html', treeArt: treeArt(),
     etherAddress: STORY.nets.find((n) => n.k === 'eth').a, etherKey: STORY.nets.find((n) => n.k === 'eth').priv,
     roundOne: t('round')(number(1)), jobsA: t('jobsA')(jobCount), jobGroups: jobGroups(i), word1: t('word1')(number(STORY.cand.length)), netsA: t('netsA')(number(NETWORKS.length)),
-    modeList: SITE.modes[i].map(([mark, name, kind, rows], n) => `<li${n === 1 ? ' class="best"' : ''}>${sign(mark)}<h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="acts"><a class="btn${n === 1 ? '' : ' quiet'}" href="${[`v4seed.html${i ? '#en' : ''}`, 'v4seed.html" download="v4seed.html', `app.html${i ? '#en' : ''}`][n]}">${name}</a></p></li>`).join(''),
+    modeList: SITE.modes[i].map(([mark, name, kind, rows], n) => `<li${n === 1 ? ' class="best"' : ''}><i class="cube" data-g="${['gStart', 'gFix', 'gMake'][n]}">${sign(mark)}</i><h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="acts"><a class="btn${n === 1 ? '' : ' quiet'}" href="${[`v4seed.html${i ? '#en' : ''}`, 'v4seed.html" download="v4seed.html', `app.html${i ? '#en' : ''}`][n]}">${name}</a></p></li>`).join(''),
     faq: [...HOME.faq[i], ...SITE.faq[i]].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''),
   }, t));
   // Who made it, what was checked and how to check it. No script.
@@ -131,7 +135,7 @@ for (const i of [0, 1]) for (const [slug, pair] of [['', null], ...Object.entrie
   const h = pair?.[i];
   const [job, name] = h?.button ?? [];
   const words = {
-    LANG: i ? 'en' : 'fa', DIR: i ? 'ltr' : 'rtl', CSP: policy(h?.demo ? demoJs : ''), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), otherFile: helpFile(slug, 1 - i), otherLang: i ? 'fa' : 'en', home: i ? 'en.html' : './', helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: i ? '#en' : '',
+    LANG: i ? 'en' : 'fa', DIR: i ? 'ltr' : 'rtl', CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), otherFile: helpFile(slug, 1 - i), otherLang: i ? 'fa' : 'en', home: i ? 'en.html' : './', helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: i ? '#en' : '',
     titleSign: slug ? helpSign(slug) : sign('help'), title: h?.title ?? HELP_TITLE[i], lead: h?.lead ?? HELP_LEAD[i],
     kind: h ? 'article' : 'list', body: h ? (h.demo ? chainDemo(i) + '\n' : '') + h.parts.map(([head, text]) => `<section><h2>${head}</h2>${Array.isArray(text) ? `<ol class="steps">${items(text)}</ol>` : `<p>${text}</p>`}</section>`).join('\n') + `\n<section><a class="go" href="${open(job, i)}">${ICONS[job] ? sign(job) : ''}${name}</a></section>` : `<section class="guides">${guides(i)}</section>`,
     more: h ? `<aside class="panel"><h2>${HELP_MORE[i]}</h2><ul>${related(i, slug)}</ul></aside>\n` : '',

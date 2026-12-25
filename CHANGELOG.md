@@ -9,6 +9,10 @@
 - New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
 - A found path is shown in the tool as a branch that ends at the address.
 - The donation page shows a larger code in the colour of the network and stresses the first and last characters of the address.
+- The menus, the task list and the help pages show every group of tasks in its own colour, with signs on blocks that go down when pressed. The logo and a link in every menu lead back to the home page, and phones have a menu on every page.
+- The menu of the tool links to the donation page while no words, keys or result are on the page.
+- The picture on the home page shows the sample private key as a red cube at the end of its branch and the address made from it as a green one.
+- Headings are smaller, the slogan stands on one line, and the first page of the tool is shorter.
 - Persian texts in everyday spoken language.
 - Corrected: a version such as 0.10 would have been shown as 0.1.
 - Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
