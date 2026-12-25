@@ -2,6 +2,7 @@
 // It never asks for words or keys: the signature comes from the Trust Wallet extension or from the V4Seed tool, used without internet.
 import * as b from './bep2.js';
 import { BEP2_TEXT, TEXT } from './text.js';
+import { LANGS, at } from './lang.js';
 import { coin, drawFrame, el, startFrame, wanted } from './online-frame.js';
 import { label, sign } from './draw.js';
 import { LOGOS } from './logos.js';
@@ -22,7 +23,7 @@ let ready = null; // { signed, data } once approved
 let sending = false;
 const results = new Map(); // what happened to each signature or lock: { key, args, hash }
 
-const t = (k, ...args) => { const v = (BEP2_TEXT[k] ?? TEXT[k])[lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
+const t = (k, ...args) => { const v = (BEP2_TEXT[k] ?? TEXT[k])[at(lang)]; return typeof v === 'function' ? v(...args) : v; };
 const error = (id, text) => { $(id + '-err').textContent = text; };
 const data = (text) => { const n = el('span', { className: 'data' }, text); n.dir = 'ltr'; return n; };
 const button = (text, onclick, className = 'second') => el('button', { type: 'button', className, onclick, disabled: sending }, ...[text].flat());
@@ -193,7 +194,7 @@ function render() {
   drawTokens();
   $('chosen').replaceChildren(...(chosen ? [data(`${b.showBep2Amount(chosen.amount)} ${chosen.symbol}`)] : []));
   $('after').hidden = !request;
-  $('open-tool').href = 'v4seed.html#' + ['bep2', lang === 'en' && 'en', theme].filter(Boolean).join();
+  $('open-tool').href = 'v4seed.html#' + ['bep2', lang !== 'fa' && lang, theme].filter(Boolean).join();
   $('make').hidden = !!request;
   $('request').replaceChildren(...(request ? [code(t('request'), request)] : []));
   drawSend();
@@ -208,7 +209,7 @@ function drawTokens() {
     const box = `${tokens.from} ${x.symbol} ${x.unlock}`;
     return el('li', {}, el('div', { className: 'name' }, x.symbol === 'BNB' ? bnb() : null, el('b', {}, data(`${b.showBep2Amount(x.amount)} ${x.symbol}`))), el('span', { className: 'hint' }, x.name), el('p', { className: `state s${x.status}` }, sign({ 1: 'no', 2: 'yes', 6: 'yes', 7: 'no' }[x.status] ?? 'clock'), stateOf(x.status)),
       [3, 4, 5, 6].includes(x.status) ? el('ol', { className: 'track', ariaHidden: 'true' }, ...t('track').map((name, i) => el('li', { className: i < x.status - 2 - (x.status === 6 ? 1 : 0) || x.status === 6 ? 'on' : '' }, name))) : null,
-      x.unlock && [4, 5].includes(x.status) ? el('p', { className: 'hint' }, t('unlock', new Date(x.unlock).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB'))) : null,
+      x.unlock && [4, 5].includes(x.status) ? el('p', { className: 'hint' }, t('unlock', new Date(x.unlock).toLocaleString(LANGS[at(lang)].date))) : null,
       x.status === 2 && mayRepeat(box) ? button([sign('bep2'), t('pick')], () => {
         if (trust) return moveWithTrust(box, x);
         chosen = { from: tokens.from, symbol: x.symbol, amount: x.amount };

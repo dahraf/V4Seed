@@ -2,12 +2,14 @@
 import D from './story.js';
 import LOGOS from 'home-logos';
 import { HOME } from './text.js';
+import { at } from './lang.js';
 import { CLOSED } from './icons.js';
 import { makeScene } from './scene.js';
 import { bitsOf, clamp, lerp, morph, paint, settle, step, still } from './mosaic.js';
 
 const $ = (id) => document.getElementById(id);
-const lang = document.documentElement.lang === 'en' ? 1 : 0;
+const lang = at(document.documentElement.lang);
+const ltr = document.documentElement.dir === 'ltr';
 const say = (k, ...values) => { const v = HOME[k][lang]; return typeof v === 'function' ? v(...values) : v; };
 const num = (n) => (lang ? String(n) : String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
 const phone = matchMedia('(max-width:820px)');
@@ -127,7 +129,7 @@ function frame(now) {
     ethLogo: end ? 1 : 1 - step(3.6, 3.85, q), addr: step(3.7, 3.95, q) * (1 - step(4.6, 4.8, q)), chain: step(3.72, 4.04, q) * (1 - step(4.5, 4.68, q)),
   };
   // the part of the screen that belongs to the picture
-  const side = lang ? -1 : 1, d0 = { x: -.215 * side, y: .015, w: .52, h: .92 }, d1 = { x: -.17 * side, y: 0, w: .56, h: .86 };
+  const side = ltr ? -1 : 1, d0 = { x: -.215 * side, y: .015, w: .52, h: .92 }, d1 = { x: -.17 * side, y: 0, w: .56, h: .86 };
   const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = vh - r - 34, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
@@ -136,7 +138,7 @@ function frame(now) {
   if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
   const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) };
   $('scene').classList.toggle('top', phone.matches && q > .9 && !end);
-  document.body.style.setProperty('--gx', phone.matches ? '50%' : lang ? '70%' : '30%');
+  document.body.style.setProperty('--gx', phone.matches ? '50%' : ltr ? '70%' : '30%');
   S3.draw(s, off, t, dt);
 
   const put = (el, p, o, dx = 0, dy = 0, anchor = 0) => { const [x, y2] = S3.project(p); el.style.opacity = o; el.style.transform = `translate(${x + dx}px,${y2 + dy}px) translate(${anchor}%,-50%)`; };

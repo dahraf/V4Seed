@@ -1,11 +1,12 @@
 // app.html: keeps a checked copy of the tool on the device, so that it opens without internet. Nothing is kept before the visitor asks.
 import { BEP2_TEXT, INSTALL_TEXT } from './text.js';
+import { at } from './lang.js';
 import { drawFrame, place, startFrame, wanted } from './online-frame.js';
 import { sign } from './draw.js';
 
 const TEXTS = { ...BEP2_TEXT, ...INSTALL_TEXT };
 const $ = (id) => document.getElementById(id);
-const t = (k) => TEXTS[k][lang === 'fa' ? 0 : 1];
+const t = (k) => TEXTS[k][at(lang)];
 let { lang, theme } = wanted();
 let state = 'none'; // none, busy, ready, failed, unable
 let prompt = null; // Chrome's own install question

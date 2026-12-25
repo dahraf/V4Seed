@@ -1,5 +1,6 @@
 // Signs and logos in front of names, for the pages. Needs a DOM. No network code.
 import { ICONS, SIGNS } from './icons.js';
+import { LANGS, at } from './lang.js';
 import BRANDS from 'brands'; // the logos named in BRAND_LOGOS, put in by build.js
 
 const parsed = new Map();
@@ -47,4 +48,35 @@ export function facts(node, list) {
 export function label(node, text) {
   const names = node.dataset.sign?.split(' ') ?? (node.classList.contains('warn') ? ['warn'] : []);
   node.replaceChildren(...names.map(sign), text);
+}
+// The menu of languages in the header. `pick` gets the chosen one.
+export function langMenu(box, lang, pick) {
+  if (box.dataset.now === lang) return;
+  box.dataset.now = lang;
+  box.open = false;
+  const now = document.createElement('span'), top = document.createElement('summary'), list = document.createElement('ul');
+  now.textContent = LANGS[at(lang)].name;
+  top.append(sign('check'), now);
+  list.append(...LANGS.map((l) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    Object.assign(b, { type: 'button', lang: l.id, dir: l.dir, textContent: l.name, onclick: () => { box.open = false; if (l.id !== lang) pick(l.id); } });
+    if (l.id === lang) b.setAttribute('aria-current', 'true');
+    li.append(b);
+    return li;
+  }));
+  box.replaceChildren(top, list);
+  if (box.dataset.ready) return;
+  box.dataset.ready = 'yes';
+  document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) box.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open) { box.open = false; box.querySelector('summary').focus(); } });
+}
+// The line above a translation that no native speaker has read yet.
+export function draft(node, lang, english) {
+  const text = LANGS[at(lang)].draft;
+  node.hidden = !text;
+  if (!text || node.dataset.now === lang) return;
+  node.dataset.now = lang;
+  const b = document.createElement('button');
+  Object.assign(b, { type: 'button', className: 'link', textContent: text[1], onclick: english });
+  node.replaceChildren(sign('chat'), `${text[0]} `, b, '.');
 }

@@ -1,8 +1,12 @@
 // The help pages of the website, one per problem: [Persian, English], each { title, lead, parts: [[heading, paragraph or steps]], button: [task or page, text] }.
-export const HELP_TITLE = ['راهنما', 'Help'];
-export const HELP_LEAD = ['مشکلت رو پیدا کن و قدم‌به‌قدم جلو برو.', 'Find your problem and follow the steps.'];
-export const HELP_MORE = ['راهنماهای دیگه', 'More help'];
-export const HELP = {
+import * as ar from './lang/ar.js';
+import * as pt from './lang/pt.js';
+import { withMore } from './lang.js';
+
+export const HELP_TITLE = ['راهنما', 'Help', ar.HELP_WORDS.title, pt.HELP_WORDS.title];
+export const HELP_LEAD = ['مشکلت رو پیدا کن و قدم‌به‌قدم جلو برو.', 'Find your problem and follow the steps.', ar.HELP_WORDS.lead, pt.HELP_WORDS.lead];
+export const HELP_MORE = ['راهنماهای دیگه', 'More help', ar.HELP_WORDS.more, pt.HELP_WORDS.more];
+export const HELP = /* @__PURE__ */ withMore({
   'zero-balance': [{
     title: 'کلمه‌هام درستن ولی موجودی صفره',
     lead: 'بیشتر وقت‌ها دارایی سر جاشه و کیف پول تازه آدرس دیگه‌ای رو نشون می‌ده.',
@@ -339,13 +343,13 @@ export const HELP = {
       ['What makes a password strong?', 'More length, and no real word, birth date or simple pattern. A few unrelated random words beat one short complicated word.'],
     ], button: ['create', 'Open Make a new wallet'],
   }],
-};
+}, ar.HELP, pt.HELP);
 
 // The help pages in groups, in the order they are listed: [name, pages].
 export const HELP_GROUPS = [
-  [['کلمه‌ها و رمز', 'Words and passwords'], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'backup-parts', 'electrum']],
-  [['موجودی، کلید و فایل', 'Balance, keys and files'], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'blockchain', 'compare', 'scams']],
-  [['یه ارز خاص', 'One particular coin'], ['bep2', 'cardano', 'ton', 'polkadot', 'algorand', 'monero', 'lightning']],
+  [['کلمه‌ها و رمز', 'Words and passwords', ar.HELP_WORDS.groups[0], pt.HELP_WORDS.groups[0]], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'backup-parts', 'electrum']],
+  [['موجودی، کلید و فایل', 'Balance, keys and files', ar.HELP_WORDS.groups[1], pt.HELP_WORDS.groups[1]], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'blockchain', 'compare', 'scams']],
+  [['یه ارز خاص', 'One particular coin', ar.HELP_WORDS.groups[2], pt.HELP_WORDS.groups[2]], ['bep2', 'cardano', 'ton', 'polkadot', 'algorand', 'monero', 'lightning']],
 ];
-export const HELP_ALL = ['همه راهنماها', 'All help pages'];
-export const HELP_ASK = ['جوابت رو پیدا نکردی؟ توی تلگرام بپرس. هیچ‌وقت کلمه‌ها یا کلیدت رو نفرست.', 'No answer here? Ask on Telegram. Never send your words or keys.'];
+export const HELP_ALL = ['همه راهنماها', 'All help pages', ar.HELP_WORDS.all, pt.HELP_WORDS.all];
+export const HELP_ASK = ['جوابت رو پیدا نکردی؟ توی تلگرام بپرس. هیچ‌وقت کلمه‌ها یا کلیدت رو نفرست.', 'No answer here? Ask on Telegram. Never send your words or keys.', ar.HELP_WORDS.ask, pt.HELP_WORDS.ask];

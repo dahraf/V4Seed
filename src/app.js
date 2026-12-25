@@ -1,8 +1,9 @@
 import * as core from './core.js';
 import { INFO, TEXT, versionIn } from './text.js';
+import { LANGS, at as langAt, langIn, siteFile } from './lang.js';
 import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU, ALL, HOUSE } from './icons.js';
 import { treeArt } from './tree-art.js';
-import { facts, label, pictureOf, sign } from './draw.js';
+import { draft, facts, label, langMenu, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
@@ -18,7 +19,7 @@ const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
-const siteHome = () => hosted ? (lang === 'fa' ? 'index.html' : 'en.html') : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : 'en.html'}`;
+const siteHome = () => hosted ? siteFile('index', langAt(lang)) : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : siteFile('index', langAt(lang))}`;
 
 let lang = 'fa';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
@@ -43,9 +44,9 @@ let unseen = false; // a long search ended while nobody was there
 let whenStopped = null; // what a long search says when it is stopped
 let agreed = false; // the visitor saw how long the search takes and started it
 
-const num = (n) => (lang === 'fa' ? Number(n).toLocaleString('fa') : Number(n).toLocaleString('en'));
-const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
-const list = (items) => items.join(lang === 'fa' ? '، ' : ', ');
+const num = (n) => Number(n).toLocaleString(LANGS[langAt(lang)].num);
+const t = (k, ...args) => { const v = TEXT[k][langAt(lang)]; return typeof v === 'function' ? v(...args) : v; };
+const list = (items) => items.join(`${LANGS[langAt(lang)].comma} `);
 
 try { healthy = core.selfTest(); } catch { healthy = false; }
 // Only the website copy may be used online, and only after the visitor accepted the warning on this very page. The downloaded file never offers it.
@@ -88,7 +89,7 @@ function logo(net) {
 }
 
 // A small i next to the name of a field. It opens an explanation under it.
-const info = (key) => INFO[key][lang === 'fa' ? 0 : 1];
+const info = (key) => INFO[key][langAt(lang)];
 const about = [];
 for (const [i, n] of [...document.querySelectorAll('[data-i]')].entries()) {
   const key = n.dataset.i;
@@ -187,7 +188,7 @@ const parts = () => [view, ...(view === 'bip38' ? [document.querySelector('[name
 function render() {
   const root = document.documentElement;
   root.lang = lang;
-  root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  root.dir = LANGS[langAt(lang)].dir;
   document.title = view === 'home' ? 'V4Seed' : `${t(view)} | V4Seed`;
   for (const n of document.querySelectorAll('[data-t]')) label(n, t(n.dataset.t));
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
@@ -199,8 +200,8 @@ function render() {
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   for (const n of document.querySelectorAll('.theme')) n.replaceChildren(svg(32, THEME, true), el('span', {}, t(dark ? 'toLight' : 'toDark')));
   $('menu').replaceChildren(svg(32, MENU, true), t('menu'));
-  $('lang').textContent = t('other');
-  $('lang').lang = lang === 'fa' ? 'en' : 'fa';
+  langMenu($('lang'), lang, (x) => { lang = x; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
+  draft($('draft'), lang, () => { lang = 'en'; render(); });
   document.body.classList.toggle('home', view === 'home');
 
   $('net').className = !healthy ? 'bad' : unlocked() && !practice && !risky() ? 'off' : practice || exposed ? '' : 'on';
@@ -242,7 +243,7 @@ function render() {
   const set = (g, ...inside) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), ...inside); n.dataset.g = g; return n; };
   // Ways out of the tool. The website copy opens them here while nothing would be lost, else in a new tab.
   const out = (href, d, name, props) => el('li', {}, el('a', { href, className: 'away', ...((!hosted || holdsSecret()) && { target: '_blank', rel: 'noopener noreferrer' }), ...props }, cube(typeof d === 'string' ? svg(32, d, true) : d), el('span', {}, name)));
-  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(lang === 'fa' ? 'help' : 'help-en'), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')))),
+  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(siteFile('help', langAt(lang)).slice(0, -5)), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')))),
     ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))))))];
   $('nav').replaceChildren(...menu());
   $('menu-list').replaceChildren(...menu());
@@ -256,7 +257,7 @@ function render() {
     el('p', { className: 'ask' }, t('neverAsk')),
     el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
       el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')])), out(online('donate'), sign('heart'), t('siteGive'))),
-    el('p', {}, `${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}. ${t('footer')}`));
+    el('p', {}, `${t('version')} ${versionIn(langAt(lang))}. ${t('footer')}`));
   $('foot').querySelector('.away[href*="donate.html"]').parentElement.classList.add('give');
   hideGive();
   $('get').hidden = !hosted;
@@ -1083,8 +1084,8 @@ const showAssets = job(async (mine) => {
       el('h2', {}, t('assetsTitle')), el('p', {}, t('assetsHow')),
       ...(online.length ? [el('div', { className: 'acts' }, el('button', { type: 'button', className: 'main', onclick: () => copy(online.join('\n'), note) }, t('assetsCopy', num(online.length))), link(online1(), t('assetsOpen'), { className: 'second' })), note, el('p', { className: 'hint' }, t('assetsPrivacy'))] : []),
       ...groups.flatMap((list) => [
-        el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(lang === 'fa' ? '، ' : ', '))),
-        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(lang === 'fa' ? '، ' : ', '), x.address, { qr: false }))),
+        el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[langAt(lang)].comma} `))),
+        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(`${LANGS[langAt(lang)].comma} `), x.address, { qr: false }))),
       ]),
       el('p', { className: 'note' }, t('assetsNext')),
     ];
@@ -1679,7 +1680,6 @@ $('menu-close').addEventListener('click', () => $('menu-box').close());
 $('menu-box').addEventListener('click', (e) => { if (e.target === $('menu-box')) $('menu-box').close(); });
 for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', render);
-$('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
 for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').addEventListener('click', () => { $(id).type = $(id).type === 'password' ? 'text' : 'password'; render(); });
 addEventListener('online', connectionChanged);
 addEventListener('offline', connectionChanged);
@@ -1689,7 +1689,7 @@ setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && !u
 
 // v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');
-if (wanted.includes('en')) lang = 'en';
+lang = langIn(wanted);
 for (const x of ['light', 'dark']) if (wanted.includes(x)) theme = x;
 for (const [, jobs] of GROUPS) for (const j of jobs) if (j !== 'check' && wanted.includes(j)) view = j;
 render();

@@ -7,6 +7,7 @@
 - All tasks stand on the home page in the words of a visitor. The task groups have clearer names there and in the menu.
 - The questions of the home page are a list with picture answers and the way to the right tool, seven instead of ten. Every page of the website has the same links on top, next to the logo.
 - Going offline stands in three steps on top of the tool and turns green once the internet is off. The side menu fits into the window of a laptop.
+- Arabic and Portuguese (Brazil), for the tool and every page of the website, and a menu of languages in every header. No native speaker has read these two translations yet; a line on top of their pages says so and links to the English page.
 - New page "About and trust": who made it, what was checked and what not, and how to check the file.
 - New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
 - A found path is shown in the tool as a branch that ends at the address.

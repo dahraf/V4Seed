@@ -1,10 +1,11 @@
 // The first three Bitcoin blocks on the help page about the blockchain. Change one digit and the chain breaks. Page only, connects to nothing.
 import D from './story.js';
 import { CHAIN_TEXT } from './text.js';
+import { at } from './lang.js';
 import { settle } from './mosaic.js';
 
 const $ = (id) => document.getElementById(id);
-const t = (k) => CHAIN_TEXT[k][document.documentElement.lang === 'en' ? 1 : 0];
+const t = (k) => CHAIN_TEXT[k][at(document.documentElement.lang)];
 const flip = (h) => h.match(/../g).reverse().join(''), le = (n) => flip((n >>> 0).toString(16).padStart(8, '0'));
 // SHA-256, twice, over the 80 bytes of the header, by the browser itself.
 async function hashOf(b, nonce) {

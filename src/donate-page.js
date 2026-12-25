@@ -1,6 +1,7 @@
 // The donation page: fixed addresses with a copy button and a QR code. It asks for nothing and connects to nothing.
 import { DONATIONS } from './donate.js';
 import { BEP2_TEXT, DONATE_TEXT } from './text.js';
+import { at } from './lang.js';
 import { coin, drawFrame, el, qrImage, startFrame, wanted } from './online-frame.js';
 import { sign } from './draw.js';
 import PICTURES from 'donation-pictures'; // put in by build.js
@@ -9,7 +10,7 @@ const TEXTS = { ...BEP2_TEXT, ...DONATE_TEXT };
 const $ = (id) => document.getElementById(id);
 let { lang, theme } = wanted();
 let chosen = null; // one of DONATIONS
-const t = (k, ...args) => { const v = TEXTS[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
+const t = (k, ...args) => { const v = TEXTS[k][at(lang)]; return typeof v === 'function' ? v(...args) : v; };
 
 const COLORS = { Tron: '#e5162d', BNB: '#f0b90b', Ethereum: '#627eea', TON: '#0098ea', Bitcoin: '#f7931a' };
 const picture = (logo, name) => (logo ? coin(PICTURES[logo]) : el('span', { className: 'coin letter' }, name[0]));

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BJAmYIKOgzH87AZ3D+UrpiKYD8pb8lbTC/lHciugSag='; style-src 'sha256-T18++EfC8bJ+m5NCmk9yxi2i+/F44QAG8bCjxeJ6VXQ='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gwwcENf6wA7+E/kXPendgg0Pjk3BU6RK8aOz2URP1iw='; style-src 'sha256-Lgh7Uyh5SS/FzYYW4yQixIqd0SQJGVccAaTAC7Puf7w='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -17,7 +17,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.8 Vazirmatn,"Segoe UI",Roboto,Tahoma,system-ui,sans-serif}
-html[lang=en] body{line-height:1.55}
+html[dir=ltr] body{line-height:1.55}
 h1{font-size:clamp(1.5rem,1.25rem + 1vw,2.125rem);line-height:1.4;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:1.25rem;line-height:1.45;margin:0 0 .5rem}
 h3{font-size:1.0625rem;margin:1.5rem 0 .25rem}
@@ -501,6 +501,24 @@ html .facts,html .route,html .track{list-style:none!important}
 #net-steps small{font-size:.9063rem;color:var(--soft)}
 #net-steps li:not(.now) b{font-weight:600}
 @media (min-width:44rem){#net-steps{grid-template-columns:repeat(3,1fr)}}
+
+/* The menu of languages. The headers are dark on every page, so its colours are fixed. build.js gives these lines to the other pages too. */
+.langs{position:relative;flex:none;margin:0;padding:0;border:0}
+.langs[open]{padding:0}
+.langs summary{color:inherit;display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .4rem;border-radius:.4rem;font-size:.9375rem;font-weight:500;cursor:pointer;list-style:none;white-space:nowrap}
+.langs summary::-webkit-details-marker{display:none}
+.langs summary::after{content:none}
+.langs summary svg{flex:none;width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.langs ul{position:absolute;z-index:9;inset-inline-end:0;top:3.1rem;display:grid;gap:.1rem;margin:0;width:11rem;padding:.4rem;border-radius:.7rem;background:#0e1b47;box-shadow:0 0 0 1px #ffffff2e,0 1.2rem 3rem #0009;list-style:none}
+.langs li{margin:0;padding:0}
+.langs :is(a,button){display:flex!important;align-items:center;width:100%;min-height:2.9rem;padding:.2rem .8rem;border:0;border-radius:.45rem;background:none;color:#eef2ff;font-family:inherit;font-size:1rem;font-weight:500;text-align:start;text-decoration:none!important;cursor:pointer}
+.langs [aria-current]{background:#ffffff24;font-weight:700}
+.langs :is(a,button):is(:hover,:active,:focus-visible){background:#ffffff38}
+.draft{max-width:44rem;margin:.9rem 0;font-size:.9375rem;line-height:1.6}
+.draft svg{display:inline-block;width:1.2rem;height:1.2rem;margin-inline-end:.4rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.draft :is(a,button){display:inline;min-height:0;padding:0;color:inherit;font-size:inherit;text-decoration:underline}
+@media (max-width:51.99rem){.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.langs summary{min-width:2.75rem;justify-content:center}}
+@media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
 </style>
 </head>
 <body>
@@ -510,13 +528,14 @@ html .facts,html .route,html .track{list-style:none!important}
   <span id="pill"></span>
   <span class="grow"></span>
   <button type="button" class="quiet theme"></button>
-  <button type="button" id="lang" class="quiet"></button>
+  <details id="lang" class="langs"></details>
   <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
 </header>
 <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 <div id="frame">
 <nav id="nav" data-label="menu"></nav>
 <main id="main" tabindex="-1">
+  <p id="draft" class="draft" hidden></p>
   <button type="button" id="back" class="quiet" data-go="home"></button>
   <div id="net" role="status" aria-live="polite"><b id="net-title" hidden></b><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button><ol id="net-steps" hidden></ol></div>
   <p id="notice" role="alert"></p>
@@ -39859,11 +39878,1328 @@ thigh throne total unseen weapon weary`.split(/\s/);
     return good;
   }
 
+  // src/lang/ar.js
+  var TEXT = {
+    tagline: "كلمات المحفظة والعناوين والمفاتيح، بلا إنترنت وعلى جهازك",
+    skip: "انتقل إلى المحتوى",
+    allJobs: "كل المهام",
+    privacy: "إخفاء الكلمات والمفاتيح",
+    privacyOff: "إظهار الكلمات والمفاتيح",
+    toDark: "المظهر الداكن",
+    toLight: "المظهر الفاتح",
+    wipe: "مسح كل شيء",
+    menu: "القائمة",
+    begin: "ابدأ",
+    pillOff: "غير متصل، مفتوح",
+    pillOn: "متصل، مقفل",
+    pillPractice: "تدريب",
+    pillLocked: "مقفل",
+    pillBad: "خلل",
+    about: (n) => `حول ${n}`,
+    aboutPick: "ماذا أفعل؟",
+    pick: "اختر شبكة",
+    change1: "تغيير",
+    settings: "إعدادات أخرى: الحساب والفهرس وعدد الصفوف",
+    pillRisk: "متصل، مفتوح",
+    riskOn: "أنت متصل بالإنترنت وقبلت الخطر، لذلك الحقول مفتوحة. للمبالغ الكبيرة استخدم الملف بلا إنترنت.",
+    riskTitle: "اقرأ هذا قبل أن تكتب كلماتك",
+    riskText: "هذه الصفحة لا ترسل كلماتك إلى أي مكان، لكن كتابتها وأنت متصل بالإنترنت فيها خطر:",
+    riskList: [["warn", "إذا اختُرق هذا الموقع، تسرق نسخة مزيفة كلماتك."], ["bug", "إضافة متصفح أو لوحة مفاتيح أو تطبيق ضار يمكنه قراءتها أيضًا."], ["wallet", "من يحصل على الكلمات يأخذ كل المال، ولا يمكن استرجاعه."]],
+    riskSafe: "المبلغ كبير؟ نزّل الملف وافتحه بلا إنترنت. أو اقطع الإنترنت الآن، فتنفتح الحقول.",
+    riskFile: "تنزيل النسخة التي تعمل بلا إنترنت (أكثر أمانًا)",
+    riskAccept: "أقبل الخطر وأتابع متصلًا",
+    sitelocked: "مقفل حتى تقبل التحذير أعلاه أو تقطع الإنترنت.",
+    online: "لفتح الحقول، فعّل وضع الطيران وأوقف Wi-Fi.",
+    offline: "أنت غير متصل. الحقول مفتوحة.",
+    netAsk: "ثلاث خطوات لعمل آمن",
+    netReady: "الإنترنت مقطوع والحقول مفتوحة",
+    netSteps: [["plane", "اقطع الإنترنت", "وضع الطيران مفعّل وWi-Fi متوقف"], ["pen", "اكتب كلماتك", "الحقول تنفتح وحدها"], ["trash", "امسح كل شيء", "ثم عُد إلى الإنترنت"]],
+    siteonline: "حقول الكلمات والمفاتيح مقفلة. داخل كل أداة يمكنك قبول التحذير والمتابعة متصلًا، أو قطع الإنترنت.",
+    siteoffline: "قبل أن تتصل بالإنترنت من جديد، امسح كل شيء وأغلق هذه الصفحة.",
+    exposed: "هذه الصفحة معروضة داخل موقع آخر أو وصلت بلا تشفير (https)، لذلك تبقى مقفلة أمام الكلمات الحقيقية.",
+    practiceOn: "تدريب ببيانات عامة. لا ترسل مالًا أبدًا إلى أي عنوان يظهر هنا.",
+    broken: "مفتاح تالف",
+    practice: "تدرّب على نموذج",
+    practiceEnd: "إنهاء التدريب",
+    wiped: "اتصل الجهاز بالإنترنت، فمُسح كل ما هو سري من الصفحة.",
+    idle: "لم يحدث شيء لمدة عشر دقائق، فمُسح كل ما هو سري من الصفحة.",
+    cleared: "مُسح كل شيء.",
+    giveTitle: "هل أفادك؟",
+    giveText: "ادعمنا بهدية صغيرة. V4Seed مجاني ويستمر بمثل هذا الدعم.",
+    giveButton: "ادعم V4Seed",
+    giveLater: "ينفتح عندما تتصل بالإنترنت.",
+    wipeDone: "انتهيت، امسح كل شيء",
+    homeAsk: "من أين نبدأ؟",
+    homeTitle: "اختر ما تحتاج إليه",
+    siteHome: "الصفحة الرئيسية",
+    siteHelp: "مساعدة",
+    siteGive: "ادعمنا",
+    auditShort: "لم يراجع هذه الأداة خبير مستقل بعد. جرّب النموذج أولًا، ثم مبلغًا صغيرًا.",
+    auditMore: "ما الذي فُحص؟",
+    homeText: "هذه الصفحة ملف واحد. لا ترسل شيئًا ولا تخزّن شيئًا.",
+    getTitle: "طريقتان للاستخدام الحقيقي",
+    getFast: "النسخة المتصلة: هذه الصفحة",
+    getFastText: "افتحها في Chrome أو Safari، لا داخل تطبيق مثل Telegram. اقرأ التحذير واقبله، أو اقطع الإنترنت، فتنفتح الحقول. وعندما تنتهي اضغط «مسح كل شيء» وأغلق الصفحة.",
+    getFastRisk: "إذا اختُرق هذا الموقع، يمكن لنسخة مزيفة أن تسرق كلماتك. للمبالغ الكبيرة استخدم الطريقة الأخرى.",
+    getSafe: "النسخة بلا إنترنت: أكثر أمانًا",
+    getText: "نزّل الملف، وقارن بصمته (Hash) بالموجودة في GitHub، ثم فعّل وضع الطيران وافتح الملف في متصفح.",
+    download: "تنزيل v4seed.html",
+    find: "العثور على أموال مفقودة",
+    findText: "تعرف العنوان، لكن محفظتك لا تُظهره.",
+    repair: "إصلاح الكلمات",
+    repairText: "كلمات ناقصة أو خاطئة، أو ضاع ترتيبها، أو نسيت عبارة المرور.",
+    assets: "ما عناوين كلماتي؟",
+    assetsText: "لديك الكلمات، لكنك لا تعرف أي عملات عليها.",
+    fixkey: "إصلاح مفتاح خاص تالف",
+    fixkeyText: "بعض أحرف المفتاح باهتة أو غير مقروءة أو مكتوبة خطأ.",
+    create: "إنشاء كلمات جديدة",
+    createText: "من عشوائية المتصفح أو النرد أو العملات أو الورق، مع فحص لما كتبته على الورق.",
+    keys: "العناوين والمفاتيح",
+    keysText: (n) => `جدول عناوين ومفاتيح وxpub وQR وCSV لعدد ${n} شبكة.`,
+    gStart: "البداية",
+    gFix: "استرداد وإصلاح",
+    gMake: "محفظة جديدة وعناوين",
+    gOld: "نقل رموز BEP2",
+    gExpert: "قفل المفاتيح وحفظها وتحويلها",
+    gLearn: "المساعدة والثقة",
+    bip38: "قفل مفتاح (BIP38)",
+    bip38Text: "اقفل مفتاحًا خاصًا بكلمة سر قبل طباعته أو حفظه، أو افتح مفتاح 6P.",
+    shares: "نسخة احتياطية مجزّأة",
+    sharesText: "اجمع كلمات قُسّمت إلى أجزاء، أو قسّم كلماتك. Seed XOR وSLIP39.",
+    shareMode: "ماذا تريد أن تفعل؟",
+    shareJoin: "جمع الأجزاء",
+    shareSplit: "تقسيم الكلمات",
+    shareKind: "نوع النسخة",
+    shareKinds: { slip39: ["SLIP39 (Trezor)", "في كل جزء 20 أو 33 كلمة، ويكفي عدد محدد من الأجزاء."], xor: ["Seed XOR (Coldcard)", "في كل جزء 12 أو 18 أو 24 كلمة، وكل الأجزاء لازمة."] },
+    shareParts: "الأجزاء",
+    sharePartsHint: "اكتب كل جزء في سطر مستقل.",
+    shareWords: "عبارة الاسترداد",
+    shareWordsHint: "كلمات BIP39 الخاصة بك، من 12 إلى 24.",
+    shareNeed: "كم جزءًا يكفي؟",
+    shareCount: "كم عدد الأجزاء؟",
+    sharePass: "عبارة مرور الأجزاء",
+    sharePassHint: "فقط إن وُضعت عند إنشائها. العبارة الخاطئة لا تعطي خطأ، بل تفتح محفظة أخرى.",
+    sharePassNew: "اختيارية. إن وضعتها فستلزم أيضًا لجمع الأجزاء. وهي لا تُحفظ في أي مكان.",
+    sharePassErr: "أحرف إنجليزية وأرقام ورموز بسيطة فقط.",
+    runJoin: "اجمع",
+    runSplit: "قسّم",
+    shareBad: (n) => `الجزء ${n} غير صحيح. راجع الإملاء والترتيب وعدد الكلمات.`,
+    shareSet: "هذه الأجزاء لا تكوّن نسخة كاملة. ربما عددها غير كافٍ، أو تكرر أحدها، أو هي من نسخ مختلفة.",
+    shareWordsErr: "هذه ليست كلمات BIP39 صالحة، أو عددها غير مناسب.",
+    joined: "جُمعت الأجزاء",
+    joinedXor: "لا يستطيع Seed XOR أن يكشف جزءًا ناقصًا. تأكد من صحة هذه الكلمات بمقارنتها بعنوان من محفظتك.",
+    joinedSeed: "بذرة محفظة Trezor",
+    joinedSeedText: "إذا أُنشئت الأجزاء في Trezor أو محفظة مشابهة، فاستخدم هذه البذرة.",
+    joinedWords: "كلمات BIP39",
+    joinedWordsText: "فقط إذا أنشأت هذه الأداة الأجزاء من كلماتك.",
+    useSeed: "استخدم هذه البذرة",
+    splitDone: "الأجزاء جاهزة",
+    splitPart: (n) => `الجزء ${n}`,
+    splitXorText: "كل هذه الأجزاء لازمة. إذا ضاع واحد ضاعت الكلمات. احفظ كل جزء في مكان مختلف.",
+    splitSlipText: (a, b) => `يكفي أي ${a} من ${b} أجزاء. احفظ كل جزء في مكان مختلف.`,
+    splitSlipWarn: "اجمع هذه الأجزاء بهذه الأداة لتستعيد كلماتك. إذا كُتبت في Trezor فستفتح محفظة مختلفة.",
+    splitTest: "قبل أن تحذف أي شيء، اجمع الأجزاء هنا مرة وتأكد من رجوع كلماتك.",
+    kindNames: { electrum: "كلمات Electrum", electrumSegwit: "كلمات Electrum (SegWit)", electrumOld: "كلمات Electrum القديمة", electrum2fa: "كلمات Electrum مع 2FA", ton: "24 كلمة TON", algorand: "25 كلمة Algorand", aezeed: "24 كلمة Aezeed (محفظة Lightning)", monero: "كلمات Monero", slip39: "جزء SLIP39 واحد" },
+    kindGood: (n) => `${n}. صالحة.`,
+    kindWrong: (n) => `هذه: ${n}. لا تناسب هذه الشبكة أو نوع العنوان أو هذه المهمة. اختر الشبكة التي تخصها.`,
+    kind2fa: "كلمات Electrum مع 2FA تحتاج أيضًا إلى خدمة TrustedCoin ولا تُفتح هنا. ويمكن لبرنامج Electrum نفسه أن يستعيدها بلا 2FA.",
+    kindShare: "هذا جزء واحد من نسخة SLIP39. افتح «نسخة احتياطية مجزّأة» وأدخل كل الأجزاء.",
+    aezeedPass: "كلمة السر هذه لا تفتح كلمات Aezeed. أدخل التي وضعتها عند إنشاء المحفظة، أو اترك الحقل فارغًا إن لم تضع شيئًا.",
+    moneroOnly: "لدى Monero كلمات خاصة به: 25، أو 13 في MyMonero. هذه الكلمات ليست له.",
+    repairBip39: "الإصلاح يعمل مع كلمات BIP39 فقط، وMonero لا يستخدمها.",
+    sameAs: (n) => `نفس عنوان ${n}`,
+    needWords: "هذه الشبكة تبدأ من الكلمات نفسها. اكتب الكلمات بدل البذرة أو المفتاح الموسّع.",
+    bip85: "أسرار فرعية (BIP85)",
+    bip85Text: "عندما تريد عدة محافظ وتحتفظ بعبارة استرداد واحدة.",
+    keystore: "فتح ملف Keystore أو بيانات MetaMask",
+    keystoreText: "عندما يكون لديك ملف JSON أو بيانات MetaMask وكلمة سرها بدل الكلمات.",
+    vault: "نص ملف Keystore أو بيانات MetaMask",
+    vaultHint: "اختر الملف أو الصق نصه. يمكن أن يكون ملف Keystore أو ملف تخزين MetaMask (مثل ملف .log). كل شيء يُقرأ على هذا الجهاز فقط.",
+    vaultPick: "اختر الملف",
+    vaultErr: "لم يُعثر هنا على ملف Keystore من الإصدار 3 ولا على بيانات MetaMask.",
+    runVault: "افتح الملف",
+    vaultSkip: (kind) => `كان هناك أيضًا جزء لا مفتاح فيه: ${kind}.`,
+    vaultOther: "كلمة السر صحيحة، لكن العنوان المكتوب في الملف لا يعود إلى هذا المفتاح.",
+    vaultNext: "يمكنك استيراد هذا المفتاح الخاص في محفظة مثل MetaMask أو Trust Wallet. المفتاح نفسه يعمل على كل الشبكات الشبيهة بـ Ethereum.",
+    key: "تحويل مفتاح (WIF وhex)",
+    keyText: "عندما تطلب محفظة مفتاحك الخاص بصيغة أخرى.",
+    check: "فحص عنوان عبر الإنترنت",
+    checkText: "شاهد رصيد عنوان. العنوان فقط، بلا كلمات ولا مفاتيح.",
+    bep2: "نقل رموز BEP2 إلى BSC",
+    bep2Text: "أخرج رموزك من شبكة BNB المغلقة في ثلاث خطوات.",
+    terms: "معاني المصطلحات",
+    termsText: "البذرة وعبارة المرور ومسار الاشتقاق وغيرها بكلمات بسيطة.",
+    trust: "الأمان وفحص الملف",
+    trustText: "ما الذي يحميك، وما الذي لا يحميك، وكيف تتحقق بنفسك.",
+    source: "كلماتك",
+    srcKind: "ماذا لديك؟",
+    srcPhrase: "عبارة الاسترداد",
+    srcSeed: "بذرة BIP39 (hex)",
+    srcXkey: "مفتاح موسّع (xprv أو xpub)",
+    phrase: "عبارة الاسترداد",
+    phraseHint: "اكتبها بالترتيب مع مسافات بينها. اللغة تُعرف تلقائيًا.",
+    locked: "مقفل حتى تقطع الإنترنت.",
+    repairHint: "ضع ? مكان الكلمة التي لا تعرفها، أو ab? إن كنت تعرف بدايتها. وإن لم تعرف مكانها فاكتب الكلمات الأخرى فقط.",
+    orderHint: "اكتب كل الكلمات بأي ترتيب لديك.",
+    sampleHint: "هذه الكلمات عامة. يمكن للجميع رؤيتها.",
+    good: (n, l) => `${n} كلمة، ${l}. متوافقة معًا.`,
+    goodShort: (n, l) => `${n} كلمة، ${l}. أقصر من أن تحمي المال.`,
+    count: (n) => `كتبت ${n} كلمة. العبارة عادةً 12 أو 15 أو 18 أو 21 أو 24.`,
+    word: (l) => `ليست في قائمة الكلمات: رقم ${l}`,
+    checksum: "كل كلمة صالحة، لكنها غير متوافقة معًا. راجع الترتيب والإملاء، أو افتح «إصلاح الكلمات».",
+    ideas: "كلمات مقترحة",
+    fixHint: "اختر كلمة فقط إذا كانت هي المكتوبة على ورقتك.",
+    fixWord: (n) => `الكلمة ${n}: `,
+    noWord: "لا توجد كلمة مشابهة",
+    more: "عبارة المرور ومدخلات أخرى",
+    pass: "عبارة المرور (Passphrase)",
+    passHint: "فقط إن وضعتها عند إنشاء المحفظة. العبارة الخاطئة لا تعطي خطأ، بل تفتح محفظة فارغة.",
+    rounds: "عدد جولات PBKDF2",
+    roundsHint: "المعيار هو 2048. مع أي عدد آخر لا تفتح أي محفظة عادية هذه الكلمات بشكل صحيح.",
+    roundsErr: "اكتب عددًا من 1 إلى 10,000,000.",
+    seed: "البذرة (Seed)",
+    seedErr: "البذرة من 32 إلى 128 خانة hex.",
+    xkey: "المفتاح الموسّع",
+    xkeyHint: "مفتاح xpub يُظهر العناوين فقط، لا المفاتيح.",
+    xkeyErr: "هذا المفتاح غير صالح للشبكة المختارة. انسخه كاملًا.",
+    needRoot: "هذا يحتاج إلى مفتاح خاص جذري. افتح مفتاح الحساب من «العناوين والمفاتيح».",
+    needSeed: "لا يمكن فتح هذه الشبكة من مفتاح موسّع. أدخل الكلمات أو البذرة.",
+    target: "العنوان الذي عليه الأموال",
+    targetHint: "الصق العنوان كاملًا (مثل 0x… أو bc1q…). تُعرف شبكته تلقائيًا.",
+    targetErr: "لم يُعرف هذا العنوان. انسخه كاملًا وبلا تغيير.",
+    targetNot: "هذا العنوان غير كامل بعد، أو فيه حرف خاطئ.",
+    targetOne: "العنوان صالح.",
+    targetMany: "العنوان صالح. على أي شبكة هو؟",
+    anyNet: "لست متأكدًا",
+    moreNets: "شبكات أخرى",
+    tryAll: "أعد المحاولة مع كل الشبكات والمسارات",
+    how: "أي محفظة أنشأته؟",
+    howWait: "اكتب العنوان أولًا. بعدها تظهر هنا مسارات شبكته.",
+    howAuto: "لا أعرف",
+    howAutoText: "هذا ما ننصح به. يُبحث في كل المسارات الشائعة.",
+    yourAddress: "عنوانك",
+    yourKey: "المفتاح الخاص لهذا العنوان",
+    steps: { purpose: "المعيار", coin: "العملة", account: "الحساب", change: "استلام أو باقي", index: "رقم العنوان", step: "خطوة", root: "بلا مسار" },
+    guide: "كيف تفعل ذلك",
+    guides: { find: ["الصق العنوان الذي عليه الأموال. يظهر شعار شبكته تحته.", "اكتب كلمات تلك المحفظة بالترتيب.", "إن لم تعرف أي محفظة أنشأته، فاترك «لا أعرف».", "اضغط «اعثر على المفتاح». إذا كان العنوان من هذه الكلمات ظهر مساره ومفتاحه هنا."], repair: ["الصق عنوانًا واحدًا من المحفظة نفسها. بدونه لا يمكن تمييز الجواب الصحيح من غيره.", "حدد المشكلة: كلمات ناقصة أو ترتيبها أو عبارة المرور.", "اكتب الكلمات، وضع ? مكان كل كلمة لا تعرفها.", "اضغط «ابدأ الإصلاح». إن كان سيطول رأيت الوقت أولًا."], assets: ["اكتب الكلمات واضغط «أظهر العناوين».", "انسخ العناوين وامسح الصفحة.", "اتصل بالإنترنت والصقها في صفحة «فحص عنوان عبر الإنترنت»."], fixkey: ["اكتب المفتاح، وضع ? مكان كل حرف غير مقروء.", "إن كان لديك عنوان هذا المفتاح فاكتبه أيضًا.", "اضغط «أصلح المفتاح»."], keys: ["اكتب الكلمات.", "اختر الشبكة ونوع العنوان.", "إن لم تكن متأكدًا فأبقِ المسار القياسي.", "اضغط «أنشئ جدول العناوين»، ثم المس عنوانًا لترى QR أو مفتاحه."], create: ["أبقِ «المتصفح»، إلا إذا كنت ترمي النرد أو العملات بنفسك.", "اختر 12 أو 24 كلمة وأبقِ English.", "اضغط «أنشئ الكلمات» واكتبها على ورق.", "اضغط «افحص ورقتي» لتتأكد أنك كتبتها صحيحة."], bip38: ["اختر القفل أو الفتح.", "اختر شبكة المفتاح. الفتح يحتاج إلى الشبكة نفسها.", "اكتب المفتاح وكلمة السر. لا يمكن استعادة كلمة سر منسية."], bip85: ["اكتب عبارة الاسترداد الرئيسية.", "اختر ما تريد إنشاءه. لمحفظة جديدة أبقِ «عبارة الاسترداد».", "سجّل الفهرس، حتى تستطيع إنشاء السر نفسه من جديد."], keystore: ["اختر ملف JSON أو ملف تخزين MetaMask، أو الصق نصه.", "اكتب كلمة السر التي اختيرت عند إنشاء المحفظة أو الملف. لا يُفتح بدونها.", "اضغط «افتح الملف». قد يستغرق حتى دقيقة. إن كانت بيانات MetaMask ظهرت العبارة والمفاتيح التي فيها."], shares: ["اختر نوع النسخة.", "اكتب كل جزء في سطر مستقل.", "اضغط «اجمع» وقارن النتيجة بعنوان من محفظتك."], key: ["اختر الشبكة.", "اكتب المفتاح الخاص بصيغة WIF أو hex.", "اضغط «حوّل» لترى عنوانه وصيغته الأخرى."], bep2: ["الصق رمز الطلب من الصفحة المتصلة.", "قارن الوجهة بمحفظتك.", "اكتب كلمات المحفظة القديمة واضغط «وقّع بلا إنترنت».", "انسخ رمز الجواب وعُد به إلى الصفحة المتصلة."] },
+    path: "مسار اشتقاق مخصص",
+    pathErr: "يكون المسار مثل m/44'/60'/0'/0/0.",
+    deep: "بحث عميق (فهارس وحسابات أكثر، وأبطأ)",
+    go: "اعثر على المفتاح",
+    stop: "إيقاف",
+    busyFind: (a, b) => `فحص المسار ${a} من ${b}`,
+    found: "عُثر على العنوان",
+    foundText: "كلماتك تُنتج مفتاح هذا العنوان.",
+    foundEvm: "هذا المفتاح يفتح العنوان نفسه على كل الشبكات بصيغة Ethereum. استورده في محفظة كمفتاح Ethereum خاص.",
+    none: "لم يُعثر على العنوان",
+    noneText: (n) => `فُحص ${n} مسار. كلماتك تُنتج هذه العناوين. إن لم تعرف أيًا منها، فربما هناك عبارة مرور، أو أن الكلمات لمحفظة أخرى.`,
+    tryDeep: "أعد المحاولة ببحث عميق",
+    tryRepair: "افتح إصلاح الكلمات",
+    emptyFind: "يظهر هنا مفتاح العنوان ومساره.",
+    guesses: "تخمينات عبارة المرور",
+    guessesHint: "اكتب تخمينًا واحدًا في كل سطر. الأحرف الكبيرة والمسافات مهمة.",
+    guessesErr: "اكتب تخمينًا واحدًا على الأقل.",
+    mix: "هذه قطع من كلمة السر، جرّب تركيباتها أيضًا",
+    mixCount: (n) => `ستُجرَّب ${n} كلمة سر: كل ترتيب، والأحرف الكبيرة والصغيرة، وآخر رقمين من السنة، وشرطة أو نقطة أو مسافة بين القطع.`,
+    mixMany: (n) => `اكتب ${n} قطع على الأكثر.`,
+    fix: "ما المشكلة؟",
+    fixWords: "كلمات ناقصة أو خاطئة",
+    fixOrder: "لا أعرف الترتيب",
+    fixPass: "نسيت عبارة المرور",
+    fixNotes: { words: "حتى ثلاث كلمات", order: "لدي كل الكلمات", pass: "الكلمات صحيحة" },
+    fixedAt: "أرقام الكلمات التي مكانها صحيح",
+    fixedHint: "اختياري، لكن كل رقم يسرّع البحث كثيرًا. مثال: 1 2 3",
+    fixedErr: (n) => `يمكن أن تكون ${n} كلمات على الأكثر في غير مكانها. اكتب أرقام الكلمات التي مكانها صحيح، واترك كلمتين على الأقل.`,
+    orderErr: "للعثور على الترتيب يجب أن تكون كل الكلمات (12 إلى 24) موجودة وصحيحة الإملاء.",
+    passWords: "للعثور على عبارة المرور يجب أن تكون الكلمات كاملة وصحيحة أولًا.",
+    resumeTitle: "متابعة بحث سابق",
+    resume: "رقم المتابعة",
+    resumeHint: "أدخل العنوان والكلمات والاختيارات نفسها كما في السابق، ثم أضف هذا الرقم.",
+    resumeErr: "هذا الرقم يخص بحثًا آخر. يجب أن يكون العنوان والكلمات والاختيارات كما كانت.",
+    goRepair: "ابدأ الإصلاح",
+    repairWhy: "يلزم عنوان من المحفظة نفسها لتمييز الجواب الصحيح من الأجوبة الممكنة.",
+    busyRepair: (a, w) => `جُرّب ${a} احتمال. ${w}`,
+    span: { minutes: (n) => `${n} دقيقة`, hours: (n) => `${n} ساعة`, days: (n) => `${n} يوم` },
+    busyLong: (a, b, m, where, code) => `${where}. جُرّب ${a} من ${b} احتمال.${m ? ` بقي نحو ${m} على الأكثر.` : ""}${code ? ` رقم المتابعة: ${code}` : ""}`,
+    where: (net, path) => `${net}، المسار ${path}`,
+    wherePlaces: "الشبكات والمسارات المعتادة",
+    longTitle: "هذا البحث يستغرق وقتًا",
+    longText: (m, b, where) => `على هذا الجهاز نحو ${m} على الأكثر، لعدد ${b} احتمال. ويبحث هنا فقط: ${where}.`,
+    longTips: ["الحاسوب عادةً أسرع من الهاتف.", "كل حرف أو مكان تتذكره يوفر وقتًا كثيرًا.", "صِل الجهاز بالشاحن وأبقِ هذه الصفحة مفتوحة.", "سجّل رقم المتابعة من حين لآخر، حتى تكمل إذا أُغلقت الصفحة."],
+    longStart: "ابدأ البحث الطويل",
+    stopped: "توقف",
+    stoppedText: (n) => `جُرّب ${n} احتمال هذه المرة.`,
+    stoppedHint: "سجّل هذا الرقم لتكمل من هنا لاحقًا. كلماتك ليست فيه.",
+    notLongText: (n, where) => `جُرّب ${n} احتمال (${where})، ولم يصل أي منها إلى هذا العنوان. ربما هو على شبكة أو مسار آخر، أو هناك عبارة مرور، أو خطأ آخر. اختر الشبكة تحت العنوان أو مسارًا آخر وأعد المحاولة.`,
+    repairErr: "يمكن أن تكون ثلاث كلمات على الأكثر مجهولة مع ? في أماكنها، أو كلمتان إن لم تعرف مكانهما. عُدّ الكلمات.",
+    fixOne: (a, w) => `الكلمة ${a}: ${w}`,
+    fixed: "عُثر على الكلمات الصحيحة",
+    fixKind: { same: () => "كانت الكلمات صحيحة أصلًا.", word: (a, w) => `الكلمة ${a} يجب أن تكون ${w}.`, missing: (a, w) => `الكلمة ${a} كانت ناقصة: ${w}`, extra: (a, w) => `الكلمة ${a} زائدة: ${w}`, swap: (a, w, b) => `الكلمتان ${a} و${b} كانتا متبادلتين.`, order: () => "عُثر على الترتيب الصحيح.", pass: () => "عبارة المرور كانت أحد تخميناتك:" },
+    notFixed: "لم يُصلح",
+    notFixedText: (n) => `جُرّب ${n} احتمال ولم يصل أي منها إلى هذا العنوان. ربما أكثر من كلمة خاطئة، أو هناك عبارة مرور، أو أن العنوان على مسار غير معتاد.`,
+    emptyRepair: "تظهر هنا النتيجة المصححة. قد يستغرق ذلك وقتًا.",
+    goAssets: "أظهر العناوين",
+    assetsNone: "هذا المدخل لا يعطي أي عنوان.",
+    assetsTitle: "عناوين هذه الكلمات",
+    assetsHow: "هذه الأداة لا ترى الأرصدة. ابحث عن العناوين في صفحة الفحص المتصلة، أو في مستكشف كل شبكة.",
+    assetsCopy: (n) => `انسخ ${n} عنوان Bitcoin وEthereum`,
+    assetsOpen: "افتح الفحص المتصل",
+    assetsPrivacy: "اضغط «مسح كل شيء» قبل أن تتصل بالإنترنت. ويمكن لخدمة الفحص أن تعرف أن هذه العناوين لشخص واحد.",
+    assetsNext: "هذه أول العناوين فقط في الشبكات المعروفة. إن كانت فارغة فقد تكون الأموال على عنوان أو مسار أو شبكة أخرى، أو خلف عبارة مرور. للمزيد افتح «العناوين والمفاتيح».",
+    brokenHint: "مفتاح WIF (يبدأ بـ 5 أو K أو L)، أو مفتاح BIP38 (6P)، أو 64 خانة hex. ضع ? مكان كل حرف غير مقروء. وإن لم تعرف مكان الخطأ فاكتب ما لديك.",
+    brokenErr: (n) => `هذا لا يشبه مفتاحًا، أو فيه أكثر من ${n} علامات استفهام. مع الأحرف غير المقروءة يجب أن يكون الطول كاملًا: 51 أو 52 أو 58 أو 64.`,
+    brokenAddress: "عنوان هذا المفتاح",
+    brokenAddressHint: "لازم لمفتاح hex. واختياري لغيره، حيث يؤكد الجواب.",
+    brokenNeeds: "مفتاح hex بلا مجموع اختباري. من دون عنوان لا يمكن تمييز الجواب الصحيح من غيره.",
+    goFixkey: "أصلح المفتاح",
+    busyKey: (a, b, m) => `جُرّب ${a} من ${b} احتمال.${m ? ` بقي نحو ${m} على الأكثر.` : ""}`,
+    brokenNone: "لم يُعثر على مفتاح صالح. ربما أكثر من حرفين خاطئان. ضع ? مكان الأحرف التي تشك فيها. ولا يمكن إصلاح مفاتيح Groestlcoin هنا.",
+    keyFixed: "عُثر على المفتاح الصحيح",
+    keySame: "هذا المفتاح يخص العنوان الذي كتبته.",
+    keySum: "المجموع الاختباري للمفتاح صحيح. قارن العنوان بمحفظتك أيضًا.",
+    keyOther: "المجموع الاختباري للمفتاح صحيح، لكن عنوانه ليس الذي كتبته.",
+    sealedFixed: "المجموع الاختباري للمفتاح صحيح. وما زلت تحتاج إلى كلمة سره لفتحه.",
+    triesTitle: "لست متأكدًا من كلمة السر",
+    tries: "تخمينات كلمة السر",
+    triesHint: "تخمين واحد في كل سطر. قد يستغرق كل واحد بضع ثوانٍ، فضع الأرجح أولًا.",
+    busyTries: (a, b, m) => `كلمة السر ${a} من ${b}.${m ? ` بقي نحو ${m} على الأكثر.` : ""}`,
+    triesNone: (n) => `لم تكن أي من كلمات السر الـ ${n} صحيحة.`,
+    rightPassword: "كلمة السر الصحيحة",
+    method: "مصدر العشوائية (Entropy)",
+    mRandom: "المتصفح",
+    mEntropy: "نرد أو عملات أو ورق لعب أو أرقام",
+    length: "عدد الكلمات",
+    lengthOption: (n, b) => `${n} كلمة (${b} بت)`,
+    shortWarn: "أقل من 12 كلمة يمكن تخمينها. للتجارب فقط.",
+    lang: "لغة الكلمات",
+    langHint: "معظم المحافظ تقبل English فقط.",
+    entropy: "نتائج النرد أو العملات أو الورق",
+    entropyHint: "ارمِ فعلًا وسجّل النتيجة. لا تخترع أرقامًا. تحتاج 12 كلمة إلى 77 رمية نرد على الأقل.",
+    entType: "نوع المدخل",
+    entAuto: "تعرّف تلقائيًا",
+    entNames: { binary: "عملات أو ثنائي (0 و1)", base6: "الأساس 6 (من 0 إلى 5)", dice: "نرد (من 1 إلى 6)", base10: "أرقام (من 0 إلى 9)", hex: "Hex", card: "ورق لعب (مثل AH 7D TS)" },
+    entWords: "حوّل إلى كلمات",
+    entRaw: "البتات كما هي",
+    entInfo: (k, e, b) => `${k}: ${e} نتيجة، ${b} بت`,
+    howLong: (sec) => {
+      const y = sec / 31557600;
+      return sec < 1 ? "لمح البصر" : sec < 60 ? "ثوانٍ" : sec < 3600 ? "دقائق" : sec < 86400 ? "ساعات" : sec < 2629800 ? "أيام" : y < 1 ? "أشهر" : y < 1000 ? "سنوات" : y < 1e6 ? "آلاف السنين" : y < 1000000000000 ? "ملايين السنين" : "عمليًا لا نهاية";
+    },
+    entStrength: (time) => `تخمين هذا المدخل بعشرة مليارات محاولة في الثانية يستغرق نحو: ${time} (تقدير تقريبي وحذر).`,
+    passStrength: (time) => `قوة عبارة المرور هذه: تخمينها بعشرة مليارات محاولة في الثانية يستغرق نحو ${time} (تقدير تقريبي).`,
+    lockStrength: (time) => `قوة كلمة السر هذه: فتحها بمئة ألف محاولة في الثانية يستغرق نحو ${time} (تقدير تقريبي).`,
+    entWeak: "هذا لا يكفي لعبارة آمنة. واصل.",
+    entIgnored: "بعض الأحرف لا تناسب هذا النوع فتُركت.",
+    make: "أنشئ الكلمات",
+    made: "كلماتك الجديدة",
+    madeText: "اكتبها الآن على ورق بالقلم. لا تصوّرها ولا تكتبها في أي مكان آخر.",
+    quiz: "افحص ورقتي",
+    quizText: "الكلمات مخفية. اكتب هذه من ورقتك:",
+    quizCheck: "افحص",
+    quizGood: "ورقتك صحيحة.",
+    quizBad: "كلمة واحدة على الأقل مختلفة. انظر إلى الكلمات من جديد وصحّح الورقة.",
+    showAgain: "أظهر الكلمات من جديد",
+    useThese: "شاهد عناوين هذه الكلمات",
+    emptyCreate: "تظهر الكلمات الجديدة هنا.",
+    details: "تفاصيل تقنية",
+    dEntropy: "Entropy",
+    dBinary: "Entropy (ثنائي)",
+    dChecksum: "المجموع الاختباري (Checksum)",
+    dIndexes: "أرقام الكلمات في القائمة",
+    dSeed: "بذرة BIP39",
+    dRoot: "المفتاح الجذري BIP32",
+    backupSheet: "ورقة حفظ للطباعة",
+    backupSheetText: "ورقة لحفظ الكلمات. «ورقة مملوءة» تطبع الكلمات، و«ورقة فارغة» تطبع الأرقام فقط لتكتب الكلمات بيدك.",
+    sheetPrinterWarn: "قد تحتفظ الطابعات بما تطبعه. الأفضل طابعة منزلية غير متصلة بشبكة، أو اطبعها فارغة واملأها بيدك.",
+    sheetFilled: "اطبع الورقة المملوءة",
+    sheetBlank: "اطبع ورقة فارغة",
+    sheetTitle: "نسخة عبارة الاسترداد",
+    sheetWallet: "المحفظة:",
+    sheetDate: "التاريخ:",
+    sheetPath: "مسار الاشتقاق:",
+    sheetPass: "هل لها عبارة مرور؟ (لا تكتبها هنا)",
+    sheetWarn: "احفظ هذه الورقة في مكان آمن وجاف. من يرى هذه الكلمات يمكنه أخذ الأموال. لا تكتب عبارة المرور على هذه الورقة.",
+    split: "ثلاث بطاقات",
+    splitText: (y) => `أي بطاقتين تحملان كل الكلمات. لكن من يجد بطاقة واحدة يستطيع تخمين الباقي بسهولة أكبر: ${y}`,
+    splitTime: (y) => y > 1000 ? "أكثر من ألف سنة بعشرة مليارات تخمين في الثانية." : y > 1 ? "بضع سنوات بعشرة مليارات تخمين في الثانية. ليست للمبالغ الكبيرة." : "أقل من سنة بعشرة مليارات تخمين في الثانية. لا تستخدمها.",
+    card: (n) => `البطاقة ${n}`,
+    translate: "السر نفسه بلغة أخرى",
+    translateWarn: "الكلمات بلغة أخرى تُنتج عناوين مختلفة.",
+    network: "الشبكة",
+    filter: "ابحث عن شبكة",
+    popular: "الأكثر استخدامًا",
+    others: "كل الشبكات",
+    noNet: "لا توجد شبكة بهذا الاسم",
+    netPublished: "فُحصت ببيانات اختبار منشورة.",
+    netSourced: "بادئات العنوان والمفتاح تطابق كود المشروع نفسه. أما المسار فقورن بالأداة القديمة فقط. جرّب مبلغًا صغيرًا أولًا.",
+    netCompared: "قورنت هذه الشبكة بأداة iancoleman القديمة فقط. جرّب مبلغًا صغيرًا أولًا.",
+    form: "نوع العنوان",
+    forms: { legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay", base: "المعتاد (addr1)", byron: "قديم، Byron (Ae2)", enterprise: "Enterprise (بلا staking)", reward: "Staking (stake1)", v4r2: "Wallet V4R2", v5r1: "Wallet V5R1 (W5)", v3r2: "Wallet V3R2" },
+    formNotes: { legacy: "الشكل القديم، BIP44. يبدأ بـ 1 في Bitcoin.", wrapped: "BIP49. يبدأ بـ 3 في Bitcoin.", segwit: "BIP84. يبدأ بـ bc1q في Bitcoin. الاختيار المعتاد اليوم.", taproot: "BIP86. يبدأ بـ bc1p في Bitcoin.", script: "Multisig بمفتاح واحد، BIP48. نادر الاستخدام.", wrappedScript: "Multisig بمفتاح واحد، BIP48. نادر الاستخدام.", cashaddr: "الشكل الذي تستخدمه هذه الشبكة اليوم.", bitpay: "شكل محفظة BitPay القديمة.", base: "العنوان الذي تعرضه Yoroi وEternl ومعظم المحافظ.", byron: "محافظ Icarus وYoroi القديمة.", enterprise: "يحمل الأموال فقط، بلا staking. نادر الاستخدام.", reward: "عنوان مكافآت staking.", v4r2: "Trust Wallet ومحافظ Tonkeeper الأقدم.", v5r1: "محافظ Tonkeeper الجديدة.", v3r2: "محافظ TON القديمة." },
+    oneForm: "العنوان المعتاد لهذه الشبكة",
+    place: "مسار الاشتقاق",
+    places: { standard: "القياسي", ledgerLive: "Ledger Live", coinomi: "Ledger القديم، MEW، Coinomi", core: "Bitcoin Core (القديم)", multibit: "BRD, Hodl, MultiBit HD", plain: "BIP32 البسيط", ledgerEtc: "Ledger القديم لشبكة Ethereum Classic", samourai: "Samourai Postmix", sollet: "Sollet القديم", other: "شكل آخر على هذه الشبكة", trust: "Trust Wallet", trezor: "Trezor (24 كلمة)", ledger: "Ledger", ledgerNew: "Ledger (تطبيق Polkadot الجديد)", custom: "مسار مخصص" },
+    placeNotes: { standardEvm: "MetaMask وTrust Wallet ومعظم المحافظ.", standard: "معظم المحافظ. أبقِه إن لم تكن متأكدًا.", ledgerLive: "كل عنوان حساب مستقل، لذلك يتغير الرقم الثالث.", coinomi: "تستخدمه محافظ blockchain.info القديمة أيضًا.", core: "الإصدارات القديمة. يحتاج عادةً إلى hardened.", multibit: "محافظ تبدأ بـ m/0'.", ledgerEtc: "فقط Ethereum Classic في تطبيقات Ledger القديمة.", samourai: "المال بعد Whirlpool موجود في هذا الحساب المنفصل.", sollet: "محفظة Solana قديمة في المتصفح.", plain: "أدوات قديمة بسيطة.", other: "بعض المحافظ تستخدم هذا.", trust: "لدى Trust Wallet طريقة خاصة على هذه الشبكة.", trezor: "لـ 24 كلمة فقط. مع أقل من ذلك يساوي الطريقة القياسية.", ledger: "ينشئ Ledger مفاتيح هذه الشبكة بطريقته الخاصة.", ledgerNew: "لشبكة Kusama المفتوحة بتطبيق Polkadot على Ledger.", custom: "اكتب المسار بنفسك." },
+    srcNotes: { phrase: "الكلمات من 12 إلى 25 التي أعطتك إياها محفظتك.", seed: "128 خانة hex مصنوعة من الكلمات.", xkey: "نص يبدأ بـ xprv أو xpub أو zpub أو ما يشبهها." },
+    childNotes: { phrase: "لمحفظة مستقلة.", wif: "لعنوان Bitcoin واحد.", xprv: "محفظة BIP32 كاملة.", hex: "لبرامج أخرى.", password: "لتسجيل الدخول إلى موقع أو تطبيق." },
+    wallets: { standard: "القياسي", ledgerOld: "مسار Ledger القديم", change: "عناوين الباقي", bitcoinPath: "مسار Bitcoin على هذه الشبكة", multibit: "BRD أو Hodl Wallet أو MultiBit HD", core: "Bitcoin Core القديم", plain: "مسار بسيط", coinomi: "Coinomi أو blockchain.info", samourai: "حساب Samourai منفصل (Whirlpool أو Ricochet)", otherCoin: "مسار شبكة أخرى شبيهة بـ Ethereum", testnet: "مسار شبكة الاختبار", singularDtv: "SingularDTV", solanaCli: "أداة سطر الأوامر في Solana", glif: "Glif القديم", electrum: "Electrum", electrumSegwit: "Electrum", electrumOld: "Electrum القديم", ton: "24 كلمة TON", algorand: "25 كلمة Algorand", custom: "مسارك المخصص" },
+    walletStyle: "نوع المسار",
+    account: "الحساب",
+    change: "استلام أو باقي",
+    chReceive: "استلام (0)",
+    chChange: "باقي (1)",
+    base: "مسارك حتى الفهرس",
+    baseErr: "يكون المسار الأساسي مثل m/44'/60'/0'/0.",
+    start: "أول فهرس",
+    rows: "كم عدد الصفوف",
+    rowsErr: (n) => `يجب أن يكون الحساب وأول فهرس 0 أو أكثر، وعدد الصفوف من 1 إلى ${n}.`,
+    hardened: "فهرس Hardened",
+    ltub: "مفاتيح Litecoin الموسّعة بصيغة Ltpv/Ltub",
+    makeTable: "أنشئ جدول العناوين",
+    moreRows: "صفوف أخرى",
+    busyTable: (a, b) => `الصف ${a} من ${b}`,
+    tableTitle: "العناوين",
+    tapRow: "المس عنوانًا لترى QR ومفتاحه.",
+    emptyKeys: "يظهر جدول العناوين هنا. وعندما تكتمل الكلمات وتصح يُنشأ وحده.",
+    live: "أنشئ الجدول أثناء الكتابة",
+    moreChoices: "خيارات أخرى",
+    sealed: "مفتاح مقفل (BIP38)",
+    sealAll: "قفل كل مفاتيح الجدول (BIP38)",
+    sealText: "يُقفل كل مفتاح وحده بكلمة السر هذه. بعدها يحمل الجدول وCSV مفاتيح مقفلة بدل المفاتيح الخاصة.",
+    sealSlow: "BIP38 بطيء عن قصد. قد يستغرق كل مفتاح بضع ثوانٍ، ويمكنك التوقف في أي وقت.",
+    sealRun: (n) => `اقفل ${n} مفتاح`,
+    sealBusy: (a, b, min) => `المفتاح ${a} من ${b}${min ? `، بقي نحو ${min} دقيقة` : ""}`,
+    sealDone: (n) => `قُفل ${n} مفتاح. قبل أن تعتمد عليها جرّب واحدًا في «فتح مفتاح 6P».`,
+    badPath: "هذا المسار لا يعمل مع هذه الشبكة أو هذا المفتاح. شبكات ed25519 تقبل خطوات hardened فقط، وxpub لا يقبلها إطلاقًا.",
+    index: "الفهرس",
+    address: "العنوان",
+    pathCol: "مسار الاشتقاق",
+    pub: "المفتاح العام",
+    priv: "المفتاح الخاص",
+    columns: "الأعمدة",
+    foldKeys: "المفاتيح والتفاصيل",
+    foldBackup: "حفظ الكلمات",
+    withKeys: "أظهر المفاتيح الخاصة في الجدول وCSV",
+    withKeysWarn: "من يرى هذا الجدول أو الملف يستطيع إفراغ كل هذه العناوين. يبقى ملف CSV على الجهاز.",
+    csv: "تنزيل CSV",
+    csvCopy: "نسخ CSV",
+    csvHint: "يكشف CSV أن كل هذه العناوين لشخص واحد. لا تنشره.",
+    csvSaved: "إن لم يبدأ التنزيل فاستخدم «نسخ CSV».",
+    xTitle: "المفاتيح الموسّعة",
+    xHint: "يكشف xpub كل عناوين الحساب. أما xprv فيعطي كل ماله.",
+    xAccount: "الحساب",
+    xBase: "مسار الجدول",
+    noAddress: "اسم الحساب يُختار على الشبكة نفسها",
+    show: "إظهار",
+    hide: "إخفاء",
+    copy: "نسخ",
+    copied: "نُسخ. امسح سجل الحافظة عندما تنتهي.",
+    copyFail: "تعذر النسخ. اضغط مطولًا على النص لنسخه.",
+    qr: "QR",
+    qrOf: (n) => `رمز QR: ${n}`,
+    close: "إغلاق",
+    keyWarn: "من يملك هذا المفتاح يتحكم في هذا العنوان. أدخله في محفظتك فقط.",
+    lockThis: "اقفل هذا المفتاح بكلمة سر",
+    watchOnly: "مفتاح xpub لا يعطي مفاتيح خاصة.",
+    tool: "ماذا تريد أن تفعل",
+    tLock: "قفل",
+    tUnlock: "فتح مفتاح 6P",
+    keyIn: "المفتاح الخاص (WIF أو hex)",
+    keyErr: "هذا المفتاح غير صالح. استخدم WIF أو 64 خانة hex.",
+    locked6p: "المفتاح المقفل (6P…)",
+    lockedErr: "يجب أن يبدأ هذا المفتاح بـ 6P وأن يكون كاملًا.",
+    password: "كلمة السر",
+    passwordErr: "اكتب كلمة السر.",
+    wrongPassword: "كلمة السر خاطئة، أو الشبكة مختلفة.",
+    lockHint: "استخدم كلمة سر طويلة. إن نسيتها فلا طريقة لفتح المفتاح.",
+    runBep2: "وقّع بلا إنترنت",
+    oldAddress: "العنوان القديم (bnb1)",
+    oldAddressErr: "العنوان القديم يبدأ بـ bnb1. انسخه كاملًا.",
+    notYours: "كلماتك لا تُنتج هذا العنوان، لذلك لم يُوقَّع شيء. راجع الكلمات وعبارة المرور.",
+    token: "رمز العملة",
+    tokenHint: "الرمز الكامل كما تعرضه الصفحة المتصلة، مثل BNB أو TWT-8C2.",
+    tokenErr: "يكون الرمز BNB أو مثل TWT-8C2.",
+    amount: "المبلغ",
+    amountHint: "المبلغ نفسه الذي تعرضه الصفحة المتصلة لهذا العنوان بالضبط. أي مبلغ آخر يُرفض.",
+    amountErr: "اكتب عددًا أكبر من صفر وبثماني منازل عشرية على الأكثر.",
+    to: "عنوانك على BSC",
+    toHint: "عنوان في محفظتك أنت، لا في منصة تداول. يجب إرسال المعاملة الأخيرة من هذا العنوان نفسه، ويحتاج إلى قليل من BNB للرسوم.",
+    toErr: "يجب أن تكون الوجهة عنوان 0x صالحًا.",
+    signature: "التوقيع",
+    signedText: "النص الموقَّع",
+    bep2Done: "التوقيع جاهز",
+    bep2DoneText: "هذه النتيجة لا تحتوي على مفتاحك الخاص. التوقيع صالح لهذه العملة وهذا المبلغ وهذه الوجهة فقط.",
+    bep2Next: "ما التالي، وأنت متصل",
+    bep2Steps: ["انسخ رمز الجواب، أو امسح QR بهاتف آخر. ثم امسح هذه الصفحة وأغلقها.", "اتصل بالإنترنت، وافتح صفحة BEP2 في موقع V4Seed (العنوان أدناه) والصق رمز الجواب هناك.", "يحصل الموقع على الموافقة من خادم BNB Chain ويسلّم المعاملة لمحفظتك. أرسلها من عنوان الوجهة نفسه.", "تبقى العملة مقفلة 7 أيام. ويذكر الدليل الرسمي نحو 30 يومًا للدفع التلقائي. لا ترسل طلبًا ثانيًا.", "لا يمكن استرداد إلا العملات التي رُبطت برمز BEP20 قبل إغلاق الشبكة.", "بدل الموقع يمكنك إدخال المفتاح العام والتوقيع في الأداة الرسمية bnb-chain/token-recover-self-service-tools على GitHub."],
+    request: "رمز الطلب",
+    requestHint: "الصق الرمز من الصفحة المتصلة. ثم قارن الوجهة بمحفظتك.",
+    requestErr: "هذا الرمز غير كامل. انسخه من جديد.",
+    answer: "رمز الجواب للموقع",
+    runLock: "اقفل المفتاح",
+    runUnlock: "افتح المفتاح",
+    runChild: "أنشئ السر",
+    runKey: "حوّل",
+    busyTool: (p) => `جارٍ العمل، ${p} بالمئة`,
+    childKind: "ماذا تنشئ",
+    childKinds: { phrase: "عبارة استرداد", wif: "مفتاح WIF", xprv: "مفتاح xprv", hex: "بيانات hex", password: "كلمة سر" },
+    childIndex: "الفهرس",
+    childLength: "الطول",
+    childErr: "يجب أن يكون الفهرس 0 أو أكثر. طول hex من 16 إلى 64، وطول كلمة السر من 20 إلى 86.",
+    childHint: "الكلمات نفسها والفهرس نفسه يُنتجان السر نفسه دائمًا.",
+    route: [["متصل", "شاهد الرموز", "بعنوان bnb1، بلا كلمات"], ["الإنترنت مقطوع", "وقّع بكلماتك", "في أداة V4Seed"], ["متصل", "أرسل من محفظتك", "في الصفحة المتصلة"]],
+    toOnline: "ابدأ في صفحة BEP2 المتصلة",
+    toOnlineText: "ليس لديك رمز طلب بعد؟ الخطوة 1 في الصفحة المتصلة. وهي لا تحتاج إلى كلماتك أبدًا.",
+    toFinish: "اذهب إلى صفحة BEP2 المتصلة",
+    byHand: "شاهد تفاصيل النقل أو اكتبها",
+    emptyTools: "تظهر النتيجة هنا.",
+    result: "النتيجة",
+    uncompressed: "غير مضغوط",
+    tWhat: "ما الذي يحميك",
+    tWhatList: ["سياسة الأمان داخل الملف (CSP) تجعل المتصفح يرفض طلبات الشبكة والنماذج والإطارات وأي كود آخر.", "في الملف المنزّل تبقى الحقول السرية مقفلة ما دمت متصلًا. وفي الموقع لا تنفتح وأنت متصل إلا بعد قبول التحذير. وإذا عرض موقع آخر هذه الصفحة داخله فلا تنفتح أبدًا.", "إغلاق الصفحة أو عشر دقائق بلا استخدام يمسح الأسرار. وكذلك الاتصال بالإنترنت، إلا إذا قبلت التحذير في الموقع.", "لا يُحفظ شيء في تخزين المتصفح. الملف الوحيد الذي يمكن حفظه هو CSV، وعندما تضغط الزر فقط.", "كلما فُتحت الصفحة تُقارن أجوبة أربع شبكات ببيانات منشورة."],
+    tNot: "ما الذي لا يحميك",
+    tNotList: ["البرامج الضارة، أو لوحة مفاتيح خبيثة، أو تسجيل الشاشة، أو تطبيق يقرأ الحافظة.", "نسخة معدّلة من هذا الملف. خذه من المستودع الأصلي فقط وقارن البصمة.", "موقع مخترق، إن فتحت الصفحة منه. يمكن لنسخة مزيفة أن تسرق سرّك، وفورًا إن كنت متصلًا. الملف الذي فحصته ليس فيه هذا الخطر.", "بقايا في الذاكرة. لا يستطيع JavaScript ضمان محو السر.", "فحص انقطاع الإنترنت يعتمد على ما يقوله المتصفح. تأكد من وضع الطيران بنفسك."],
+    proof: "كيف اختُبرت",
+    proofList: [["Trust Wallet Core", "المحرك مفتوح المصدر لمحفظة Trust Wallet", "14,168", "عنوان متطابق", "أعطينا الاثنين كلمات عشوائية جديدة. كانت العناوين على 77 شبكة متطابقة."], ["Wycheproof", "اختبارات لضعف التشفير", "1,926", "اختبار بلا خطأ", "يجرّب هجمات وأخطاء معروفة على مكتبات التشفير في هذه الأداة."], ["Chromium", "اختبار اختراق في المتصفح", "16 من 16", "طريقًا مسدودًا", "حاولنا إخراج بيانات من الصفحة. أوقف المتصفح كل المحاولات."], ["GitHub CodeQL", "فحص أمني آلي للكود", "0", "تنبيه مفتوح", "يُفحص كل تغيير من جديد، وأي تنبيه يوقف الفحص."]],
+    proofBy: "أجرى هذه الاختبارات صانع الأداة في 24 ديسمبر 2026، لا خبير مستقل. ولم يتغير الكود الذي ينشئ المفاتيح والعناوين منذ ذلك الحين. أصحاب هذه الأسماء لم يصادقوا على V4Seed.",
+    tAudit: "فُحص الكود الذي ينشئ المفاتيح والعناوين بأدوات أمنية آلية واختبارات اختراق، ولم تُكتشف مشكلة خطيرة. أجرى هذه الفحوص صانع الأداة، لا خبير مستقل. ولم تشمل الأجزاء الأحدث (Cardano وAlgorand وPolkadot وKusama وTON والشبكات الـ 25 التي بعدها، وكلمات Electrum وAezeed وMonero، والنسخ المجزّأة). جرّب النموذج أولًا، ثم مبلغًا صغيرًا.",
+    tCheck: "افحص الملف بنفسك",
+    tCheckText: "يجب أن تساوي بصمة الملف المنزّل السطر الموجود في SHA256SUMS في المستودع.",
+    tBest: "الطريقة الأكثر أمانًا",
+    tBestText: "هاتف أو حاسوب ثانٍ أُعيد ضبطه حديثًا، بلا شريحة SIM ولا Wi-Fi. انقل الملف بكابل أو بطاقة ذاكرة، ثم أعد ضبط الجهاز بعد الانتهاء.",
+    tNets: "كيف فُحصت الشبكات",
+    tNetsText: (a, s, b, c) => `فُحصت ${a} من ${c} شبكة ببيانات اختبار منشورة. وفي ${s} أخرى تطابق بادئات العنوان والمفتاح كود المشروع نفسه. أما ${b} الباقية فقورنت بنتائج iancoleman/bip39 فقط، فأي خطأ هناك سيكون هنا أيضًا.`,
+    tListS: "البادئات تطابق كود المشروع نفسه",
+    tListA: "فُحصت ببيانات منشورة",
+    tListB: "قورنت بالأداة القديمة فقط",
+    tFake: "الدعم الحقيقي لا يطلب كلماتك أو مفتاحك أبدًا. أي موقع أو شخص يطلبها محتال.",
+    selfOk: "اجتاز هذا الجهاز الاختبار الذاتي.",
+    footer: "أداة غير رسمية مفتوحة المصدر. لا تتبع أي محفظة أو شبكة. الأسماء والشعارات ملك لأصحابها.",
+    version: "الإصدار",
+    contact: "تواصل",
+    telegram: "راسل صانع الأداة",
+    problem: "أبلغ عن مشكلة",
+    source1: "الكود على GitHub",
+    neverAsk: "لا نطلب كلماتك أو مفاتيحك أبدًا، ولا على Telegram. لا تكتبها في رسالة أو بلاغ.",
+    licenses: "التراخيص",
+    licensesText: "V4Seed مجاني بترخيص MIT. بيانات الشبكات وجداول العشوائية وطريقة البطاقات الثلاث مأخوذة من iancoleman/bip39. الترخيص الكامل لذلك المشروع وللمكتبات الموجودة في هذا الملف:"
+  };
+  var INFO = {
+    target: ["العنوان", "النص الذي يستخدمه الآخرون ليرسلوا لك المال. ليس سرًا، لكنه يكشف رصيدك.", "استخدم العنوان الذي كانت عليه الأموال. انسخه من محفظة قديمة أو منصة تداول أو معاملة سابقة."],
+    phrase: ["عبارة الاسترداد (Recovery Phrase)", "الكلمات من 12 إلى 24 التي أظهرتها محفظتك عند إنشائها. كل عناوينك ومفاتيحك تُصنع منها. وتسمى أيضًا Seed Phrase أو Mnemonic.", "اكتبها بترتيب ورقتك. من يراها يستطيع أخذ كل شيء، فأدخلها بلا إنترنت فقط."],
+    pass: ["عبارة المرور (Passphrase)", "نص من اختيارك يضيفه بعض الناس إلى عبارة الاسترداد، ويسمى أيضًا الكلمة الخامسة والعشرين. كل عبارة مرور تفتح محفظة مختلفة تمامًا.", "اتركها فارغة إلا إذا كنت تتذكر أنك وضعتها. رمز PIN أو كلمة دخول تطبيق المحفظة ليست عبارة مرور."],
+    srcKind: ["نوع المدخل", "يمكن فتح المحفظة من ثلاثة أشياء: الكلمات أو البذرة أو المفتاح الموسّع.", "إن كانت لديك الكلمات فأبقِ «عبارة الاسترداد»."],
+    seed: ["البذرة (Seed)", "عدد طويل يُصنع من عبارة الاسترداد وعبارة المرور. كل المفاتيح تأتي منه.", "تلزم فقط إن حفظت البذرة نفسها بصيغة hex. وهي سرية مثل الكلمات."],
+    xkey: ["المفتاح الموسّع (xpub وxprv)", "مفتاح واحد يُنتج مفاتيح أو عناوين كثيرة. xpub يُظهر العناوين فقط. أما xprv فيتحكم في المال أيضًا.", "لرؤية العناوين بلا خطر الإنفاق يكفي xpub. واحفظ xprv سريًا مثل عبارة الاسترداد."],
+    rounds: ["جولات PBKDF2", "عدد مرات معالجة الكلمات لصنع البذرة.", "لا تغيّره. كل المحافظ العادية تستخدم 2048."],
+    path: ["مسار الاشتقاق (Derivation Path)", "مكان المفتاح داخل المحفظة، مثل m/44'/60'/0'/0/0. لا تستخدم كل المحافظ المسار نفسه، فقد تُظهر الكلمات نفسها عنوانًا آخر. وهذا أكثر سبب يجعل الأموال تبدو مفقودة.", "إن لم تعرفه فاتركه. مهمة «العثور على أموال مفقودة» تبحث في المسارات المعتادة وحدها."],
+    guesses: ["تخمينات عبارة المرور", "تجرّب الأداة كل تخمين مع كلماتك وتفحص هل يظهر عنوانك.", "اكتب الأشكال المختلفة: أحرف كبيرة وصغيرة، مع مسافات وبدونها، ومع الرقم في الآخر."],
+    method: ["Entropy (العشوائية)", "العدد العشوائي الذي تُصنع منه الكلمات. كلما زادت عشوائيته صعب تخمينه.", "المتصفح مناسب لمعظم الناس. إن كنت لا تثق بالجهاز تمامًا فارمِ نردًا حقيقيًا."],
+    length: ["عدد الكلمات", "12 كلمة هي 128 بت من العشوائية، و24 كلمة هي 256 بت. ولا يمكن تخمين أي منهما.", "معظم المحافظ تقبل 12 أو 24."],
+    lang: ["قائمة الكلمات (Wordlist)", "قائمة من 2048 كلمة تُختار منها عبارة الاسترداد. لعشر لغات قائمة قياسية.", "أبقِ English. معظم المحافظ لا تفتح غيرها."],
+    network: ["الشبكة", "البلوكشين الذي توجد عليه العملة. مثلًا USDT قد تكون على Ethereum أو Tron أو BSC.", "اختر الشبكة التي استخدمتها في الإيداع. الشبكات بصيغة Ethereum تشترك عادةً في عنوان 0x واحد."],
+    form: ["نوع العنوان", "لبعض الشبكات عدة أنواع من العناوين للكلمات نفسها. لكل نوع مسار اشتقاق ورصيد خاص به.", "انظر كيف يبدأ عنوانك القديم واختر ذلك النوع. ولبداية جديدة المعتاد هو Native SegWit."],
+    account: ["الحساب", "يمكن للمحفظة الواحدة أن تضم عدة حسابات منفصلة. الأول رقمه 0.", "إن أضفت حسابًا ثانيًا في المحفظة فاكتب 1. وإلا فأبقِ 0."],
+    change: ["الاستلام والباقي", "عناوين الاستلام هي التي تعطيها للآخرين. وفي شبكات مثل Bitcoin يذهب باقي المال بعد الدفع إلى عنوان الباقي (Change).", "أبقِ «استلام». وإن كان جزء من رصيد Bitcoin ناقصًا فانظر إلى «باقي» أيضًا."],
+    start: ["الفهرس", "رقم العنوان داخل الحساب. الأول هو 0، وقد تعرض المحفظة العنوان التالي كل مرة.", "ابدأ من 0. وإن لم تجد عنوانك فأضف صفوفًا."],
+    hardened: ["Hardened", "خطوة في المسار عليها علامة '. لا يمكن استنتاج مفاتيح hardened من xpub مسرّب.", "فعّلها فقط إن كان مسار محفظتك ينتهي بـ ' كما في Bitcoin Core القديم."],
+    priv: ["المفتاح الخاص (Private Key)", "السر الذي يتحكم في المال على عنوان واحد. WIF وhex طريقتان لكتابة المفتاح نفسه.", "أدخله بلا إنترنت فقط، ولا تعطه لأحد، ولا حتى لـ «الدعم»."],
+    pub: ["المفتاح العام (Public Key)", "يُصنع من المفتاح الخاص، ومنه يأتي العنوان. لا يستطيع إنفاق المال.", "نادرًا ما تحتاج إليه، إلا إذا طلبه برنامج."],
+    password: ["BIP38", "طريقة لقفل مفتاح خاص واحد بكلمة سر. تبدأ النتيجة بـ 6P ولا فائدة منها بدون كلمة السر.", "مناسبة لمفتاح محفوظ على ورق. احفظ كلمة السر في مكان آخر."],
+    childKind: ["BIP85", "يصنع أسرارًا مستقلة من عبارة استرداد رئيسية واحدة. من يرى سرًا فرعيًا لا يستطيع الوصول إلى الرئيسي.", "استخدم فهرسًا مختلفًا لكل غرض وسجّله. الفهرس نفسه يعطي السر نفسه دائمًا."],
+    keystore: ["Keystore وبيانات MetaMask", "ملف يحمل مفتاحًا خاصًا مقفلًا بكلمة سر. تصنعه محافظ مثل Geth وMyEtherWallet، ويبدأ اسمه عادةً بـ UTC. وتحفظ MetaMask عبارتك ومفاتيحك بالطريقة نفسها، مقفلة بكلمة سر في تخزين المتصفح.", "كلمة السر هي التي اختيرت عند إنشاء الملف، أو كلمة سر MetaMask، لا كلمة سر هاتفك."],
+    shares: ["نسخة احتياطية مجزّأة", "تُقسّم الكلمات إلى أجزاء، حتى لا يكشف جزء مسروق كل شيء.", "SLIP39 لمحفظة Trezor وSeed XOR لمحفظة Coldcard. اختر النوع الذي صُنعت به أجزاؤك."],
+    checksum: ["المجموع الاختباري (Checksum)", "جزء من الكلمة الأخيرة يبيّن هل الكلمات الأخرى صحيحة. لذلك ليست كل 12 كلمة صالحة.", "إن لم تتوافق الكلمات فراجع الترتيب والإملاء، أو افتح «إصلاح الكلمات»."]
+  };
+  var ONLINE = {
+    home: "الرئيسية",
+    never: "هذه الصفحة متصلة بالإنترنت. لا تكتب هنا كلمات الاسترداد أو مفتاحًا خاصًا أبدًا.",
+    secret: "بدا ذلك ككلمات استرداد أو مفتاح خاص، فمُسح فورًا ولم يُرسل إلى أي مكان. أدخل الأسرار في أداة V4Seed فقط، والأفضل بلا إنترنت. إن كنت لا تثق بهذا الجهاز فانقل الأموال إلى محفظة جديدة.",
+    pillOnline: "متصل",
+    wait: "انتظر من فضلك…"
+  };
+  var BEP2_TEXT = {
+    ...ONLINE,
+    title: "نقل رموز BEP2 إلى BSC",
+    lead: "الشبكة القديمة أُغلقت، لكنك ما زلت تستطيع استرجاع رموزك.",
+    way: "كيف تريد أن توقّع؟",
+    wayTrust: "Trust Wallet على الحاسوب",
+    wayTrustText: "أسهل، وكله متصل",
+    phoneHint: "الأمر أسهل على حاسوب مع إضافة Trust Wallet. على الهاتف اتبع هذه الخطوات الثلاث.",
+    wayFile: "أداة V4Seed، بلا إنترنت",
+    wayFileText: "للهاتف، أو إن كنت لا تُدخل كلماتك في إضافة",
+    trustHow: [["download", "ثبّت الإضافة", "من trustwallet.com فقط. تطبيق الهاتف وحسابات Ledger ليس فيها هذا التوقيع."], ["wallet", "افتح محفظتك فيها", "اكتب الكلمات في الإضافة نفسها فقط، لا في هذا الموقع أبدًا. وأوقف إضافات المحافظ الأخرى الآن."], ["bep2", "اتصل واضغط «نقل»", "تطلب توقيعًا واحدًا ومعاملة واحدة. تحتاج إلى قليل من BNB للرسوم."]],
+    connect: "اتصل بـ Trust Wallet",
+    reconnect: "اتصل من جديد",
+    found: "وُجدت إضافة Trust Wallet في هذا المتصفح.",
+    notFound: "لم توجد إضافة Trust Wallet في هذا المتصفح، فاختيرت الطريقة بلا إنترنت. على الحاسوب يمكنك تثبيت الإضافة.",
+    noTrust: "لم توجد في هذا المتصفح إضافة Trust Wallet بتوقيع BNB Beacon Chain. ثبّتها أو حدّثها وافتح الصفحة من جديد، أو اختر أداة V4Seed.",
+    connectError: "تعذر الاتصال. افتح قفل الإضافة وأعد المحاولة.",
+    oldHint: "لم تذكر الإضافة العنوان القديم. اكتبه هنا.",
+    toLinked: "الوجهة على BSC (الحساب المتصل)",
+    waitSign: "1 من 3: أكّد التوقيع في Trust Wallet…",
+    waitApprove: "2 من 3: جارٍ الحصول على موافقة BNB Chain…",
+    waitSend: "3 من 3: أكّد المعاملة في Trust Wallet…",
+    signError: "لم يوقّع Trust Wallet. اختر فيه حساب BNB Beacon Chain وأعد المحاولة، أو استخدم أداة V4Seed.",
+    signWrong: "توقيع المحفظة لا يناسب هذا العنوان، لذلك لم يُرسل شيء. اختر الحساب الصحيح في المحفظة.",
+    have: "لدي رمز جواب",
+    next: "رمز الجواب معي",
+    back: "رجوع",
+    s1: "اكتب عنوانك القديم",
+    from: "العنوان القديم (bnb1)",
+    fromHint: "يُرسل هذا العنوان إلى خادم BNB Chain للبحث عنه.",
+    fromErr: "يبدأ العنوان بـ bnb1. انسخه كاملًا.",
+    look: "أظهر الرموز",
+    net: "لم يجب خادم BNB Chain. تحقق من اتصالك وأعد المحاولة. ربما لا يمكن الوصول إليه من بلدك.",
+    empty: "لا توجد رموز مسجلة لهذا العنوان.",
+    pick: "نقل",
+    states: { 1: "لا يمكن نقله: لم يُربط هذا الرمز برمز BEP20 قط.", 2: "جاهز للنقل", 3: "طُلب", 4: "في قفل الأيام السبعة", 5: "جارٍ الدفع", 6: "دُفع", 7: "أُلغي" },
+    track: ["طُلب", "قفل 7 أيام", "دُفع"],
+    unknown: "حالة غير معروفة",
+    unlock: (d) => `ينتهي القفل: ${d}`,
+    claim: "اسحب من القفل",
+    claimHint: "انتهى قفل الأيام السبعة. يسمح لك العقد الرسمي بالسحب الآن، أو يمكنك انتظار الدفع التلقائي. لا يذهب المال إلا إلى عنوان الوجهة نفسه. وأنت تدفع رسوم الشبكة.",
+    s2: "وقّع بلا إنترنت",
+    to: "الوجهة على BSC",
+    toHint: "عنوان 0x في محفظتك أنت، لا في منصة تداول. يجب إرسال المعاملة الأخيرة من هذا العنوان.",
+    toErr: "هذا العنوان غير صالح. انسخه كاملًا.",
+    makeRequest: "أنشئ رمز الطلب",
+    request: "رمز الطلب",
+    how: [["copy", "انسخ رمز الطلب"], ["link", "اضغط «افتح أداة التوقيع»", "تنفتح في صفحة جديدة."], ["plane", "اقطع الإنترنت ووقّع", "وضع الطيران مفعّل وWi-Fi متوقف. في تلك الصفحة الصق الرمز واكتب كلماتك."], ["trash", "انسخ رمز الجواب", "ثم اضغط «مسح كل شيء» وأغلق تلك الصفحة."], ["check", "اتصل بالإنترنت وعُد إلى هنا"]],
+    openTool: "افتح أداة التوقيع",
+    file: "أكثر أمانًا: نزّل v4seed.html وافتحه بلا إنترنت",
+    s3: "الموافقة والإرسال",
+    answer: "رمز الجواب",
+    answerHint: "يبدأ بـ V4SEED-BEP2-SIGNED.",
+    answerErr: "هذا الرمز غير كامل، أو توقيعه لا يناسب العنوان والرمز والمبلغ والوجهة.",
+    approve: "افحص واحصل على الموافقة",
+    refused: (m) => `رفض خادم BNB Chain الطلب: ${m}`,
+    notPending: (m) => `لا يمكن طلب هذا الرمز الآن. الحالة: ${m}`,
+    otherAmount: "المبلغ الموقَّع يختلف عن المبلغ المسجل. وقّع من جديد برمز طلب جديد.",
+    badProof: "جواب الخادم لا يطابق الجذر المخزّن في العقد، لذلك توقفنا هنا.",
+    s4: "أرسل من محفظتك",
+    sendText: (a, s, to) => `يذهب ${a} ${s} إلى ${to}. تعرض المحفظة مبلغًا صفرًا والعقد 0x…3000 كمستلم. تُدفع رسوم الشبكة بعملة BNB.`,
+    send: (w) => `أرسل بـ ${w}`,
+    wallet: "محفظتك",
+    noWallet: "لم توجد محفظة في هذا المتصفح. انسخ رمز الجواب، وافتح هذه الصفحة في متصفح محفظتك (مثل MetaMask أو Trust Wallet) واختر «لدي رمز جواب».",
+    noWalletClaim: "للسحب افتح هذه الصفحة في متصفح محفظتك.",
+    again: "انظر من جديد",
+    raw: "بيانات المعاملة للإرسال اليدوي",
+    contract: "العقد",
+    data: "البيانات",
+    wrongAccount: (a) => `اختر الحساب ${a} في المحفظة وأعد المحاولة.`,
+    wrongChain: "المحفظة ليست على BNB Smart Chain. غيّر الشبكة وأعد المحاولة.",
+    rejected: "رُفض في المحفظة. لم يُرسل شيء.",
+    simulate: "رفضت الشبكة هذه المعاملة في الاختبار قبل الإرسال، لذلك لم يُرسل شيء. ربما طُلبت من قبل، أو أن الاسترداد متوقف مؤقتًا.",
+    walletError: "أبلغت المحفظة عن خطأ. قبل إعادة المحاولة انظر إلى سجل المحفظة لتتأكد أن شيئًا لم يُرسل.",
+    sent: "أُرسلت المعاملة وتنتظر الشبكة. لا ترسلها مرة أخرى.",
+    done: "سجّلت الشبكة المعاملة. يبقى الرمز مقفلًا 7 أيام. بعدها افتح هذه الصفحة من جديد وانظر إلى الحالة.",
+    paid: "سجّلت الشبكة السحب. انظر إلى رصيد عنوان الوجهة.",
+    failed: "فشلت المعاملة على الشبكة. شاهد التفاصيل على BscScan.",
+    late: "لم تُؤكَّد بعد. تابعها على BscScan ولا ترسلها مرة أخرى.",
+    seeTx: "شاهدها على BscScan",
+    copy: "نسخ",
+    copied: "نُسخ",
+    copyFail: "تعذر النسخ. اضغط مطولًا على النص.",
+    qr: "QR",
+    know: "قبل أن تبدأ",
+    knowFirst: [["warn", "جرّب القليل أولًا", "لم يكتمل بعد أي استرداد بهذه الأداة من البداية إلى النهاية. وهي غير رسمية وبلا مراجعة مستقلة."]],
+    knowList: [["clock", "قفل لمدة 7 أيام", "قاعدة من BNB Chain. طلب جديد يبدأ الأيام السبعة من جديد."], ["wallet", "رسوم الشبكة فقط", "لا نأخذ شيئًا. تحتاج إلى قليل من BNB في محفظتك."], ["link", "الدفع من BNB Chain", "إن أُغلق خادمها توقفت هذه الصفحة أيضًا."]]
+  };
+  var CHECK_TEXT = {
+    ...ONLINE,
+    title: "فحص عنوان عبر الإنترنت",
+    lead: "الصق عنوانًا وشاهد رصيده. بلا كلمات ولا مفتاح.",
+    know: "من الجيد أن تعرف أولًا",
+    knowList: [["send", "يُرسل عنوانك", "يذهب مع عنوان IP الخاص بك إلى mempool.space لشبكة Bitcoin وإلى publicnode.com للبقية."], ["order", "عدة عناوين معًا؟", "قد تخمّن تلك الخدمة أنها لشخص واحد."], ["assets", "ما الذي يظهر؟", "العملة الرئيسية للشبكة وUSDT وUSDC. لا رموز أخرى ولا NFT ولا عملات في staking."], ["key", "هل هو لي إذن؟", "ليس بالضرورة. للعثور على مفتاحه افتح أداة V4Seed."]],
+    addresses: "العناوين",
+    addressesHint: (names, max) => `عنوان واحد في كل سطر، حتى ${max}. الشبكات: ${names}.`,
+    run: "افحص الرصيد",
+    empty: "اكتب عنوانًا.",
+    many: (n) => `فُحصت أول ${n} عناوين فقط.`,
+    notAddress: "هذا ليس عنوانًا صالحًا. انسخه من جديد.",
+    notHere: (names) => `العنوان صالح، لكن هذه الصفحة لا تستطيع فحص شبكته بعد (${names}). ابحث عنه في المستكشف الرسمي لتلك الشبكة.`,
+    sharedBtc: "تكتب شبكات أخرى العناوين بالطريقة نفسها. فُحصت هنا Bitcoin فقط.",
+    nothing: "لا يحمل شيئًا",
+    usedBtc: (n) => `${n} معاملة.`,
+    unusedBtc: "لا معاملات بعد.",
+    usedEvm: (n) => `${n} معاملة مُرسلة.`,
+    unusedEvm: "لم يُرسل منه شيء قط.",
+    failed: "لم تعطِ خدمة هذه الشبكة جوابًا صالحًا. الرصيد غير معروف؛ أعد المحاولة لاحقًا.",
+    offline: "لا يوجد اتصال بالإنترنت. هذه الصفحة تحتاج إليه.",
+    nextTitle: "هل تحتاج الآن إلى المفتاح أو الكلمات؟",
+    nextText: "افتح أداة V4Seed. اكتب كلماتك هناك فقط، والأفضل بلا إنترنت.",
+    nextButton: "اعثر على المفتاح"
+  };
+
+  // src/lang/pt.js
+  var TEXT2 = {
+    tagline: "Palavras, endereços e chaves da carteira, offline no seu próprio aparelho",
+    skip: "Ir para o conteúdo",
+    allJobs: "Tarefas",
+    privacy: "Ocultar palavras e chaves",
+    privacyOff: "Mostrar palavras e chaves",
+    toDark: "Tema escuro",
+    toLight: "Tema claro",
+    wipe: "Limpar tudo",
+    menu: "Menu",
+    begin: "Começar",
+    pillOff: "Offline, aberto",
+    pillOn: "Bloqueado",
+    pillPractice: "Treino",
+    pillLocked: "Bloqueado",
+    pillBad: "Falha",
+    about: (n) => `Sobre ${n}`,
+    aboutPick: "O que devo fazer?",
+    pick: "Escolha uma rede",
+    change1: "Trocar",
+    settings: "Mais opções: conta, índice e linhas",
+    pillRisk: "Online, aberto",
+    riskOn: "Você está online e aceitou o risco, por isso os campos estão abertos. Para valores altos, use o arquivo offline.",
+    riskTitle: "Leia isto antes de digitar suas palavras",
+    riskText: "Esta página não envia suas palavras a lugar nenhum, mas digitá-las online é um risco:",
+    riskList: [["warn", "Se este site for invadido, uma cópia falsa rouba as palavras."], ["bug", "Uma extensão, um teclado ou um app malicioso também pode lê-las."], ["wallet", "Quem tem as palavras leva todo o dinheiro, para sempre."]],
+    riskSafe: "É um valor alto? Baixe o arquivo e abra sem internet. Ou desligue a internet agora, e os campos se abrem.",
+    riskFile: "Baixar a versão offline (mais segura)",
+    riskAccept: "Aceito o risco, continuar online",
+    sitelocked: "Bloqueado até você aceitar o aviso acima ou desligar a internet.",
+    online: "Para abrir os campos, ative o modo avião e desligue o Wi-Fi.",
+    offline: "Você está offline. Os campos estão abertos.",
+    netAsk: "Três passos para trabalhar com segurança",
+    netReady: "A internet está desligada, os campos estão abertos",
+    netSteps: [["plane", "Desligue a internet", "Modo avião ligado, Wi-Fi desligado"], ["pen", "Digite suas palavras", "Os campos se abrem sozinhos"], ["trash", "Limpe tudo", "Depois volte a ficar online"]],
+    siteonline: "Os campos de palavras e chaves estão bloqueados. Em cada ferramenta você pode aceitar o aviso e continuar online, ou desligar a internet.",
+    siteoffline: "Antes de voltar a ficar online, limpe tudo e feche esta aba.",
+    exposed: "Esta página está dentro de outro site ou chegou sem criptografia (https), por isso continua bloqueada para palavras reais.",
+    practiceOn: "Treino com dados públicos. Nunca envie dinheiro a um endereço mostrado aqui.",
+    broken: "Chave danificada",
+    practice: "Treinar com um exemplo",
+    practiceEnd: "Encerrar o treino",
+    wiped: "Você ficou online, então todos os segredos foram apagados da página.",
+    idle: "Nada aconteceu por dez minutos, então todos os segredos foram apagados da página.",
+    cleared: "Tudo foi apagado.",
+    giveTitle: "Ajudou você?",
+    giveText: "Pague um cafezinho para a gente. O V4Seed é gratuito e continua graças a esse apoio.",
+    giveButton: "Apoiar o V4Seed",
+    giveLater: "Abre quando você estiver online.",
+    wipeDone: "Terminei, limpar tudo",
+    homeAsk: "Por onde começamos?",
+    homeTitle: "Escolha o que você precisa",
+    siteHome: "Página inicial",
+    siteHelp: "Ajuda",
+    siteGive: "Doar",
+    auditShort: "Nenhum especialista independente revisou esta ferramenta ainda. Teste primeiro o exemplo, depois um valor pequeno.",
+    auditMore: "O que foi verificado?",
+    homeText: "Esta página é um único arquivo. Ela não envia nem guarda nada.",
+    getTitle: "Duas formas de usar de verdade",
+    getFast: "Versão online: esta página",
+    getFastText: "Abra no Chrome ou no Safari, não dentro de um app como o Telegram. Leia e aceite o aviso, ou desligue a internet, e os campos se abrem. Ao terminar, toque em Limpar tudo e feche a aba.",
+    getFastRisk: "Se este site fosse invadido, uma cópia falsa poderia roubar suas palavras. Para valores altos, use a outra forma.",
+    getSafe: "Versão offline: mais segura",
+    getText: "Baixe o arquivo, compare o hash com o do repositório no GitHub, ative o modo avião e abra o arquivo em um navegador.",
+    download: "Baixar v4seed.html",
+    find: "Encontrar fundos perdidos",
+    findText: "Você sabe o endereço, mas sua carteira não o mostra.",
+    repair: "Consertar as palavras",
+    repairText: "Faltam palavras ou há palavras erradas, a ordem se perdeu, ou você esqueceu a passphrase.",
+    assets: "Endereços das palavras",
+    assetsText: "Você tem as palavras, mas não sabe quais moedas estão nelas.",
+    fixkey: "Consertar uma chave",
+    fixkeyText: "Alguns caracteres da chave estão apagados, ilegíveis ou errados.",
+    create: "Criar palavras novas",
+    createText: "Com o sorteio do navegador, dados, moedas ou cartas, e com conferência da sua cópia em papel.",
+    keys: "Endereços e chaves",
+    keysText: (n) => `Tabela de endereços, chaves, xpub, QR e CSV para ${n} redes.`,
+    gStart: "Início",
+    gFix: "Recuperar e consertar",
+    gMake: "Carteira nova e endereços",
+    gOld: "Tokens BEP2 antigos",
+    gExpert: "Proteger e converter chaves",
+    gLearn: "Ajuda e confiança",
+    bip38: "Bloquear uma chave (BIP38)",
+    bip38Text: "Proteja uma chave privada com senha antes de imprimir ou guardar, ou abra uma chave 6P.",
+    shares: "Backup em partes",
+    sharesText: "Junte palavras que foram divididas em partes, ou divida as suas. Seed XOR e SLIP39.",
+    shareMode: "O que você quer fazer?",
+    shareJoin: "Juntar partes",
+    shareSplit: "Dividir palavras",
+    shareKind: "Tipo de backup",
+    shareKinds: { slip39: ["SLIP39 (Trezor)", "Cada parte tem 20 ou 33 palavras, e um número definido de partes basta."], xor: ["Seed XOR (Coldcard)", "Cada parte tem 12, 18 ou 24 palavras, e todas são necessárias."] },
+    shareParts: "As partes",
+    sharePartsHint: "Escreva cada parte em uma linha.",
+    shareWords: "Frase de recuperação",
+    shareWordsHint: "Suas palavras BIP39, de 12 a 24.",
+    shareNeed: "Quantas bastam?",
+    shareCount: "Quantas partes?",
+    sharePass: "Passphrase das partes",
+    sharePassHint: "Só se uma foi definida na criação. Uma passphrase errada não dá erro, ela abre outra carteira.",
+    sharePassNew: "Opcional. Se você definir uma, ela também será necessária para juntar as partes. Ela não é salva em lugar nenhum.",
+    sharePassErr: "Só letras do inglês, números e sinais simples.",
+    runJoin: "Juntar",
+    runSplit: "Dividir",
+    shareBad: (n) => `A parte ${n} não está certa. Confira a grafia, a ordem e o número de palavras.`,
+    shareSet: "Estas partes não formam um backup completo. Pode haver partes a menos, uma repetida, ou partes de backups diferentes.",
+    shareWordsErr: "Estas não são palavras BIP39 válidas, ou a quantidade não serve.",
+    joined: "As partes foram juntadas",
+    joinedXor: "O Seed XOR não consegue avisar se falta uma parte. Confira com um endereço da sua carteira se estas palavras estão certas.",
+    joinedSeed: "Seed da carteira Trezor",
+    joinedSeedText: "Se uma Trezor ou carteira parecida criou as partes, use esta seed.",
+    joinedWords: "Palavras BIP39",
+    joinedWordsText: "Só se esta ferramenta criou as partes a partir das suas palavras.",
+    useSeed: "Usar esta seed",
+    splitDone: "As partes estão prontas",
+    splitPart: (n) => `Parte ${n}`,
+    splitXorText: "Todas estas partes são necessárias. Se uma se perder, as palavras se perdem. Guarde cada parte em um lugar diferente.",
+    splitSlipText: (a, b) => `Quaisquer ${a} das ${b} partes bastam. Guarde cada parte em um lugar diferente.`,
+    splitSlipWarn: "Junte estas partes com esta ferramenta para ter suas palavras de volta. Digitadas em uma Trezor, elas abrem outra carteira.",
+    splitTest: "Antes de apagar qualquer coisa, junte as partes aqui uma vez e veja se suas palavras voltam.",
+    kindNames: { electrum: "Palavras da Electrum", electrumSegwit: "Palavras da Electrum (SegWit)", electrumOld: "Palavras antigas da Electrum", electrum2fa: "Palavras da Electrum com 2FA", ton: "24 palavras da TON", algorand: "25 palavras da Algorand", aezeed: "24 palavras Aezeed (carteira Lightning)", monero: "Palavras da Monero", slip39: "Uma parte SLIP39" },
+    kindGood: (n) => `${n}. São válidas.`,
+    kindWrong: (n) => `Estas são: ${n}. Não servem para esta rede, este tipo de endereço ou esta tarefa. Escolha a rede delas.`,
+    kind2fa: "Palavras da Electrum com 2FA também dependem do serviço TrustedCoin e não abrem aqui. A própria Electrum consegue restaurá-las sem 2FA.",
+    kindShare: 'Esta é uma parte de um backup SLIP39. Abra "Backup em partes" e digite todas as partes.',
+    aezeedPass: "Esta senha não abre estas palavras Aezeed. Digite a que você definiu ao criar a carteira, ou deixe o campo vazio se não definiu nenhuma.",
+    moneroOnly: "A Monero tem palavras próprias: 25, ou 13 na MyMonero. Estas palavras não são dela.",
+    repairBip39: "O conserto funciona só com palavras BIP39, e a Monero não as usa.",
+    sameAs: (n) => `Mesmo endereço que ${n}`,
+    needWords: "Esta rede parte das próprias palavras. Digite as palavras em vez de uma seed ou chave estendida.",
+    bip85: "Segredos derivados (BIP85)",
+    bip85Text: "Para quando você quer várias carteiras mas guardar só uma frase de recuperação.",
+    keystore: "Abrir Keystore ou MetaMask",
+    keystoreText: "Para quando você tem um arquivo JSON ou dados da MetaMask e a senha, em vez das palavras.",
+    vault: "Texto do arquivo Keystore ou dados da MetaMask",
+    vaultHint: "Escolha o arquivo ou cole o texto dele. Pode ser um arquivo Keystore ou um arquivo de armazenamento da MetaMask (como um .log). Tudo é lido só neste aparelho.",
+    vaultPick: "Escolher o arquivo",
+    vaultErr: "Nenhum arquivo Keystore versão 3 e nenhum dado da MetaMask foi encontrado aqui.",
+    runVault: "Abrir o arquivo",
+    vaultSkip: (kind) => `Havia também uma parte sem chave: ${kind}.`,
+    vaultOther: "A senha está certa, mas o endereço que está no arquivo não pertence a esta chave.",
+    vaultNext: "Você pode importar esta chave privada em uma carteira como MetaMask ou Trust Wallet. A mesma chave vale em todas as redes do tipo Ethereum.",
+    key: "Converter uma chave",
+    keyText: "Para quando uma carteira pede sua chave privada em outro formato.",
+    check: "Ver um endereço online",
+    checkText: "Veja o que há em um endereço. Só o endereço, sem palavras nem chaves.",
+    bep2: "Mover BEP2 para a BSC",
+    bep2Text: "Tire tokens da rede BNB encerrada, em três passos.",
+    terms: "O que os termos significam",
+    termsText: "Seed, passphrase, caminho de derivação e o resto, em palavras simples.",
+    trust: "Segurança do arquivo",
+    trustText: "O que protege você, o que não protege, e como conferir por conta própria.",
+    source: "Suas palavras",
+    srcKind: "O que você tem?",
+    srcPhrase: "Frase de recuperação",
+    srcSeed: "Seed BIP39 (hex)",
+    srcXkey: "Chave estendida (xprv ou xpub)",
+    phrase: "Frase de recuperação",
+    phraseHint: "Digite em ordem, com espaços. O idioma é detectado.",
+    locked: "Bloqueado até você ficar offline.",
+    repairHint: "Coloque ? no lugar da palavra que você não sabe, ou ab? se sabe como ela começa. Se não sabe o lugar dela, digite só as outras.",
+    orderHint: "Digite todas as palavras, na ordem em que você as tiver.",
+    sampleHint: "Estas palavras são públicas. Todo mundo pode vê-las.",
+    good: (n, l) => `${n} palavras, ${l}. Elas combinam.`,
+    goodShort: (n, l) => `${n} palavras, ${l}. Curta demais para proteger dinheiro.`,
+    count: (n) => `Você digitou ${n} palavras. Uma frase costuma ter 12, 15, 18, 21 ou 24.`,
+    word: (l) => `Não está na lista de palavras: número ${l}`,
+    checksum: "Todas as palavras são válidas, mas não combinam entre si. Confira a ordem e a grafia, ou abra Consertar as palavras.",
+    ideas: "Sugestões de palavras",
+    fixHint: "Escolha uma palavra só se for a que está no seu papel.",
+    fixWord: (n) => `Palavra ${n}: `,
+    noWord: "nenhuma palavra parecida",
+    more: "Passphrase e outras entradas",
+    pass: "Passphrase",
+    passHint: "Só se você definiu uma ao criar a carteira. Uma errada não dá erro, ela abre uma carteira vazia.",
+    rounds: "Rodadas do PBKDF2",
+    roundsHint: "O padrão é 2048. Com outro número, nenhuma carteira comum abre estas palavras corretamente.",
+    roundsErr: "Digite um número de 1 a 10.000.000.",
+    seed: "Seed",
+    seedErr: "Uma seed tem de 32 a 128 dígitos hex.",
+    xkey: "Chave estendida",
+    xkeyHint: "Uma xpub mostra só endereços, não chaves.",
+    xkeyErr: "Esta chave não é válida para a rede escolhida. Copie-a inteira.",
+    needRoot: "Isto precisa de uma chave privada raiz. Abra uma chave de conta em Endereços e chaves.",
+    needSeed: "Esta rede não pode ser aberta por uma chave estendida. Digite as palavras ou a seed.",
+    target: "Endereço onde estão os fundos",
+    targetHint: "Cole o endereço inteiro (como 0x… ou bc1q…). A rede é reconhecida.",
+    targetErr: "Este endereço não foi reconhecido. Copie-o inteiro, sem mudar nada.",
+    targetNot: "Este endereço ainda não está completo, ou tem um caractere errado.",
+    targetOne: "O endereço é válido.",
+    targetMany: "O endereço é válido. Em qual rede ele está?",
+    anyNet: "Não tenho certeza",
+    moreNets: "Mais redes",
+    tryAll: "Tentar de novo com todas as redes e caminhos",
+    how: "Qual carteira o criou?",
+    howWait: "Digite o endereço primeiro. Os caminhos da rede dele aparecem aqui.",
+    howAuto: "Não sei",
+    howAutoText: "Nossa sugestão. Todos os caminhos comuns são testados.",
+    yourAddress: "Seu endereço",
+    yourKey: "Chave privada deste endereço",
+    steps: { purpose: "Padrão", coin: "Moeda", account: "Conta", change: "Receber ou troco", index: "Número do endereço", step: "Passo", root: "Sem caminho" },
+    guide: "Como fazer",
+    guides: { find: ["Cole o endereço onde estão os fundos. O logotipo da rede aparece embaixo.", "Digite as palavras dessa carteira em ordem.", "Se não sabe qual carteira o criou, deixe “Não sei”.", "Toque em Encontrar a chave. Se o endereço for destas palavras, o caminho e a chave aparecem aqui."], repair: ["Cole um endereço da mesma carteira. Sem ele, não dá para distinguir a resposta certa das outras.", "Diga qual é o problema: palavras faltando, a ordem ou a passphrase.", "Digite as palavras, com ? no lugar de cada uma que você não sabe.", "Toque em Começar o conserto. Se for demorar, você vê o tempo antes."], assets: ["Digite as palavras e toque em Mostrar os endereços.", "Copie os endereços e limpe a página.", "Fique online e cole-os na página Ver um endereço online."], fixkey: ["Digite a chave, com ? no lugar de cada caractere ilegível.", "Se você tem o endereço desta chave, digite-o também.", "Toque em Consertar a chave."], keys: ["Digite as palavras.", "Escolha a rede e o tipo de endereço.", "Se não tem certeza, mantenha o caminho padrão.", "Toque em Criar a tabela de endereços e depois em um endereço para ver o QR ou a chave."], create: ["Mantenha Navegador, a não ser que você mesmo jogue dados ou moedas.", "Escolha 12 ou 24 palavras e mantenha English.", "Toque em Criar as palavras e escreva-as no papel.", "Toque em Conferir meu papel para ter certeza de que escreveu certo."], bip38: ["Escolha Bloquear ou Abrir.", "Escolha a rede da chave. Para abrir, use a mesma.", "Digite a chave e a senha. Uma senha esquecida não pode ser recuperada."], bip85: ["Digite sua frase de recuperação principal.", "Escolha o que criar. Para uma carteira nova, mantenha Frase de recuperação.", "Anote o índice, para poder criar o mesmo segredo de novo."], keystore: ["Escolha o arquivo JSON ou o arquivo da MetaMask, ou cole o texto.", "Digite a senha escolhida quando a carteira ou o arquivo foi criado. Sem ela não abre.", "Toque em Abrir o arquivo. Pode levar até um minuto. Se forem dados da MetaMask, a frase e as chaves de dentro aparecem."], shares: ["Escolha o tipo de backup.", "Escreva cada parte em uma linha.", "Toque em Juntar e compare o resultado com um endereço da sua carteira."], key: ["Escolha a rede.", "Digite a chave privada em WIF ou hex.", "Toque em Converter para ver o endereço e o outro formato."], bep2: ["Cole o código de pedido da página online.", "Compare o destino com a sua própria carteira.", "Digite as palavras da carteira antiga e toque em Assinar offline.", "Copie o código de resposta e leve-o de volta à página online."] },
+    path: "Caminho de derivação personalizado",
+    pathErr: "Um caminho tem esta forma: m/44'/60'/0'/0/0.",
+    deep: "Busca profunda (mais índices e contas, mais lenta)",
+    go: "Encontrar a chave",
+    stop: "Parar",
+    busyFind: (a, b) => `Testando o caminho ${a} de ${b}`,
+    found: "Endereço encontrado",
+    foundText: "Suas palavras geram a chave deste endereço.",
+    foundEvm: "Esta chave abre o mesmo endereço em todas as redes do tipo Ethereum. Importe-a em uma carteira como chave privada Ethereum.",
+    none: "Endereço não encontrado",
+    noneText: (n) => `${n} caminhos testados. Suas palavras geram estes endereços. Se você não reconhece nenhum, pode haver uma passphrase, ou as palavras são de outra carteira.`,
+    tryDeep: "Tentar de novo com busca profunda",
+    tryRepair: "Abrir Consertar as palavras",
+    emptyFind: "A chave e o caminho do endereço aparecem aqui.",
+    guesses: "Palpites de passphrase",
+    guessesHint: "Digite um palpite por linha. Maiúsculas e espaços fazem diferença.",
+    guessesErr: "Digite pelo menos um palpite.",
+    mix: "Estes são pedaços da senha, testar também as combinações",
+    mixCount: (n) => `${n} senhas serão testadas: todas as ordens, maiúsculas e minúsculas, os dois últimos dígitos de um ano, e hífen, ponto ou espaço entre os pedaços.`,
+    mixMany: (n) => `Digite no máximo ${n} pedaços.`,
+    fix: "Qual é o problema?",
+    fixWords: "Faltam palavras ou há palavras erradas",
+    fixOrder: "Não sei a ordem",
+    fixPass: "Esqueci a passphrase",
+    fixNotes: { words: "Até três palavras", order: "Tenho todas as palavras", pass: "As palavras estão certas" },
+    fixedAt: "Números das palavras que estão no lugar certo",
+    fixedHint: "Opcional, mas cada um deixa a busca muito mais rápida. Por exemplo 1 2 3",
+    fixedErr: (n) => `No máximo ${n} palavras podem estar fora do lugar. Digite os números das que estão no lugar certo e deixe pelo menos duas livres.`,
+    orderErr: "Para achar a ordem, todas as 12 a 24 palavras precisam estar presentes e escritas certo.",
+    passWords: "Para achar a passphrase, as palavras precisam estar completas e certas primeiro.",
+    resumeTitle: "Continuar uma busca anterior",
+    resume: "Número para continuar",
+    resumeHint: "Digite o mesmo endereço, as mesmas palavras e opções de antes, e inclua este número.",
+    resumeErr: "Este número é de outra busca. O endereço, as palavras e as opções precisam ser os mesmos de antes.",
+    goRepair: "Começar o conserto",
+    repairWhy: "É preciso um endereço da mesma carteira para distinguir a resposta certa das apenas possíveis.",
+    busyRepair: (a, w) => `${a} possibilidades testadas. ${w}`,
+    span: { minutes: (n) => `${n} min`, hours: (n) => `${n} horas`, days: (n) => `${n} dias` },
+    busyLong: (a, b, m, where, code) => `${where}. ${a} de ${b} possibilidades testadas.${m ? ` Faltam no máximo cerca de ${m}.` : ""}${code ? ` Número para continuar: ${code}` : ""}`,
+    where: (net, path) => `${net}, caminho ${path}`,
+    wherePlaces: "As redes e os caminhos de costume",
+    longTitle: "Esta busca demora",
+    longText: (m, b, where) => `Neste aparelho, no máximo cerca de ${m}, para ${b} possibilidades. Ela procura só aqui: ${where}.`,
+    longTips: ["Um computador costuma ser mais rápido que um celular.", "Cada letra ou lugar que você lembra economiza muito tempo.", "Ligue o aparelho na tomada e deixe esta página aberta.", "Anote de vez em quando o número para continuar, para seguir de onde parou se a página fechar."],
+    longStart: "Começar a busca longa",
+    stopped: "Parado",
+    stoppedText: (n) => `${n} possibilidades testadas desta vez.`,
+    stoppedHint: "Anote este número para continuar daqui depois. Suas palavras não estão nele.",
+    notLongText: (n, where) => `${n} possibilidades testadas (${where}), e nenhuma leva a este endereço. Ele pode ser de outra rede ou caminho, pode haver uma passphrase, ou há outro erro. Escolha a rede embaixo do endereço, ou outro caminho, e tente de novo.`,
+    repairErr: "No máximo três palavras podem ser desconhecidas com ? no lugar delas, ou duas se você não sabe onde ficam. Conte as palavras.",
+    fixOne: (a, w) => `palavra ${a}: ${w}`,
+    fixed: "As palavras certas foram encontradas",
+    fixKind: { same: () => "As palavras já estavam certas.", word: (a, w) => `A palavra ${a} deve ser ${w}.`, missing: (a, w) => `Faltava a palavra ${a}: ${w}`, extra: (a, w) => `A palavra ${a} estava sobrando: ${w}`, swap: (a, w, b) => `As palavras ${a} e ${b} estavam trocadas.`, order: () => "A ordem certa foi encontrada.", pass: () => "A passphrase era um dos seus palpites:" },
+    notFixed: "Não foi consertado",
+    notFixedText: (n) => `${n} possibilidades testadas e nenhuma leva a este endereço. Pode haver mais de uma palavra errada, uma passphrase, ou o endereço está em um caminho incomum.`,
+    emptyRepair: "O resultado corrigido aparece aqui. Pode demorar um pouco.",
+    goAssets: "Mostrar os endereços",
+    assetsNone: "Esta entrada não gera nenhum endereço.",
+    assetsTitle: "Endereços destas palavras",
+    assetsHow: "Esta ferramenta não vê saldos. Procure os endereços na página de consulta online, ou no explorador de cada rede.",
+    assetsCopy: (n) => `Copiar ${n} endereços Bitcoin e Ethereum`,
+    assetsOpen: "Abrir a consulta online",
+    assetsPrivacy: "Toque em Limpar tudo antes de ficar online. O serviço de consulta pode perceber que estes endereços são da mesma pessoa.",
+    assetsNext: "Estes são só os primeiros endereços das redes conhecidas. Se estiverem vazios, os fundos podem estar em outro endereço, caminho ou rede, ou atrás de uma passphrase. Para ver mais, abra Endereços e chaves.",
+    brokenHint: "Uma chave WIF (5, K ou L), uma chave BIP38 (6P) ou 64 dígitos hex. Coloque ? em cada caractere ilegível. Se não sabe onde está o erro, digite o que você tem.",
+    brokenErr: (n) => `Isto não parece uma chave, ou tem mais de ${n} pontos de interrogação. Com caracteres ilegíveis, o tamanho precisa estar completo: 51, 52, 58 ou 64.`,
+    brokenAddress: "Endereço desta chave",
+    brokenAddressHint: "Necessário para uma chave hex. Opcional para as outras, onde confirma a resposta.",
+    brokenNeeds: "Uma chave hex não tem checksum. Sem um endereço, não dá para distinguir a resposta certa das outras.",
+    goFixkey: "Consertar a chave",
+    busyKey: (a, b, m) => `${a} de ${b} possibilidades testadas.${m ? ` Faltam no máximo cerca de ${m}.` : ""}`,
+    brokenNone: "Nenhuma chave válida foi encontrada. Pode haver mais de dois caracteres errados. Coloque ? nos que você não tem certeza. Chaves da Groestlcoin não podem ser consertadas aqui.",
+    keyFixed: "A chave certa foi encontrada",
+    keySame: "Esta chave é do endereço que você digitou.",
+    keySum: "O checksum da chave está certo. Compare também o endereço com a sua carteira.",
+    keyOther: "O checksum da chave está certo, mas o endereço dela não é o que você digitou.",
+    sealedFixed: "O checksum da chave está certo. Você ainda precisa da senha para abri-la.",
+    triesTitle: "Não tenho certeza da senha",
+    tries: "Palpites de senha",
+    triesHint: "Um palpite por linha. Cada um pode levar alguns segundos, então comece pelos mais prováveis.",
+    busyTries: (a, b, m) => `Senha ${a} de ${b}.${m ? ` Faltam no máximo cerca de ${m}.` : ""}`,
+    triesNone: (n) => `Nenhuma das ${n} senhas estava certa.`,
+    rightPassword: "A senha certa",
+    method: "Fonte de entropia",
+    mRandom: "Navegador",
+    mEntropy: "Dados, moedas, cartas ou números",
+    length: "Número de palavras",
+    lengthOption: (n, b) => `${n} palavras (${b} bits)`,
+    shortWarn: "Menos de 12 palavras podem ser adivinhadas. Só para testes.",
+    lang: "Idioma das palavras",
+    langHint: "A maioria das carteiras aceita só English.",
+    entropy: "Seus resultados de dados, moedas ou cartas",
+    entropyHint: "Jogue de verdade e anote. Não invente números. 12 palavras pedem pelo menos 77 jogadas de dado.",
+    entType: "Tipo de entrada",
+    entAuto: "Detectar",
+    entNames: { binary: "Moedas ou binário (0 e 1)", base6: "Base 6 (0 a 5)", dice: "Dados (1 a 6)", base10: "Dígitos (0 a 9)", hex: "Hex", card: "Cartas de baralho (como AH 7D TS)" },
+    entWords: "Transformar em palavras",
+    entRaw: "Os bits como estão",
+    entInfo: (k, e, b) => `${k}: ${e} resultados, ${b} bits`,
+    howLong: (sec) => {
+      const y = sec / 31557600;
+      return sec < 1 ? "um piscar de olhos" : sec < 60 ? "segundos" : sec < 3600 ? "minutos" : sec < 86400 ? "horas" : sec < 2629800 ? "dias" : y < 1 ? "meses" : y < 1000 ? "anos" : y < 1e6 ? "milhares de anos" : y < 1000000000000 ? "milhões de anos" : "praticamente para sempre";
+    },
+    entStrength: (time) => `Adivinhar esta entrada com dez bilhões de tentativas por segundo leva cerca de: ${time} (estimativa aproximada e cautelosa).`,
+    passStrength: (time) => `Força desta passphrase: adivinhá-la com dez bilhões de tentativas por segundo leva cerca de ${time} (estimativa aproximada).`,
+    lockStrength: (time) => `Força desta senha: abri-la com cem mil tentativas por segundo leva cerca de ${time} (estimativa aproximada).`,
+    entWeak: "Isto não basta para uma frase segura. Continue.",
+    entIgnored: "Alguns caracteres não servem para este tipo e foram ignorados.",
+    make: "Criar as palavras",
+    made: "Suas palavras novas",
+    madeText: "Escreva-as agora no papel, à caneta. Não tire foto nem digite em outro lugar.",
+    quiz: "Conferir meu papel",
+    quizText: "As palavras estão ocultas. Digite estas, lendo do seu papel:",
+    quizCheck: "Conferir",
+    quizGood: "Seu papel está certo.",
+    quizBad: "Pelo menos uma palavra é diferente. Veja as palavras de novo e corrija o papel.",
+    showAgain: "Mostrar as palavras de novo",
+    useThese: "Ver os endereços destas palavras",
+    emptyCreate: "As palavras novas aparecem aqui.",
+    details: "Detalhes técnicos",
+    dEntropy: "Entropia",
+    dBinary: "Entropia (binário)",
+    dChecksum: "Checksum",
+    dIndexes: "Números das palavras na lista",
+    dSeed: "Seed BIP39",
+    dRoot: "Chave raiz BIP32",
+    backupSheet: "Uma folha de backup para imprimir",
+    backupSheetText: "Uma folha para guardar as palavras no papel. “Folha preenchida” imprime as palavras; “Folha em branco” imprime só os números, para você escrever à mão.",
+    sheetPrinterWarn: "Impressoras podem guardar o que imprimem. Prefira uma impressora de casa sem rede, ou imprima em branco e preencha à mão.",
+    sheetFilled: "Imprimir a folha preenchida",
+    sheetBlank: "Imprimir uma folha em branco",
+    sheetTitle: "Backup da frase de recuperação",
+    sheetWallet: "Carteira:",
+    sheetDate: "Data:",
+    sheetPath: "Caminho de derivação:",
+    sheetPass: "Tem passphrase? (não a escreva aqui)",
+    sheetWarn: "Guarde esta folha em lugar seguro e seco. Quem vir estas palavras pode levar os fundos. Não escreva a passphrase nesta folha.",
+    split: "Três cartões",
+    splitText: (y) => `Quaisquer dois cartões têm todas as palavras. Mas quem achar um cartão adivinha o resto com mais facilidade: ${y}`,
+    splitTime: (y) => y > 1000 ? "mais de mil anos com dez bilhões de palpites por segundo." : y > 1 ? "alguns anos com dez bilhões de palpites por segundo. Não serve para valores altos." : "menos de um ano com dez bilhões de palpites por segundo. Não use.",
+    card: (n) => `Cartão ${n}`,
+    translate: "O mesmo segredo em outro idioma",
+    translateWarn: "Palavras em outro idioma geram endereços diferentes.",
+    network: "Rede",
+    filter: "Buscar redes",
+    popular: "Mais usadas",
+    others: "Todas as redes",
+    noNet: "Nenhuma rede com este nome",
+    netPublished: "Verificada com um vetor de teste publicado.",
+    netSourced: "Os prefixos de endereço e de chave são iguais aos do código do próprio projeto. O caminho só foi comparado com a ferramenta antiga. Teste primeiro um valor pequeno.",
+    netCompared: "Esta rede só foi comparada com a ferramenta antiga iancoleman. Teste primeiro um valor pequeno.",
+    form: "Tipo de endereço",
+    forms: { legacy: "Legacy (P2PKH)", wrapped: "Nested SegWit (P2SH)", segwit: "Native SegWit", taproot: "Taproot", script: "P2WSH", wrappedScript: "P2WSH in P2SH", cashaddr: "CashAddr", bitpay: "BitPay", base: "Comum (addr1)", byron: "Antigo, Byron (Ae2)", enterprise: "Enterprise (sem staking)", reward: "Staking (stake1)", v4r2: "Wallet V4R2", v5r1: "Wallet V5R1 (W5)", v3r2: "Wallet V3R2" },
+    formNotes: { legacy: "A forma antiga, BIP44. Começa com 1 no Bitcoin.", wrapped: "BIP49. Começa com 3 no Bitcoin.", segwit: "BIP84. Começa com bc1q no Bitcoin. A escolha comum hoje.", taproot: "BIP86. Começa com bc1p no Bitcoin.", script: "Multisig com uma chave, BIP48. Pouco usado.", wrappedScript: "Multisig com uma chave, BIP48. Pouco usado.", cashaddr: "A forma que esta rede usa hoje.", bitpay: "A forma antiga da carteira BitPay.", base: "O endereço que Yoroi, Eternl e a maioria das carteiras mostram.", byron: "Carteiras Icarus e Yoroi antigas.", enterprise: "Só guarda fundos, sem staking. Pouco usado.", reward: "O endereço das recompensas de staking.", v4r2: "Trust Wallet e versões antigas da Tonkeeper.", v5r1: "Carteiras Tonkeeper novas.", v3r2: "Carteiras TON antigas." },
+    oneForm: "O endereço comum desta rede",
+    place: "Caminho de derivação",
+    places: { standard: "Padrão", ledgerLive: "Ledger Live", coinomi: "Ledger antiga, MEW, Coinomi", core: "Bitcoin Core (antigo)", multibit: "BRD, Hodl, MultiBit HD", plain: "BIP32 simples", ledgerEtc: "Ledger antiga para Ethereum Classic", samourai: "Samourai Postmix", sollet: "Sollet antiga", other: "Outra forma nesta rede", trust: "Trust Wallet", trezor: "Trezor (24 palavras)", ledger: "Ledger", ledgerNew: "Ledger (app Polkadot novo)", custom: "Caminho personalizado" },
+    placeNotes: { standardEvm: "MetaMask, Trust Wallet e a maioria das outras.", standard: "A maioria das carteiras. Mantenha se não tem certeza.", ledgerLive: "Cada endereço é uma conta própria, então o terceiro número muda.", coinomi: "Carteiras antigas da blockchain.info também usam.", core: "Versões antigas. Costuma precisar de hardened.", multibit: "Carteiras que começam com m/0'.", ledgerEtc: "Só Ethereum Classic em apps antigos da Ledger.", samourai: "O dinheiro depois do Whirlpool fica nesta conta separada.", sollet: "Uma carteira Solana antiga no navegador.", plain: "Ferramentas antigas e simples.", other: "Algumas carteiras usam esta.", trust: "A Trust Wallet tem um jeito próprio nesta rede.", trezor: "Só para 24 palavras. Com menos, é igual ao jeito padrão.", ledger: "A Ledger cria as chaves desta rede do seu próprio jeito.", ledgerNew: "Para Kusama aberta com o app Polkadot em uma Ledger.", custom: "Digite você mesmo o caminho." },
+    srcNotes: { phrase: "As 12 a 25 palavras que sua carteira deu.", seed: "128 dígitos hex gerados das palavras.", xkey: "Texto que começa com xprv, xpub, zpub ou parecido." },
+    childNotes: { phrase: "Para uma carteira separada.", wif: "Para um endereço Bitcoin.", xprv: "Uma carteira BIP32 inteira.", hex: "Para outros programas.", password: "Para entrar em um site ou app." },
+    wallets: { standard: "Padrão", ledgerOld: "Caminho antigo da Ledger", change: "Endereços de troco", bitcoinPath: "Caminho do Bitcoin nesta rede", multibit: "BRD, Hodl Wallet ou MultiBit HD", core: "Bitcoin Core antigo", plain: "Caminho simples", coinomi: "Coinomi ou blockchain.info", samourai: "Uma conta Samourai separada (Whirlpool ou Ricochet)", otherCoin: "Caminho de outra rede do tipo Ethereum", testnet: "Caminho da rede de testes", singularDtv: "SingularDTV", solanaCli: "Ferramenta de linha de comando da Solana", glif: "Glif antiga", electrum: "Electrum", electrumSegwit: "Electrum", electrumOld: "Electrum antiga", ton: "24 palavras da TON", algorand: "25 palavras da Algorand", custom: "Seu caminho personalizado" },
+    walletStyle: "Tipo de caminho",
+    account: "Conta",
+    change: "Receber ou troco",
+    chReceive: "Receber (0)",
+    chChange: "Troco (1)",
+    base: "Seu caminho até o índice",
+    baseErr: "O caminho base tem esta forma: m/44'/60'/0'/0.",
+    start: "Primeiro índice",
+    rows: "Quantos",
+    rowsErr: (n) => `A conta e o primeiro índice devem ser 0 ou mais, e o número de linhas de 1 a ${n}.`,
+    hardened: "Índice hardened",
+    ltub: "Chaves estendidas da Litecoin como Ltpv/Ltub",
+    makeTable: "Criar a tabela de endereços",
+    moreRows: "Mais linhas",
+    busyTable: (a, b) => `Linha ${a} de ${b}`,
+    tableTitle: "Endereços",
+    tapRow: "Toque em um endereço para ver o QR e a chave.",
+    emptyKeys: "A tabela de endereços aparece aqui. Quando as palavras estiverem completas e certas, ela é criada sozinha.",
+    live: "Criar a tabela enquanto digito",
+    moreChoices: "Mais opções",
+    sealed: "Chave bloqueada (BIP38)",
+    sealAll: "Bloquear todas as chaves da tabela (BIP38)",
+    sealText: "Cada chave é bloqueada separadamente com esta senha. A tabela e o CSV passam a ter chaves bloqueadas em vez de chaves privadas.",
+    sealSlow: "O BIP38 é lento de propósito. Cada chave pode levar alguns segundos, e você pode parar quando quiser.",
+    sealRun: (n) => `Bloquear ${n} chaves`,
+    sealBusy: (a, b, min) => `Chave ${a} de ${b}${min ? `, faltam cerca de ${min} min` : ""}`,
+    sealDone: (n) => `${n} chaves estão bloqueadas. Antes de confiar nelas, teste uma em Abrir uma chave 6P.`,
+    badPath: "Este caminho não funciona com esta rede ou chave. Redes ed25519 aceitam só passos hardened, e uma xpub não aceita nenhum.",
+    index: "Índice",
+    address: "Endereço",
+    pathCol: "Caminho de derivação",
+    pub: "Chave pública",
+    priv: "Chave privada",
+    columns: "Colunas",
+    foldKeys: "Chaves e detalhes",
+    foldBackup: "Guardar as palavras",
+    withKeys: "Mostrar chaves privadas na tabela e no CSV",
+    withKeysWarn: "Quem vir esta tabela ou arquivo pode esvaziar todos estes endereços. O arquivo CSV fica no aparelho.",
+    csv: "Baixar CSV",
+    csvCopy: "Copiar CSV",
+    csvHint: "O CSV mostra que todos estes endereços são da mesma pessoa. Não o publique.",
+    csvSaved: "Se o download não começou, use Copiar CSV.",
+    xTitle: "Chaves estendidas",
+    xHint: "Uma xpub revela todos os endereços da conta. Uma xprv entrega todo o dinheiro dela.",
+    xAccount: "Conta",
+    xBase: "Caminho da tabela",
+    noAddress: "O nome da conta é escolhido na própria rede",
+    show: "Mostrar",
+    hide: "Ocultar",
+    copy: "Copiar",
+    copied: "Copiado. Ao terminar, limpe o histórico da área de transferência.",
+    copyFail: "Não foi possível copiar. Toque e segure o texto para copiar.",
+    qr: "QR",
+    qrOf: (n) => `Código QR: ${n}`,
+    close: "Fechar",
+    keyWarn: "Quem tem esta chave controla este endereço. Digite-a só na sua própria carteira.",
+    lockThis: "Bloquear esta chave com senha",
+    watchOnly: "Uma xpub não dá chaves privadas.",
+    tool: "O que fazer",
+    tLock: "Bloquear",
+    tUnlock: "Abrir uma chave 6P",
+    keyIn: "Chave privada (WIF ou hex)",
+    keyErr: "Esta chave não é válida. Use WIF ou 64 dígitos hex.",
+    locked6p: "Chave bloqueada (6P…)",
+    lockedErr: "Esta chave precisa começar com 6P e estar completa.",
+    password: "Senha",
+    passwordErr: "Digite a senha.",
+    wrongPassword: "A senha está errada, ou a rede é outra.",
+    lockHint: "Use uma senha longa. Se você a esquecer, não há como abrir a chave.",
+    runBep2: "Assinar offline",
+    oldAddress: "Endereço antigo (bnb1)",
+    oldAddressErr: "O endereço antigo começa com bnb1. Copie-o inteiro.",
+    notYours: "Suas palavras não geram este endereço, então nada foi assinado. Confira as palavras e a passphrase.",
+    token: "Símbolo do token",
+    tokenHint: "O símbolo completo como a página online mostra, como BNB ou TWT-8C2.",
+    tokenErr: "O símbolo é BNB ou algo como TWT-8C2.",
+    amount: "Quantidade",
+    amountHint: "Exatamente a quantidade que a página online mostra para este endereço. Qualquer outra é recusada.",
+    amountErr: "Digite um número maior que zero com no máximo 8 casas decimais.",
+    to: "Seu endereço na BSC",
+    toHint: "Um endereço da sua própria carteira, não de uma corretora. A última transação precisa ser enviada deste mesmo endereço, e ele precisa de um pouco de BNB para a taxa.",
+    toErr: "O destino precisa ser um endereço 0x válido.",
+    signature: "Assinatura",
+    signedText: "O texto assinado",
+    bep2Done: "A assinatura está pronta",
+    bep2DoneText: "Este resultado não contém sua chave privada. A assinatura vale só para este token, esta quantidade e este destino.",
+    bep2Next: "O que fazer agora, online",
+    bep2Steps: ["Copie o código de resposta, ou leia o QR com outro celular. Depois limpe e feche esta página.", "Fique online, abra a página BEP2 do site V4Seed (endereço abaixo) e cole lá o código de resposta.", "O site obtém a aprovação do servidor da BNB Chain e entrega a transação à sua carteira. Envie-a do mesmo endereço de destino.", "O token fica bloqueado por 7 dias. O guia oficial fala em cerca de 30 dias para o pagamento automático. Não envie um segundo pedido.", "Só podem ser recuperados tokens que foram ligados a um token BEP20 antes do fim da rede.", "Em vez do site, você pode digitar a chave pública e a assinatura na ferramenta oficial, bnb-chain/token-recover-self-service-tools no GitHub."],
+    request: "Código de pedido",
+    requestHint: "Cole o código da página online. Depois compare o destino com a sua própria carteira.",
+    requestErr: "Este código está incompleto. Copie-o de novo.",
+    answer: "Código de resposta para o site",
+    runLock: "Bloquear a chave",
+    runUnlock: "Abrir a chave",
+    runChild: "Criar o segredo",
+    runKey: "Converter",
+    busyTool: (p) => `Trabalhando, ${p} por cento`,
+    childKind: "O que criar",
+    childKinds: { phrase: "Frase de recuperação", wif: "Chave WIF", xprv: "Chave xprv", hex: "Dados hex", password: "Senha" },
+    childIndex: "Índice",
+    childLength: "Tamanho",
+    childErr: "O índice deve ser 0 ou mais. O tamanho do hex vai de 16 a 64 e o da senha de 20 a 86.",
+    childHint: "As mesmas palavras e o mesmo índice sempre criam o mesmo segredo.",
+    route: [["Online", "Veja os tokens", "Com o endereço bnb1, sem palavras"], ["Internet desligada", "Assine com suas palavras", "Na ferramenta V4Seed"], ["Online", "Envie da sua carteira", "Na página online"]],
+    toOnline: "Começar na página BEP2 online",
+    toOnlineText: "Ainda não tem um código de pedido? O passo 1 é na página online. Ela nunca precisa das suas palavras.",
+    toFinish: "Ir para a página BEP2 online",
+    byHand: "Ver ou digitar os detalhes da transferência",
+    emptyTools: "O resultado aparece aqui.",
+    result: "Resultado",
+    uncompressed: "não comprimida",
+    tWhat: "O que protege você",
+    tWhatList: ["A política de segurança dentro do arquivo (CSP) faz o navegador recusar pedidos de rede, formulários, quadros e outros scripts.", "No arquivo baixado, os campos secretos ficam bloqueados enquanto você está online. No site, eles só se abrem online depois que você aceita um aviso. Quando outro site mostra esta página dentro dele, eles nunca se abrem.", "Fechar a página ou dez minutos sem uso apagam os segredos. Ficar online também, a não ser que você tenha aceitado o aviso no site.", "Nada fica no armazenamento do navegador. O único arquivo que ela pode salvar é o CSV, quando você toca no botão.", "Toda vez que a página abre, as respostas de quatro redes são comparadas com dados publicados."],
+    tNot: "O que não protege você",
+    tNotList: ["Vírus, um teclado malicioso, gravação de tela ou um app que lê a área de transferência.", "Uma cópia modificada deste arquivo. Baixe só do repositório original e compare o hash.", "Um site invadido, se você abriu a página por ele. Uma cópia falsa poderia roubar seu segredo, na hora se você estiver online. Um arquivo conferido não tem esse risco.", "Restos na memória. O JavaScript não pode garantir que um segredo foi apagado.", "A detecção de offline depende do que o navegador informa. Confira você mesmo o modo avião."],
+    proof: "Como foi testado",
+    proofList: [["Trust Wallet Core", "O motor de código aberto da Trust Wallet", "14.168", "endereços iguais", "Demos palavras aleatórias novas aos dois. Os endereços em 77 redes foram os mesmos."], ["Wycheproof", "Testes de criptografia fraca", "1.926", "testes, nenhum erro", "Ele testa ataques e erros conhecidos nas bibliotecas de criptografia desta ferramenta."], ["Chromium", "Teste de invasão no navegador", "16 de 16", "saídas bloqueadas", "Tentamos mandar dados para fora da página. O navegador impediu todas as tentativas."], ["GitHub CodeQL", "Análise automática de segurança do código", "0", "alertas abertos", "Cada mudança é analisada de novo, e qualquer alerta reprova a verificação."]],
+    proofBy: "Quem fez estes testes, em 24 de dezembro de 2026, foi o criador, não um especialista independente. O código que gera chaves e endereços não mudou desde então. Os donos destes nomes não endossam o V4Seed.",
+    tAudit: "O código que gera chaves e endereços foi verificado com ferramentas automáticas de segurança e testes de invasão, e nenhum problema grave foi encontrado. Quem fez isso foi o criador, não um especialista independente. As partes mais novas (Cardano, Algorand, Polkadot, Kusama, TON, as 25 redes depois delas, palavras da Electrum, Aezeed e Monero, e backups em partes) não foram incluídas. Teste primeiro o exemplo, depois um valor pequeno.",
+    tCheck: "Confira o arquivo você mesmo",
+    tCheckText: "O hash do arquivo baixado precisa ser igual à linha em SHA256SUMS no repositório.",
+    tBest: "A forma mais segura",
+    tBestText: "Um segundo celular ou computador, recém-restaurado, sem chip nem Wi-Fi. Passe o arquivo por cabo ou cartão de memória, e restaure o aparelho de novo depois.",
+    tNets: "Como as redes foram verificadas",
+    tNetsText: (a, s, b, c) => `${a} de ${c} redes foram verificadas com vetores de teste publicados. Em outras ${s}, os prefixos de endereço e de chave são iguais aos do código do próprio projeto. As ${b} restantes só foram comparadas com o resultado do iancoleman/bip39, então um erro lá estaria aqui também.`,
+    tListS: "Prefixos iguais aos do código do próprio projeto",
+    tListA: "Verificadas com vetores publicados",
+    tListB: "Só comparadas com a ferramenta antiga",
+    tFake: "Um suporte de verdade nunca pede suas palavras ou sua chave. Qualquer site ou pessoa que peça é golpista.",
+    selfOk: "Este aparelho passou no autoteste.",
+    footer: "Ferramenta não oficial de código aberto. Sem ligação com nenhuma carteira ou rede. Nomes e logotipos pertencem aos seus donos.",
+    version: "Versão",
+    contact: "Contato",
+    telegram: "Falar com o criador",
+    problem: "Relatar um problema",
+    source1: "Código no GitHub",
+    neverAsk: "Nunca pedimos suas palavras ou chaves, nem no Telegram. Não as coloque em uma mensagem ou relato de problema.",
+    licenses: "Licenças",
+    licensesText: "O V4Seed é livre sob a licença MIT. Os dados das redes, as tabelas de entropia e o método dos três cartões vêm do iancoleman/bip39. A licença completa desse projeto e das bibliotecas deste arquivo:"
+  };
+  var INFO2 = {
+    target: ["Endereço", "O texto que os outros usam para enviar dinheiro a você. Não é segredo, mas mostra seu saldo.", "Use o endereço onde estavam os fundos. Copie-o de uma carteira antiga, de uma corretora ou de uma transação passada."],
+    phrase: ["Frase de recuperação (Recovery Phrase)", "As 12 a 24 palavras que sua carteira mostrou quando foi criada. Todos os seus endereços e chaves saem delas. Também se chama seed phrase ou mnemonic.", "Digite na ordem do seu papel. Quem as vir pode levar tudo, então digite só offline."],
+    pass: ["Passphrase", "Um texto à sua escolha que algumas pessoas somam à frase de recuperação, também chamado de 25ª palavra. Cada passphrase abre uma carteira totalmente diferente.", "Deixe vazio, a não ser que se lembre de ter definido uma. O PIN ou a senha do app da carteira não é uma passphrase."],
+    srcKind: ["Tipo de entrada", "Uma carteira pode ser aberta com três coisas: as palavras, uma seed ou uma chave estendida.", "Se você tem as palavras, mantenha Frase de recuperação."],
+    seed: ["Seed", "Um número longo gerado da frase de recuperação e da passphrase. Todas as chaves vêm dele.", "Só é necessária se você guardou a própria seed em hex. Ela é tão secreta quanto as palavras."],
+    xkey: ["Chave estendida (xpub e xprv)", "Uma chave que gera muitas chaves ou endereços. Uma xpub só mostra endereços. Uma xprv também controla o dinheiro.", "Para ver endereços sem risco de gasto, uma xpub basta. Guarde uma xprv com o mesmo segredo da frase de recuperação."],
+    rounds: ["Rodadas do PBKDF2", "Quantas vezes as palavras são processadas para gerar a seed.", "Não mexa. Todas as carteiras comuns usam 2048."],
+    path: ["Caminho de derivação (Derivation Path)", "O lugar de uma chave dentro da carteira, como m/44'/60'/0'/0/0. Nem todas as carteiras usam o mesmo caminho, então as mesmas palavras podem mostrar outro endereço. É o motivo mais comum de os fundos parecerem perdidos.", "Se não souber, deixe assim. Encontrar fundos perdidos testa sozinha os caminhos de costume."],
+    guesses: ["Palpites de passphrase", "A ferramenta testa cada palpite com suas palavras e vê se o seu endereço aparece.", "Escreva as variações: maiúsculas e minúsculas, com e sem espaços, com o número no fim."],
+    method: ["Entropia", "O número aleatório de onde saem as palavras. Quanto mais aleatório, mais difícil de adivinhar.", "Navegador serve para a maioria. Se você não confia totalmente no aparelho, jogue dados de verdade."],
+    length: ["Número de palavras", "12 palavras são 128 bits de acaso e 24 palavras são 256 bits. Nenhuma das duas pode ser adivinhada.", "A maioria das carteiras aceita 12 ou 24."],
+    lang: ["Lista de palavras (Wordlist)", "A lista de 2048 palavras de onde sai uma frase de recuperação. Dez idiomas têm uma lista padrão.", "Mantenha English. A maioria das carteiras não abre as outras."],
+    network: ["Rede", "A blockchain onde a moeda está. O USDT, por exemplo, pode estar na Ethereum, na Tron ou na BSC.", "Escolha a rede que você usou no depósito. Redes do tipo Ethereum costumam ter o mesmo endereço 0x."],
+    form: ["Tipo de endereço", "Algumas redes têm vários tipos de endereço para as mesmas palavras. Cada um tem seu próprio caminho e seu próprio saldo.", "Veja como começa seu endereço antigo e escolha esse tipo. Para começar do zero, o comum é Native SegWit."],
+    account: ["Conta", "Uma carteira pode ter várias contas separadas. A primeira é a de número 0.", "Se você criou uma segunda conta na carteira, digite 1. Senão, mantenha 0."],
+    change: ["Receber e troco", "Endereços de receber são os que você passa aos outros. Em redes como o Bitcoin, o que sobra de um pagamento vai para um endereço de troco (change).", "Mantenha Receber. Se falta parte de um saldo Bitcoin, veja também Troco."],
+    start: ["Índice", "O número de um endereço dentro da conta. O primeiro é 0, e uma carteira pode mostrar o seguinte a cada vez.", "Comece em 0. Se seu endereço não estiver lá, acrescente linhas."],
+    hardened: ["Hardened", "Um passo do caminho marcado com '. Chaves hardened não podem ser deduzidas de uma xpub vazada.", "Ative só se o caminho da sua carteira termina com ', como no Bitcoin Core antigo."],
+    priv: ["Chave privada (Private Key)", "O segredo que controla o dinheiro de um endereço. WIF e hex são duas formas de escrever a mesma chave.", "Digite só offline e não dê a ninguém, nem ao “suporte”."],
+    pub: ["Chave pública (Public Key)", "É gerada da chave privada; o endereço vem dela. Ela não pode gastar dinheiro.", "Você raramente precisa dela, só se um programa pedir."],
+    password: ["BIP38", "Uma forma de bloquear uma chave privada com senha. O resultado começa com 6P e não serve para nada sem a senha.", "Boa para uma chave guardada em papel. Guarde a senha em outro lugar."],
+    childKind: ["BIP85", "Cria segredos independentes a partir de uma frase de recuperação principal. Quem vê um derivado não consegue chegar à principal.", "Use um índice separado para cada finalidade e anote. O mesmo índice sempre dá o mesmo segredo."],
+    keystore: ["Keystore e dados da MetaMask", "Um arquivo com uma chave privada bloqueada por senha. Carteiras como Geth e MyEtherWallet o criam, e o nome costuma começar com UTC. A MetaMask guarda sua frase e suas chaves do mesmo jeito, bloqueadas por senha, no armazenamento do navegador.", "A senha é a escolhida quando o arquivo foi criado, ou a da sua MetaMask, não a do seu celular."],
+    shares: ["Backup em partes", "As palavras são divididas em partes, para que uma parte roubada não entregue tudo.", "SLIP39 é da Trezor e Seed XOR da Coldcard. Escolha o tipo com que suas partes foram feitas."],
+    checksum: ["Checksum", "Parte da última palavra que mostra se as outras estão certas. Por isso nem todo conjunto de 12 palavras é válido.", "Se as palavras não combinam, confira a ordem e a grafia, ou abra Consertar as palavras."]
+  };
+  var ONLINE2 = {
+    home: "Início",
+    never: "Esta página é online. Nunca digite aqui palavras de recuperação ou uma chave privada.",
+    secret: "Isso parecia palavras de recuperação ou uma chave privada, então foi apagado na hora e não foi enviado a lugar nenhum. Digite segredos só na ferramenta V4Seed, de preferência com a internet desligada. Se você não confia neste aparelho, mova os fundos para uma carteira nova.",
+    pillOnline: "Online",
+    wait: "Aguarde…"
+  };
+  var BEP2_TEXT2 = {
+    ...ONLINE2,
+    title: "Mover tokens BEP2 para a BSC",
+    lead: "A rede antiga foi desligada, mas você ainda pode recuperar seus tokens.",
+    way: "Como você quer assinar?",
+    wayTrust: "Trust Wallet no computador",
+    wayTrustText: "Mais simples, tudo online",
+    phoneHint: "É mais simples em um computador com a extensão Trust Wallet. No celular, siga estes três passos.",
+    wayFile: "Ferramenta V4Seed, sem internet",
+    wayFileText: "Para celulares, ou se você não digita suas palavras em uma extensão",
+    trustHow: [["download", "Instale a extensão", "Só de trustwallet.com. O app de celular e as contas Ledger não têm esta assinatura."], ["wallet", "Abra sua carteira nela", "Digite as palavras só na própria extensão, nunca neste site. Desligue por enquanto as outras extensões de carteira."], ["bep2", "Conecte e toque em Mover", "Ela pede uma assinatura e uma transação. Você precisa de um pouco de BNB para a taxa."]],
+    connect: "Conectar a Trust Wallet",
+    reconnect: "Conectar de novo",
+    found: "A extensão Trust Wallet foi encontrada neste navegador.",
+    notFound: "A extensão Trust Wallet não foi encontrada neste navegador, então foi escolhida a forma sem internet. Em um computador você pode instalar a extensão.",
+    noTrust: "A extensão Trust Wallet com assinatura da BNB Beacon Chain não foi encontrada neste navegador. Instale ou atualize e abra a página de novo, ou escolha a ferramenta V4Seed.",
+    connectError: "Não foi possível conectar. Desbloqueie a extensão e tente de novo.",
+    oldHint: "A extensão não informou o endereço antigo. Digite-o aqui.",
+    toLinked: "Destino na BSC (a conta conectada)",
+    waitSign: "1 de 3: confirme a assinatura na Trust Wallet…",
+    waitApprove: "2 de 3: obtendo a aprovação da BNB Chain…",
+    waitSend: "3 de 3: confirme a transação na Trust Wallet…",
+    signError: "A Trust Wallet não assinou. Escolha nela a conta BNB Beacon Chain e tente de novo, ou use a ferramenta V4Seed.",
+    signWrong: "A assinatura da carteira não serve para este endereço, então nada foi enviado. Escolha a conta certa na carteira.",
+    have: "Tenho um código de resposta",
+    next: "Já tenho o código de resposta",
+    back: "Voltar",
+    s1: "Digite seu endereço antigo",
+    from: "Endereço antigo (bnb1)",
+    fromHint: "Este endereço é enviado ao servidor da BNB Chain para a consulta.",
+    fromErr: "O endereço começa com bnb1. Copie-o inteiro.",
+    look: "Mostrar os tokens",
+    net: "O servidor da BNB Chain não respondeu. Verifique sua conexão e tente de novo. Talvez ele não seja acessível do seu país.",
+    empty: "Nenhum token registrado para este endereço.",
+    pick: "Mover",
+    states: { 1: "Não pode ser movido: este token nunca foi ligado a um token BEP20.", 2: "Pronto para mover", 3: "Pedido feito", 4: "No bloqueio de 7 dias", 5: "Sendo pago", 6: "Pago", 7: "Cancelado" },
+    track: ["Pedido feito", "Bloqueio de 7 dias", "Pago"],
+    unknown: "Estado desconhecido",
+    unlock: (d) => `O bloqueio termina: ${d}`,
+    claim: "Sacar do bloqueio",
+    claimHint: "O bloqueio de 7 dias acabou. O contrato oficial permite sacar agora, ou você pode esperar o pagamento automático. O dinheiro só pode ir para o mesmo endereço de destino. Você paga a taxa da rede.",
+    s2: "Assine sem internet",
+    to: "Destino na BSC",
+    toHint: "O endereço 0x da sua própria carteira, não de uma corretora. A última transação precisa ser enviada deste endereço.",
+    toErr: "Este endereço não é válido. Copie-o inteiro.",
+    makeRequest: "Criar o código de pedido",
+    request: "Código de pedido",
+    how: [["copy", "Copie o código de pedido"], ["link", "Toque em Abrir a ferramenta de assinatura", "Ela abre em uma aba nova."], ["plane", "Fique offline e assine", "Modo avião ligado, Wi-Fi desligado. Nessa aba, cole o código e digite suas palavras."], ["trash", "Copie o código de resposta", "Depois toque em Limpar tudo e feche essa aba."], ["check", "Fique online e volte aqui"]],
+    openTool: "Abrir a ferramenta de assinatura",
+    file: "Mais seguro: baixe v4seed.html e abra sem internet",
+    s3: "Aprovar e enviar",
+    answer: "Código de resposta",
+    answerHint: "Começa com V4SEED-BEP2-SIGNED.",
+    answerErr: "Este código está incompleto, ou a assinatura não serve para o endereço, o token, a quantidade e o destino.",
+    approve: "Conferir e obter a aprovação",
+    refused: (m) => `O servidor da BNB Chain recusou o pedido: ${m}`,
+    notPending: (m) => `Este token não pode ser pedido agora. Estado: ${m}`,
+    otherAmount: "A quantidade assinada é diferente da registrada. Assine de novo com um novo código de pedido.",
+    badProof: "A resposta do servidor não bate com a raiz guardada no contrato, então nada mais foi feito.",
+    s4: "Envie da sua carteira",
+    sendText: (a, s, to) => `${a} ${s} vai para ${to}. A carteira mostra valor zero e o contrato 0x…3000 como destinatário. A taxa da rede é paga em BNB.`,
+    send: (w) => `Enviar com ${w}`,
+    wallet: "sua carteira",
+    noWallet: "Nenhuma carteira foi encontrada neste navegador. Copie o código de resposta, abra esta página no navegador da sua carteira (como MetaMask ou Trust Wallet) e escolha Tenho um código de resposta.",
+    noWalletClaim: "Para sacar, abra esta página no navegador da sua carteira.",
+    again: "Consultar de novo",
+    raw: "Dados da transação para enviar manualmente",
+    contract: "Contrato",
+    data: "Dados",
+    wrongAccount: (a) => `Escolha a conta ${a} na carteira e tente de novo.`,
+    wrongChain: "A carteira não está na BNB Smart Chain. Troque a rede e tente de novo.",
+    rejected: "Recusado na carteira. Nada foi enviado.",
+    simulate: "A rede recusou esta transação no teste antes do envio, então nada foi enviado. Talvez já tenha sido pedida, ou a recuperação esteja pausada.",
+    walletError: "A carteira informou um erro. Antes de tentar de novo, veja o histórico da carteira para ter certeza de que nada foi enviado.",
+    sent: "A transação foi enviada e aguarda a rede. Não envie de novo.",
+    done: "A rede registrou a transação. O token fica bloqueado por 7 dias. Depois disso, abra esta página de novo e veja o estado.",
+    paid: "A rede registrou o saque. Veja o saldo do endereço de destino.",
+    failed: "A transação falhou na rede. Veja os detalhes no BscScan.",
+    late: "Ainda não confirmada. Acompanhe no BscScan e não envie de novo.",
+    seeTx: "Ver no BscScan",
+    copy: "Copiar",
+    copied: "Copiado",
+    copyFail: "Não foi possível copiar. Toque e segure o texto.",
+    qr: "QR",
+    know: "Antes de começar",
+    knowFirst: [["warn", "Teste um pouco primeiro", "Nenhuma recuperação foi concluída do início ao fim com esta ferramenta ainda. Ela não é oficial e não teve revisão independente."]],
+    knowList: [["clock", "Bloqueado por 7 dias", "Uma regra da BNB Chain. Um novo pedido recomeça os 7 dias."], ["wallet", "Só a taxa da rede", "Não ficamos com nada. Você precisa de um pouco de BNB na carteira."], ["link", "Quem paga é a BNB Chain", "Se o servidor dela fechar, esta página também para de funcionar."]]
+  };
+  var CHECK_TEXT2 = {
+    ...ONLINE2,
+    title: "Ver um endereço online",
+    lead: "Cole um endereço e veja o que há nele. Sem palavras, sem chave.",
+    know: "Bom saber antes",
+    knowList: [["send", "Seu endereço é enviado", "Ele vai com seu endereço IP para mempool.space no Bitcoin e para publicnode.com nas outras."], ["order", "Vários de uma vez?", "Esse serviço pode deduzir que são da mesma pessoa."], ["assets", "O que aparece?", "A moeda principal da rede, USDT e USDC. Nada de outros tokens, NFTs ou moedas em staking."], ["key", "Então é meu?", "Nem sempre. Para achar a chave dele, abra a ferramenta V4Seed."]],
+    addresses: "Endereços",
+    addressesHint: (names, max) => `Um endereço por linha, até ${max}. Redes: ${names}.`,
+    run: "Ver o saldo",
+    empty: "Digite um endereço.",
+    many: (n) => `Só os primeiros ${n} endereços foram consultados.`,
+    notAddress: "Este não é um endereço válido. Copie-o de novo.",
+    notHere: (names) => `O endereço é válido, mas esta página ainda não consulta a rede dele (${names}). Procure no explorador oficial dessa rede.`,
+    sharedBtc: "Outras redes escrevem endereços do mesmo jeito. Aqui só o Bitcoin foi consultado.",
+    nothing: "Não há nada",
+    usedBtc: (n) => `${n} transações.`,
+    unusedBtc: "Nenhuma transação ainda.",
+    usedEvm: (n) => `${n} transações enviadas.`,
+    unusedEvm: "Nada foi enviado dele até hoje.",
+    failed: "O serviço desta rede não deu uma resposta útil. O saldo é desconhecido; tente mais tarde.",
+    offline: "Não há conexão com a internet. Esta página precisa dela.",
+    nextTitle: "Precisa agora da chave ou das palavras?",
+    nextText: "Abra a ferramenta V4Seed. Digite suas palavras só lá, de preferência com a internet desligada.",
+    nextButton: "Encontrar a chave"
+  };
+
+  // src/lang.js
+  var LANGS = [
+    { id: "fa", dir: "rtl", name: "فارسی", num: "fa", date: "fa-IR", comma: "،" },
+    { id: "en", dir: "ltr", name: "English", num: "en", date: "en-GB", comma: "," },
+    { id: "ar", dir: "rtl", name: "العربية", num: "en", date: "ar-u-nu-latn", comma: "،", draft: ["لم يراجع هذه الترجمة بعدُ متحدث أصلي بالعربية. إن بدا لك أي تحذير غير واضح فاقرأ", "النسخة الإنجليزية"] },
+    { id: "pt", dir: "ltr", name: "Português", num: "pt-BR", date: "pt-BR", comma: ",", draft: ["Esta tradução ainda não foi revisada por um falante nativo. Se algum aviso não estiver claro, leia a", "versão em inglês"] }
+  ];
+  var at = (id) => Math.max(0, LANGS.findIndex((l) => l.id === id));
+  var langIn = (words) => LANGS.find((l) => words.includes(l.id))?.id ?? "fa";
+  var siteFile = (name, i) => name === "index" ? `${i ? LANGS[i].id : "index"}.html` : `${name}${i ? `-${LANGS[i].id}` : ""}.html`;
+  var withMore = (base, ...more) => Object.fromEntries(Object.entries(base).map(([k, pair]) => [k, [...pair, ...more.map((m) => m[k])]]));
+
   // src/text.js
   var VERSION = "0.10";
   var versionIn = (i) => i ? VERSION : VERSION.replace(".", "٫").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
-  var TEXT = {
-    other: ["English", "فارسی"],
+  var TEXT3 = /* @__PURE__ */ withMore({
     tagline: ["کلمه‌های کیف پول، آدرس و کلید؛ آفلاین روی دستگاه خودت", "Wallet words, addresses and keys, offline on your own device"],
     skip: ["رفتن به محتوا", "Skip to content"],
     allJobs: ["همه کارها", "All tasks"],
@@ -40455,8 +41791,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     neverAsk: ["ما هرگز کلمه‌ها یا کلیدت رو نمی‌خوایم، توی تلگرام هم نه. توی پیام یا گزارش مشکل هم اون‌ها رو ننویس.", "We never ask for your words or keys, on Telegram either. Do not put them in a message or a problem report."],
     licenses: ["لایسنس‌ها", "Licenses"],
     licensesText: ["V4Seed با لایسنس MIT آزاده. داده شبکه‌ها، جدول‌های Entropy و روش سه کارت از iancoleman/bip39 اومده. متن کامل لایسنس اون و کتابخونه‌های داخل فایل:", "V4Seed is free under the MIT license. Its network data, entropy tables and split-card method come from iancoleman/bip39. The full license of that project and of the libraries in this file:"]
-  };
-  var INFO = {
+  }, TEXT, TEXT2);
+  var INFO3 = /* @__PURE__ */ withMore({
     target: [["آدرس (Address)", "همون متنی که دیگران برای فرستادن پول بهت استفاده می‌کنن. رازی نیست، ولی موجودیت رو نشون می‌ده.", "آدرسی رو بذار که دارایی توی اون بوده. اون رو از کیف پول قدیمی، صرافی یا سابقه تراکنش کپی کن."], ["Address", "The text others use to send you money. It is not a secret, but it shows your balance.", "Use the address that held the funds. Copy it from an old wallet, an exchange or a past transaction."]],
     phrase: [["Recovery Phrase", "۱۲ تا ۲۴ کلمه‌ای که کیف پول موقع ساخت نشون داده. همه آدرس‌ها و کلیدهات از همین کلمه‌ها ساخته می‌شن. بهش Seed Phrase و Mnemonic هم می‌گن.", "به همون ترتیب روی کاغذ بنویس. هر کس این کلمه‌ها رو ببینه، همه دارایی رو برمی‌داره. فقط آفلاین وارد کن."], ["Recovery phrase", "The 12 to 24 words your wallet showed when you created it. All your addresses and keys are made from them. Also called seed phrase or mnemonic.", "Type them in the order on your paper. Anyone who sees them can take everything, so enter them offline only."]],
     pass: [["Passphrase", "یه متن دلخواه که بعضی‌ها به Recovery Phrase اضافه می‌کنن. بهش کلمه ۲۵ام هم می‌گن. با هر Passphrase یه کیف پول کاملاً متفاوت باز می‌شه.", "اگه یادت نمیاد چنین چیزی گذاشته باشی، خالی بذار. رمز ورود یا PIN برنامه کیف پول، Passphrase نیست."], ["Passphrase", "Text of your choice that some people add to the recovery phrase, also called the 25th word. Every passphrase opens a completely different wallet.", "Leave it empty unless you remember setting one. The PIN or login password of your wallet app is not a passphrase."]],
@@ -40482,9 +41818,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     keystore: [["Keystore و دیتای MetaMask", "فایلی که Private Key رو با یه رمز قفل‌شده نگه می‌داره. کیف پول‌هایی مثل Geth و MyEtherWallet اون رو می‌سازن و نامش معمولاً با UTC شروع می‌شه. MetaMask هم Recovery Phrase و کلیدها رو به همین شکل، قفل‌شده با رمز، توی حافظه مرورگر نگه می‌داره.", "رمز باید همون رمز زمان ساختن فایل یا همون رمز کیف پول MetaMask باشه، نه رمز ورود به گوشی."], ["Keystore and MetaMask data", "A file that holds a private key locked with a password. Wallets such as Geth and MyEtherWallet make it, and its name usually starts with UTC. MetaMask keeps your recovery phrase and keys the same way, locked with a password, in the browser storage.", "The password is the one chosen when the file was made, or your MetaMask password, not the one of your phone."]],
     shares: [["پشتیبان چندتکه", "کلمه‌ها به چند تکه تقسیم می‌شن تا دزدیدن یا گم شدن یه تکه، همه چیز رو از بین نبره.", "SLIP39 برای Trezor و Seed XOR برای Coldcard است. نوعی رو انتخاب کن که تکه‌ها با اون ساخته شدن."], ["Backup in parts", "The words are split into parts, so that one stolen part does not give everything away.", "SLIP39 is for Trezor and Seed XOR for Coldcard. Choose the kind your parts were made with."]],
     checksum: [["Checksum", "بخشی از کلمه آخر که درستی بقیه رو نشون می‌ده. برای همین هر ۱۲ کلمه‌ای درست نیست.", "اگه ابزار گفت کلمه‌ها با هم جور نیستن، ترتیب و املا رو ببین یا «تعمیر کلمه‌ها» رو باز کن."], ["Checksum", "Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.", "If the words do not fit together, check order and spelling, or open Repair the words."]]
-  };
-  var BEP2_TEXT = {
-    other: ["English", "فارسی"],
+  }, INFO, INFO2);
+  var BEP2_TEXT3 = /* @__PURE__ */ withMore({
     home: ["صفحه اصلی", "Home"],
     never: ["این صفحه آنلاینه. Recovery Phrase یا Private Key رو اینجا ننویس.", "This page is online. Never type recovery words or a private key here."],
     secret: ["این متن شبیه Recovery Phrase یا Private Key بود، پس همون لحظه پاک شد و جایی فرستاده نشد. راز رو فقط توی ابزار V4Seed وارد کن، بهتره با اینترنت قطع. اگه روی دستگاه مشکوکی هستی، دارایی رو به کیف پول تازه ببر.", "That looked like recovery words or a private key, so it was cleared at once and sent nowhere. Enter secrets only in the V4Seed tool, best with the internet off. If you do not trust this device, move the funds to a new wallet."],
@@ -40607,14 +41942,13 @@ thigh throne total unseen weapon weary`.split(/\s/);
       ["wallet", "Only the network fee", "We take nothing. You need a little BNB in your wallet."],
       ["link", "BNB Chain pays", "If its server closes, this page stops working too."]
     ]]
-  };
-  var CHECK_TEXT = {
-    other: BEP2_TEXT.other,
-    home: BEP2_TEXT.home,
-    never: BEP2_TEXT.never,
-    secret: BEP2_TEXT.secret,
-    pillOnline: BEP2_TEXT.pillOnline,
-    wait: BEP2_TEXT.wait,
+  }, BEP2_TEXT, BEP2_TEXT2);
+  var CHECK_TEXT3 = /* @__PURE__ */ withMore({
+    home: BEP2_TEXT3.home.slice(0, 2),
+    never: BEP2_TEXT3.never.slice(0, 2),
+    secret: BEP2_TEXT3.secret.slice(0, 2),
+    pillOnline: BEP2_TEXT3.pillOnline.slice(0, 2),
+    wait: BEP2_TEXT3.wait.slice(0, 2),
     title: ["بررسی آنلاین آدرس", "Check an address online"],
     lead: ["آدرس رو بچسبون و موجودیش رو ببین. کلمه و کلید لازم نیست.", "Paste an address and see what it holds. No words, no key."],
     know: ["قبل از شروع، این‌ها رو بدون", "Good to know first"],
@@ -40647,7 +41981,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     nextTitle: ["حالا کلید یا کلمه‌ها لازم داری؟", "Do you need the key or the words now?"],
     nextText: ["ابزار V4Seed رو باز کن. کلمه‌ها رو فقط اونجا بنویس، بهتره با اینترنت قطع.", "Open the V4Seed tool. Type your words only there, best with the internet off."],
     nextButton: ["پیدا کردن کلید", "Find the key"]
-  };
+  }, CHECK_TEXT, CHECK_TEXT2);
 
   // src/icons.js
   var ALL = "M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z";
@@ -40839,6 +42173,51 @@ thigh throne total unseen weapon weary`.split(/\s/);
   function label(node, text) {
     const names = node.dataset.sign?.split(" ") ?? (node.classList.contains("warn") ? ["warn"] : []);
     node.replaceChildren(...names.map(sign2), text);
+  }
+  function langMenu(box, lang, pick) {
+    if (box.dataset.now === lang)
+      return;
+    box.dataset.now = lang;
+    box.open = false;
+    const now = document.createElement("span"), top2 = document.createElement("summary"), list = document.createElement("ul");
+    now.textContent = LANGS[at(lang)].name;
+    top2.append(sign2("check"), now);
+    list.append(...LANGS.map((l) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      Object.assign(b, { type: "button", lang: l.id, dir: l.dir, textContent: l.name, onclick: () => {
+        box.open = false;
+        if (l.id !== lang)
+          pick(l.id);
+      } });
+      if (l.id === lang)
+        b.setAttribute("aria-current", "true");
+      li.append(b);
+      return li;
+    }));
+    box.replaceChildren(top2, list);
+    if (box.dataset.ready)
+      return;
+    box.dataset.ready = "yes";
+    document.addEventListener("pointerdown", (e) => {
+      if (!box.contains(e.target))
+        box.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && box.open) {
+        box.open = false;
+        box.querySelector("summary").focus();
+      }
+    });
+  }
+  function draft(node, lang, english) {
+    const text = LANGS[at(lang)].draft;
+    node.hidden = !text;
+    if (!text || node.dataset.now === lang)
+      return;
+    node.dataset.now = lang;
+    const b = document.createElement("button");
+    Object.assign(b, { type: "button", className: "link", textContent: text[1], onclick: english });
+    node.replaceChildren(sign2("chat"), `${text[0]} `, b, ".");
   }
 
   // src/logos.js
@@ -42374,7 +43753,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var REPO = "https://github.com/dahraf/V4Seed";
   var TELEGRAM = "https://t.me/Dahraf_m";
   var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[lang, theme].filter(Boolean).join()}`;
-  var siteHome = () => hosted ? lang === "fa" ? "index.html" : "en.html" : `https://dahraf.github.io/V4Seed/${lang === "fa" ? "" : "en.html"}`;
+  var siteHome = () => hosted ? siteFile("index", at(lang)) : `https://dahraf.github.io/V4Seed/${lang === "fa" ? "" : siteFile("index", at(lang))}`;
   var lang = "fa";
   var theme = "";
   var healthy = false;
@@ -42397,12 +43776,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var unseen = false;
   var whenStopped = null;
   var agreed = false;
-  var num2 = (n) => lang === "fa" ? Number(n).toLocaleString("fa") : Number(n).toLocaleString("en");
+  var num2 = (n) => Number(n).toLocaleString(LANGS[at(lang)].num);
   var t = (k, ...args) => {
-    const v = TEXT[k][lang === "fa" ? 0 : 1];
+    const v = TEXT3[k][at(lang)];
     return typeof v === "function" ? v(...args) : v;
   };
-  var list = (items) => items.join(lang === "fa" ? "، " : ", ");
+  var list = (items) => items.join(`${LANGS[at(lang)].comma} `);
   try {
     healthy = selfTest();
   } catch {
@@ -42445,7 +43824,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const key = LOGOS[net.id];
     return key ? pictureOf(key, pictures_default[key], "coin") : el("span", { className: "coin letter", "aria-hidden": "true" }, net.name[0].toUpperCase());
   }
-  var info = (key) => INFO[key][lang === "fa" ? 0 : 1];
+  var info = (key) => INFO3[key][at(lang)];
   var about = [];
   for (const [i, n] of [...document.querySelectorAll("[data-i]")].entries()) {
     const key = n.dataset.i;
@@ -42564,7 +43943,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   function render() {
     const root = document.documentElement;
     root.lang = lang;
-    root.dir = lang === "fa" ? "rtl" : "ltr";
+    root.dir = LANGS[at(lang)].dir;
     document.title = view === "home" ? "V4Seed" : `${t(view)} | V4Seed`;
     for (const n of document.querySelectorAll("[data-t]"))
       label(n, t(n.dataset.t));
@@ -42590,20 +43969,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     for (const n of document.querySelectorAll(".theme"))
       n.replaceChildren(svg(32, THEME, true), el("span", {}, t(dark ? "toLight" : "toDark")));
     $("menu").replaceChildren(svg(32, MENU, true), t("menu"));
-    $("lang").textContent = t("other");
-    $("lang").lang = lang === "fa" ? "en" : "fa";
+    langMenu($("lang"), lang, (x) => {
+      lang = x;
+      if ($("nets").open)
+        $("nets").close();
+      if ($("row").open)
+        $("row").close();
+      render();
+    });
+    draft($("draft"), lang, () => {
+      lang = "en";
+      render();
+    });
     document.body.classList.toggle("home", view === "home");
     $("net").className = !healthy ? "bad" : unlocked() && !practice && !risky() ? "off" : practice || exposed ? "" : "on";
     $("net-text").textContent = t(!healthy ? "broken" : practice ? "practiceOn" : exposed ? "exposed" : risky() ? "riskOn" : (hosted ? "site" : "") + (navigator.onLine ? "online" : "offline"));
     $("practice-end").hidden = !practice;
     const off = unlocked() && !practice && !risky();
     const steps = healthy && !practice && !exposed && !risky() && !["trust", "terms"].includes(view) && (off || !hosted);
-    const at = !off ? 0 : output ? 2 : 1;
+    const at2 = !off ? 0 : output ? 2 : 1;
     $("net-title").hidden = $("net-steps").hidden = !steps;
     $("net-text").hidden = steps && !(off && hosted);
     if (steps) {
       $("net-title").replaceChildren(sign2(off ? "unlock" : "lock"), t(off ? "netReady" : "netAsk"));
-      $("net-steps").replaceChildren(...t("netSteps").map(([mark, name, text], i) => el("li", { className: i < at ? "done" : i === at ? "now" : "" }, el("i", { className: "cube" }, sign2(i < at ? "yes" : mark)), el("div", {}, el("b", {}, name), el("small", {}, text)))));
+      $("net-steps").replaceChildren(...t("netSteps").map(([mark, name, text], i) => el("li", { className: i < at2 ? "done" : i === at2 ? "now" : "" }, el("i", { className: "cube" }, sign2(i < at2 ? "yes" : mark)), el("div", {}, el("b", {}, name), el("small", {}, text)))));
     }
     $("risk").hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === "trust" || view === "terms";
     $("net").hidden = !$("risk").hidden && !["home", "trust", "terms"].includes(view);
@@ -42644,7 +44033,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     };
     const out = (href, d, name, props) => el("li", {}, el("a", { href, className: "away", ...(!hosted || holdsSecret()) && { target: "_blank", rel: "noopener noreferrer" }, ...props }, cube(typeof d === "string" ? svg(32, d, true) : d), el("span", {}, name)));
     const menu = () => [
-      set("gStart", el("ul", {}, out(siteHome(), HOUSE, t("siteHome")), el("li", {}, open1("home", "", cube(svg(32, ALL, true)), el("span", {}, t("allJobs")))), out(online(lang === "fa" ? "help" : "help-en"), sign2("guide"), t("siteHelp")), out(online("donate"), sign2("heart"), t("siteGive")))),
+      set("gStart", el("ul", {}, out(siteHome(), HOUSE, t("siteHome")), el("li", {}, open1("home", "", cube(svg(32, ALL, true)), el("span", {}, t("allJobs")))), out(online(siteFile("help", at(lang)).slice(0, -5)), sign2("guide"), t("siteHelp")), out(online("donate"), sign2("heart"), t("siteGive")))),
       ...GROUPS.map(([g, jobs]) => set(g, el("ul", {}, ...jobs.map((j) => el("li", {}, open1(j, "", cube(icon(j)), el("span", {}, t(j))))))))
     ];
     $("nav").replaceChildren(...menu());
@@ -42660,7 +44049,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       go("trust");
       $("licenses").open = true;
       $("licenses").scrollIntoView({ block: "start" });
-    } }, sign2("license"), t("licenses"))), el("li", {}, link(TELEGRAM, [sign2("telegram"), t("telegram")])), el("li", {}, link(`${REPO}/issues`, [sign2("bug"), t("problem")])), el("li", {}, link(REPO, [sign2("github"), t("source1")])), out(online("donate"), sign2("heart"), t("siteGive"))), el("p", {}, `${t("version")} ${versionIn(lang === "fa" ? 0 : 1)}. ${t("footer")}`));
+    } }, sign2("license"), t("licenses"))), el("li", {}, link(TELEGRAM, [sign2("telegram"), t("telegram")])), el("li", {}, link(`${REPO}/issues`, [sign2("bug"), t("problem")])), el("li", {}, link(REPO, [sign2("github"), t("source1")])), out(online("donate"), sign2("heart"), t("siteGive"))), el("p", {}, `${t("version")} ${versionIn(at(lang))}. ${t("footer")}`));
     $("foot").querySelector('.away[href*="donate.html"]').parentElement.classList.add("give");
     hideGive();
     $("get").hidden = !hosted;
@@ -42671,7 +44060,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     if (view === "trust")
       drawTrust();
     if (view === "terms")
-      $("view-terms").replaceChildren(el("h1", {}, t("terms")), el("p", { className: "lead" }, t("termsText")), el("dl", {}, ...Object.keys(INFO).flatMap((k) => {
+      $("view-terms").replaceChildren(el("h1", {}, t("terms")), el("p", { className: "lead" }, t("termsText")), el("dl", {}, ...Object.keys(INFO3).flatMap((k) => {
         const [name, what, advice] = info(k);
         return el("div", {}, el("dt", {}, name), el("dd", {}, el("p", {}, what), el("p", {}, advice)));
       })));
@@ -43676,8 +45065,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
         ...online.length ? [el("div", { className: "acts" }, el("button", { type: "button", className: "main", onclick: () => copy(online.join(`
 `), note) }, t("assetsCopy", num2(online.length))), link(online1(), t("assetsOpen"), { className: "second" })), note, el("p", { className: "hint" }, t("assetsPrivacy"))] : [],
         ...groups.flatMap((list) => [
-          el("div", { className: "title" }, logo(list[0].nets[0]), el("h3", {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(lang === "fa" ? "، " : ", "))),
-          el("dl", {}, ...list.flatMap((x) => value([formsOf(x.nets[0]).length > 1 ? t("forms")[x.form] : "", x.note ? t("wallets")[x.note] : "", x.path].filter(Boolean).join(lang === "fa" ? "، " : ", "), x.address, { qr: false })))
+          el("div", { className: "title" }, logo(list[0].nets[0]), el("h3", {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[at(lang)].comma} `))),
+          el("dl", {}, ...list.flatMap((x) => value([formsOf(x.nets[0]).length > 1 ? t("forms")[x.form] : "", x.note ? t("wallets")[x.note] : "", x.path].filter(Boolean).join(`${LANGS[at(lang)].comma} `), x.address, { qr: false })))
         ]),
         el("p", { className: "note" }, t("assetsNext"))
       ];
@@ -44441,14 +45830,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       render();
     });
   matchMedia("(prefers-color-scheme:dark)").addEventListener("change", render);
-  $("lang").addEventListener("click", () => {
-    lang = lang === "fa" ? "en" : "fa";
-    if ($("nets").open)
-      $("nets").close();
-    if ($("row").open)
-      $("row").close();
-    render();
-  });
   for (const id of ["pass", "password", "share-pass"])
     $(id + "-show").addEventListener("click", () => {
       $(id).type = $(id).type === "password" ? "text" : "password";
@@ -44467,8 +45848,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       wipe("idle");
   }, 15000);
   var wanted = location.hash.slice(1).toLowerCase().split(",");
-  if (wanted.includes("en"))
-    lang = "en";
+  lang = langIn(wanted);
   for (const x of ["light", "dark"])
     if (wanted.includes(x))
       theme = x;

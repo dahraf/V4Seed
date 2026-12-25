@@ -6,7 +6,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.8 Vazirmatn,"Segoe UI",Roboto,Tahoma,system-ui,sans-serif}
-html[lang=en] body{line-height:1.55}
+html[dir=ltr] body{line-height:1.55}
 h1{font-size:clamp(1.5rem,1.25rem + 1vw,2.125rem);line-height:1.4;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:1.25rem;line-height:1.45;margin:0 0 .5rem}
 h3{font-size:1.0625rem;margin:1.5rem 0 .25rem}
@@ -490,3 +490,21 @@ html .facts,html .route,html .track{list-style:none!important}
 #net-steps small{font-size:.9063rem;color:var(--soft)}
 #net-steps li:not(.now) b{font-weight:600}
 @media (min-width:44rem){#net-steps{grid-template-columns:repeat(3,1fr)}}
+
+/* The menu of languages. The headers are dark on every page, so its colours are fixed. build.js gives these lines to the other pages too. */
+.langs{position:relative;flex:none;margin:0;padding:0;border:0}
+.langs[open]{padding:0}
+.langs summary{color:inherit;display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .4rem;border-radius:.4rem;font-size:.9375rem;font-weight:500;cursor:pointer;list-style:none;white-space:nowrap}
+.langs summary::-webkit-details-marker{display:none}
+.langs summary::after{content:none}
+.langs summary svg{flex:none;width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.langs ul{position:absolute;z-index:9;inset-inline-end:0;top:3.1rem;display:grid;gap:.1rem;margin:0;width:11rem;padding:.4rem;border-radius:.7rem;background:#0e1b47;box-shadow:0 0 0 1px #ffffff2e,0 1.2rem 3rem #0009;list-style:none}
+.langs li{margin:0;padding:0}
+.langs :is(a,button){display:flex!important;align-items:center;width:100%;min-height:2.9rem;padding:.2rem .8rem;border:0;border-radius:.45rem;background:none;color:#eef2ff;font-family:inherit;font-size:1rem;font-weight:500;text-align:start;text-decoration:none!important;cursor:pointer}
+.langs [aria-current]{background:#ffffff24;font-weight:700}
+.langs :is(a,button):is(:hover,:active,:focus-visible){background:#ffffff38}
+.draft{max-width:44rem;margin:.9rem 0;font-size:.9375rem;line-height:1.6}
+.draft svg{display:inline-block;width:1.2rem;height:1.2rem;margin-inline-end:.4rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.draft :is(a,button){display:inline;min-height:0;padding:0;color:inherit;font-size:inherit;text-decoration:underline}
+@media (max-width:51.99rem){.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.langs summary{min-width:2.75rem;justify-content:center}}
+@media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
