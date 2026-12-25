@@ -1,5 +1,5 @@
 /* Added to style.css for the online BEP2 page. */
-#net{margin:0;padding:.6rem 1rem;border:0;background:var(--lift-b);color:var(--ink);text-align:center}
+#net{margin:0;padding:.6rem 1rem;border:0;background:var(--tint);color:var(--ink);text-align:center}
 @media (max-width:75.99rem){body.online #main{max-width:48rem;margin:0 auto}}
 /* The work on one side, what to know on the other. On a narrow screen one after the other. */
 .beside>*{min-width:0}
@@ -8,7 +8,7 @@
 @media (min-width:76rem){.beside{display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:0 1.5rem;align-items:start}.beside>aside{grid-column:2;grid-row:1}.beside>div{grid-column:1;grid-row:1}}
 @media (min-width:44rem){.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0 2rem}}
 #networks label:last-child:nth-child(even){grid-column:1/-1}
-#brand{text-decoration:none;display:flex;align-items:center;min-height:2.75rem}
+#brand{text-decoration:none;min-height:2.75rem}
 #main a{color:var(--act);text-underline-offset:.25em}
 #foot a{color:inherit!important}
 section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}

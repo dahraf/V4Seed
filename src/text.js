@@ -1,5 +1,7 @@
 // Every text of the page: [Persian, English]. A function gets its numbers already written in the right digits.
 export const VERSION = '0.9';
+// The version as text. Never a number: 0.10 is not 0.1.
+export const versionIn = (i) => (i ? VERSION : VERSION.replace('.', '٫').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
 export const TEXT = {
   other: ['English', 'فارسی'],
   tagline: ['کلمه‌های کیف پول، آدرس و کلید؛ آفلاین روی دستگاه خودت', 'Wallet words, addresses and keys, offline on your own device'],
@@ -151,6 +153,7 @@ export const TEXT = {
   anyNet: ['مطمئن نیستم', 'Not sure'], moreNets: ['شبکه‌های دیگه', 'More networks'], tryAll: ['دوباره با همه شبکه‌ها و Pathها', 'Try again with every network and path'],
   how: ['با کدوم کیف پول ساخته شده؟', 'Which wallet made it?'], howWait: ['اول آدرس رو بنویس تا Pathهای همون شبکه اینجا بیاد.', 'Type the address first. The paths of its network then appear here.'],
   howAuto: ['نمی‌دونم', 'I do not know'], howAutoText: ['پیشنهاد ما. همه Pathهای رایج جست‌وجو می‌شه.', 'Our advice. Every common path is searched.'],
+  yourAddress: ['آدرس تو', 'Your address'],
   steps: [{ purpose: 'استاندارد', coin: 'ارز', account: 'حساب', change: 'دریافت یا برگشت', index: 'شماره آدرس', step: 'مرحله', root: 'بدون Path' }, { purpose: 'Standard', coin: 'Coin', account: 'Account', change: 'Receive or change', index: 'Address number', step: 'Step', root: 'No path' }],
   guide: ['چطور انجام بدم؟', 'How to do it'],
   guides: [{
@@ -459,6 +462,100 @@ export const INFO = {
   keystore: [['Keystore و دیتای MetaMask', 'فایلی که Private Key رو با یه رمز قفل‌شده نگه می‌داره. کیف پول‌هایی مثل Geth و MyEtherWallet اون رو می‌سازن و نامش معمولاً با UTC شروع می‌شه. MetaMask هم Recovery Phrase و کلیدها رو به همین شکل، قفل‌شده با رمز، توی حافظه مرورگر نگه می‌داره.', 'رمز باید همون رمز زمان ساختن فایل یا همون رمز کیف پول MetaMask باشه، نه رمز ورود به گوشی.'], ['Keystore and MetaMask data', 'A file that holds a private key locked with a password. Wallets such as Geth and MyEtherWallet make it, and its name usually starts with UTC. MetaMask keeps your recovery phrase and keys the same way, locked with a password, in the browser storage.', 'The password is the one chosen when the file was made, or your MetaMask password, not the one of your phone.']],
   shares: [['پشتیبان چندتکه', 'کلمه‌ها به چند تکه تقسیم می‌شن تا دزدیدن یا گم شدن یه تکه، همه چیز رو از بین نبره.', 'SLIP39 برای Trezor و Seed XOR برای Coldcard است. نوعی رو انتخاب کن که تکه‌ها با اون ساخته شدن.'], ['Backup in parts', 'The words are split into parts, so that one stolen part does not give everything away.', 'SLIP39 is for Trezor and Seed XOR for Coldcard. Choose the kind your parts were made with.']],
   checksum: [['Checksum', 'بخشی از کلمه آخر که درستی بقیه رو نشون می‌ده. برای همین هر ۱۲ کلمه‌ای درست نیست.', 'اگه ابزار گفت کلمه‌ها با هم جور نیستن، ترتیب و املا رو ببین یا «تعمیر کلمه‌ها» رو باز کن.'], ['Checksum', 'Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.', 'If the words do not fit together, check order and spelling, or open Repair the words.']],
+};
+
+// The home page of the website. Every heading is a question of the visitor and our answer.
+export const HOME = {
+  slogan: ['ما راهش رو بلدیم', 'We know the way'],
+  lead: ['کلمه‌های بازیابی رو داری ولی کیف پولت خالیه؟ V4Seed از همون کلمه‌ها شروع می‌کنه و راه رسیدن به آدرست رو پیدا می‌کنه.', 'You have your recovery words, but the wallet is empty? V4Seed starts from the same words and finds the way to your address.'],
+  more: ['تعمیر کلمه‌ها، ساخت کیف پول تازه و انتقال BEP2 هم با ماست.', 'It also repairs words, makes new wallets and moves BEP2 tokens.'],
+  jump: ['مشکلت چیه؟ از اینجا انتخاب کن', 'What is your problem? Choose it here'],
+  sampleNote: ['این کلمه‌ها و آدرس‌ها نمونه عمومی‌ان.', 'These words and addresses are a public sample.'],
+  pickNet: ['یه شبکه رو انتخاب کن', 'Choose a network'],
+  navHow: ['چطور کار می‌کنه', 'How it works'], skip: ['رد کردن توضیح', 'Skip the story'],
+  bitsQ: ['پشت این دوازده کلمه چیه؟', 'What is behind these twelve words?'], bitsA: ['۱۳۲ تا صفر و یک', '132 zeros and ones'],
+  bits1: ['هر کلمه یه شماره‌ست، از ۰ تا ۲۰۴۷. کیف پول اون شماره رو با ۱۱ تا صفر و یک می‌نویسه. طلایی یعنی یک، آبی یعنی صفر.', 'Every word is a number from 0 to 2047. The wallet writes that number with 11 zeros and ones. Gold is one, blue is zero.'],
+  bits2: ['چهار تای آخر <b>Checksum</b> هستن. اگه کلمه‌ای رو اشتباه بنویسی، کیف پول بیشتر وقت‌ها از همین‌ها می‌فهمه.', 'The last four are the <b>checksum</b>. If you get a word wrong, the wallet usually notices from these.'],
+  seedQ: ['از این کلمه‌ها چی درمیاد؟', 'What comes out of these words?'], seedA: ['کلید همه دارایی‌هات', 'The key to all your coins'],
+  seed1: ['به این ۱۲ یا ۲۴ کلمه می‌گن <b>Seed Phrase</b> یا <b>Recovery Phrase</b>. کیف پول از روی اون‌ها یه عدد خیلی بزرگ می‌سازه به اسم <b>Seed</b>، و همه کلیدها و آدرس‌هات از همون درمیان.', 'These 12 or 24 words are your <b>seed phrase</b>, also called <b>recovery phrase</b>. From them the wallet makes one very large number, the <b>seed</b>, and all your keys and addresses come from it.'],
+  seed2: ['گوشیت گم بشه، با همین کلمه‌ها همه‌چیز برمی‌گرده. ولی هر کی این کلمه‌ها رو داشته باشه، پولت هم دستشه.', 'Lose your phone, and these words bring everything back. But whoever has the words has your money too.'],
+  round: [(n) => `دور ${n} از ۲۰۴۸`, (n) => `Round ${n} of 2048`], seedIs: ['این شد Seed', 'This is the seed'],
+  treeQ: ['این همه ارز از کجا میان؟', 'Where do all the coins come from?'], treeA: ['از شاخه‌های همین دونه', 'From branches of one seed'],
+  tree1: ['راه رسیدن به هر آدرس اسمش <b>Derivation Path</b> هست. هر عدد یه دوراهیه: استاندارد، ارز، حساب، دریافت یا باقی‌مونده پول، و شماره آدرس.', 'The way to an address is its <b>derivation path</b>. Every number is a fork: standard, coin, account, receiving or change, and the number of the address.'],
+  tree2: ['Solana و TON و چند شبکه دیگه، کلید اصلی‌شون رو با یه فرمول دیگه می‌سازن. برای همین تنه‌شون جداست.', 'Solana, TON and some others make their master key with another formula, so they have a trunk of their own.'],
+  leads: ['این راه می‌رسه به:', 'This path leads to:'], leadsOther: ['کلمه‌ها همون، راه همون، ولی آدرس عوض شد:', 'Same words, same path, but another address:'],
+  marks: [['کلید اصلی', 'استاندارد BIP44', 'ارز: اتریوم', 'حساب اول', 'آدرس‌های دریافت', 'آدرس اول'], ['Master key', 'Standard BIP44', 'Coin: Ethereum', 'First account', 'Receiving addresses', 'First address']],
+  moneyQ: ['پس پولت کجاست؟', 'So where is your money?'], moneyA: ['روی بلاکچینه، نه کیف پول', 'On the blockchain, not in the wallet'],
+  money1: ['سر هر شاخه یه جفته: آدرس و کلیدش. از کلید می‌شه به آدرس رسید، ولی از آدرس هیچ‌وقت به کلید نمی‌رسی.', 'Every branch ends in a pair: an address and its key. The key leads to the address, but the address never leads back to the key.'],
+  addr: ['آدرس', 'Address'], addrSay: ['این رو به هر کی خواستی بده. باهاش فقط می‌تونن برات پول بفرستن و موجودیت رو ببینن.', 'Give this to anyone. With it they can only send you money and see your balance.'],
+  privSay: ['هر کی این رو داشته باشه، پولت رو برمی‌داره. به هیچ‌کس نده، حتی به ما.', 'Whoever has this takes your money. Give it to nobody, not even to us.'],
+  privSample: ['این کلید نمونه عمومیه. هیچ‌وقت بهش پول نفرست.', 'This key is a public sample. Never send money to it.'],
+  lostQ: ['آدرست گم شده؟', 'Lost your address?'], lostA: ['شاخه به شاخه می‌گردیم', 'We search branch by branch'],
+  lost1: ['کلمه‌هات درسته، ولی کیف پول جدیدت شاید یه شاخه دیگه رو نگاه می‌کنه. آدرس قدیمیت رو بده تا V4Seed شاخه‌ش رو پیدا کنه.', 'Your words are right, but the new wallet may be looking at another branch. Give your old address, and V4Seed finds its branch.'],
+  target: ['دنبال این می‌گردیم', 'We are looking for'], nth: [(n) => `شاخه ${n}`, (n) => `Branch ${n}`], got: ['پیداش کردیم! حساب هفتم، آدرس اول.', 'Found it! Seventh account, first address.'],
+  jobsQ: ['فقط همین؟', 'Is that all?'], jobsA: [(n) => `نه، ${n} تا کار بلدیم`, (n) => `No, it does ${n} jobs`], jobsLead: ['مشکلت رو انتخاب کن تا مستقیم بری سر همون کار.', 'Choose your problem and go straight to it.'],
+  // What each job is called in the words of a visitor.
+  jobs: [{
+    check: ['می‌خوام موجودی یه آدرس رو ببینم', 'فقط با آدرس، بدون کلمه‌ها و کلید.'], find: ['موجودیم رو توی کیف پول نمی‌بینم', 'کلمه‌ها رو داری، ولی کیف پول خالی نشون می‌ده.'], assets: ['نمی‌دونم کلمه‌هام چی توشونه', 'آدرس همه شبکه‌های معروف رو از روی کلمه‌هات ببین.'], repair: ['یه کلمه‌م کمه یا اشتباهه', 'یا ترتیب کلمه‌ها به هم خورده، یا Passphrase یادت نیست.'], fixkey: ['چند حرف Private Key ناخواناست', 'کلید پاک‌شده یا اشتباه رو درست می‌کنیم.'],
+    create: ['کیف پول تازه می‌خوام', 'کلمه‌های نو بساز، بدون اینترنت.'], keys: ['همه آدرس‌ها و کلیدهام رو می‌خوام', 'یه جدول کامل برای هر شبکه، با QR و CSV.'],
+    bep2: ['توکن BEP2 دارم', 'شبکه قدیمی BNB خاموش شده، ولی توکن‌هات رو هنوز می‌شه برد روی BNB Smart Chain.'],
+    shares: ['می‌خوام پشتیبانم چند تکه باشه', 'کلمه‌ها رو تقسیم کن، یا تکه‌ها رو به هم وصل کن.'], bip38: ['می‌خوام کلیدم رو قفل کنم', 'با BIP38 روی Private Key رمز بذار.'], keystore: ['یه فایل Keystore یا MetaMask دارم', 'با رمزش بازش کن و کلیدت رو بگیر.'], bip85: ['چند کیف پول از یه Recovery Phrase می‌خوام', 'با BIP85، بدون نگه داشتن کلمه‌های بیشتر.'], key: ['شکل دیگه کلیدم رو لازم دارم', 'تبدیل WIF و hex به هم.'],
+  }, {
+    check: ['I want to see what an address holds', 'With the address only, no words and no key.'], find: ['My wallet does not show my balance', 'You have the words, but the wallet looks empty.'], assets: ['I do not know what my words hold', 'See the addresses of all well-known networks from your words.'], repair: ['A word is missing or wrong', 'Or the words are mixed up, or you forgot the passphrase.'], fixkey: ['Parts of my private key are unreadable', 'Repair faded or wrong characters.'],
+    create: ['I want a new wallet', 'Make new words, without internet.'], keys: ['I want all my addresses and keys', 'A full table for each network, with QR and CSV.'],
+    bep2: ['I have BEP2 tokens', 'The old BNB chain is switched off, but your tokens can still move to BNB Smart Chain.'],
+    shares: ['I want a backup in several parts', 'Split the words, or join the parts again.'], bip38: ['I want to lock my key', 'Put a password on a private key with BIP38.'], keystore: ['I have a Keystore or MetaMask file', 'Open it with its password and get your key.'], bip85: ['I want several wallets from one recovery phrase', 'With BIP85, without more words to keep.'], key: ['I need my key in another form', 'Convert between WIF and hex.'],
+  }],
+  oldChain: ['خاموش شده', 'Switched off'], newChain: ['روشن و در حال کار', 'Up and running'], moveLabel: ['توکن از BNB Beacon Chain به BNB Smart Chain می‌ره', 'A token moves from BNB Beacon Chain to BNB Smart Chain'],
+  wordQ: ['یه کلمه یادت نیست؟', 'Forgot one word?'], wordA: ['با آدرست پیداش می‌کنیم', 'Your address reveals it'],
+  word1: [(n) => `این ۲۰۴۸ نقطه، همه کلمه‌هایی‌ان که ممکنه جا افتاده باشن. Checksum همون اول بیشترشون رو رد می‌کنه و فقط <b>${n}</b> تا می‌مونه. اون‌ها رو یکی‌یکی با آدرست مقایسه می‌کنیم.`, (n) => `These 2048 dots are all the words it could be. The checksum rules out most of them at once, and only <b>${n}</b> are left. We compare those with your address, one by one.`],
+  wordGot: [(w, a) => `<b>پیداش کردیم!</b> با کلمه <bdi>${w}</bdi> به همون آدرس می‌رسیم: <bdi dir="ltr">${a}</bdi>`, (w, a) => `<b>Found it!</b> The word <bdi>${w}</bdi> leads to the same address: <bdi dir="ltr">${a}</bdi>`],
+  replay: ['دوباره ببین', 'Watch again'], dotsLabel: ['۲۰۴۸ نقطه، یکی برای هر کلمه فهرست BIP39', '2048 dots, one for each word of the BIP39 list'],
+  netsQ: ['دنبال کدوم ارزی؟', 'Which coin are you after?'], netsA: [(n) => `${n} شبکه رو می‌شناسیم`, (n) => `We know ${n} networks`],
+  nets1: ['روی هر کدوم بزن تا راه و آدرس اولش رو ببینی. بعد <b>Passphrase</b> رو روشن کن: کلمه‌ها همونن، ولی یه کیف پول دیگه باز می‌شه.', 'Press one to see its path and first address. Then turn on the <b>passphrase</b>: the words are the same, but another wallet opens.'],
+  nets2: ['اتریوم و BNB Smart Chain یه آدرس دارن، ولی حسابشون جداست. پولت رو نمی‌بینی؟ شاید روی اون یکی شبکه‌ست.', 'Ethereum and BNB Smart Chain share one address but keep separate accounts. Money not showing? It may be on the other network.'], seedLabel: ['۵۱۲ بیت Seed', 'The 512 bits of the seed'],
+  waysQ: ['کلمه‌هات رو کجا بنویسی؟', 'Where should you type your words?'], waysA: ['بهترین جا، فایل آفلاین', 'Best of all, in the offline file'],
+  ways1: ['کل ابزار یه فایله. هیچ کد شبکه‌ای توش نیست و چیزی ذخیره نمی‌کنه. هر سه راه همون ابزاره، فقط جای باز شدنش فرق داره.', 'The whole tool is one file. It has no network code and stores nothing. All three ways open the same tool, only in a different place.'],
+  trustQ: ['چرا به ما اعتماد کنی؟', 'Why trust us?'], trustA: ['نکن، خودت بررسی کن', 'Don’t. Check it yourself'],
+  trust1: ['کد بازه، همه آزمون‌ها رو می‌شه دوباره اجرا کرد و هش فایل هم منتشر شده. هنوز هیچ متخصص مستقلی کل ابزار رو بررسی نکرده؛ این رو هم پنهان نمی‌کنیم.', 'The code is open, every test can be run again, and the hash of the file is published. No independent expert has reviewed the whole tool yet, and we do not hide that.'],
+  trustLink: ['درباره ما و روش بررسی', 'About us and how to check'],
+  faqQ: ['هنوز سؤال داری؟', 'Still have a question?'], faqA: ['شاید جوابش اینجاست', 'The answer may be here'],
+  // Asked on the home page before the common questions of SITE.
+  faq: [[
+    ['آدرس قدیمیم رو ندارم. چی کار کنم؟', 'با «کلمه‌هام چه آدرس‌هایی داره؟» آدرس شبکه‌های معروف رو بساز، بعد صفحه رو پاک کن و آدرس‌ها رو توی «بررسی آنلاین آدرس» ببین. توی سابقه صرافی، ایمیل‌ها و عکس‌های قدیمی هم دنبال آدرست بگرد.'],
+    ['چرا بیت‌کوین چند شکل آدرس داره؟', 'بیت‌کوین توی این سال‌ها چند نوع آدرس گرفته: با 1، با 3، با bc1q و با bc1p. هر نوع شاخه خودش رو داره و موجودیش جداست. برای همین ممکنه پولت روی یکی باشه و کیف پول اون یکی رو نشون بده.'],
+    ['چی برنمی‌گرده؟', 'اگه همه کلمه‌ها و کلیدها گم شده باشن، راهی نیست. پولی که دزدیده یا اشتباه فرستاده شده هم برنمی‌گرده، چون تراکنش بلاکچین برگشت نداره.'],
+  ], [
+    ['I do not have my old address. What can I do?', 'Use “Which addresses do my words have?” to make the addresses of well-known networks, clear the page, and look at them in “Check an address online”. Search exchange records, e-mails and old screenshots for your address too.'],
+    ['Why does Bitcoin have several kinds of address?', 'Bitcoin has gained new kinds over the years: starting with 1, with 3, with bc1q and with bc1p. Each has its own branch and its own balance. Your money may be on one while the wallet shows another.'],
+    ['What cannot be recovered?', 'If all words and keys are gone, there is no way. Money that was stolen or sent by mistake does not come back either, because blockchain transactions cannot be reversed.'],
+  ]],
+};
+
+// The page about the project and why to check it (site/about.html).
+export const ABOUT = {
+  title: ['درباره V4Seed و اعتماد', 'About V4Seed and trust'], lead: ['کی ساختش، چی رو بررسی کردیم، چی رو نکردیم، و خودت چطور می‌تونی بررسی کنی.', 'Who made it, what was checked, what was not, and how to check it yourself.'],
+  nav: ['درباره و اعتماد', 'About and trust'],
+  whoTitle: ['کی ساختش؟', 'Who made it?'],
+  who: [[
+    'V4Seed یکی از کارهای V4ه. سازنده‌ش توی GitHub با اسم <bdi>dahraf</bdi> و توی تلگرام با <bdi>@Dahraf_m</bdi> جواب می‌ده.',
+    'لوگو و شعارش با بقیه کارهای V4 یکیه، ولی خود ابزار جداست: حساب کاربری نداره و هیچ داده‌ای رو با سرویس دیگه‌ای شریک نمی‌شه.',
+    'داده شبکه‌ها و چند جدول از ابزار متن‌باز <bdi>iancoleman/bip39</bdi> اومده. لایسنس اون و همه کتابخونه‌ها کنار لایسنس خودمون هست.',
+  ], [
+    'V4Seed is one of the V4 projects. Its maker answers as <bdi>dahraf</bdi> on GitHub and as <bdi>@Dahraf_m</bdi> on Telegram.',
+    'It shares its logo and slogan with the other V4 projects, but the tool stands alone: it has no accounts and shares no data with any other service.',
+    'The network data and some tables come from the open-source tool <bdi>iancoleman/bip39</bdi>. Its license and those of all libraries stand next to our own.',
+  ]],
+  auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
+  checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'],
+};
+
+// The three real blocks on the help page about the blockchain.
+export const CHAIN_TEXT = {
+  title: ['خودت امتحان کن', 'Try it yourself'], block: [(n) => `بلاک ${n}`, (n) => `Block ${n}`], prev: ['Hash بلاک قبلی', 'Hash of the block before'], none: ['قبلی نداره', 'There is none before it'],
+  tamper: ['یه رقم رو عوض کن', 'Change one digit'], repair: ['درستش کن', 'Put it back'],
+  whole: ['زنجیر سالمه. Hash هر بلاک با بلاک بعدی می‌خونه.', 'The chain is whole. The hash of each block matches the next one.'],
+  broken: ['زنجیر پاره شد! Hash دیگه با بلاک ۱ نمی‌خونه. برای جا زدنش باید این بلاک و همه بلاک‌های بعدی رو از نو بسازی، اونم زودتر از بقیه شبکه.', 'The chain is broken! The hash no longer matches block 1. To pass it off, you would have to rebuild this block and every later one, faster than the rest of the network.'],
 };
 
 // The introduction page of the website copy.

@@ -1,207 +1,120 @@
-*{box-sizing:border-box}
-html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
-body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:1.0625rem/1.8 Vazirmatn,"Segoe UI",Roboto,Tahoma,system-ui,sans-serif}
-html[lang=en] body{line-height:1.6}
-a{color:inherit;text-underline-offset:.25em}
+/* The help pages and the page about the project: one blue head with the tree, then calm reading. The colours come from style.css. */
+*,:before,:after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:1.0625rem/1.85 Vazirmatn,"Segoe UI",Roboto,Tahoma,system-ui,sans-serif}
+html[lang=en] body{line-height:1.65}
+a{color:inherit;text-underline-offset:.3em}
 :focus-visible{outline:3px solid var(--mark);outline-offset:3px}
-/* Six sizes: 0.9375, 1.0625, 1.25, and the three that grow with the screen (lead, h2, h1). */
-h1,h2,h3,h4,p,figure{margin:0}
-h1{font-size:clamp(3.4rem,1.4rem + 7.2vw,7rem);line-height:1.14;font-weight:900;text-wrap:balance}
-h2{font-size:clamp(2.1rem,1.4rem + 2.9vw,4rem);line-height:1.25;font-weight:900;text-wrap:balance}
-html[lang=en] h1{line-height:1.02;letter-spacing:-.03em}
-html[lang=en] h2{line-height:1.1;letter-spacing:-.02em}
-h3,h4{font-size:1.25rem;line-height:1.55;font-weight:800}
-h4{font-size:1.0625rem}
-p{max-width:44rem;text-wrap:pretty}
-.lead,h2+p{font-size:clamp(1.125rem,1rem + .5vw,1.375rem);line-height:1.75}
-.hint,small{color:var(--soft);font-size:.9375rem}
-.in,header,main.article,main.list{width:min(76rem,100% - 2.5rem);margin-inline:auto}
-section{padding-block:clamp(4rem,2.5rem + 5vw,7.5rem)}
-header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 2rem;padding-block:.75rem}
-header a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600;text-decoration:none}
-header a:hover{text-decoration:underline}
-header .brand{flex:1;font-size:1.5rem;font-weight:900}
-nav{display:flex;gap:2rem}
-.acts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
-.acts a,.modes a,#donate a,.article .go{display:inline-flex;align-items:center;justify-content:center;gap:.1rem;min-height:3.4rem;padding:.6rem 1.75rem;border-radius:.4rem;font-weight:700;text-align:center;text-decoration:none}
-.main{background:var(--act);color:var(--on-act)}
-.second{box-shadow:inset 0 0 0 2px}
-.line,.sign{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+h1{font-size:clamp(2rem,1.4rem + 2.7vw,3.5rem);line-height:1.3;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1.4375rem;line-height:1.5;font-weight:800;text-wrap:balance}
+h3{font-size:1.0625rem;line-height:1.7;font-weight:800}
+p,.steps{max-width:42rem;text-wrap:pretty}
+.in,header{width:min(70rem,100% - 2.25rem);margin-inline:auto}
+.hint{color:var(--soft);font-size:.9375rem}
+.sign,.line{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .line{width:1.75rem;height:1.75rem}
-.sign{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:.45em}
+.sign{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin-inline-end:.45em}
 .sign.brand{fill:revert-layer;stroke:none}
-.coin{flex:none;width:3.25rem;height:3.25rem;border-radius:24%;overflow:hidden}
-.metal{display:block;width:100%;height:auto}
+.coin{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;overflow:hidden}
 code,pre{direction:ltr;text-align:left;overflow-wrap:anywhere;font-family:ui-monospace,"Roboto Mono",Consolas,monospace}
 
-/* The plate fills the left of the first screen, the words of the page stand on the right. */
-#hero{position:relative;overflow:hidden;background:linear-gradient(200deg,var(--lift-a),var(--lift-b))}
-#hero .say{position:relative;width:min(76rem,100% - 2.5rem);margin-inline:auto;padding:2.5rem 0 0}
-#hero .lead{max-width:29rem;margin-top:1.5rem}
-#hero .art .metal{filter:drop-shadow(0 2.5rem 2rem #0005)}
-.calm{display:flex;gap:.3rem;margin-top:1.5rem;font-size:.9375rem;max-width:29rem}
-.calm .sign{margin-top:.2em}
-@media (max-width:61.99rem){#hero:not(.short){display:flex;flex-direction:column}#hero .art{order:3;margin:1rem 0 -1rem -7rem;width:40rem;max-width:none}#hero .acts a{flex:1 1 9rem;padding-inline:1rem}nav{order:9;flex:1 0 100%;justify-content:space-between;gap:1rem}}
-@media (min-width:62rem){
-  #hero:not(.short){min-height:min(56rem,100vh)}
-  #hero .art{position:absolute;left:min(-25rem,50vw - 72rem);top:2.5rem;width:98rem}
-  #hero .say{padding:clamp(3rem,9vh,6.5rem) 0 5rem}
-  #hero h1{max-width:41rem;font-size:clamp(4.6rem,7vw,6.5rem)}
-  html[dir=ltr] #hero .say>*{margin-inline-start:auto;width:35rem;max-width:none}
-  html[dir=ltr] #hero h1{font-size:clamp(4.4rem,6.6vw,6rem)}
-}
+#hero{color:#fff;background:radial-gradient(60rem 34rem at 22% 60%,#2c48ac 0,#182c76 45%,#0d1a4a 78%,#091335 100%)}
+[dir=ltr] #hero{background:radial-gradient(60rem 34rem at 78% 60%,#2c48ac 0,#182c76 45%,#0d1a4a 78%,#091335 100%)}
+#hero :focus-visible,footer :focus-visible{outline-color:#8fb0ff}
+header{display:flex;align-items:center;gap:0 1.75rem;padding-block:.75rem}
+header a{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.9375rem;font-weight:500;text-decoration:none}
+header a:not(.brand):hover{text-decoration:underline}
+.brand{display:inline-flex;align-items:center;gap:.6rem;font-size:1.25rem!important;line-height:1}
+header .brand{flex:1}
+[dir=rtl] header .brand{justify-content:flex-end}
+.brand b{font-weight:800}
+.brand svg{width:2.1rem;height:2.1rem}
+.link{stroke:#8fb0ff}
+nav{display:flex;gap:1.75rem}
+#hero .in{display:grid;align-items:center;gap:1rem 3rem;padding-block:1.25rem 0}
+#hero .lead{margin-top:.9rem;font-size:clamp(1.0625rem,1rem + .4vw,1.25rem);line-height:1.8;color:#d9e3ff}
+.tree{display:block;width:min(21rem,100%);height:auto;margin:auto}
+@media (max-width:51.99rem){nav a:nth-child(2){display:none}header{gap:0 1.1rem}}
+@media (min-width:52rem){#hero .in{grid-template-columns:minmax(0,1fr) 27rem;padding-block:.5rem 1rem}.tree{width:27rem}}
 
-/* What it does, on black */
-.night{background:var(--frame);color:#fff}
-.night .in{display:grid;gap:3rem}
-.night p{color:var(--on-frame)}
-.night h2+p,.half h2+p,.pairs h2+p{margin-top:1.25rem}
-.night .main{background:var(--cu);color:var(--on-cu)}
-.night :focus-visible{outline-color:var(--cu)}
-.night figure{display:grid;gap:1.4rem;padding:clamp(1.25rem,3vw,2.25rem);border-radius:.6rem;background:#1b1e23}
-.night small,.night figcaption{color:var(--on-frame);font-size:.9375rem}
-.is{display:flex;align-items:center;gap:1rem}
-.is b,.is small{display:block}
-.is b{font-size:1.25rem}
-.is .coin{border-radius:50%}
-.way{padding-top:1.1rem;border-top:1px solid #3a3f46}
-.way code{display:block;color:#f0a878;font-size:clamp(1.6rem,1rem + 2.4vw,2.75rem);line-height:1.5}
-@media (min-width:62rem){.night .in{grid-template-columns:1fr 1.05fr;gap:5.5rem;align-items:center}}
+main{padding-block:2.75rem 5rem}
+.article h2,.about h2{margin-bottom:.5rem}
+.article section+section{margin-top:2.25rem}
+.steps{list-style:none;counter-reset:s;display:grid;gap:.9rem}
+.steps li{position:relative;counter-increment:s;padding-inline-start:3.25rem;min-height:2.25rem}
+/* The steps hang on one branch, block by block. */
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:.05rem;display:grid;place-items:center;width:2rem;height:2rem;border-radius:.4rem;background:var(--act);color:var(--on-act);font-weight:800;line-height:1}
+html[lang=fa] .steps li::before{content:counter(s,persian)}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:.9rem;top:2.05rem;bottom:-1rem;width:.2rem;background:var(--act)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.5rem 1.6rem;border-radius:.5rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}
+.go:hover{filter:brightness(1.15)}
+.ask{margin-top:2.5rem;font-weight:600}
+.ask .sign{color:var(--bad)}
+.article aside{align-self:start}
+@media (min-width:62rem){.article{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:4rem}.article aside{position:sticky;top:1.5rem}}
+@media (max-width:61.99rem){.article aside{margin-top:3rem}}
 
-/* A repair, with the hole in the plate */
-.half{display:grid;padding:0}
-.half .say{display:flex;flex-direction:column;justify-content:center;padding:4rem 1.25rem}
-.half .art{overflow:hidden;background:linear-gradient(160deg,#241009,#5a2410)}
-.half .metal{height:100%;min-height:19rem;width:100%}
-@media (min-width:62rem){.half{grid-template-columns:1fr 1fr}.half .say{padding:6rem 4rem 6rem;padding-inline-start:max(1.25rem,50vw - 38rem)}.half .art{height:40rem}}
+/* Lists of help pages */
+.panel h2,.panel h3{margin-bottom:.4rem;font-size:1.1875rem;color:var(--mark)}
+.panel ul{list-style:none}
+.panel li+li{border-top:1px solid var(--line)}
+.panel a{display:flex;align-items:center;gap:.9rem;min-height:3.5rem;padding:.5rem 0;font-weight:600;line-height:1.5;text-decoration:none}
+.panel a>.line,.panel a>.sign{width:1.75rem;height:1.75rem;margin:0;color:var(--mark)}
+.panel a:hover span{text-decoration:underline;text-underline-offset:.3em}
+.guides{display:grid;gap:2.5rem 3.5rem}
+@media (min-width:44rem){.guides{grid-template-columns:1fr 1fr}}
+@media (min-width:64rem){.guides{grid-template-columns:repeat(3,1fr)}}
 
-/* Everything else, as a list */
-.rows{display:grid;gap:0 4rem;list-style:none;margin:2.5rem 0 0;padding:0}
-.rows a{display:grid;grid-template-columns:1.75rem minmax(0,1fr);gap:0 1.1rem;height:100%;padding:1.1rem 0;border-top:2px solid var(--ink);text-decoration:none}
-.rows .line{grid-row:span 2;margin-top:.2rem}
-.rows b{font-size:1.25rem;line-height:1.6}
-.rows small{line-height:1.7}
-.rows a:hover b{text-decoration:underline}
-@media (min-width:48rem){.rows{grid-template-columns:1fr 1fr}}
-
-.day{background:var(--day)}
-.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:1.75rem .75rem;list-style:none;margin:3rem 0 2rem;padding:0}
-.wall li{display:grid;justify-items:center;align-content:start;gap:.5rem;font-size:.9375rem;line-height:1.4;text-align:center}
-@media (max-width:47.99rem){.wall li:nth-child(n+17){display:none}}
-@media (min-width:48rem){.wall{grid-template-columns:repeat(8,1fr);gap:2.25rem 1rem}.wall .coin{width:4.25rem;height:4.25rem}}
-
-/* Offline, with the steel plate and the three ways */
-.metalic{background:var(--lift-b)}
-.pairs{display:grid;gap:2.5rem}
-.pairs .metal{filter:drop-shadow(0 1.5rem 1.25rem #0004)}
-.metalic h3{margin-top:4rem}
-@media (min-width:62rem){.pairs{grid-template-columns:1.1fr 1fr;gap:4rem;align-items:center}.pairs.top{align-items:start;grid-template-columns:1fr 1.5fr}}
-.modes{display:grid;gap:2.5rem;list-style:none;margin:1.25rem 0 2.5rem;padding:0}
-.modes li{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-content:start;padding-top:1.25rem;border-top:2px solid var(--ink)}
-.modes .sign{grid-row:span 2;width:1.75rem;height:1.75rem;margin:.1rem 0 0}
-.modes h3{margin:0}
-.modes dl,.modes a{grid-column:1/-1}
-.modes dl{margin:1rem 0 1.25rem}
-.modes dl>div{padding:.55rem 0}
-.modes dt{color:var(--soft);font-size:.9375rem}
-.modes dd{margin:0;line-height:1.6}
-.modes a{align-self:end;box-shadow:inset 0 0 0 2px}
-.modes li:nth-child(2) a{background:var(--act);color:var(--on-act);box-shadow:none}
-.note{max-width:none}
-@media (min-width:62rem){.modes{grid-template-columns:repeat(3,1fr);gap:0 3rem}.modes li{grid-row:span 4;grid-template-rows:auto auto 1fr auto}
-@supports (grid-template-rows:subgrid){.modes li{grid-row:span 6;grid-template-rows:subgrid}.modes dl{display:grid;grid-row:span 3;grid-template-rows:subgrid}}}
-
-/* Trust */
-.lead2{margin-top:1.25rem}
-#honest{display:grid;gap:2.5rem 4rem;margin-top:3rem}
-#honest h3{margin-bottom:.75rem}
-@media (min-width:48rem){#honest{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)!important}}
-.marks{list-style:none;margin:0;padding:0}
-.marks li{display:flex;gap:.7rem;padding:.7rem 0}
+/* About and trust */
+.about section{padding-block:2.5rem}
+.about section+section{border-top:1px solid var(--line)}
+.about p+p{margin-top:.6rem}
+.about h3{margin:1.75rem 0 .5rem}
+.halves,.three{display:grid;gap:0 4rem}
+@media (min-width:48rem){.halves{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr);gap:0 1.25rem}}
+.marks{list-style:none}
+.marks li{display:flex;gap:.7rem;padding:.45rem 0}
 .marks .sign{margin:.3em 0 0;stroke-width:3.5}
 .yes .sign{color:var(--ok)}
 .no .sign{color:var(--bad)}
-.folds{border-bottom:2px solid var(--ink)}
-#trust .folds{margin-top:3rem}
-.folds details{border-top:2px solid var(--ink)}
-.folds summary{position:relative;display:flex;align-items:center;min-height:4rem;padding:.9rem 0;padding-inline-end:2.5rem;font-size:1.25rem;font-weight:700;line-height:1.55;list-style:none;cursor:pointer}
-.folds summary::-webkit-details-marker{display:none}
-.folds summary::before,.folds summary::after{content:"";position:absolute;inset-inline-end:.25rem;top:50%;width:1.1rem;height:2px;background:currentColor}
-.folds summary::after{transform:rotate(90deg)}
-.folds [open]>summary::after{transform:none}
-.folds summary:hover{text-decoration:underline;text-underline-offset:.25em}
-.folds details>p,.folds details>div{padding-bottom:1.75rem}
-.proof{list-style:none;margin:0 0 2rem;padding:0}
+.proof,.more{list-style:none}
+.proof{margin-top:1rem}
 .proof li{display:grid;grid-template-columns:3.25rem 1fr;gap:.25rem 1rem;align-items:center;padding:1.1rem 0}
 .proof li+li{border-top:1px solid var(--line)}
-.badge{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:.5rem;background:#fff;color:#0c6b45}
+.badge{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:.5rem;background:#fff;color:#0a6f47}
 .badge svg{width:2.1rem;height:2.1rem}
 .proof h3{margin:0}
-.proof p{grid-column:1/-1}
-.proof .result{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;color:var(--ok);font-weight:700}
+.proof p{grid-column:1/-1;margin:0}
+.proof .result{color:var(--ok);font-weight:700}
 .result b{font-size:1.25rem;font-weight:900}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1rem 1.5rem;list-style:none;margin:1rem 0 1.75rem;padding:0}
+@media (min-width:62rem){.proof li{grid-template-columns:3.25rem 14rem 14rem 1fr;gap:1.5rem}.proof p{grid-column:auto}}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem 1.5rem;margin:.75rem 0 1rem}
 .more li{display:flex;align-items:center;gap:.85rem;line-height:1.5}
 .more b,.more div>span{display:block}
 .more div>span{color:var(--soft);font-size:.9375rem}
-@media (min-width:62rem){.proof li{grid-template-columns:3.25rem 15rem 15rem 1fr;gap:1.5rem}.proof p{grid-column:auto}}
-.links{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:1rem}
+.links{display:flex;flex-wrap:wrap;gap:0 1.75rem;margin-top:.75rem}
 .links a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
-pre{margin:.4rem 0 0;padding:.75rem 1rem;border-radius:.4rem;background:var(--tint);white-space:pre-wrap;font-size:.9375rem;line-height:1.6}
-.three{display:grid;gap:1rem;margin-top:1.5rem}
+pre{margin:.3rem 0 0;padding:.75rem 1rem;border-radius:.5rem;background:var(--tint);white-space:pre-wrap;font-size:.9375rem;line-height:1.6}
 
-#donate{padding-block:3.5rem;background:var(--cu);color:var(--on-cu)}
-#donate .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem 3rem}
-#donate h2{font-size:clamp(1.125rem,1rem + .5vw,1.375rem);line-height:1.6;letter-spacing:0}
-#donate p{margin:0;font-size:1.0625rem}
-#donate a{background:var(--on-cu);color:#fff}
-#donate :focus-visible{outline-color:var(--on-cu)}
-footer{padding:3.5rem 0;background:var(--frame);color:var(--on-frame);font-size:.9375rem}
-footer .in{display:grid;gap:2rem 3rem}
-footer b{color:#fff;font-size:1.25rem;font-weight:900}
-footer h2{margin-bottom:.25rem;color:#fff;font-size:1.0625rem;line-height:1.7;letter-spacing:0!important}
-footer h2+p{font-size:inherit}
-footer ul{list-style:none;margin:0;padding:0}
-footer a{display:inline-flex;align-items:center;min-height:2.75rem}
-footer .ask{margin:.5rem 0;color:#fff;font-weight:600}
-footer .hash{padding-top:1.25rem;border-top:1px solid #ffffff2e}
-footer .hash code{display:block}
-html[dir=rtl] footer .hash code{text-align:right}
-footer :focus-visible{outline-color:var(--cu)}
-@media (min-width:48rem){footer .in{grid-template-columns:2fr 1fr 1fr}footer .hash{grid-column:1/-1}}
+footer{padding:2.25rem 0 1.5rem;background:#091335;color:#c3d0fa;font-size:.9375rem}
+footer .brand{color:#fff;text-decoration:none}
+footer p{margin-top:.5rem}
+footer .never{color:#fff;font-weight:600}
+footer ul{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin-top:.5rem;list-style:none}
+footer li,footer a{display:inline-flex;align-items:center;min-height:2.75rem}
 
-/* The help pages */
-#hero.short .in{padding-block:2.5rem 3.5rem}
-#hero.short h1{display:flex;align-items:center;gap:1.25rem;max-width:58rem;font-size:clamp(2.1rem,1.4rem + 2.9vw,4rem);line-height:1.25}
-#hero.short h1>svg{flex:none;width:1.1em;height:1.1em;margin:0}
-#hero.short .lead{max-width:44rem}
-.article section{padding:2.5rem 0 0}
-.article h2,.article aside h2{font-size:1.25rem;line-height:1.55;letter-spacing:0!important}
-.article h2+p{font-size:inherit;line-height:inherit}
-.article .steps{max-width:44rem;margin:0;padding-inline-start:1.5rem}
-.article .steps li{margin:.6rem 0;padding-inline-start:.35rem}
-.article .steps li::marker{font-weight:800;color:var(--mark)}
-html[lang=fa] .steps{list-style-type:persian}
-.article .go{background:var(--act);color:var(--on-act)}
-.article aside{margin-top:3rem;align-self:start}
-.article,.list{padding-bottom:5rem}
-.list section{padding:3rem 0 0}
-.warn{padding:.9rem 1.1rem;border-radius:.4rem;background:var(--tint)}
-@media (min-width:62rem){.article{display:grid;grid-template-columns:1fr 24rem;gap:4rem}.article aside{position:sticky;top:2rem}}
-/* Panels with rows: questions, and help pages by group. */
-.panel{border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
-.panel ul{list-style:none;margin:0;padding:0}
-.panel a{position:relative;display:flex;align-items:center;gap:.85rem;min-height:3.75rem;padding:.6rem 1.1rem;padding-inline-end:2.6rem;color:inherit;font-weight:600;line-height:1.5;text-decoration:none}
-html[dir=rtl] .panel a::after{transform:rotate(-135deg)}
-.panel a:hover span,.panel a:focus-visible span{text-decoration:underline;text-underline-offset:.25em}
-.panel a>.coin{width:1.75rem;height:1.75rem}
-.panel a>.line,.panel a>.sign{width:1.75rem;height:1.75rem;margin:0;padding:.1rem}
-.panel>h3,.panel>h2{margin:0;padding:1rem 1.1rem .8rem;border-bottom:1px solid var(--line);font-size:1.125rem}
-.panel>:last-child li:last-child a{border-radius:0 0 .6rem .6rem}
-.guides{display:grid;gap:1rem}
-
-.panel a::after{content:"";position:absolute;inset-inline-end:1.25rem;top:50%;width:.5rem;height:.5rem;margin-top:-.3rem;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg)}
-html[dir=rtl] .panel a::after{transform:rotate(-135deg)}
-.panel a:hover{background:var(--tint)}
-.panel>h2,.panel>h3{border-width:0}
-@media (min-width:62rem){.guides{grid-template-columns:repeat(3,1fr)}}
+/* The three real blocks */
+#blocks{list-style:none;display:grid;gap:0;margin-top:1rem}
+.block{padding:1rem 1.1rem 1.1rem;border-radius:.6rem;background:#0d1a4a;color:#fff}
+.block h3{margin:0;color:#fff}
+.block dl{margin:.4rem 0 0}
+.block dt{margin-top:.5rem;color:#b9c8f5;font-size:.9375rem;line-height:1.6}
+.block dd{margin:0;direction:ltr;text-align:left;overflow-wrap:anywhere;font:500 .9375rem/1.55 ui-monospace,"Roboto Mono",Consolas,monospace}
+.block mark{padding:0 .15em;border-radius:.2em;background:#ff8c8c;color:#2a0710}
+.block.bad{box-shadow:inset 0 0 0 3px #ff8c8c}
+.joint{height:2.5rem;width:.6rem;margin:auto;background:#2fbf85}
+.joint.cut{background:repeating-linear-gradient(#d3362f 0 .4rem,transparent .4rem .8rem)}
+#chain-state{min-height:3.5rem;font-weight:600}
+#tamper{border:0;font:inherit;font-weight:700;cursor:pointer}
+[dir=rtl] .none{direction:rtl;text-align:right;font-family:inherit}

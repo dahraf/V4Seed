@@ -30,6 +30,7 @@ export const ICONS = {
 
 // Small signs in front of links, buttons, warnings and list items, drawn like the rest.
 export const SIGNS = {
+  link: 'M4 12h9v9H4zM19 12h9v9h-9zM13 16.500h6',
   home: 'M4 15 16 5l12 10M8 12v15h16V12',
   copy: 'M12 11h15v17H12zM20 11V4H5v17h7', qr: 'M5 5h8v8H5zM19 5h8v8h-8zM5 19h8v8H5zM19 19h3v3M27 19v3M19 27h3M26 26h1v1',
   trash: 'M5 9h22M12 9V5h8v4M8 9l1.500 19h13L24 9M13 14v9M19 14v9', download: 'M16 4v17M9 15l7 7 7-7M5 28h22', print: 'M9 12V4h14v8M9 23H4V12h24v11h-5M9 19h14v9H9z',

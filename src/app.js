@@ -1,7 +1,7 @@
 import * as core from './core.js';
-import { INFO, TEXT, VERSION } from './text.js';
+import { INFO, TEXT, versionIn } from './text.js';
 import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU } from './icons.js';
-import { PLATES } from './plate.js';
+import { treeArt } from './tree-art.js';
 import { label, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
@@ -227,11 +227,11 @@ function render() {
   $('menu-list').replaceChildren(...menu());
   const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
   const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
-  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin')), pictureOf('plate', PLATES.hero, 'metal')), card('check', 'wide'), ...['repair', 'assets', 'keys', 'create', 'fixkey', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin')), pictureOf('tree', treeArt({ lit: 6 }), 'tree')), card('check', 'wide'), ...['repair', 'assets', 'keys', 'create', 'fixkey', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
   for (const n of document.querySelectorAll('[data-online]')) n.href = online();
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
-    el('ul', {}, el('li', {}, `${t('version')} ${num(Number(VERSION))}`), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
+    el('ul', {}, el('li', {}, `${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}`), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
       el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')]))),
     el('p', {}, t('footer')));
   $('get').hidden = !hosted;
@@ -358,8 +358,9 @@ function drawTarget() {
 }
 
 // A path cut into its steps, with the meaning of each one.
-function pathParts(path) {
-  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))));
+// `found`: the branch ends at the address that was looked for.
+function pathParts(path, found) {
+  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))), found && el('li', { className: 'leaf' }, el('b', {}, sign('yes')), el('span', {}, t('yourAddress'))));
 }
 
 // The logo of the wallet a ready-made path is named after.
@@ -757,7 +758,7 @@ function foundDraw(row, net, wallet, before = []) {
   return () => [
     el('h2', {}, t('found')), el('p', {}, t('foundText')), ...before,
     el('div', { className: 'title' }, logo(net), el('b', {}, net.name)),
-    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet] ?? t('places')[wallet])] : [])), pathParts(row.path), el('dl', {}, ...value(t('priv'), row.privateKey, { secret: true })),
+    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet] ?? t('places')[wallet])] : [])), pathParts(row.path, true), el('dl', {}, ...value(t('priv'), row.privateKey, { secret: true })),
     /^(eth|rsk)/.test(net.type) ? el('p', { className: 'note' }, t('foundEvm')) : null,
     el('p', { className: 'warn' }, t('keyWarn')),
   ].filter(Boolean);

@@ -241,6 +241,21 @@ export const HELP = {
       ['Important: money inside channels', 'These words bring back only ordinary Bitcoin funds. Money inside Lightning channels needs the channel backup file (channel.backup) and LND itself. Do not delete the software before the channels are closed.'],
     ], button: ['keys', 'Open Aezeed words'],
   }],
+  blockchain: [{
+    title: 'بلاکچین چیه و چرا نمی‌شه توش دست برد؟', lead: 'سه بلاک اول بیت‌کوین رو ببین، یه رقمش رو عوض کن و ببین چی می‌شه.', demo: true,
+    parts: [
+      ['پولت کجا نوشته شده؟', 'بلاکچین یه دفتر حساب مشترکه که هزاران کامپیوتر نسخه‌ش رو دارن. موجودی هر آدرس توی همین دفتر ثبته، نه توی گوشی یا کیف پولت. کیف پول فقط کلید آدرس‌هات رو نگه می‌داره.'],
+      ['چرا اسمش زنجیره؟', 'تراکنش‌ها توی بلاک جمع می‌شن و هر بلاک Hash بلاک قبلی رو توی خودش داره. Hash مثل اثر انگشته: یه رقم عوض بشه، کلش عوض می‌شه.'],
+      ['این به درد من چی می‌خوره؟', ['تراکنش تأیید شده برگشت نداره. قبل از فرستادن، آدرس و شبکه رو دوباره نگاه کن.', 'هر کسی می‌تونه موجودی یه آدرس رو ببینه. برای دیدنش هیچ‌وقت کلمه یا کلید لازم نیست.', 'اگه کیف پولت خالی نشون می‌ده، اول خود آدرس رو روی بلاکچین ببین.']],
+    ], button: ['check', 'دیدن موجودی یه آدرس'],
+  }, {
+    title: 'What is a blockchain, and why can nobody alter it?', lead: 'See the first three Bitcoin blocks, change one digit and watch what happens.', demo: true,
+    parts: [
+      ['Where is your money written down?', 'A blockchain is a shared ledger that thousands of computers keep a copy of. The balance of every address stands in it, not in your phone or wallet. The wallet only keeps the keys to your addresses.'],
+      ['Why is it called a chain?', 'Transactions are collected in blocks, and every block holds the hash of the one before. A hash is like a fingerprint: change one digit and all of it changes.'],
+      ['What does that mean for me?', ['A confirmed transaction cannot be taken back. Check the address and the network before you send.', 'Anyone can see the balance of an address. That never takes words or a key.', 'If your wallet looks empty, look at the address itself on the blockchain first.']],
+    ], button: ['check', 'See what an address holds'],
+  }],
   compare: [{
     title: 'مقایسه V4Seed با کیف پول خودت', lead: 'قبل از اعتماد به هر ابزاری، اون رو با یه کیف پول تازه و خالی امتحان کن. حدود پنج دقیقه طول می‌کشه.',
     parts: [
@@ -329,7 +344,7 @@ export const HELP = {
 // The help pages in groups, in the order they are listed: [name, pages].
 export const HELP_GROUPS = [
   [['کلمه‌ها و رمز', 'Words and passwords'], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'backup-parts', 'electrum']],
-  [['موجودی، کلید و فایل', 'Balance, keys and files'], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'compare', 'scams']],
+  [['موجودی، کلید و فایل', 'Balance, keys and files'], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'blockchain', 'compare', 'scams']],
   [['یه ارز خاص', 'One particular coin'], ['bep2', 'cardano', 'ton', 'polkadot', 'algorand', 'monero', 'lightning']],
 ];
 export const HELP_ALL = ['همه راهنماها', 'All help pages'];
