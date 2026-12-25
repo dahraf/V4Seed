@@ -171,6 +171,6 @@ header .go:hover{filter:none;background:#dbe5ff;text-decoration:none!important}
 .reach li{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
 .reach h3,.reach p{margin:0}.reach p{flex:1}
 #contact .fine{font-weight:600}
-.who .three{gap:.6rem 2rem}.who .three p{margin:0}
 /* The two links that a narrower window finds in the footer. */
 @media (max-width:78rem){nav .wide{display:none}}
+.reach .link{stroke:#0b1743}

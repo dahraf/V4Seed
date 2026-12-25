@@ -564,15 +564,8 @@ export const ABOUT = /* @__PURE__ */ withMore({
   title: ['درباره V4Seed و اعتماد', 'About V4Seed and trust'], lead: ['کی ساختش، چی رو بررسی کردیم، چی رو نکردیم، و خودت چطور می‌تونی بررسی کنی.', 'Who made it, what was checked, what was not, and how to check it yourself.'],
   nav: ['درباره و اعتماد', 'About and trust'],
   whoTitle: ['کی ساختش؟', 'Who made it?'],
-  who: [[
-    'V4Seed یکی از کارهای V4ه. سازنده‌ش توی GitHub با اسم <bdi>dahraf</bdi> و توی تلگرام با <bdi>@Dahraf_m</bdi> جواب می‌ده.',
-    'لوگو و شعارش با بقیه کارهای V4 یکیه، ولی خود ابزار جداست: حساب کاربری نداره و هیچ داده‌ای رو با سرویس دیگه‌ای شریک نمی‌شه.',
-    'داده شبکه‌ها و چند جدول از ابزار متن‌باز <bdi>iancoleman/bip39</bdi> اومده. لایسنس اون و همه کتابخونه‌ها کنار لایسنس خودمون هست.',
-  ], [
-    'V4Seed is one of the V4 projects. Its maker answers as <bdi>dahraf</bdi> on GitHub and as <bdi>@Dahraf_m</bdi> on Telegram.',
-    'It shares its logo and slogan with the other V4 projects, but the tool stands alone: it has no accounts and shares no data with any other service.',
-    'The network data and some tables come from the open-source tool <bdi>iancoleman/bip39</bdi>. Its license and those of all libraries stand next to our own.',
-  ]],
+  who: [[["v4", "ساخته V4", "V4Seed رو V4 ساخته، با همون لوگو و همون شعار همیشگی: ما راهش رو بلدیم."], ["heart", "رایگان و بدون ثبت‌نام", "نه حساب کاربری می‌خواد، نه تبلیغ داره. همه امکاناتش برای همه بازه."], ["github", "کدش بازه", "کل کد توی GitHub هست. هر کسی می‌تونه ببینه ابزار دقیقاً چی کار می‌کنه."]],
+    [["v4", "Made by V4", "V4 made V4Seed, with the same logo and the same slogan: we know the way."], ["heart", "Free, no sign-up", "No account and no ads. Everything in it is open to everyone."], ["github", "Open code", "All of the code is on GitHub. Anyone can see exactly what the tool does."]]],
   contactText: ["سؤالی داری یا ایرادی دیدی؟ فقط از همین سه راه جواب می‌دیم.", "A question, or something wrong? These three are the only ways we answer."],
   contactWays: [[["telegram", "سؤال داری؟", "توی تلگرام به سازنده پیام بده.", "پیام به سازنده"], ["bug", "چیزی درست کار نمی‌کنه؟", "توی GitHub بنویس. نوشته‌ت رو همه می‌بینن، پس آدرس کیف پولت رو هم ننویس.", "گزارش مشکل"], ["report", "مشکل امنیتی پیدا کردی؟", "گزارش خصوصی بفرست. فقط سازنده اون رو می‌بینه.", "گزارش خصوصی"]], [["telegram", "A question?", "Write to the maker on Telegram.", "Message the maker"], ["bug", "Something does not work?", "Write it on GitHub. Everyone can read it, so leave out your wallet address too.", "Report a problem"], ["report", "Found a security problem?", "Send a private report. Only the maker sees it.", "Private report"]]],
   contactNever: ["ما هیچ‌وقت اول پیام نمی‌دیم و کلمه یا کلید نمی‌خوایم. هر کی این کار رو کرد کلاهبرداره.", "We never write to you first and never ask for words or keys. Anyone who does is a scammer."],

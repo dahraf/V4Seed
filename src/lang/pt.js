@@ -602,7 +602,7 @@ export const ABOUT = {
   lead: "Quem fez, o que foi verificado, o que não foi, e como conferir você mesmo.",
   nav: "Sobre e confiança",
   whoTitle: "Quem fez?",
-  who: ["O V4Seed é um dos projetos V4. O criador atende como <bdi>dahraf</bdi> no GitHub e como <bdi>@Dahraf_m</bdi> no Telegram.", "Ele usa o mesmo logotipo e slogan dos outros projetos V4, mas a ferramenta é independente: não tem contas e não compartilha dados com nenhum outro serviço.", "Os dados das redes e algumas tabelas vêm da ferramenta de código aberto <bdi>iancoleman/bip39</bdi>. A licença dela e as de todas as bibliotecas estão junto da nossa."],
+  who: [["v4", "Feito pela V4", "A V4 criou o V4Seed, com o mesmo logotipo e o mesmo slogan: nós sabemos o caminho."], ["heart", "Grátis e sem cadastro", "Sem conta e sem anúncios. Tudo está aberto a todos."], ["github", "Código aberto", "Todo o código está no GitHub. Qualquer pessoa pode ver exatamente o que a ferramenta faz."]],
   contactText: "Uma dúvida ou algo errado? Só respondemos por estes três caminhos.",
   contactWays: [["telegram", "Tem uma dúvida?", "Escreva ao criador no Telegram.", "Falar com o criador"], ["bug", "Algo não funciona?", "Escreva no GitHub. Todos podem ler, então não coloque nem o endereço da sua carteira.", "Relatar um problema"], ["report", "Achou um problema de segurança?", "Envie um relato privado. Só o criador vê.", "Relato privado"]],
   contactNever: "Nunca escrevemos primeiro e nunca pedimos palavras ou chaves. Quem faz isso é golpista.",
