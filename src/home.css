@@ -147,9 +147,9 @@ nav .other{opacity:.85}
 .groups li+li{border-top:1px solid #d5dcee}
 .groups a{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;padding:13px 18px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .16s}.groups .cube{transition:transform .12s,box-shadow .12s}
 .groups a:active{background:color-mix(in srgb,var(--g) 26%,#fff)}.groups a:active .cube{transform:translateY(4px);box-shadow:none}@media(hover:hover){.groups a:not(:active):hover{background:color-mix(in srgb,var(--g) 9%,#fff)}}.groups b{display:block;font-size:17px;font-weight:700;line-height:1.55}.groups a span span,.groups small{display:block;color:var(--soft);font-size:15.5px;line-height:1.65}
-#move{display:block;width:100%;height:auto;margin:0;background:var(--deep)}
-#move text{font:700 15px Vazirmatn;fill:#fff}#move .dim{fill:#8f9cc6;font-weight:500;font-size:13px}#move .lit{fill:var(--mint);font-weight:500;font-size:13px}
-#move .run{animation:hop 5s cubic-bezier(.5,0,.3,1) infinite}#move .fresh{animation:wake 5s infinite}
+.moving{display:block;width:100%;height:auto;margin:0;background:var(--deep)}
+.moving text{font:700 15px Vazirmatn;fill:#fff}.moving .dim{fill:#8f9cc6;font-weight:500;font-size:13px}.moving .lit{fill:var(--mint);font-weight:500;font-size:13px}
+.moving .run{animation:hop 5s cubic-bezier(.5,0,.3,1) infinite}.moving .fresh{animation:wake 5s infinite}
 @keyframes hop{0%,12%{transform:translate(0,0)}34%{transform:translate(0,46px)}56%,100%{transform:translate(312px,108px)}}
 @keyframes wake{0%,54%{fill:#7a5c12}62%,100%{fill:#f3ba2f}}
 

@@ -12,6 +12,11 @@
 - The menus, the task list and the help pages show every group of tasks in its own colour, with signs on blocks that go down when pressed. The logo and a link in every menu lead back to the home page, and phones have a menu on every page.
 - The menu of the tool links to the donation page while no words, keys or result are on the page.
 - The picture on the home page shows the sample private key as a red cube at the end of its branch and the address made from it as a green one.
+- The BEP2 page explains itself with a picture, three steps, short facts on coloured blocks and a clear state for every token, instead of long lists of text. On a phone it no longer asks about an extension that only a computer has.
+- The warning before typing words online is shorter and has signs. It still names every risk.
+- The address check, donation and install pages have less text too; the install page opens the steps of the visitor's own device.
+- After "I am done, clear everything" the tool offers the donation page. It is also in every menu, in the footer and at the end of the help pages, never next to words, keys or a result.
+- three.js (home page only) takes the ids of its objects from the browser's secure random source. A test checks that nothing else in the file differs from the original.
 - Headings are smaller, the slogan stands on one line, and the first page of the tool is shorter.
 - Persian texts in everyday spoken language.
 - Corrected: a version such as 0.10 would have been shown as 0.1.

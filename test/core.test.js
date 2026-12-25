@@ -793,3 +793,12 @@ test('addresses with a wrong checksum are refused', () => {
     expect([id, c.recognize(bad).some((x) => x.net === net(id))]).toEqual([id, false]);
   }
 });
+
+test('three.js is the original except for the source of its ids', () => {
+  const text = readFileSync(new URL('../vendor/three/build/three.core.js', import.meta.url), 'utf8');
+  const ours = '\tconst [ d0, d1, d2, d3 ] = crypto.getRandomValues( new Uint32Array( 4 ) ); // V4Seed: was Math.random(), see vendor/VERSIONS.txt\n';
+  expect(text.split(ours).length).toBe(2);
+  const original = text.replace(ours, [0, 1, 2, 3].map((n) => `\tconst d${n} = Math.random() * 0xffffffff | 0;\n`).join(''));
+  // The file of the npm package three 0.188.0.
+  expect(new Bun.CryptoHasher('sha256').update(original).digest('hex')).toBe('d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7');
+});

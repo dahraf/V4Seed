@@ -177,9 +177,12 @@ function render() {
   drawFrame({ page: 'bep2', texts: BEP2_TEXT, lang, theme });
   for (const n of document.querySelectorAll('[name=way]')) { n.checked = n.value === way; n.disabled = sending; }
   $('trust').hidden = way !== 'trust';
-  $('ext').textContent = canSign() ? t('found') : way === 'file' && matchMedia('(min-width:60rem) and (hover:hover)').matches ? t('notFound') : '';
+  // A phone has no extension, so it gets one way and no question.
+  const phone = !canSign() && way === 'file' && matchMedia('(hover:none)').matches;
+  $('ways').hidden = phone;
+  $('ext').textContent = phone ? t('phoneHint') : canSign() ? t('found') : way === 'file' && matchMedia('(min-width:60rem) and (hover:hover)').matches ? t('notFound') : '';
   $('route').hidden = way !== 'file';
-  $('route').replaceChildren(...t('route').map(([net, name, text], i) => { const n = el('li', { className: step === i + 1 ? 'now' : '' }, el('small', {}, sign(['check', 'plane', 'send'][i]), net), el('b', {}, `${(i + 1).toLocaleString(lang)}. ${name}`), el('span', {}, text)); if (step === i + 1) n.setAttribute('aria-current', 'step'); return n; }));
+  $('route').replaceChildren(...t('route').map(([net, name, text], i) => { const n = el('li', { className: step === i + 1 ? 'now' : '' }, el('i', { className: 'cube' }, sign(['check', 'plane', 'send'][i])), el('small', {}, net), el('b', {}, `${(i + 1).toLocaleString(lang)}. ${name}`), el('span', {}, text)); if (step === i + 1) n.setAttribute('aria-current', 'step'); return n; }));
   for (const n of [1, 2, 3]) $('step' + n).hidden = way !== 'file' || step !== n;
   $('tokens').hidden = way === 'file' && step !== 1;
   $('connect').replaceChildren(sign('trustwallet'), t(linked ? 'reconnect' : 'connect'));
@@ -203,7 +206,8 @@ function drawTokens() {
     const trust = way === 'trust' && linked?.from === tokens.from;
     const over = [4, 5].includes(x.status) && x.unlock && x.unlock < Date.now() && x.recipient && x.contract;
     const box = `${tokens.from} ${x.symbol} ${x.unlock}`;
-    return el('li', {}, el('div', { className: 'name' }, x.symbol === 'BNB' ? bnb() : null, el('b', {}, data(`${b.showBep2Amount(x.amount)} ${x.symbol}`))), el('span', { className: 'hint' }, x.name), el('p', {}, stateOf(x.status)),
+    return el('li', {}, el('div', { className: 'name' }, x.symbol === 'BNB' ? bnb() : null, el('b', {}, data(`${b.showBep2Amount(x.amount)} ${x.symbol}`))), el('span', { className: 'hint' }, x.name), el('p', { className: `state s${x.status}` }, sign({ 1: 'no', 2: 'yes', 6: 'yes', 7: 'no' }[x.status] ?? 'clock'), stateOf(x.status)),
+      [3, 4, 5, 6].includes(x.status) ? el('ol', { className: 'track', ariaHidden: 'true' }, ...t('track').map((name, i) => el('li', { className: i < x.status - 2 - (x.status === 6 ? 1 : 0) || x.status === 6 ? 'on' : '' }, name))) : null,
       x.unlock && [4, 5].includes(x.status) ? el('p', { className: 'hint' }, t('unlock', new Date(x.unlock).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB'))) : null,
       x.status === 2 && mayRepeat(box) ? button([sign('bep2'), t('pick')], () => {
         if (trust) return moveWithTrust(box, x);

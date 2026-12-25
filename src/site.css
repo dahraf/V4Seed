@@ -142,3 +142,6 @@ footer ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))
 footer li a{width:100%;text-decoration:none}
 footer li .sign{width:1.4rem;height:1.4rem;margin-inline-end:.6rem}
 footer li .sign:not(.brand){color:#8fb0ff}
+
+.treat{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;margin-top:2.5rem;padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
+.treat p{flex:1 1 14rem;margin:0}.treat b{display:block}

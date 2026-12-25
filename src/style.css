@@ -405,12 +405,15 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 .choice .signs .sign{margin:0;vertical-align:0}
 #title .line,#title svg{width:1em;height:1em;vertical-align:-.12em;margin-inline-end:.35em}
 /* The three steps of a BEP2 token, on both pages */
-.route{list-style:none;display:grid;gap:.5rem;margin:0 0 1.25rem;padding:0}
-.route li{margin:0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.6rem;background:var(--field);line-height:1.6}
-.route small{color:var(--soft);font-size:.875rem}
+.route{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 1.5rem;padding:0;text-align:center}
+.route li{position:relative;margin:0;padding:0 .35rem;line-height:1.5;color:var(--soft)}
+.route li+li:before{content:"";position:absolute;top:1.3rem;inset-inline:calc(-50% + 1.9rem) calc(50% + 1.9rem);height:.2rem;border-radius:.1rem;background:var(--line)}
+.route .cube{margin:0 auto .6rem}
+.route li:not(.now) .cube{background:var(--tint);color:var(--ink);box-shadow:0 .25rem 0 var(--line)}
 .route b,.route small,.route span{display:block}
-.route span{color:var(--soft);font-size:.9375rem}
-.route .now{border:2px solid var(--act)}
+.route b{font-size:.9375rem}.route small{font-size:.8125rem}.route span{font-size:.875rem}
+.route .now{color:var(--ink)}
+@media (max-width:43.99rem){.route span{display:none}}
 /* Who made this, how to reach them, what is inside */
 #foot{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--edge);color:var(--soft);font-size:.9375rem}
 #foot .ask{color:var(--ink);font-weight:600}
@@ -421,7 +424,6 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 #foot .cube{background:none;box-shadow:none}
 #foot .cube .sign{margin:0}
 @media (hover:hover){#foot :is(a,.link):hover{text-decoration:underline;text-underline-offset:.3em}}
-@media (min-width:44rem){.route{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:43.99rem){#top .theme{display:none}#heading .acts{width:100%}#heading .acts button{flex:1}}
 @media (min-width:44rem){#menu-box .theme{display:none}}
 @media (min-width:60rem){#output{padding:1.5rem}}
@@ -438,3 +440,24 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 .acts .eye svg{margin:0}
 
 @media (hover:hover){#menu-box :is(.bar .second,.theme):hover:enabled{background:#ffffff1f}}
+
+/* Facts and steps: a sign on a block and few words. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.facts{list-style:none;display:grid;gap:1rem;margin:1rem 0;padding:0}
+.facts li{display:flex;align-items:start;gap:.9rem;margin:0}
+.facts li>div{flex:1;min-width:0}
+.facts b{display:block;font-weight:700;line-height:1.6}
+#main .facts p{margin:.1rem 0 0;color:var(--soft);font-size:.9375rem;line-height:1.75}
+.facts .cube{width:2.4rem;height:2.4rem;margin:.1rem 0 .2rem}.facts .cube .sign{width:1.4rem;height:1.4rem}
+#risk .facts b{padding-top:.3rem;font-weight:500}
+/* The sign of a page stands on the block of its group. */
+#title{display:flex;align-items:center;gap:.8rem}
+#title .cube{width:2.6rem;height:2.6rem}#title .cube svg{width:1.5rem;height:1.5rem;margin:0;vertical-align:0}
+/* The donation, only where nothing secret is on the page. */
+.treat{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.1rem;--g:#d95f1a;--h:#fff}
+#notice .treat{margin-top:.75rem;padding-top:.9rem;border-top:1px solid var(--line);font-weight:400}
+.treat p{flex:1 1 15rem;margin:0}.treat b{display:block}
+#notice .treat a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.4rem 1.2rem;border-radius:.5rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}
+/* Persian numbers in Persian lists. */
+html[lang=fa] ol{list-style-type:persian}
+html .facts,html .route,html .track{list-style:none!important}

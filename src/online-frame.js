@@ -2,7 +2,7 @@
 import encodeQR from 'qr';
 import { ABOUT, TEXT, versionIn } from './text.js';
 import { ALL, GROUPS, HOUSE, ICONS, MENU, THEME } from './icons.js';
-import { label, pictureOf, sign } from './draw.js';
+import { facts, label, pictureOf, sign } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
 export const PAGES = { bep2: 'bep2.html', check: 'check.html', app: 'app.html' };
@@ -47,6 +47,7 @@ export function drawFrame({ page, texts, lang, theme }) {
   document.title = `${t('title')} | V4Seed`;
   for (const n of document.querySelectorAll('[data-t]')) label(n, t(n.dataset.t));
   for (const n of document.querySelectorAll('[data-list]')) n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x)));
+  for (const n of document.querySelectorAll('[data-facts]')) facts(n, t(n.dataset.facts));
   if (theme) document.documentElement.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   for (const n of document.querySelectorAll('.theme')) n.replaceChildren(line(THEME), el('span', {}, t(dark ? 'toLight' : 'toDark')));
@@ -68,8 +69,7 @@ export function drawFrame({ page, texts, lang, theme }) {
   const fa = lang === 'fa', house = fa ? 'index.html' : 'en.html', give = `donate.html#${[!fa && 'en', theme].filter(Boolean).join()}`;
   for (const id of ['nav', 'menu-list']) {
     $(id).setAttribute('aria-label', t('menu'));
-    $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))),
-      ...(g === 'gLearn' ? [way(fa ? 'help.html' : 'help-en.html', sign('help'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate')] : []))));
+    $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs')), way(fa ? 'help.html' : 'help-en.html', sign('guide'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate')), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))))));
   }
   $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, way(house, HOUSE, t('siteHome')), ...[el('a', { href: fa ? 'about.html' : 'about-en.html' }, sign('trust'), ABOUT.nav[fa ? 0 : 1]), el('a', { href: give }, sign('heart'), t('siteGive')),
     out('https://t.me/Dahraf_m', 'telegram', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', 'bug', t('problem')), out('https://github.com/dahraf/V4Seed', 'github', t('source1')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses'))].map((x) => el('li', {}, x))), el('p', {}, `${t('version')} ${versionIn(fa ? 0 : 1)}. ${t('footer')}`));

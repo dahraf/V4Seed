@@ -29,6 +29,20 @@ export function sign(name) {
   for (const [k, v] of [['viewBox', '0 0 32 32'], ['class', 'sign'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
   return s;
 }
+// Short facts or steps as [sign, title, text]: a sign on a coloured block and few words, instead of a list of sentences.
+export function facts(node, list) {
+  node.classList.add('facts');
+  node.replaceChildren(...list.map(([name, title, text]) => {
+    const li = document.createElement('li'), cube = document.createElement('i'), box = document.createElement('div'), b = document.createElement('b');
+    cube.className = 'cube';
+    cube.append(sign(name));
+    b.textContent = title;
+    box.append(b);
+    if (text) { const p = document.createElement('p'); p.textContent = text; box.append(p); }
+    li.append(cube, box);
+    return li;
+  }));
+}
 // Writes the text of an element and keeps the signs named in data-sign in front of it. Warnings always have theirs.
 export function label(node, text) {
   const names = node.dataset.sign?.split(' ') ?? (node.classList.contains('warn') ? ['warn'] : []);

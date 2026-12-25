@@ -50,6 +50,8 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e;
 addEventListener('appinstalled', () => { prompt = null; render(); });
 $('os-android').prepend(sign('android'));
 $('os-apple').prepend(sign('apple'));
+// The steps for this device stand open.
+$(/android/i.test(navigator.userAgent) ? 'os-android' : /iphone|ipad/i.test(navigator.userAgent) ? 'os-apple' : 'os-computer').parentElement.open = true;
 startFrame(() => ({ lang, theme }), (x) => { ({ lang, theme } = { lang, theme, ...x }); render(); });
 if (!able) state = 'unable';
 render();

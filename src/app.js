@@ -2,7 +2,7 @@ import * as core from './core.js';
 import { INFO, TEXT, versionIn } from './text.js';
 import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU, ALL, HOUSE } from './icons.js';
 import { treeArt } from './tree-art.js';
-import { label, pictureOf, sign } from './draw.js';
+import { facts, label, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
@@ -192,6 +192,7 @@ function render() {
   for (const n of document.querySelectorAll('[data-t]')) label(n, t(n.dataset.t));
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
   for (const n of document.querySelectorAll('[data-placeholder]')) n.placeholder = t(n.dataset.placeholder);
+  for (const n of document.querySelectorAll('[data-facts]')) if (n.lang !== lang) { n.lang = lang; facts(n, t(n.dataset.facts)); }
   for (const n of document.querySelectorAll('[data-list]')) if (n.lang !== lang) { n.lang = lang; n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x))); }
   for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
   if (theme) root.dataset.theme = theme;
@@ -206,8 +207,10 @@ function render() {
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
+  // The box says the same and more, so the line above it is not needed as well.
+  $('net').hidden = !$('risk').hidden && !['home', 'trust', 'terms'].includes(view);
   // Mentions donations when everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
-  $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' ? [` ${t('thanks')} `, link(online('donate'), t('thanksLink')), '.'] : []));
+  $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' && !holdsSecret() ? [el('div', { className: 'treat' }, el('i', { className: 'cube' }, sign('heart')), el('p', {}, el('b', {}, t('giveTitle')), ` ${t('giveText')}${navigator.onLine ? '' : ` ${t('giveLater')}`}`), link(online('donate'), t('giveButton')))] : []));
   const open0 = unlocked() || practice;
   const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : risky() ? 'pillRisk' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
   // Redrawn only when it changes, so that the lock opens once and not at every key press.
@@ -229,9 +232,8 @@ function render() {
   const set = (g, ...inside) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), ...inside); n.dataset.g = g; return n; };
   // Ways out of the tool. The website copy opens them here while nothing would be lost, else in a new tab.
   const out = (href, d, name, props) => el('li', {}, el('a', { href, className: 'away', ...((!hosted || holdsSecret()) && { target: '_blank', rel: 'noopener noreferrer' }), ...props }, cube(typeof d === 'string' ? svg(32, d, true) : d), el('span', {}, name)));
-  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))))),
-    ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))),
-      ...(g === 'gLearn' ? [out(online(lang === 'fa' ? 'help' : 'help-en'), sign('help'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive'))] : []))))];
+  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(lang === 'fa' ? 'help' : 'help-en'), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')))),
+    ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))))))];
   $('nav').replaceChildren(...menu());
   $('menu-list').replaceChildren(...menu());
   for (const n of document.querySelectorAll('.away[href*="donate.html"]')) n.parentElement.classList.add('give');
@@ -243,8 +245,10 @@ function render() {
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
     el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
-      el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')]))),
+      el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')])), out(online('donate'), sign('heart'), t('siteGive'))),
     el('p', {}, `${t('version')} ${versionIn(lang === 'fa' ? 0 : 1)}. ${t('footer')}`));
+  $('foot').querySelector('.away[href*="donate.html"]').parentElement.classList.add('give');
+  hideGive();
   $('get').hidden = !hosted;
   $('view-home').hidden = view !== 'home';
   $('view-trust').hidden = view !== 'trust';
@@ -254,7 +258,9 @@ function render() {
   if (view === 'terms') $('view-terms').replaceChildren(el('h1', {}, t('terms')), el('p', { className: 'lead' }, t('termsText')), el('dl', {}, ...Object.keys(INFO).flatMap((k) => { const [name, what, advice] = info(k); return el('div', {}, el('dt', {}, name), el('dd', {}, el('p', {}, what), el('p', {}, advice))); })));
   if ($('work').hidden) return;
 
-  $('title').replaceChildren(icon(view), t(view));
+  $('title').replaceChildren(cube(icon(view)), t(view));
+  $('heading').dataset.g = GROUPS.find(([, jobs]) => jobs.includes(view))[0];
+  $('risk').dataset.g = 'gExpert';
   $('subtitle').textContent = t(view + 'Text', num(core.NETWORKS.length));
   const now = parts();
   for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
@@ -274,7 +280,8 @@ function render() {
 
 // The three steps of moving a BEP2 token. This tool is the middle one.
 function drawRoute() {
-  $('route').replaceChildren(...t('route').map(([net, name, text], i) => el('li', { className: i === 1 ? 'now' : '' }, el('small', {}, sign(['check', 'plane', 'send'][i]), net), el('b', {}, `${num(i + 1)}. ${name}`), el('span', {}, text))));
+  $('route').dataset.g = 'gOld';
+  $('route').replaceChildren(...t('route').map(([net, name, text], i) => el('li', { className: i === 1 ? 'now' : '' }, el('i', { className: 'cube' }, sign(['check', 'plane', 'send'][i])), el('small', {}, net), el('b', {}, `${num(i + 1)}. ${name}`), el('span', {}, text))));
   if ($('route').children[1]) $('route').children[1].setAttribute('aria-current', 'step');
   $('to-online').hidden = practice || !!$('request').value.trim();
 }
@@ -551,7 +558,7 @@ function drawOutput() {
     const bar = el('progress', { max: busy.max || 1 });
     if (busy.max) bar.value = busy.value;
     box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { const say = whenStopped; clear(); if (say) finish(say()); else render(); } }, sign('stop'), t('stop')));
-  } else if (output) box.replaceChildren(el('div', { className: `acts tools${$('phrase-eye').offsetParent ? ' again' : ''}` }, eye()), ...output.draw(), el('div', { className: 'acts again' }, el('button', { type: 'button', className: 'danger', onclick: () => wipe('cleared') }, sign('trash'), t('wipe'))));
+  } else if (output) box.replaceChildren(el('div', { className: `acts tools${$('phrase-eye').offsetParent ? ' again' : ''}` }, eye()), ...output.draw(), el('div', { className: 'acts again' }, el('button', { type: 'button', className: 'danger', onclick: () => { wipe('cleared'); $('notice').scrollIntoView({ block: 'center' }); } }, sign('trash'), t('wipeDone'))));
   else box.replaceChildren(...(t('guides')[view] ? [el('div', { className: 'guide' }, el('h2', {}, t('guide')), el('ol', {}, ...t('guides')[view].map((s) => el('li', {}, s))))] : []), el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
 }
 
