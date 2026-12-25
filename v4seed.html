@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xwm+XoIj02518Sfn0X3Asik3WLNp1Lj2uhL0idotYgA='; style-src 'sha256-WnP8PghKg70Qbx3Qk8N8wFbYQyQAZPgcwe4iqNcN2ao='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E6EXgj3dKoOsMlfkltHQAY8u4c5x2OzjknfD/osAqHA='; style-src 'sha256-drDYeb8lEwaBQsR1lVZ+cwbZi7bO1RC6dwVcBbJQtQE='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -482,6 +482,12 @@ html .facts,html .route,html .track{list-style:none!important}
   #nav [data-g=gStart] ul{display:grid;grid-template-columns:1fr 1fr;gap:.1rem}
   #nav [data-g=gStart] :is(button,a){gap:.5rem;padding-inline:.45rem;font-size:.875rem;white-space:nowrap}
   #nav::after{content:"";position:sticky;bottom:0;display:block;height:1.6rem;margin:0 -.85rem;background:linear-gradient(transparent,var(--frame));pointer-events:none}
+}
+@media (min-width:76rem) and (max-height:56rem){
+  #nav :is(button,a){min-height:1.9rem;padding-block:0}
+  #nav .cube{width:1.5rem;height:1.5rem;margin-bottom:.12rem}
+  #nav .set+.set{margin-top:.15rem;padding-top:.15rem}
+  #nav h2{padding-block:.15rem .05rem}
 }
 /* Going offline in three blocks. Green once the internet is off. */
 #net:has(#net-steps:not([hidden])){padding:1rem 1.25rem 1.1rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field);color:var(--ink);font-weight:400}
@@ -39933,6 +39939,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     siteHome: "الصفحة الرئيسية",
     siteHelp: "مساعدة",
     siteGive: "ادعمنا",
+    siteInstall: "التثبيت",
     auditShort: "لم يراجع هذه الأداة خبير مستقل بعد. جرّب النموذج أولًا، ثم مبلغًا صغيرًا.",
     auditMore: "ما الذي فُحص؟",
     homeText: "هذه الصفحة ملف واحد. لا ترسل شيئًا ولا تخزّن شيئًا.",
@@ -40374,7 +40381,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     selfOk: "اجتاز هذا الجهاز الاختبار الذاتي.",
     footer: "أداة غير رسمية مفتوحة المصدر. لا تتبع أي محفظة أو شبكة. الأسماء والشعارات ملك لأصحابها.",
     version: "الإصدار",
-    contact: "تواصل",
+    contact: "تواصل معنا",
     telegram: "راسل صانع الأداة",
     problem: "أبلغ عن مشكلة",
     source1: "الكود على GitHub",
@@ -40586,6 +40593,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     siteHome: "Página inicial",
     siteHelp: "Ajuda",
     siteGive: "Doar",
+    siteInstall: "Instalar",
     auditShort: "Nenhum especialista independente revisou esta ferramenta ainda. Teste primeiro o exemplo, depois um valor pequeno.",
     auditMore: "O que foi verificado?",
     homeText: "Esta página é um único arquivo. Ela não envia nem guarda nada.",
@@ -41027,7 +41035,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     selfOk: "Este aparelho passou no autoteste.",
     footer: "Ferramenta não oficial de código aberto. Sem ligação com nenhuma carteira ou rede. Nomes e logotipos pertencem aos seus donos.",
     version: "Versão",
-    contact: "Contato",
+    contact: "Fale conosco",
     telegram: "Falar com o criador",
     problem: "Relatar um problema",
     source1: "Código no GitHub",
@@ -41261,6 +41269,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     siteHome: ["صفحه اصلی", "Home page"],
     siteHelp: ["راهنما", "Help"],
     siteGive: ["حمایت مالی", "Donate"],
+    siteInstall: ["نصب", "Install"],
     auditShort: ["هنوز هیچ متخصص مستقلی این ابزار رو بررسی نکرده. اول با نمونه و بعد با مبلغ کم امتحان کن.", "No independent expert has reviewed this tool yet. Try the sample first, then a small amount."],
     auditMore: ["چی رو بررسی کردیم؟", "What was checked?"],
     homeText: ["این صفحه یه فایل تنهاست. چیزی نمی‌فرسته و چیزی ذخیره نمی‌کنه.", "This page is a single file. It sends nothing and stores nothing."],
@@ -41783,7 +41792,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     selfOk: ["خودآزمایی این دستگاه درست بود.", "This device passed the self-test."],
     footer: ["ابزار غیررسمی و متن‌باز. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب اونه.", "Unofficial open-source tool. Not affiliated with any wallet or network. Names and logos belong to their owners."],
     version: ["نسخه", "Version"],
-    contact: ["تماس", "Contact"],
+    contact: ["ارتباط با ما", "Contact us"],
     telegram: ["پیام به سازنده", "Message the maker"],
     problem: ["گزارش مشکل", "Report a problem"],
     source1: ["کد توی GitHub", "Code on GitHub"],
@@ -43794,6 +43803,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var REPO = "https://github.com/dahraf/V4Seed";
   var TELEGRAM = "https://t.me/Dahraf_m";
   var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[lang, theme].filter(Boolean).join()}`;
+  var contact = () => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${siteFile("about", at(lang))}#contact`;
   var siteHome = () => hosted ? siteFile("index", at(lang)) : `https://dahraf.github.io/V4Seed/${lang === "fa" ? "" : siteFile("index", at(lang))}`;
   var lang = "fa";
   var theme = "";
@@ -44075,7 +44085,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     };
     const out = (href, d, name, props) => el("li", {}, el("a", { href, className: "away", ...(!hosted || holdsSecret()) && { target: "_blank", rel: "noopener noreferrer" }, ...props }, cube(typeof d === "string" ? svg(32, d, true) : d), el("span", {}, name)));
     const menu = () => [
-      set("gStart", el("ul", {}, out(siteHome(), HOUSE, t("siteHome")), el("li", {}, open1("home", "", cube(svg(32, ALL, true)), el("span", {}, t("allJobs")))), out(online(siteFile("help", at(lang)).slice(0, -5)), sign2("guide"), t("siteHelp")), out(online("donate"), sign2("heart"), t("siteGive")))),
+      set("gStart", el("ul", {}, out(siteHome(), HOUSE, t("siteHome")), el("li", {}, open1("home", "", cube(svg(32, ALL, true)), el("span", {}, t("allJobs")))), out(online(siteFile("help", at(lang)).slice(0, -5)), sign2("guide"), t("siteHelp")), out(online("donate"), sign2("heart"), t("siteGive")), out(contact(), sign2("chat"), t("contact")))),
       ...GROUPS.map(([g, jobs]) => set(g, el("ul", {}, ...jobs.map((j) => el("li", {}, open1(j, "", cube(icon(j)), el("span", {}, t(j))))))))
     ];
     $("nav").replaceChildren(...menu());

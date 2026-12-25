@@ -19,6 +19,8 @@ const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
+// The page about the project says how to reach the maker, next to the warning about impostors.
+const contact = () => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${siteFile('about', langAt(lang))}#contact`;
 const siteHome = () => hosted ? siteFile('index', langAt(lang)) : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : siteFile('index', langAt(lang))}`;
 
 let lang = 'fa';
@@ -244,7 +246,7 @@ function render() {
   const set = (g, ...inside) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), ...inside); n.dataset.g = g; return n; };
   // Ways out of the tool. The website copy opens them here while nothing would be lost, else in a new tab.
   const out = (href, d, name, props) => el('li', {}, el('a', { href, className: 'away', ...((!hosted || holdsSecret()) && { target: '_blank', rel: 'noopener noreferrer' }), ...props }, cube(typeof d === 'string' ? svg(32, d, true) : d), el('span', {}, name)));
-  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(siteFile('help', langAt(lang)).slice(0, -5)), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')))),
+  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(siteFile('help', langAt(lang)).slice(0, -5)), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')), out(contact(), sign('chat'), t('contact')))),
     ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))))))];
   $('nav').replaceChildren(...menu());
   $('menu-list').replaceChildren(...menu());

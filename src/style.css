@@ -472,6 +472,12 @@ html .facts,html .route,html .track{list-style:none!important}
   #nav [data-g=gStart] :is(button,a){gap:.5rem;padding-inline:.45rem;font-size:.875rem;white-space:nowrap}
   #nav::after{content:"";position:sticky;bottom:0;display:block;height:1.6rem;margin:0 -.85rem;background:linear-gradient(transparent,var(--frame));pointer-events:none}
 }
+@media (min-width:76rem) and (max-height:56rem){
+  #nav :is(button,a){min-height:1.9rem;padding-block:0}
+  #nav .cube{width:1.5rem;height:1.5rem;margin-bottom:.12rem}
+  #nav .set+.set{margin-top:.15rem;padding-top:.15rem}
+  #nav h2{padding-block:.15rem .05rem}
+}
 /* Going offline in three blocks. Green once the internet is off. */
 #net:has(#net-steps:not([hidden])){padding:1rem 1.25rem 1.1rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field);color:var(--ink);font-weight:400}
 #net.off:has(#net-steps:not([hidden])){border:2px solid var(--ok);background:var(--safe)}

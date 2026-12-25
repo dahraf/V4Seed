@@ -8,7 +8,8 @@
 - The questions of the home page are a list with picture answers and the way to the right tool, seven instead of ten. Every page of the website has the same links on top, next to the logo.
 - Going offline stands in three steps on top of the tool and turns green once the internet is off. The side menu fits into the window of a laptop.
 - Arabic and Portuguese (Brazil), for the tool and every page of the website, and a menu of languages in every header. No native speaker has read these two translations yet; a line on top of their pages says so and links to the English page.
-- New page "About and trust": who made it, what was checked and what not, and how to check the file.
+- New page "About and trust": who made it, what was checked and what not, and how to check the file. It also says how to reach the maker: Telegram, a public report or a private one, and that nobody writes first or asks for words.
+- Installing and contact are in the menus of the website, and the start of the home page links to the difference between opening, installing and downloading.
 - New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
 - A found path is shown in the tool as a branch that ends at the address.
 - The donation page shows a larger code in the colour of the network and stresses the first and last characters of the address.

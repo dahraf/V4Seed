@@ -103,7 +103,7 @@ html{--act:#fff;--onact:#0d1c4d;--hint:#cfdcff}
 .band{background:#1b43b4;color:#fff}
 .band .switch i{background:#ffffff45}.band .switch input:checked+i{background:#0c8a57}#nets button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .say .switch i{background:#ffffff40}.say .switch input:checked+i{background:#2fbf85}
-.jump a{text-underline-offset:7px;text-decoration-color:#ffffff80;display:inline-flex;min-height:44px;align-items:center}.jump a:hover{text-decoration-color:#fff}.jump{margin-top:-8px}
+.jump a{text-underline-offset:7px;text-decoration-color:#ffffff80;display:inline-flex;min-height:44px;align-items:center}.jump a:hover{text-decoration-color:#fff}.jump{margin-top:-8px;display:flex;flex-wrap:wrap;gap:0 28px}
 .after{font-size:15px;line-height:1.7}.after b{display:block;text-align:right;overflow-wrap:anywhere;font-size:16px}
 #tags .c{display:flex;align-items:center;gap:8px;direction:ltr;font-size:16px}#tags .c .logo{width:24px;height:24px}
 #skip{position:fixed;z-index:8;top:16px;left:clamp(16px,4vw,56px);min-height:44px;padding:4px 18px;border:0;border-radius:8px;background:#0a1c54cc;color:#fff;font:500 15px Vazirmatn;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s}#skip.on{opacity:1;visibility:visible}header:not(.away)~#skip{top:78px}
@@ -223,3 +223,10 @@ footer{display:grid;gap:10px;font-size:15px;padding-bottom:6px}footer>p{max-widt
 .say p,.pair dd{text-wrap:pretty}
 /* The open menu stands under the header, which stays in its place. */
 .menu ul{top:100%}header:has(.menu[open]){background:#091335;color:#fff;transform:none}header:has(.menu[open]) .link{stroke:#8fb0ff}@media(max-width:820px){html:has(.menu[open]){overflow:hidden}}
+/* The two links that a narrower window finds in the footer. */
+@media (max-width:78rem){nav .wide{display:none}}
+.say{grid-template-columns:minmax(0,1fr)}
+@media(min-width:821px){[lang=pt] h1{font-size:clamp(27px,3.4vw,41px)}}
+@media(min-width:821px) and (max-width:1080px){header nav a{white-space:nowrap}nav{gap:13px}nav .btn.small{padding-inline:14px}[lang=pt] nav>a:first-child{display:none}}
+@media(min-width:821px) and (max-width:1080px){html:not([lang=pt]) h1{font-size:min(56px,5.2vw)}}
+@media(min-width:821px) and (max-width:1080px) and (max-height:720px){.hero .picker{display:none}}

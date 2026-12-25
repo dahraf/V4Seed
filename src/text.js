@@ -51,7 +51,7 @@ export const TEXT = /* @__PURE__ */ withMore({
   cleared: ['همه‌چیز پاک شد.', 'Everything was cleared.'], giveTitle: ['کارت راه افتاد؟', 'Did it help?'], giveText: ['یه شیرینی مهمونمون کن. V4Seed رایگانه و با همین حمایت‌ها ادامه پیدا می‌کنه.', 'Buy us a treat. V4Seed is free and keeps going on support like this.'], giveButton: ['حمایت از V4Seed', 'Support V4Seed'], giveLater: ['وقتی آنلاین شدی باز می‌شه.', 'It opens once you are online.'], wipeDone: ['کارم تموم شد، همه‌چیز رو پاک کن', 'I am done, clear everything'],
 
   homeAsk: ['از کجا شروع کنیم؟', 'Where shall we start?'], homeTitle: ['یکی از این کارها رو انتخاب کن', 'Choose what you need'],
-  siteHome: ['صفحه اصلی', 'Home page'], siteHelp: ['راهنما', 'Help'], siteGive: ['حمایت مالی', 'Donate'],
+  siteHome: ['صفحه اصلی', 'Home page'], siteHelp: ['راهنما', 'Help'], siteGive: ['حمایت مالی', 'Donate'], siteInstall: ["نصب", "Install"],
   auditShort: ['هنوز هیچ متخصص مستقلی این ابزار رو بررسی نکرده. اول با نمونه و بعد با مبلغ کم امتحان کن.', 'No independent expert has reviewed this tool yet. Try the sample first, then a small amount.'], auditMore: ['چی رو بررسی کردیم؟', 'What was checked?'],
   homeText: ['این صفحه یه فایل تنهاست. چیزی نمی‌فرسته و چیزی ذخیره نمی‌کنه.', 'This page is a single file. It sends nothing and stores nothing.'],
   getTitle: ['دو راه برای کار واقعی', 'Two ways to use it for real'],
@@ -436,7 +436,7 @@ export const TEXT = /* @__PURE__ */ withMore({
   tFake: ['هیچ پشتیبانی واقعی کلمه‌ها یا کلیدت رو نمی‌خواد. هر سایت یا فردی که بخواد، کلاهبرداره.', 'Real support never asks for your words or key. Any site or person that does is a scammer.'],
   selfOk: ['خودآزمایی این دستگاه درست بود.', 'This device passed the self-test.'],
   footer: ['ابزار غیررسمی و متن‌باز. به هیچ کیف پول یا شبکه‌ای وابسته نیست. نام و نماد هر شبکه مال صاحب اونه.', 'Unofficial open-source tool. Not affiliated with any wallet or network. Names and logos belong to their owners.'],
-  version: ['نسخه', 'Version'], contact: ['تماس', 'Contact'], telegram: ['پیام به سازنده', 'Message the maker'], problem: ['گزارش مشکل', 'Report a problem'], source1: ['کد توی GitHub', 'Code on GitHub'],
+  version: ['نسخه', 'Version'], contact: ['ارتباط با ما', 'Contact us'], telegram: ['پیام به سازنده', 'Message the maker'], problem: ['گزارش مشکل', 'Report a problem'], source1: ['کد توی GitHub', 'Code on GitHub'],
   neverAsk: ['ما هرگز کلمه‌ها یا کلیدت رو نمی‌خوایم، توی تلگرام هم نه. توی پیام یا گزارش مشکل هم اون‌ها رو ننویس.', 'We never ask for your words or keys, on Telegram either. Do not put them in a message or a problem report.'],
   licenses: ['لایسنس‌ها', 'Licenses'], licensesText: ['V4Seed با لایسنس MIT آزاده. داده شبکه‌ها، جدول‌های Entropy و روش سه کارت از iancoleman/bip39 اومده. متن کامل لایسنس اون و کتابخونه‌های داخل فایل:', 'V4Seed is free under the MIT license. Its network data, entropy tables and split-card method come from iancoleman/bip39. The full license of that project and of the libraries in this file:'],
 }, ar.TEXT, pt.TEXT);
@@ -475,6 +475,7 @@ export const HOME = /* @__PURE__ */ withMore({
   slogan: ['ما راهش رو بلدیم', 'We know the way'],
   lead: ['کلمه‌های بازیابی رو داری ولی کیف پولت خالیه؟ V4Seed از همون کلمه‌ها شروع می‌کنه و راه رسیدن به آدرست رو پیدا می‌کنه.', 'You have your recovery words, but the wallet is empty? V4Seed starts from the same words and finds the way to your address.'],
   more: ['تعمیر کلمه‌ها، ساخت کیف پول تازه و انتقال BEP2 هم با ماست.', 'It also repairs words, makes new wallets and moves BEP2 tokens.'],
+  compare: ["نصب یا دانلود؟ فرقشون رو ببین", "Install or download? See the difference"],
   jump: ['مشکلت چیه؟ از اینجا انتخاب کن', 'What is your problem? Choose it here'],
   sampleNote: ['این کلمه‌ها و آدرس‌ها نمونه عمومی‌ان.', 'These words and addresses are a public sample.'],
   pickNet: ['یه شبکه رو انتخاب کن', 'Choose a network'],
@@ -572,6 +573,9 @@ export const ABOUT = /* @__PURE__ */ withMore({
     'It shares its logo and slogan with the other V4 projects, but the tool stands alone: it has no accounts and shares no data with any other service.',
     'The network data and some tables come from the open-source tool <bdi>iancoleman/bip39</bdi>. Its license and those of all libraries stand next to our own.',
   ]],
+  contactText: ["سؤالی داری یا ایرادی دیدی؟ فقط از همین سه راه جواب می‌دیم.", "A question, or something wrong? These three are the only ways we answer."],
+  contactWays: [[["telegram", "سؤال داری؟", "توی تلگرام به سازنده پیام بده.", "پیام به سازنده"], ["bug", "چیزی درست کار نمی‌کنه؟", "توی GitHub بنویس. نوشته‌ت رو همه می‌بینن، پس آدرس کیف پولت رو هم ننویس.", "گزارش مشکل"], ["report", "مشکل امنیتی پیدا کردی؟", "گزارش خصوصی بفرست. فقط سازنده اون رو می‌بینه.", "گزارش خصوصی"]], [["telegram", "A question?", "Write to the maker on Telegram.", "Message the maker"], ["bug", "Something does not work?", "Write it on GitHub. Everyone can read it, so leave out your wallet address too.", "Report a problem"], ["report", "Found a security problem?", "Send a private report. Only the maker sees it.", "Private report"]]],
+  contactNever: ["ما هیچ‌وقت اول پیام نمی‌دیم و کلمه یا کلید نمی‌خوایم. هر کی این کار رو کرد کلاهبرداره.", "We never write to you first and never ask for words or keys. Anyone who does is a scammer."],
   auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
   checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], howCheck: ['دستور بررسی توی Windows، macOS و Linux', 'The command on Windows, macOS and Linux'],
 }, ar.ABOUT, pt.ABOUT);
