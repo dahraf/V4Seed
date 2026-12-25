@@ -9,26 +9,30 @@
 <title>V4Seed</title>
 <style>/*CSS*/</style>
 </head>
-<body class="online">
-<div id="net" data-t="never"></div>
-<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
+<body class="online" data-g="gExpert">
+<header id="top"><button type="button" id="menu" class="quiet" aria-controls="menu-box" aria-expanded="false"></button><a id="brand" href="index.html" dir="ltr"><!--logo-->V4 Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><details id="lang" class="langs"></details></header>
 <noscript>This page needs JavaScript. The addresses are also on github.com/dahraf/V4Seed.</noscript>
 <div id="frame">
 <nav id="nav"></nav>
 <main id="main">
-  <h1 data-t="title"></h1>
+  <p id="draft" class="draft" hidden></p>
+  <p id="net" data-t="never" data-sign="lock"></p>
+  <h1 data-t="title" data-sign="heart"></h1>
   <p class="lead" data-t="lead"></p>
+  <div class="beside"><div>
   <fieldset id="networks" class="tabs"></fieldset>
   <div id="one" aria-live="polite"></div>
-  <div class="note"><h2 data-t="checkTitle"></h2><p data-t="checkText"></p><a id="compare" class="second" target="_blank" rel="noopener noreferrer" data-t="checkButton"></a></div>
-  <ul id="rules" data-list="rules"></ul>
+  </div><aside>
+  <div class="note"><h2 data-t="checkTitle" data-sign="warn"></h2><p data-t="checkText"></p><a id="compare" class="second" target="_blank" rel="noopener noreferrer" data-t="checkButton" data-sign="github"></a></div>
+  <ul id="rules" data-facts="rules"></ul>
   <h2 data-t="otherTitle"></h2>
   <p data-t="otherText"></p>
-  <a class="second" target="_blank" rel="noopener noreferrer" href="https://github.com/dahraf/V4Seed" data-t="star"></a>
+  <a class="second" target="_blank" rel="noopener noreferrer" href="https://github.com/dahraf/V4Seed" data-t="star" data-sign="github"></a>
+  </aside></div>
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

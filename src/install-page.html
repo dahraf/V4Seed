@@ -6,41 +6,45 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Install V4Seed on your phone and use it without internet. نصب V4Seed روی گوشی و استفاده بدون اینترنت">
-<meta name="theme-color" content="#26292d">
+<meta name="theme-color" content="#091335">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>V4Seed</title>
 <style>/*CSS*/</style>
 </head>
-<body class="online">
-<div id="net" data-t="never"></div>
-<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
+<body class="online" data-g="gMake">
+<header id="top"><button type="button" id="menu" class="quiet" aria-controls="menu-box" aria-expanded="false"></button><a id="brand" href="index.html" dir="ltr"><!--logo-->V4 Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><details id="lang" class="langs"></details></header>
 <noscript>This page needs JavaScript. You can download v4seed.html instead.</noscript>
 <div id="frame">
 <nav id="nav"></nav>
 <main id="main">
-  <h1 data-t="title"></h1>
+  <p id="draft" class="draft" hidden></p>
+  <p id="net" data-t="never" data-sign="lock"></p>
+  <h1 data-t="title" data-sign="phone"></h1>
   <p class="lead" data-t="lead"></p>
+  <div class="beside"><div>
   <section>
     <h2 data-t="keepTitle"></h2>
     <p id="state" role="status"></p>
-    <button type="button" id="keep" class="main" data-t="keep"></button>
-    <a id="open" class="main" data-t="openTool" hidden></a>
+    <button type="button" id="keep" class="main" data-t="keep" data-sign="download"></button>
+    <a id="open" class="main" data-t="openTool" data-sign="unlock" hidden></a>
   </section>
   <section>
     <h2 data-t="homeTitle"></h2>
-    <button type="button" id="add" class="second" data-t="add" hidden></button>
-    <h3>Android</h3><ol data-list="android"></ol>
-    <h3>iPhone, iPad</h3><ol data-list="iphone"></ol>
+    <button type="button" id="add" class="second" data-t="add" data-sign="more" hidden></button>
+    <div class="os"><details><summary id="os-computer" data-t="computerTitle" data-sign="windows apple linux"></summary><ul data-list="computer"></ul></details><details><summary id="os-android">Android</summary><ol data-list="android"></ol></details>
+    <details><summary id="os-apple">iPhone, iPad</summary><ol data-list="iphone"></ol></details></div>
   </section>
-  <div class="note"><h2 data-t="useTitle"></h2><ol data-list="use"></ol></div>
+  </div><aside>
+  <div class="note"><h2 data-t="useTitle" data-sign="plane"></h2><ol data-list="use"></ol></div>
   <p class="warn" data-t="risk"></p>
-  <button type="button" id="remove" class="second" data-t="remove" hidden></button>
+  <button type="button" id="remove" class="second" data-t="remove" data-sign="trash" hidden></button>
+  </aside></div>
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

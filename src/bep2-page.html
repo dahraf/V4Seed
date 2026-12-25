@@ -9,34 +9,37 @@
 <title>V4Seed BEP2</title>
 <style>/*CSS*/</style>
 </head>
-<body class="online">
-<div id="net" data-t="never"></div>
-<header id="top"><a id="brand" href="./">V4Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><button type="button" id="lang" class="quiet"></button><button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button></header>
+<body class="online" data-g="gOld">
+<header id="top"><button type="button" id="menu" class="quiet" aria-controls="menu-box" aria-expanded="false"></button><a id="brand" href="index.html" dir="ltr"><!--logo-->V4 Seed</a><span id="pill"></span><span class="grow"></span><button type="button" class="quiet theme"></button><details id="lang" class="langs"></details></header>
 <noscript>This page needs JavaScript.</noscript>
 <div id="frame">
 <nav id="nav"></nav>
 <main id="main">
-  <h1 data-t="title"></h1>
+  <p id="draft" class="draft" hidden></p>
+  <p id="net" data-t="never" data-sign="lock"></p>
+  <h1 data-t="title" data-sign="bep2"></h1>
   <p class="lead" data-t="lead"></p>
+  <!--move-->
   <p id="secret" class="err" role="alert"></p>
-  <details><summary data-t="know"></summary><ul data-list="knowList"></ul></details>
+  <div class="beside"><div>
+  <ul class="tiles" data-facts="knowFirst"></ul>
 
-  <fieldset class="tabs"><legend data-t="way"></legend>
-    <label><input type="radio" name="way" value="trust"><span><b data-t="wayTrust"></b><small data-t="wayTrustText"></small></span></label>
-    <label><input type="radio" name="way" value="file"><span><b data-t="wayFile"></b><small data-t="wayFileText"></small></span></label>
+  <fieldset class="tabs signers" id="ways"><legend data-t="way"></legend>
+    <label><input type="radio" name="way" value="trust"><span><b data-t="wayTrust" data-sign="trustwallet"></b><small data-t="wayTrustText"></small></span></label>
+    <label><input type="radio" name="way" value="file"><span><b data-t="wayFile" data-sign="plane"></b><small data-t="wayFileText"></small></span></label>
   </fieldset>
 
   <p id="ext" class="hint" role="status"></p>
 
   <section id="trust">
-    <ol data-list="trustHow"></ol>
+    <ol data-facts="trustHow"></ol>
     <button type="button" id="connect" class="main"></button>
     <p class="err" id="connect-err" role="alert"></p>
     <form id="form-old" autocomplete="off" novalidate hidden>
       <label for="old" data-t="from"></label><p class="hint" id="old-hint" data-t="oldHint"></p>
       <input id="old" dir="ltr" placeholder="bnb1…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="old-hint old-err">
       <p class="err" id="old-err" role="alert"></p>
-      <button type="submit" class="main" data-t="look"></button>
+      <button type="submit" class="main" data-t="look" data-sign="find"></button>
     </form>
     <div id="account" aria-live="polite"></div>
   </section>
@@ -48,7 +51,7 @@
       <label for="from" data-t="from"></label><p class="hint" id="from-hint" data-t="fromHint"></p>
       <input id="from" dir="ltr" placeholder="bnb1…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="from-hint from-err">
       <p class="err" id="from-err" role="alert"></p>
-      <button type="submit" class="main" data-t="look"></button>
+      <button type="submit" class="main" data-t="look" data-sign="find"></button>
     </form>
     <button type="button" id="have" class="link" data-t="have"></button>
   </section>
@@ -61,13 +64,13 @@
       <label for="to" data-t="to"></label><p class="hint" id="to-hint" data-t="toHint"></p>
       <input id="to" dir="ltr" placeholder="0x…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="to-hint to-err">
       <p class="err" id="to-err" role="alert"></p>
-      <button type="submit" id="make" class="main" data-t="makeRequest"></button>
+      <button type="submit" id="make" class="main" data-t="makeRequest" data-sign="pen"></button>
     </form>
     <div id="after" hidden>
       <div id="request"></div>
-      <ol data-list="how"></ol>
-      <p><a id="open-tool" class="second" href="v4seed.html#bep2" target="_blank" rel="noopener noreferrer" data-t="openTool"></a></p>
-      <p><a href="v4seed.html" download="v4seed.html" data-t="file"></a></p>
+      <ol data-facts="how"></ol>
+      <p><a id="open-tool" class="second" href="v4seed.html#bep2" target="_blank" rel="noopener noreferrer" data-t="openTool" data-sign="lock"></a></p>
+      <p><a href="v4seed.html" download="v4seed.html" data-t="file" data-sign="download"></a></p>
       <button type="button" id="next" class="main" data-t="next"></button>
     </div>
     <button type="button" class="link back" data-t="back"></button>
@@ -78,15 +81,16 @@
       <label for="answer" data-t="answer"></label><p class="hint" id="answer-hint" data-t="answerHint"></p>
       <textarea id="answer" dir="ltr" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="answer-hint answer-err"></textarea>
       <p class="err" id="answer-err" role="alert"></p>
-      <button type="submit" class="main" data-t="approve"></button>
+      <button type="submit" class="main" data-t="approve" data-sign="yes"></button>
     </form>
     <div id="send" tabindex="-1" hidden></div>
     <button type="button" class="link back" data-t="back"></button>
   </section>
+  </div><aside><h2 class="vh" data-t="know"></h2><ul class="tiles" data-facts="knowList"></ul></aside></div>
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title"></h2><button type="button" id="menu-close" class="second"></button></div><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list"></nav><button type="button" class="quiet theme"></button></dialog>
 <script>/*JS*/</script>
 </body>
 </html>

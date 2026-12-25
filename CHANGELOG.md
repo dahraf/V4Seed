@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.10 - 25 December 2026
+
+- New look on every page, with the V4 logo and slogan: a seed with twelve roots, the recovery words, and a branch for every coin. Deep blue ground, gold only for the words, green only for found or safe, red only for danger, every branch in the colour of its coin.
+- New home page. A 3D picture follows the scroll and shows with real sample data how words become a seed, keys and addresses, where the money is, and how a lost address is found. It respects reduced motion, and a still drawing takes its place without WebGL. The sample private key is shown beside the address with a clear warning.
+- All tasks stand on the home page in the words of a visitor. The task groups have clearer names there and in the menu.
+- The questions of the home page are a list with picture answers and the way to the right tool, seven instead of ten. Every page of the website has the same links on top, next to the logo.
+- Going offline stands in three steps on top of the tool and turns green once the internet is off. The side menu fits into the window of a laptop.
+- Arabic, Portuguese (Brazil), Spanish, Turkish and Russian, for the tool and every page of the website, and a menu of languages with flags in every header. No native speaker has read these five translations yet; a line on top of their pages says so and links to the English page.
+- New page "About and trust": who made it, what was checked and what not, and how to check the file in three steps that are always open. It also says how to reach the maker: Telegram, a public report or a private one, and that nobody writes first or asks for words.
+- Installing and contact are in the menus of the website, and the start of the home page links to the difference between opening, installing and downloading.
+- Links are buttons or stand on a coloured ground instead of being underlined. The help pages, the list of terms, the security page and the page about the project consist of boxes with their own signs.
+- New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
+- A found path is shown in the tool as a branch that ends at the address.
+- The donation page shows a larger code in the colour of the network and stresses the first and last characters of the address.
+- The menus, the task list and the help pages show every group of tasks in its own colour, with signs on blocks that go down when pressed. The logo and a link in every menu lead back to the home page, and phones have a menu on every page.
+- The menu of the tool links to the donation page while no words, keys or result are on the page.
+- The picture on the home page shows the sample private key as a red cube at the end of its branch and the address made from it as a green one.
+- The BEP2 page explains itself with a picture, three steps, short facts on coloured blocks and a clear state for every token, instead of long lists of text. On a phone it no longer asks about an extension that only a computer has.
+- The warning before typing words online is shorter and has signs. It still names every risk.
+- The address check, donation and install pages have less text too; the install page opens the steps of the visitor's own device.
+- After "I am done, clear everything" the tool offers the donation page. It is also in every menu, in the footer and at the end of the help pages, never next to words, keys or a result.
+- three.js (home page only) takes the ids of its objects from the browser's secure random source. A test checks that nothing else in the file differs from the original.
+- Headings are smaller, the slogan stands on one line, and the first page of the tool is shorter.
+- Persian texts in everyday spoken language.
+- Corrected: a version such as 0.10 would have been shown as 0.1.
+- On a wide screen the picture on the home page has its own part of the window: the whole tree with its roots stays in view in every step, and no text lies on it. Names in the picture stand on dark plates.
+- The menu opens on the side where reading starts, next to the logo: right in Persian and Arabic, left in the other languages, the same side as the fixed menu of a wide window. It stands under the header, which stays in its place, and its button turns into a cross.
+- Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
+- Wide screens are used in full, in the tool and on the online pages. No card stands alone in its row.
+- Addresses and keys: the columns are chosen above the table, not below it. The other parts stand in two groups, keys and details, and keeping the words.
+- Private keys enter the table and the CSV only after a warning is shown and answered with a button. The warning no longer shows while they are off.
+- Website: the common questions are one panel, the help pages stand in three groups, and a help page has the related ones beside it.
+- Website: opening, downloading and installing are compared side by side, under the same names as the buttons.
+- The install page also covers computers: Chrome, Edge, and Safari on a Mac.
+
 ## 0.9 - 24 December 2026
 
 - New look in steel and charcoal on all pages. Colour now only tells a state: amber for not safe yet, green for ready, red for deleting and warnings. A button switches between light and dark.

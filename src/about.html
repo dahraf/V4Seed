@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="%LANG%" dir="%DIR%">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091335">
+<meta name="description" content="%lead%">
+<title>%title%</title>
+<link rel="canonical" href="%SITE%%selfFile%">
+%alternates%
+<meta property="og:title" content="%title%">
+<meta property="og:description" content="%lead%">
+<meta property="og:type" content="article">
+<meta property="og:image" content="%SITE%cover.png">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="hero">
+<header><details class="menu"><summary>%menuSign%<span>%menu%</span></summary><ul>%menuList%</ul></details><a class="brand" href="%home%" dir="ltr" aria-label="V4Seed">%mark%<b>V4 Seed</b></a><nav>%headNav%</nav>%langs%<a class="go small" href="v4seed.html%toolHash%">%practice%</a></header>
+<div class="in"><div><h1>%title%</h1><p class="lead">%lead%</p>%draft%</div>%art%</div>
+</div>
+<main class="in about">
+<section class="who"><h2 class="head" data-g="gStart"><i class="cube">%sign:star%</i>%whoTitle%</h2><ul class="reach">%who%</ul>
+  <p class="links"><a href="https://github.com/dahraf/V4Seed" target="_blank" rel="noopener noreferrer">%sign:github%%source1%</a><a href="licenses.txt">%sign:license%%licenses%</a></p></section>
+<section id="contact"><h2 class="head" data-g="gFix"><i class="cube">%sign:chat%</i>%contact%</h2><p>%contactText%</p><ul class="reach">%reach%</ul><p class="fine">%sign:lock%%contactNever%</p></section>
+<section><h2 class="head" data-g="gMake"><i class="cube">%sign:trust%</i>%auditTitle%</h2><p>%auditText%</p>
+  <div class="halves boxes"><div><h3>%tWhat%</h3><ul class="marks yes">%tWhatList%</ul></div><div><h3>%tNot%</h3><ul class="marks no">%tNotList%</ul></div></div></section>
+<section><h2 class="head" data-g="gExpert"><i class="cube">%sign:report%</i>%proof%</h2><p>%proofBy%</p><ul class="proof">%proofs%</ul>
+  <details><summary>%proofMore%</summary><ul class="more">%proofsMore%</ul></details>
+  <p class="links"><a href="https://github.com/dahraf/V4Seed/actions" target="_blank" rel="noopener noreferrer">%sign:github%%runs%</a><a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">%sign:report%%report%</a></p></section>
+<section id="check"><h2 class="head" data-g="gFix"><i class="cube">%sign:hash%</i>%checkTitle%</h2><ol class="verify">
+  <li><div><h3>%check1%</h3><p>%check1Text%</p><div class="three"><div><h4>%sign:windows%Windows <small>CMD</small></h4><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h4>%sign:apple%macOS <small>Terminal</small></h4><pre>shasum -a 256 v4seed.html</pre></div><div><h4>%sign:linux%%sign:android%Linux <small>Termux</small></h4><pre>sha256sum v4seed.html</pre></div></div></div></li>
+  <li><div><h3>%check2%</h3><p>%check2Text%</p><pre class="hash">%HASH%</pre></div></li>
+  <li><div><h3>%check3%</h3><p>%check3Text%</p><a class="go" href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS" target="_blank" rel="noopener noreferrer">%sign:github%%repoHash%</a></div></li></ol></section>
+</main>
+%foot%
+</body>
+</html>

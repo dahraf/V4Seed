@@ -5,8 +5,9 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, INSTALL_TEXT, SITE, TEXT } from '../src/text.js';
-import { LOGOS, logoFile } from '../src/logos.js';
+import { ABOUT, BEP2_TEXT, CHAIN_TEXT, CHECK_TEXT, DONATE_TEXT, HOME, INFO, INSTALL_TEXT, SITE, TEXT, VERSION, versionIn } from '../src/text.js';
+import { LANGS } from '../src/lang.js';
+import { BRAND_LOGOS, LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
 import parity from './parity.json';
@@ -440,15 +441,15 @@ test('the online page recognizes secrets, and only secrets', () => {
 });
 
 // ---------- input and output ----------
-test('help pages and install texts exist in both languages, and every button leads to a task', async () => {
+test('help pages and install texts exist in every language, and every button leads to a task', async () => {
   const { HELP } = await import('../src/help-text.js');
   const { GROUPS } = await import('../src/icons.js');
   const jobs = GROUPS.flatMap(([, list]) => list);
   for (const [slug, pair] of Object.entries(HELP)) {
-    expect([slug, pair.length, pair[0].parts.length, pair[0].button[0]]).toEqual([slug, 2, pair[1].parts.length, pair[1].button[0]]);
+    expect([slug, pair.length]).toEqual([slug, LANGS.length]);
     expect(jobs).toContain(pair[0].button[0]);
   }
-  for (const [k, pair] of Object.entries(INSTALL_TEXT)) expect([k, pair.length, !!pair[0], !!pair[1]]).toEqual([k, 2, true, true]);
+  for (const [k, pair] of Object.entries(INSTALL_TEXT)) expect([k, pair.length, pair.every(Boolean)]).toEqual([k, LANGS.length, true]);
 });
 test('table limits', () => {
   expect(c.tablePaths('m', 0, 1, true)).toEqual(["m/0'"]);
@@ -483,8 +484,37 @@ test('the file holds the license of everything inside it', () => {
   for (const name of names) expect([name, all.includes(name === 'iancoleman-bip39' ? 'iancoleman/bip39' : name)]).toEqual([name, true]);
 });
 
-test('every text exists in Persian and English', () => {
-  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT), ...Object.entries(DONATE_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+// A translation has the same keys as the English texts, and the same parts in the same places. Names of signs, tasks, groups and links are not translated.
+const shapeOf = (x) => (Array.isArray(x) ? x.map(shapeOf) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, shapeOf(v)])) : typeof x);
+test('every text exists in every language, in the same shape as in English', async () => {
+  const { HELP } = await import('../src/help-text.js');
+  const { ICONS, SIGNS } = await import('../src/icons.js');
+  const names = new Set([...Object.keys(ICONS), ...Object.keys(SIGNS), ...Object.keys(BRAND_LOGOS), ...Object.keys(HELP).map((s) => `help-${s}`), 'btc', 'about', '#ways', 'gFix', 'gMake', 'gOld', 'good', 'bad', '']);
+  const fixed = (x) => (Array.isArray(x) ? x.map(fixed) : x && typeof x === 'object' ? Object.values(x).map(fixed) : names.has(x) || /^https:/.test(x) ? x : 0);
+  for (const [group, all] of Object.entries({ TEXT, SITE, HOME, ABOUT, CHAIN_TEXT, BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INSTALL_TEXT, INFO, HELP })) for (const [k, list] of Object.entries(all)) {
+    expect([group, k, list.length]).toEqual([group, k, LANGS.length]);
+    list.forEach((v, i) => {
+      expect([group, k, LANGS[i].id, !!v]).toEqual([group, k, LANGS[i].id, true]);
+      if (i > 1) { expect([group, k, LANGS[i].id, shapeOf(v)]).toEqual([group, k, LANGS[i].id, shapeOf(list[1])]); expect([group, k, LANGS[i].id, fixed(v)]).toEqual([group, k, LANGS[i].id, fixed(list[1])]); if (typeof v === 'function') expect([group, k, LANGS[i].id, v.length]).toEqual([group, k, LANGS[i].id, list[1].length]); }
+    });
+  }
+});
+
+test('the version is shown as written, 0.10 is not 0.1', () => {
+  expect(versionIn(1)).toBe(VERSION);
+  expect(versionIn(0).replace('٫', '.').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).toBe(VERSION);
+});
+test('the picture of the home page shows what the tool itself computes', async () => {
+  const { default: story } = await import('../src/story.js');
+  const seed = await c.fastSeed(story.words.join(' '), '', 2048);
+  expect(Buffer.from(seed).toString('hex')).toBe(story.seed);
+  const tree = c.treeFromSeed(seed, {});
+  for (const n of story.nets) expect([n.k, c.rowAt(tree, c.findNetwork(n.id), n.form, n.path).address]).toEqual([n.k, n.a]);
+  const eth = story.nets.find((n) => n.k === 'eth');
+  expect(c.rowAt(tree, c.findNetwork(eth.id), eth.form, eth.path).privateKey).toBe(eth.priv);
+  const [path, address] = story.tries[story.lost - 1];
+  expect(c.rowAt(tree, c.findNetwork(eth.id), eth.form, path).address).toBe(address);
+  for (const b of story.blocks.slice(1)) expect(b.prev).toBe(story.blocks[b.n - 1].hash);
 });
 
 test('paths and numbers as people type them', () => {
@@ -513,16 +543,22 @@ test('ready-made derivation paths', () => {
       if (p.id === 'custom') continue;
       const path = c.fillPath(p.template, 1, 1, 7);
       expect(c.isValidPath(path) && /[67]/.test(path)).toBe(true);
-      expect(TEXT.places[0][p.kind] && TEXT.places[1][p.kind] && TEXT.placeNotes[0][p.kind] && TEXT.placeNotes[1][p.kind]).toBeTruthy();
+      for (const x of TEXT.places.keys()) expect(TEXT.places[x][p.kind] && TEXT.placeNotes[x][p.kind]).toBeTruthy();
       const row = c.rowAt(trust, c.withMaster(n, p.master), form, path);
       expect(row.address || row.publicKey).toBeTruthy();
     }
   }
 });
-test('every explanation has a name, a meaning and an advice in both languages', () => {
-  for (const [k, both] of Object.entries(INFO)) { expect([k, both.length]).toEqual([k, 2]); for (const x of both) { expect(x.length).toBe(3); for (const s of x) expect(s.length).toBeGreaterThan(1); } }
+test('every explanation has a name, a meaning and an advice in every language', () => {
+  for (const [k, both] of Object.entries(INFO)) { expect([k, both.length]).toEqual([k, LANGS.length]); for (const x of both) { expect(x.length).toBe(3); for (const s of x) expect(s.length).toBeGreaterThan(1); } }
   for (const [, k] of readFileSync(new URL('../src/index.html', import.meta.url), 'utf8').matchAll(/data-i="(\w+)"/g)) expect([k, !!INFO[k]]).toEqual([k, true]);
 });
+test('logos of services and wallets hold no script, link or style, and every help page is in one group', async () => {
+  for (const [file] of Object.values(BRAND_LOGOS)) expect(readFileSync(new URL(`../vendor/${file}`, import.meta.url), 'utf8')).not.toMatch(/<script|<style|<image|<foreignObject|\son\w+=|javascript:|href="(?!#)/i);
+  const { HELP, HELP_GROUPS } = await import('../src/help-text.js');
+  expect(HELP_GROUPS.flatMap(([, slugs]) => slugs).sort()).toEqual(Object.keys(HELP).sort());
+});
+
 test('logos belong to known networks and hold no script, link or style', () => {
   for (const [id, key] of Object.entries(LOGOS)) {
     expect([id, !!c.findNetwork(id)]).toEqual([id, true]);
@@ -769,4 +805,13 @@ test('addresses with a wrong checksum are refused', () => {
     if (['AION Aion'].includes(id)) continue; // this kind of address has no checksum
     expect([id, c.recognize(bad).some((x) => x.net === net(id))]).toEqual([id, false]);
   }
+});
+
+test('three.js is the original except for the source of its ids', () => {
+  const text = readFileSync(new URL('../vendor/three/build/three.core.js', import.meta.url), 'utf8');
+  const ours = '\tconst [ d0, d1, d2, d3 ] = crypto.getRandomValues( new Uint32Array( 4 ) ); // V4Seed: was Math.random(), see vendor/VERSIONS.txt\n';
+  expect(text.split(ours).length).toBe(2);
+  const original = text.replace(ours, [0, 1, 2, 3].map((n) => `\tconst d${n} = Math.random() * 0xffffffff | 0;\n`).join(''));
+  // The file of the npm package three 0.188.0.
+  expect(new Bun.CryptoHasher('sha256').update(original).digest('hex')).toBe('d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7');
 });

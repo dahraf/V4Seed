@@ -1,6 +1,9 @@
 import * as core from './core.js';
-import { INFO, TEXT, VERSION } from './text.js';
-import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU } from './icons.js';
+import { INFO, TEXT, versionIn } from './text.js';
+import { LANGS, at as langAt, langIn, siteFile } from './lang.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, ALL, HOUSE } from './icons.js';
+import { treeArt } from './tree-art.js';
+import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
@@ -12,9 +15,12 @@ const exposed = self !== top || (hosted && !isSecureContext);
 const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password', 'share-in', 'share-pass', 'tries', 'broken'];
 const IDLE = 10 * 60 * 1000;
 const REPO = 'https://github.com/dahraf/V4Seed';
-const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
+
+// The page about the project says how to reach the maker, next to the warning about impostors.
+const contact = () => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${siteFile('about', langAt(lang))}#contact`;
+const siteHome = () => hosted ? siteFile('index', langAt(lang)) : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : siteFile('index', langAt(lang))}`;
 
 let lang = 'fa';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
@@ -39,9 +45,9 @@ let unseen = false; // a long search ended while nobody was there
 let whenStopped = null; // what a long search says when it is stopped
 let agreed = false; // the visitor saw how long the search takes and started it
 
-const num = (n) => (lang === 'fa' ? Number(n).toLocaleString('fa') : Number(n).toLocaleString('en'));
-const t = (k, ...args) => { const v = TEXT[k][lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
-const list = (items) => items.join(lang === 'fa' ? '، ' : ', ');
+const num = (n) => Number(n).toLocaleString(LANGS[langAt(lang)].num);
+const t = (k, ...args) => { const v = TEXT[k][langAt(lang)]; return typeof v === 'function' ? v(...args) : v; };
+const list = (items) => items.join(`${LANGS[langAt(lang)].comma} `);
 
 try { healthy = core.selfTest(); } catch { healthy = false; }
 // Only the website copy may be used online, and only after the visitor accepted the warning on this very page. The downloaded file never offers it.
@@ -59,6 +65,7 @@ function el(tag, props = {}, ...children) {
     else if (k in node && k !== 'list') node[k] = v;
     else node.setAttribute(k, v);
   }
+  if (props.className === 'warn') node.append(sign('warn'));
   node.append(...children.filter((c) => c != null));
   return node;
 }
@@ -76,27 +83,14 @@ function svg(size, d, stroke) {
 }
 const icon = (name) => svg(32, ICONS[name], true);
 
-// The picture of a network, or its first letter. Every copy gets its own ids, so that gradients do not mix.
-const parsed = new Map();
-let copies = 0;
+// The picture of a network, or its first letter.
 function logo(net) {
   const key = LOGOS[net.id];
-  if (!key) return el('span', { className: 'coin letter', 'aria-hidden': 'true' }, net.name[0].toUpperCase());
-  if (!parsed.has(key)) parsed.set(key, new DOMParser().parseFromString(PICTURES[key], 'image/svg+xml').documentElement);
-  const s = document.importNode(parsed.get(key), true);
-  const mark = `-${++copies}`;
-  for (const n of [s, ...s.querySelectorAll('*')]) {
-    if (n.id) n.id += mark;
-    for (const a of n.attributes) if (/^url\(#/.test(a.value)) a.value = a.value.replace(/#([^)]+)/, `#$1${mark}`);
-      else if (a.localName === 'href' && a.value[0] === '#') a.value += mark;
-  }
-  s.setAttribute('class', 'coin');
-  s.setAttribute('aria-hidden', 'true');
-  return s;
+  return key ? pictureOf(key, PICTURES[key], 'coin') : el('span', { className: 'coin letter', 'aria-hidden': 'true' }, net.name[0].toUpperCase());
 }
 
 // A small i next to the name of a field. It opens an explanation under it.
-const info = (key) => INFO[key][lang === 'fa' ? 0 : 1];
+const info = (key) => INFO[key][langAt(lang)];
 const about = [];
 for (const [i, n] of [...document.querySelectorAll('[data-i]')].entries()) {
   const key = n.dataset.i;
@@ -116,7 +110,7 @@ function drawInfo() {
   }
 }
 
-// Radio cards for a hidden <select>: [value, name, note, code].
+// Radio cards for a hidden <select>: [value, name, note, code, names of signs or logos].
 // The first `top` are always visible, the rare rest is folded.
 function choices(id, list, top = list.length) {
   const box = $(id + '-choices');
@@ -125,9 +119,9 @@ function choices(id, list, top = list.length) {
   if (box.dataset.print !== print) {
     const open = !!box.querySelector('details')?.open || list.findIndex(([v]) => String(v) === $(id).value) >= top;
     box.dataset.print = print;
-    const cards = list.map(([v, name, note, code]) => el('label', { className: 'choice' },
+    const cards = list.map(([v, name, note, code, signs]) => el('label', { className: 'choice' },
       el('input', { type: 'radio', name: id + '-choice', value: v, oninput: () => { $(id).value = v; } }),
-      el('span', {}, el('b', {}, name), code ? el('code', {}, code) : null, note ? el('small', {}, note) : null)));
+      el('span', {}, el('b', {}, name), code ? el('code', {}, code) : null, note ? el('small', {}, note) : null), signs ? el('span', { className: 'signs' }, ...signs.map(sign)) : null));
     box.replaceChildren(...cards.slice(0, top), ...(cards.length > top ? [el('details', { open }, el('summary', {}, t('moreChoices')), el('div', { className: 'rest' }, ...cards.slice(top)))] : []));
   }
   for (const n of box.querySelectorAll('input')) n.checked = n.value === $(id).value;
@@ -155,10 +149,10 @@ function value(name, text, { secret = false, qr = true, words = false } = {}) {
     const note = el('p', { className: 'hint' });
     note.setAttribute('aria-live', 'polite');
     const acts = el('div', { className: 'acts' });
-    if (secret) acts.append(el('button', { type: 'button', className: 'second', onclick: () => { if (usable()) draw(!open, false); }, 'aria-expanded': String(open) }, `${t(open ? 'hide' : 'show')}: ${name}`));
+    if (secret) acts.append(el('button', { type: 'button', className: 'second', onclick: () => { if (usable()) draw(!open, false); }, 'aria-expanded': String(open), 'aria-label': `${t(open ? 'hide' : 'show')}: ${name}` }, svg(32, open ? EYE_OFF : EYE, true), t(open ? 'hide' : 'show')));
     if (open) {
-      acts.append(el('button', { type: 'button', className: 'second', 'aria-label': `${t('copy')}: ${name}`, onclick: () => copy(text, note) }, t('copy')));
-      if (qr) acts.append(el('button', { type: 'button', className: 'second', 'aria-label': t('qrOf', name), 'aria-pressed': String(!!code), onclick: () => draw(true, !code) }, t('qr')));
+      acts.append(el('button', { type: 'button', className: 'second', 'aria-label': `${t('copy')}: ${name}`, onclick: () => copy(text, note) }, sign('copy'), t('copy')));
+      if (qr) acts.append(el('button', { type: 'button', className: 'second', 'aria-label': t('qrOf', name), 'aria-pressed': String(!!code), onclick: () => draw(true, !code) }, sign('qr'), t('qr')));
     }
     body.replaceChildren(...(open ? [el('span', { className: `data${secret ? ' blur' : ''}${words ? ' words' : ''}` }, text)] : []), acts, ...(open && code ? [qrImage(text, name)] : []), note);
   };
@@ -170,7 +164,7 @@ function eye() {
   const on = document.body.classList.contains('private');
   return el('button', { type: 'button', className: 'quiet eye', 'aria-pressed': String(on), onclick: (e) => { const place = e.currentTarget.parentElement; document.body.classList.toggle('private'); render(); place.querySelector('.eye')?.focus(); } }, svg(32, on ? EYE_OFF : EYE, true), t(on ? 'privacyOff' : 'privacy'));
 }
-const link = (href, text, props = {}) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', ...props }, text);
+const link = (href, text, props = {}) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', ...props }, ...[text].flat());
 const plain = (name, text) => [el('dt', {}, name), el('dd', {}, el('span', { className: 'data' }, text))];
 
 function plate(words, wrong = []) {
@@ -195,27 +189,41 @@ const parts = () => [view, ...(view === 'bip38' ? [document.querySelector('[name
 function render() {
   const root = document.documentElement;
   root.lang = lang;
-  root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  root.dir = LANGS[langAt(lang)].dir;
   document.title = view === 'home' ? 'V4Seed' : `${t(view)} | V4Seed`;
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+  for (const n of document.querySelectorAll('[data-t]')) label(n, t(n.dataset.t));
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
   for (const n of document.querySelectorAll('[data-placeholder]')) n.placeholder = t(n.dataset.placeholder);
+  for (const n of document.querySelectorAll('[data-facts]')) if (n.lang !== lang) { n.lang = lang; facts(n, t(n.dataset.facts)); }
   for (const n of document.querySelectorAll('[data-list]')) if (n.lang !== lang) { n.lang = lang; n.replaceChildren(...t(n.dataset.list).map((x) => el('li', {}, x))); }
   for (const n of document.querySelectorAll('[data-options]')) options(n, n.dataset.options.split(' ').map((p) => p.split(':')).map(([v, k]) => [v, t(k)]));
   if (theme) root.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   for (const n of document.querySelectorAll('.theme')) n.replaceChildren(svg(32, THEME, true), el('span', {}, t(dark ? 'toLight' : 'toDark')));
-  $('menu').replaceChildren(svg(32, MENU, true), t('menu'));
-  $('lang').textContent = t('other');
-  $('lang').lang = lang === 'fa' ? 'en' : 'fa';
+  $('menu').replaceChildren(svg(32, menuSign(), true), t('menu'));
+  $('menu-box').setAttribute('aria-label', t('menu'));
+  langMenu($('lang'), lang, (x) => { lang = x; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
+  draft($('draft'), lang, () => { lang = 'en'; render(); });
   document.body.classList.toggle('home', view === 'home');
 
   $('net').className = !healthy ? 'bad' : unlocked() && !practice && !risky() ? 'off' : practice || exposed ? '' : 'on';
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
+  // Three steps: go offline, type, clear. The file shows them all the time, the website copy once the internet is off.
+  const off = unlocked() && !practice && !risky();
+  const steps = healthy && !practice && !exposed && !risky() && !['trust', 'terms'].includes(view) && (off || !hosted);
+  const at = !off ? 0 : output ? 2 : 1;
+  $('net-title').hidden = $('net-steps').hidden = !steps;
+  $('net-text').hidden = steps && !(off && hosted);
+  if (steps) {
+    $('net-title').replaceChildren(sign(off ? 'unlock' : 'lock'), t(off ? 'netReady' : 'netAsk'));
+    $('net-steps').replaceChildren(...t('netSteps').map(([mark, name, text], i) => el('li', { className: i < at ? 'done' : i === at ? 'now' : '' }, el('i', { className: 'cube' }, sign(i < at ? 'yes' : mark)), el('div', {}, el('b', {}, name), el('small', {}, text)))));
+  }
   $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
-  // The only place that mentions donations: everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
-  $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' ? [` ${t('thanks')} `, link(online('donate'), t('thanksLink')), '.'] : []));
+  // The box says the same and more, so the line above it is not needed as well.
+  $('net').hidden = !$('risk').hidden && !['home', 'trust', 'terms'].includes(view);
+  // Mentions donations when everything is cleared and nothing secret is on the page. The addresses are on the website, not here.
+  $('notice').replaceChildren(...(notice ? [t(notice)] : []), ...(notice === 'cleared' && !holdsSecret() ? [el('div', { className: 'treat' }, el('i', { className: 'cube' }, sign('heart')), el('p', {}, el('b', {}, t('giveTitle')), ` ${t('giveText')}${navigator.onLine ? '' : ` ${t('giveLater')}`}`), link(online('donate'), t('giveButton')))] : []));
   const open0 = unlocked() || practice;
   const pill = t(!healthy ? 'pillBad' : practice ? 'pillPractice' : risky() ? 'pillRisk' : unlocked() ? 'pillOff' : navigator.onLine ? 'pillOn' : 'pillLocked');
   // Redrawn only when it changes, so that the lock opens once and not at every key press.
@@ -227,33 +235,45 @@ function render() {
   const open1 = (j, className, ...inside) => {
     const away = j === 'check' || (j === 'bep2' && hosted && navigator.onLine);
     // The address check is a page of its own. It opens in a new tab, so that nothing typed here gets lost.
-    const b = away ? el('a', { href: online(j), className, ...(j === 'check' && { target: '_blank', rel: 'noopener noreferrer' }) }, ...inside) : el('button', { type: 'button', className, onclick: () => { if ($('menu-box').open) $('menu-box').close(); go(j); } }, ...inside);
+    const b = away ? el('a', { href: online(j), className, ...(j === 'check' && { target: '_blank', rel: 'noopener noreferrer' }) }, ...inside) : el('button', { type: 'button', className, onclick: (e) => { const box = $('menu-box'); if (!box.open || matchMedia('(prefers-reduced-motion:reduce)').matches) { if (box.open) box.close(); return go(j); } e.currentTarget.classList.add('picked'); setTimeout(() => { box.close(); go(j); }, 190); } }, ...inside);
     b.dataset.job = j;
     if (j === view) b.setAttribute('aria-current', 'page');
     return b;
   };
-  const menu = () => [el('ul', {}, el('li', {}, open1('home', '', svg(32, 'M4 15 16 5l12 10M8 12v15h16V12', true), t('allJobs')))), ...GROUPS.flatMap(([g, jobs]) => [el('h2', {}, t(g)), el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', icon(j), t(j)))))])];
+  // Every sign stands on a block in the colour of its group (style.css), like the blocks at the forks of the tree.
+  const cube = (inner) => el('i', { className: 'cube' }, inner);
+  const set = (g, ...inside) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), ...inside); n.dataset.g = g; return n; };
+  // Ways out of the tool. The website copy opens them here while nothing would be lost, else in a new tab.
+  const out = (href, d, name, props) => el('li', {}, el('a', { href, className: 'away', ...((!hosted || holdsSecret()) && { target: '_blank', rel: 'noopener noreferrer' }), ...props }, cube(typeof d === 'string' ? svg(32, d, true) : d), el('span', {}, name)));
+  const menu = () => [set('gStart', el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('home', '', cube(svg(32, ALL, true)), el('span', {}, t('allJobs')))), out(online(siteFile('help', langAt(lang)).slice(0, -5)), sign('guide'), t('siteHelp')), out(online('donate'), sign('heart'), t('siteGive')), out(contact(), sign('chat'), t('contact')))),
+    ...GROUPS.map(([g, jobs]) => set(g, el('ul', {}, ...jobs.map((j) => el('li', {}, open1(j, '', cube(icon(j)), el('span', {}, t(j))))))))];
   $('nav').replaceChildren(...menu());
   $('menu-list').replaceChildren(...menu());
-  const card = (j, className, ...more) => open1(j, className, icon(j), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
-  const group = (name) => { const [g, jobs] = GROUPS.find(([x]) => x === name); return el('section', { className: 'few' }, el('h2', {}, t(g)), el('div', {}, ...jobs.map((j) => card(j, 'small')))); };
-  $('jobs').replaceChildren(el('div', { className: 'usual' }, card('find', 'first', el('i', {}, t('begin'))), card('check', 'wide'), ...['repair', 'assets', 'keys', 'create', 'fixkey', 'bep2'].map((j) => card(j, ''))), group('gExpert'), group('gLearn'));
+  for (const n of document.querySelectorAll('.away[href*="donate.html"]')) n.parentElement.classList.add('give');
+  hideGive();
+  const card = (j, className, ...more) => open1(j, className, cube(icon(j)), el('span', {}, el('b', {}, t(j)), el('small', {}, t(j + 'Text', num(core.NETWORKS.length)))), ...more);
+  $('jobs').replaceChildren(card('find', 'first', el('i', { className: 'begin' }, t('begin')), pictureOf('tree', treeArt({ lit: 6 }), 'tree')),
+    ...GROUPS.map(([g, jobs]) => set(g, el('div', {}, ...jobs.filter((j) => j !== 'find').map((j) => card(j, ''))))));
   for (const n of document.querySelectorAll('[data-online]')) n.href = online();
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
-    el('ul', {}, el('li', {}, `${t('version')} ${num(Number(VERSION))}`), el('li', {}, open1('trust', 'link', t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, t('licenses'))),
-      el('li', {}, link(TELEGRAM, t('telegram'))), el('li', {}, link(`${REPO}/issues`, t('problem'))), el('li', {}, link(REPO, t('source1')))),
-    el('p', {}, t('footer')));
+    el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
+      out(contact(), sign('chat'), t('contact')), el('li', {}, link(REPO, [sign('github'), t('source1')])), out(online('donate'), sign('heart'), t('siteGive'))),
+    el('p', {}, `${t('version')} ${versionIn(langAt(lang))}. ${t('footer')}`));
+  $('foot').querySelector('.away[href*="donate.html"]').parentElement.classList.add('give');
+  hideGive();
   $('get').hidden = !hosted;
   $('view-home').hidden = view !== 'home';
   $('view-trust').hidden = view !== 'trust';
   $('view-terms').hidden = view !== 'terms';
   $('work').hidden = ['home', 'trust', 'terms'].includes(view);
   if (view === 'trust') drawTrust();
-  if (view === 'terms') $('view-terms').replaceChildren(el('h1', {}, t('terms')), el('p', { className: 'lead' }, t('termsText')), el('dl', {}, ...Object.keys(INFO).flatMap((k) => { const [name, what, advice] = info(k); return [el('dt', {}, name), el('dd', {}, el('p', {}, what), el('p', {}, advice))]; })));
+  if (view === 'terms') $('view-terms').replaceChildren(el('h1', {}, t('terms')), el('p', { className: 'lead' }, t('termsText')), el('dl', {}, ...Object.keys(INFO).flatMap((k) => { const [name, what, advice] = info(k); return colour(el('div', { className: 'tile' }, el('dt', { className: 'head' }, cube(sign(TERM_SIGNS[k])), name), el('dd', {}, el('p', {}, what), el('p', {}, advice))), k); })));
   if ($('work').hidden) return;
 
-  $('title').textContent = t(view);
+  $('title').replaceChildren(cube(icon(view)), t(view));
+  $('heading').dataset.g = GROUPS.find(([, jobs]) => jobs.includes(view))[0];
+  $('risk').dataset.g = 'gExpert';
   $('subtitle').textContent = t(view + 'Text', num(core.NETWORKS.length));
   const now = parts();
   for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
@@ -271,9 +291,16 @@ function render() {
   drawOutput();
 }
 
+// The sign of each word in the list of terms.
+const TERM_SIGNS = { target: 'home', phrase: 'terms', pass: 'lock', srcKind: 'pen', seed: 'hash', xkey: 'key', rounds: 'again', path: 'path', guesses: 'help', method: 'shuffle', length: 'columns', lang: 'check', network: 'bep2', form: 'license', account: 'wallet', change: 'order', start: 'meter', hardened: 'trust', priv: 'fixkey', pub: 'unlock', password: 'bip38', childKind: 'bip85', keystore: 'keystore', shares: 'shares', checksum: 'yes' };
+
+// Blue: about the words. Orange: about keys. Purple: about addresses.
+const colour = (node, k) => { node.dataset.g = ['phrase', 'pass', 'seed', 'rounds', 'guesses', 'method', 'length', 'lang', 'checksum', 'srcKind'].includes(k) ? 'gFix' : ['priv', 'pub', 'xkey', 'hardened', 'password', 'childKind', 'keystore', 'shares'].includes(k) ? 'gExpert' : 'gMake'; return node; };
+
 // The three steps of moving a BEP2 token. This tool is the middle one.
 function drawRoute() {
-  $('route').replaceChildren(...t('route').map(([net, name, text], i) => el('li', { className: i === 1 ? 'now' : '' }, el('small', {}, net), el('b', {}, `${num(i + 1)}. ${name}`), el('span', {}, text))));
+  $('route').dataset.g = 'gOld';
+  $('route').replaceChildren(...t('route').map(([net, name, text], i) => el('li', { className: i === 1 ? 'now' : '' }, el('i', { className: 'cube' }, sign(['check', 'plane', 'send'][i])), el('small', {}, net), el('b', {}, `${num(i + 1)}. ${name}`), el('span', {}, text))));
   if ($('route').children[1]) $('route').children[1].setAttribute('aria-current', 'step');
   $('to-online').hidden = practice || !!$('request').value.trim();
 }
@@ -320,12 +347,12 @@ function drawSource() {
   $('phrase-extra').hidden = kind !== 'phrase';
   $('src-seed').hidden = kind !== 'seed';
   $('src-xkey').hidden = kind !== 'xkey';
-  choices('fix', [['words', t('fixWords'), t('fixNotes').words], ['order', t('fixOrder'), t('fixNotes').order], ['pass', t('fixPass'), t('fixNotes').pass]]);
+  choices('fix', [['words', t('fixWords'), t('fixNotes').words, '', ['repair']], ['order', t('fixOrder'), t('fixNotes').order, '', ['order']], ['pass', t('fixPass'), t('fixNotes').pass, '', ['lock']]]);
   drawCount('guesses', 'mix', 'mix-count');
   drawCount('tries', 'tries-mix', 'tries-count');
   $('phrase-hint').textContent = t(practice ? 'sampleHint' : !usable() ? (exposed ? 'exposed' : hosted ? 'sitelocked' : 'locked') : view !== 'repair' ? 'phraseHint' : $('fix').value === 'words' ? 'repairHint' : $('fix').value === 'order' ? 'orderHint' : 'phraseHint');
   for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').textContent = t($(id).type === 'password' ? 'show' : 'hide');
-  choices('src-kind', [['phrase', t('srcPhrase'), t('srcNotes').phrase], ['seed', t('srcSeed'), t('srcNotes').seed], ['xkey', t('srcXkey'), t('srcNotes').xkey]]);
+  choices('src-kind', [['phrase', t('srcPhrase'), t('srcNotes').phrase, '', ['terms']], ['seed', t('srcSeed'), t('srcNotes').seed, '', ['hash']], ['xkey', t('srcXkey'), t('srcNotes').xkey, '', ['key']]]);
   drawTarget();
   drawHow();
   drawWords();
@@ -368,9 +395,13 @@ function drawTarget() {
 }
 
 // A path cut into its steps, with the meaning of each one.
-function pathParts(path) {
-  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))));
+// `found`: the branch ends at the address that was looked for.
+function pathParts(path, found) {
+  return el('ol', { className: 'path', 'aria-label': t('pathCol') }, ...core.explainPath(path).map(([step, name]) => el('li', {}, el('b', {}, step), el('span', {}, t('steps')[name]))), found && el('li', { className: 'shut' }, el('b', {}, sign('lock')), el('span', {}, t('yourKey'))), found && el('li', { className: 'leaf' }, el('b', {}, sign('yes')), el('span', {}, t('yourAddress'))));
 }
+
+// The logo of the wallet a ready-made path is named after.
+const WALLET_SIGNS = { ledgerLive: ['ledger'], coinomi: ['ledger'], ledgerEtc: ['ledger'], ledger: ['ledger'], ledgerNew: ['ledger'], trust: ['trustwallet'], trezor: ['trezor'], custom: ['pen'] };
 
 // Which wallet made the address: ready-made paths of the recognized network.
 function drawHow() {
@@ -382,7 +413,7 @@ function drawHow() {
   const evm = first.net.type === 'eth';
   const show = (p) => p.template && core.fillPath(p.template);
   options($('how'), [['auto', 'auto'], ...presets.map((p) => [p.id, p.id])]);
-  choices('how', [['auto', t('howAuto'), t('howAutoText')], ...presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind === 'standard' && evm ? 'standardEvm' : p.kind], show(p)])], 3);
+  choices('how', [['auto', t('howAuto'), t('howAutoText'), '', ['help']], ...presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind === 'standard' && evm ? 'standardEvm' : p.kind], show(p), p.kind === 'standard' && evm ? ['metamask', 'trustwallet'] : WALLET_SIGNS[p.kind]])], 3);
   const how = $('how').value;
   $('path-box').hidden = how !== 'custom';
   $('deep-box').hidden = view !== 'find' || how === 'custom';
@@ -472,7 +503,7 @@ function drawOptions() {
   const presets = core.pathPresets(net, $('form').value);
   const show = (p) => core.fillPath(p.template, core.parseNumber($('account').value) || 0, $('chain').value || 0, core.parseNumber($('start').value) || 0);
   options($('place'), presets.map((p) => [p.id, p.id]));
-  choices('place', presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind], p.template && show(p)]), 2);
+  choices('place', presets.map((p) => [p.id, t('places')[p.kind], t('placeNotes')[p.kind], p.template && show(p), WALLET_SIGNS[p.kind]]), 2);
   const preset = presets.find((p) => p.id === $('place').value);
   const base = core.normalizePath($('base').value);
   const now = preset.id === 'custom' ? (core.isValidPath(base) ? base + '/0' : '') : show(preset) + (mayHarden(net, preset) && $('hardened').checked ? "'" : '');
@@ -494,9 +525,10 @@ function drawOptions() {
   options($('ent-type'), [['', t('entAuto')], ...Object.entries(t('entNames'))]);
   if (method === 'entropy') drawEntropy();
 
-  $('run-tool').textContent = t({ lock: 'runLock', unlock: 'runUnlock', keystore: 'runVault', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey');
+  const task = { lock: 'runLock', unlock: 'runUnlock', keystore: 'runVault', bip85: 'runChild', key: 'runKey', bep2: 'runBep2' }[parts().at(-1)] ?? 'runKey';
+  $('run-tool').replaceChildren(sign({ runLock: 'lock', runUnlock: 'unlock', runVault: 'keystore', runChild: 'bip85', runBep2: 'pen' }[task] ?? 'key'), t(task));
   options($('child-kind'), Object.entries(t('childKinds')));
-  choices('child-kind', Object.entries(t('childKinds')).map(([k, name]) => [k, name, t('childNotes')[k]]));
+  choices('child-kind', Object.entries(t('childKinds')).map(([k, name]) => [k, name, t('childNotes')[k], '', [{ phrase: 'terms', hex: 'hash', password: 'lock' }[k] ?? 'key']]));
   options($('child-words'), [12, 15, 18, 21, 24].map((n) => [n, num(n)]));
   options($('child-lang'), languages);
   $('child-words-box').hidden = $('child-kind').value !== 'phrase';
@@ -536,7 +568,7 @@ function drawShares() {
   $('share-need-box').hidden = !slip;
   $('share-pass-box').hidden = !slip;
   $('share-pass-hint').textContent = t(split ? 'sharePassNew' : 'sharePassHint');
-  $('run-shares').textContent = t(split ? 'runSplit' : 'runJoin');
+  $('run-shares').replaceChildren(sign('shares'), t(split ? 'runSplit' : 'runJoin'));
 }
 
 function drawOutput() {
@@ -544,8 +576,8 @@ function drawOutput() {
   if (busy) {
     const bar = el('progress', { max: busy.max || 1 });
     if (busy.max) bar.value = busy.value;
-    box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { const say = whenStopped; clear(); if (say) finish(say()); else render(); } }, t('stop')));
-  } else if (output) box.replaceChildren(el('div', { className: 'acts tools' }, eye()), ...output.draw(), el('div', { className: 'acts' }, el('button', { type: 'button', className: 'danger', onclick: () => wipe('cleared') }, t('wipe'))));
+    box.replaceChildren(el('p', { id: 'busy-text' }, busy.text), bar, el('button', { type: 'button', className: 'danger', onclick: () => { const say = whenStopped; clear(); if (say) finish(say()); else render(); } }, sign('stop'), t('stop')));
+  } else if (output) box.replaceChildren(el('div', { className: `acts tools${$('phrase-eye').offsetParent ? ' again' : ''}` }, eye()), ...output.draw(), el('div', { className: 'acts again' }, el('button', { type: 'button', className: 'danger', onclick: () => { wipe('cleared'); $('notice').scrollIntoView({ block: 'center' }); } }, sign('trash'), t('wipeDone'))));
   else box.replaceChildren(...(t('guides')[view] ? [el('div', { className: 'guide' }, el('h2', {}, t('guide')), el('ol', {}, ...t('guides')[view].map((s) => el('li', {}, s))))] : []), el('p', { className: 'empty' }, t({ find: 'emptyFind', repair: 'emptyRepair', create: 'emptyCreate', keys: 'emptyKeys' }[view] ?? 'emptyTools')));
 }
 
@@ -571,26 +603,31 @@ function finish(answer) {
 
 function drawTrust() {
   const ul = (items) => el('ul', {}, ...items.map((i) => el('li', {}, i)));
+  const marks = (kind, items) => el('ul', { className: `marks ${kind}` }, ...items.map((i) => el('li', {}, sign(kind), el('span', {}, i))));
   const published = core.NETWORKS.filter((n) => n.published);
   const sourced = core.NETWORKS.filter((n) => !n.published && n.sourced);
   const compared = core.NETWORKS.filter((n) => !n.published && !n.sourced);
   const names = (nets) => nets.map((n) => n.name).join(', ');
+  const head = (mark, group, text) => { const h = el('h2', { className: 'head' }, el('i', { className: 'cube' }, sign(mark)), text); h.dataset.g = group; return h; };
+  const proofs = el('ul', {}, ...t('proofList').map(([name, , figure, unit, text]) => el('li', {}, el('b', {}, name), el('p', {}, text), el('span', {}, `${figure} ${unit}`))));
+  proofs.classList.add('proofs');
   $('view-trust').replaceChildren(
     el('h1', {}, t('trust')),
     el('p', { className: 'warn' }, t('tAudit')),
     el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'broken')),
-    el('h2', {}, t('proof')), ul(t('proofList').map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el('p', { className: 'hint' }, t('proofBy')),
-    el('h2', {}, t('tWhat')), ul(t('tWhatList')),
-    el('h2', {}, t('tNot')), ul(t('tNotList')),
+    el('div', { className: 'cols' },
+      el('section', { className: 'tile yes' }, head('yes', 'gFix', t('tWhat')), marks('yes', t('tWhatList'))),
+      el('section', { className: 'tile no' }, head('warn', 'gExpert', t('tNot')), marks('no', t('tNotList'))),
+      el('section', { className: 'tile' }, head('report', 'gMake', t('proof')), proofs, el('p', { className: 'hint' }, t('proofBy'))),
+      el('section', { className: 'tile' }, head('hash', 'gLearn', t('tCheck')), el('p', {}, t('tCheckText')),
+        ...[[['windows'], 'Windows', 'certutil -hashfile v4seed.html SHA256'], [['apple'], 'macOS', 'shasum -a 256 v4seed.html'], [['linux', 'android'], 'Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([marksOf, os, cmd]) => [el('h3', {}, ...marksOf.map(sign), os), el('pre', {}, cmd)]),
+        head('plane', 'gFix', t('tBest')), el('p', {}, t('tBestText')))),
     el('p', { className: 'warn' }, t('tFake')),
-    el('h2', {}, t('tCheck')), el('p', {}, t('tCheckText')),
-    ...[['Windows', 'certutil -hashfile v4seed.html SHA256'], ['macOS', 'shasum -a 256 v4seed.html'], ['Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([os, cmd]) => [el('h3', {}, os), el('pre', {}, cmd)]),
-    el('h2', {}, t('tBest')), el('p', {}, t('tBestText')),
-    el('details', { id: 'licenses' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
-    el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
+    el('section', { className: 'tile' }, head('columns', 'gStart', t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
     el('details', {}, el('summary', {}, t('tListA')), el('p', { dir: 'ltr' }, names(published))),
     el('details', {}, el('summary', {}, t('tListS')), el('p', { dir: 'ltr' }, names(sourced))),
-    el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared))),
+    el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared)))),
+    el('details', { id: 'licenses', className: 'tile' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
   );
 }
 
@@ -630,6 +667,8 @@ function wipe(message = '') {
   render();
 }
 
+// The donation page is never offered next to words, keys or a result.
+function hideGive() { for (const n of document.querySelectorAll('.give')) n.hidden = !!output || holdsSecret(); }
 const holdsSecret = () => !practice && (!!output || !!busy || SECRETS.some((id) => $(id).value));
 
 function connectionChanged() {
@@ -761,7 +800,7 @@ function foundDraw(row, net, wallet, before = []) {
   return () => [
     el('h2', {}, t('found')), el('p', {}, t('foundText')), ...before,
     el('div', { className: 'title' }, logo(net), el('b', {}, net.name)),
-    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet] ?? t('places')[wallet])] : [])), pathParts(row.path), el('dl', {}, ...value(t('priv'), row.privateKey, { secret: true })),
+    el('dl', {}, ...plain(t('address'), row.address), ...plain(t('pathCol'), row.path), ...(wallet ? [el('dt', {}, t('walletStyle')), el('dd', {}, t('wallets')[wallet] ?? t('places')[wallet])] : [])), pathParts(row.path, true), el('dl', {}, ...value(t('priv'), row.privateKey, { secret: true })),
     /^(eth|rsk)/.test(net.type) ? el('p', { className: 'note' }, t('foundEvm')) : null,
     el('p', { className: 'warn' }, t('keyWarn')),
   ].filter(Boolean);
@@ -836,9 +875,9 @@ const find = job(async (mine) => {
     el('h2', {}, t('none')), el('p', {}, t('noneText', num(total))),
     el('dl', {}, ...shown.flatMap(([n, a]) => plain(n, a))),
     el('div', { className: 'acts' },
-      picked || preset ? el('button', { type: 'button', className: 'second', onclick: () => { picked = ''; $('how').value = 'auto'; find(); } }, t('tryAll')) : null,
-      $('deep').checked ? null : el('button', { type: 'button', className: 'second', onclick: () => { $('deep').checked = true; find(); } }, t('tryDeep')),
-      el('button', { type: 'button', className: 'second', onclick: () => go('repair') }, t('tryRepair'))),
+      picked || preset ? el('button', { type: 'button', className: 'second', onclick: () => { picked = ''; $('how').value = 'auto'; find(); } }, sign('again'), t('tryAll')) : null,
+      $('deep').checked ? null : el('button', { type: 'button', className: 'second', onclick: () => { $('deep').checked = true; find(); } }, sign('find'), t('tryDeep')),
+      el('button', { type: 'button', className: 'second', onclick: () => go('repair') }, sign('repair'), t('tryRepair'))),
   ] });
 });
 
@@ -978,7 +1017,7 @@ const repair = job(async (mine) => {
       el('p', { className: 'blur' }, text),
       pass === undefined ? null : el('p', {}, el('span', { className: 'data blur' }, pass)),
       plate(parts),
-      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { const p = pass; clear(); if (!practice) { $('phrase').value = parts.join(' '); if (p !== undefined) $('pass').value = p; $('target').value = ''; } go('keys'); } }, t('useThese'))),
+      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { const p = pass; clear(); if (!practice) { $('phrase').value = parts.join(' '); if (p !== undefined) $('pass').value = p; $('target').value = ''; } go('keys'); } }, sign('keys'), t('useThese'))),
       el('dl', {}, ...plain(t('network'), hit.net.name), ...plain(t('address'), hit.row.address), ...plain(t('pathCol'), hit.row.path), ...value(t('priv'), hit.row.privateKey, { secret: true })),
       el('p', { className: 'warn' }, t('keyWarn')),
     ].filter(Boolean) });
@@ -1056,8 +1095,8 @@ const showAssets = job(async (mine) => {
       el('h2', {}, t('assetsTitle')), el('p', {}, t('assetsHow')),
       ...(online.length ? [el('div', { className: 'acts' }, el('button', { type: 'button', className: 'main', onclick: () => copy(online.join('\n'), note) }, t('assetsCopy', num(online.length))), link(online1(), t('assetsOpen'), { className: 'second' })), note, el('p', { className: 'hint' }, t('assetsPrivacy'))] : []),
       ...groups.flatMap((list) => [
-        el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(lang === 'fa' ? '، ' : ', '))),
-        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(lang === 'fa' ? '، ' : ', '), x.address, { qr: false }))),
+        el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[langAt(lang)].comma} `))),
+        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(`${LANGS[langAt(lang)].comma} `), x.address, { qr: false }))),
       ]),
       el('p', { className: 'note' }, t('assetsNext')),
     ];
@@ -1127,6 +1166,11 @@ function printSheet(words, filled) {
   setTimeout(() => print(), 0);
 }
 
+// A folded part of a result, with its sign, and a named group of them.
+const fold = (name, key, ...inside) => el('details', {}, el('summary', {}, sign(name), t(key)), el('div', {}, ...inside));
+const folds = (key, ...parts) => (parts.some(Boolean) ? el('section', { className: 'folds' }, el('h3', {}, t(key)), el('div', { className: 'panel' }, ...parts)) : null);
+
+// First the technical details, then the ways to keep the words.
 function phraseDetails(phrase, seed, root) {
   const check = core.checkPhrase(phrase);
   if (!check.ok) return [];
@@ -1140,16 +1184,16 @@ function phraseDetails(phrase, seed, root) {
   pick.addEventListener('change', translate);
   translate();
   return [
-    el('details', {}, el('summary', {}, t('details')), el('p', {}, info('checksum')[1]), el('dl', {},
+    fold('hash', 'details', el('p', {}, info('checksum')[1]), el('dl', {},
       ...value(t('dEntropy'), hex, { secret: true }), ...value(t('dBinary'), bits, { secret: true, qr: false }), ...value(t('dChecksum'), check.checksum, { secret: true, qr: false }),
       ...value(t('dIndexes'), check.indexes.join(', '), { secret: true, qr: false }),
       ...(seed ? value(t('dSeed'), seed, { secret: true }) : []), ...(root ? value(t('dRoot'), root, { secret: true }) : []))),
-    el('details', {}, el('summary', {}, t('translate')), el('p', { className: 'hint' }, t('translateWarn')), pick, out),
-    el('details', {}, el('summary', {}, t('split')), el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),
-    el('details', {}, el('summary', {}, t('backupSheet')), el('p', { className: 'hint' }, t('backupSheetText')), el('p', { className: 'warn' }, t('sheetPrinterWarn')),
+    fold('chat', 'translate', el('p', { className: 'hint' }, t('translateWarn')), pick, out),
+    fold('shares', 'split', el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),
+    fold('print', 'backupSheet', el('p', { className: 'hint' }, t('backupSheetText')), el('p', { className: 'warn' }, t('sheetPrinterWarn')),
       el('div', { className: 'acts' },
-        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), true) }, t('sheetFilled')),
-        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), false) }, t('sheetBlank')))),
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), true) }, sign('print'), t('sheetFilled')),
+        el('button', { type: 'button', className: 'second', onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), false) }, sign('print'), t('sheetBlank')))),
   ];
 }
 
@@ -1175,7 +1219,7 @@ const create = job(async () => {
       ...quiz.flatMap((n) => [el('label', { htmlFor: 'quiz-' + n }, t('fixWord', num(n + 1))), el('input', { id: 'quiz-' + n, className: 'secret', dir: 'auto', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false })]),
       mark ? el('p', { className: 'err', role: 'alert' }, t(mark)) : null,
       el('button', { className: 'main' }, t('quizCheck'))),
-      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { quiz = null; mark = ''; drawOutput(); } }, t('showAgain'))),
+      el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: () => { quiz = null; mark = ''; drawOutput(); } }, sign('again'), t('showAgain'))),
     ];
     return [
       el('h2', {}, t('made')), el('p', {}, t('madeText')),
@@ -1189,9 +1233,9 @@ const create = job(async () => {
           mark = '';
           drawOutput();
           $('quiz-' + quiz[0]).focus();
-        } }, t('quiz')),
-        practice ? null : el('button', { type: 'button', className: 'second', onclick: () => { clear(); $('entropy').value = ''; $('src-kind').value = 'phrase'; $('phrase').value = phrase; go('keys'); } }, t('useThese'))),
-      ...phraseDetails(phrase),
+        } }, sign('report'), t('quiz')),
+        practice ? null : el('button', { type: 'button', className: 'second', onclick: () => { clear(); $('entropy').value = ''; $('src-kind').value = 'phrase'; $('phrase').value = phrase; go('keys'); } }, sign('keys'), t('useThese'))),
+      folds('foldBackup', ...phraseDetails(phrase).slice(1), phraseDetails(phrase)[0]),
     ].filter(Boolean);
   };
   finish({ draw });
@@ -1314,6 +1358,7 @@ const makeTable = job(async (mine) => {
   const phrase = src.phrase;
   const xName = (x, i) => `${i === 0 ? t('dRoot') : extended.length > 2 && i === 1 ? t('xAccount') : t('xBase')}, ${x.path}`;
 
+  let asking = false; // the box for private keys is ticked, the warning is not answered yet
   const draw = () => {
     const note = el('p', { className: 'hint' });
     note.setAttribute('aria-live', 'polite');
@@ -1322,45 +1367,46 @@ const makeTable = job(async (mine) => {
     const open6p = fits().length - sealed;
     const wide = columns.pathCol || columns.pub || keysOn || sealed;
     const cell = (name, node) => { const td = el('td', {}, node); td.dataset.name = t(name); return td; };
-    const data = (text, secret) => el('span', { className: 'data' + (secret ? ' blur' : '') }, text);
-    const tick = (name, on, set) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: on, onchange: (e) => { set(e.target.checked); drawOutput(); } }), t(name));
+    const data = (text, secret, more = '') => el('span', { className: 'data' + (secret ? ' blur' : '') + more }, text);
+    const tick = (name, on, set) => el('label', { className: 'check' }, el('input', { id: `tick-${name}`, type: 'checkbox', checked: on, onchange: (e) => { set(e.target.checked); drawOutput(); $(`tick-${name}`).focus(); } }), t(name));
+    const [technical, ...backup] = phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : [];
     return [
       el('div', { className: 'title' }, logo(net), el('h2', {}, `${net.name}: ${t('tableTitle')}`)), el('p', { className: 'hint' }, t('tapRow')),
+      el('div', { className: 'columns', role: 'group', 'aria-label': t('columns') }, el('span', {}, sign('columns'), t('columns')), tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('priv', showKeys || asking, (v) => { asking = v; if (!v) showKeys = false; }) : null),
+      showKeys || asking ? el('div', { className: 'warn', role: 'status' }, el('p', {}, t('withKeysWarn')), showKeys ? null : el('button', { type: 'button', className: 'second', onclick: () => { showKeys = true; asking = false; drawOutput(); $('tick-priv').focus(); } }, sign('key'), t('withKeys'))) : null,
       el('table', { className: wide ? 'wide' : '' },
         el('thead', {}, el('tr', {}, ...['index', 'address', ...(columns.pathCol ? ['pathCol'] : []), ...(columns.pub ? ['pub'] : []), ...(keysOn ? ['priv'] : []), ...(sealed ? ['sealed'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
         el('tbody', {}, ...rows.map((r, i) => el('tr', {}, cell('index', data(String(start + i))),
           cell('address', el('button', { type: 'button', onclick: () => openRow(r, net) }, data(r.address || r.publicKey))),
-          columns.pathCol ? cell('pathCol', data(r.path)) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null, sealed ? cell('sealed', data(r.sealed ?? '')) : null)))),
-      rows.length < core.MAX_ROWS && !sealing && !single ? el('div', { className: 'acts' }, el('button', { type: 'button', className: 'second', onclick: async () => {
+          columns.pathCol ? cell('pathCol', data(r.path, false, ' whole')) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null, sealed ? cell('sealed', data(r.sealed ?? '')) : null)))),
+      el('div', { className: 'acts' },
+        rows.length < core.MAX_ROWS && !sealing && !single ? el('button', { type: 'button', className: 'second', onclick: async () => {
         if (busy || !usable()) return;
         const more = Math.min(count, core.MAX_ROWS - rows.length);
         progress('…');
         if (await add(start + rows.length, more)) { busy = null; render(); }
-      } }, t('moreRows'))) : null,
-      el('details', { open: showKeys || columns.pathCol || columns.pub }, el('summary', {}, t('columns')),
-        el('div', { className: 'columns' }, tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('withKeys', showKeys, (v) => { showKeys = v; }) : null),
-        el('p', { className: 'warn' }, t('withKeysWarn'))),
-      fits().length ? el('details', { id: 'seal', open: sealing || !!sealed || !!sealNote || !!password }, el('summary', {}, t('sealAll')),
-        sealed && !sealing ? el('p', { className: 'ok', role: 'status' }, t('sealDone', num(sealed))) : null,
-        ...(sealing ? [el('p', { id: 'seal-text' }, t('sealBusy', num(1), num(open6p), '')), el('progress', { id: 'seal-bar', max: open6p, value: 0 }), el('button', { type: 'button', className: 'danger', onclick: () => { sealing = false; drawOutput(); } }, t('stop'))]
-          : open6p ? [el('p', {}, t('sealText')), el('p', { className: 'hint' }, t('sealSlow')),
-            el('form', { autocomplete: 'off', noValidate: true, onsubmit: (e) => { e.preventDefault(); seal(); } },
-              el('label', { htmlFor: 'seal-word' }, t('password')), el('p', { className: 'hint' }, t('lockHint')),
-              el('input', { id: 'seal-word', className: 'secret', type: 'password', dir: 'auto', autocomplete: 'off', value: password, oninput: (e) => { password = e.target.value; } }),
-              el('p', { className: 'err', role: 'alert' }, sealNote), el('button', { className: 'main' }, t('sealRun', num(open6p))))] : [])) : null,
-      el('p', { className: 'hint' }, t('csvHint')),
-      el('div', { className: 'acts' },
+      } }, sign('more'), t('moreRows')) : null,
         el('button', { type: 'button', className: 'second', onclick: () => {
           const url = URL.createObjectURL(new Blob([core.toCsv(rows, net.name, keysOn)], { type: 'text/csv' }));
           el('a', { href: url, download: keysOn ? 'v4seed-PRIVATE-KEYS.csv' : 'v4seed-addresses.csv' }).click();
           setTimeout(() => URL.revokeObjectURL(url), 10000);
           note.textContent = t('csvSaved');
-        } }, t('csv')),
-        el('button', { type: 'button', className: 'second', onclick: () => copy(core.toCsv(rows, net.name, keysOn), note) }, t('csvCopy'))),
-      note,
-      extended.length ? el('details', {}, el('summary', {}, t('xTitle')), el('p', {}, info('xkey')[1]), el('p', { className: 'warn' }, t('xHint')),
+        } }, sign('download'), t('csv')),
+        el('button', { type: 'button', className: 'second', onclick: () => copy(core.toCsv(rows, net.name, keysOn), note) }, sign('copy'), t('csvCopy'))),
+      el('p', { className: 'hint' }, t('csvHint')), note,
+      folds('foldKeys',
+      fits().length ? el('details', { id: 'seal', open: sealing || !!sealed || !!sealNote || !!password }, el('summary', {}, sign('lock'), t('sealAll')), el('div', {},
+        sealed && !sealing ? el('p', { className: 'ok', role: 'status' }, t('sealDone', num(sealed))) : null,
+        ...(sealing ? [el('p', { id: 'seal-text' }, t('sealBusy', num(1), num(open6p), '')), el('progress', { id: 'seal-bar', max: open6p, value: 0 }), el('button', { type: 'button', className: 'danger', onclick: () => { sealing = false; drawOutput(); } }, sign('stop'), t('stop'))]
+          : open6p ? [el('p', {}, t('sealText')), el('p', { className: 'hint' }, t('sealSlow')),
+            el('form', { autocomplete: 'off', noValidate: true, onsubmit: (e) => { e.preventDefault(); seal(); } },
+              el('label', { htmlFor: 'seal-word' }, t('password')), el('p', { className: 'hint' }, t('lockHint')),
+              el('input', { id: 'seal-word', className: 'secret', type: 'password', dir: 'auto', autocomplete: 'off', value: password, oninput: (e) => { password = e.target.value; } }),
+              el('p', { className: 'err', role: 'alert' }, sealNote), el('button', { className: 'main' }, t('sealRun', num(open6p))))] : []))) : null,
+      extended.length ? fold('key', 'xTitle', el('p', {}, info('xkey')[1]), el('p', { className: 'warn' }, t('xHint')),
         el('dl', {}, ...extended.flatMap((x, i) => [...value(`${xName(x, i)}, ${x.xpub.slice(0, 4)}`, x.xpub, { secret: true }), ...(x.xprv ? value(`${xName(x, i)}, ${x.xprv.slice(0, 4)}`, x.xprv, { secret: true }) : [])]))) : null,
-      ...(phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : []),
+      technical),
+      folds('foldBackup', ...backup),
     ].filter(Boolean);
   };
   finish({ draw, wipe: () => { core.wipeTree(keep); rows.length = 0; password = ''; } });
@@ -1492,7 +1538,7 @@ const runTool = job(async (mine) => {
       el('dl', {}, ...plain(t('token'), symbol), ...plain(t('amount'), core.showBep2Amount(amount)), ...value(t('to'), to), ...value(t('pub'), signed.publicKey), ...value(t('signature'), signed.signature)),
       el('details', {}, el('summary', {}, t('signedText')), el('p', { className: 'data' }, signed.message)),
       el('h3', {}, t('bep2Next')), el('ol', {}, ...t('bep2Steps').map((s) => el('li', {}, s))),
-      link(online(), t('toFinish'), { className: 'second' }),
+      link(online(), [sign('send'), t('toFinish')], { className: 'second' }),
       el('pre', {}, 'https://dahraf.github.io/V4Seed/bep2.html'),
       el('p', { className: 'warn' }, t('tFake')),
     ] });
@@ -1637,12 +1683,12 @@ $('nets-close').addEventListener('click', () => $('nets').close());
 $('nets').addEventListener('close', () => $('nets-list').replaceChildren());
 $('row-close').addEventListener('click', () => $('row').close());
 $('row').addEventListener('close', () => $('row-body').replaceChildren());
-$('menu').addEventListener('click', () => $('menu-box').showModal());
-$('menu-close').addEventListener('click', () => $('menu-box').close());
-$('menu-box').addEventListener('click', (e) => { if (e.target === $('menu-box')) $('menu-box').close(); });
+menuBox(render);
+// The logo leads to the home page of the website. The downloaded file, and a copy without a connection, stay with their own list of tasks.
+$('brand').addEventListener('click', () => { $('menu-box').close(); if (!hosted || !navigator.onLine) return go('home'); if (holdsSecret()) window.open(siteHome(), '_blank', 'noopener'); else location.href = siteHome(); });
+document.addEventListener('input', hideGive);
 for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', render);
-$('lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
 for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').addEventListener('click', () => { $(id).type = $(id).type === 'password' ? 'text' : 'password'; render(); });
 addEventListener('online', connectionChanged);
 addEventListener('offline', connectionChanged);
@@ -1652,7 +1698,7 @@ setInterval(() => { if (Date.now() - lastTouch > IDLE && !busy && !sealing && !u
 
 // v4seed.html#japanese starts with that word list, as in the older tool. The website links to a task: #find or #find,en.
 const wanted = location.hash.slice(1).toLowerCase().split(',');
-if (wanted.includes('en')) lang = 'en';
+lang = langIn(wanted);
 for (const x of ['light', 'dark']) if (wanted.includes(x)) theme = x;
 for (const [, jobs] of GROUPS) for (const j of jobs) if (j !== 'check' && wanted.includes(j)) view = j;
 render();

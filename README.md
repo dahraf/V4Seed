@@ -1,4 +1,4 @@
-<p align="center"><a href="https://dahraf.github.io/V4Seed/"><img src="docs/cover.png" alt="V4Seed: twelve sample words on a steel plate, with the Bitcoin, Ethereum, Solana and Tron addresses they make" width="860"></a></p>
+<p align="center"><a href="https://dahraf.github.io/V4Seed/"><img src="docs/cover.png" alt="V4Seed: a seed with twelve golden roots, one for each sample word, and a branch for every coin" width="860"></a></p>
 
 <h1 align="center">V4Seed</h1>
 
@@ -19,7 +19,7 @@
 
 > **For real money, use the downloaded file without internet. Never post your recovery phrase in an issue.** Nobody from this project will ask for it.
 
-**Version 0.9.** One HTML file, Persian and English, for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
+**Version 0.10.** One HTML file, in Persian, English, Arabic, Portuguese, Spanish, Turkish and Russian (the last five not yet read by a native speaker), for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
 
 <p align="center"><img src="docs/find.png" alt="Find missing funds: the network of the address with its logo, the words, and the wallet that made it" width="330"> <img src="docs/result.png" alt="The result: the address, its derivation path cut into named parts, and a hidden private key" width="330"></p>
 
@@ -41,7 +41,7 @@
 | **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, three split cards, other languages, custom PBKDF2 rounds. |
 | **BEP2 recovery** | Signs, offline, the message that moves BEP2 or BEP8 tokens of the closed BNB Beacon Chain to BSC. |
 
-The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [keeps the tool on your phone](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
+The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [installs the tool on a phone or computer](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
 
 Hedera and Electrum words with 2FA are not included.
 
@@ -180,7 +180,9 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/core.js` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/text.js` | The page and its texts |
 | `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
-| `src/site.html`, `src/site.css` | The introduction page of the website copy |
+| `src/home.*`, `src/scene.js`, `src/mosaic.js`, `src/story.js` | The home page of the website, its 3D picture and the sample data in it, written by `art/story.js`. Not in `v4seed.html` |
+| `src/about.html`, `src/site.css`, `src/blocks.js` | The page about trust, the look of the help pages, and the Bitcoin blocks on one of them |
+| `src/tree-art.js` | The seed and its tree as a drawing |
 | `docs/` | Pictures for this page and link previews |
 | `test/` | Published vectors, with source and commit, and the recorded answers of the older tool |
 | `vendor/` | Unmodified libraries. Tags and commits are in `vendor/VERSIONS.txt` |
@@ -191,4 +193,4 @@ The noble and scure projects publish audit reports for earlier versions of their
 
 ## License and credits
 
-MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses. All license texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) and inside the tool. The font is [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL 1.1). Network logos come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) and [web3icons](https://github.com/0xa3k5/web3icons) (MIT). They are trademarks of their owners, are shown only to identify a network, and do not mean any affiliation. Networks without a logo in these sets show their first letter.
+MIT. Network parameters, entropy tables and the split-card method come from [iancoleman/bip39](https://github.com/iancoleman/bip39) (MIT, © Ian Coleman and contributors). The libraries in `vendor/` (noble, scure and qr by Paul Miller, groestl-hash-js) keep their own licenses. All license texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) and inside the tool. The font is [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL 1.1). The home page of the website uses [three.js](https://github.com/mrdoob/three.js) (MIT). Network logos come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) and [web3icons](https://github.com/0xa3k5/web3icons) (MIT). They are trademarks of their owners, are shown only to identify a network, and do not mean any affiliation. Networks without a logo in these sets show their first letter.

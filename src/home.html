@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="%LANG%" dir="%DIR%">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091335">
+<meta name="description" content="%description%">
+<title>%pageTitle%</title>
+<link rel="canonical" href="https://dahraf.github.io/V4Seed/%selfPath%">
+%alternates%
+<meta property="og:title" content="%pageTitle%">
+<meta property="og:description" content="%description%">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dahraf.github.io/V4Seed/cover.png">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas><div id="tags" aria-hidden="true"></div>
+<div id="still" aria-hidden="true">%treeArt%</div>
+<header>
+  <details class="menu"><summary>%menuSign%<span>%menu%</span></summary><ul>%menuList%</ul></details><a class="brand" href="#top" dir="ltr" aria-label="V4Seed">%mark%<b>V4 Seed</b></a>
+  <nav>%headNav%%langs%<a class="btn small" href="v4seed.html%toolHash%">%practice%</a></nav>
+</header>
+<main id="top">
+  <section class="pin hero" data-ch="0"><div class="hold"><div class="say">
+    <h1>%slogan%</h1>
+    <p class="lead">%lead% <span>%more%</span></p>%draft%
+    <p class="acts"><a class="btn" href="v4seed.html%toolHash%">%practice%</a><a class="btn line" href="v4seed.html" download="v4seed.html">%download%</a></p>
+    <p class="jump"><a href="#jobs">%jump%</a><a href="#ways">%compare%</a></p>
+    <div class="picker"><div id="chips" role="group" aria-label="%pickNet%"></div>
+      <p class="found" dir="ltr"><span id="hpath"></span><span id="haddr"></span></p><p class="fine">%sampleNote%</p></div>
+  </div></div></section>
+  <section class="pin" data-ch="1" id="how"><div class="hold"><div class="say">
+    <h2><small>%bitsQ%</small> <span>%bitsA%</span></h2>
+    <p>%bits1%</p><p><i class="key"></i>%bits2%</p>
+  </div></div></section>
+  <section class="pin long" data-ch="2"><div class="hold"><div class="say">
+    <h2><small>%seedQ%</small> <span>%seedA%</span></h2>
+    <p>%seed1%</p><p>%seed2%</p>
+    <p class="count"><b id="round">%roundOne%</b><span class="end">%seedIs%</span></p><p class="hex" dir="ltr" id="hex"></p>
+  </div></div></section>
+  <section class="pin long" data-ch="3"><div class="hold"><div class="say">
+    <h2><small>%treeQ%</small> <span>%treeA%</span></h2>
+    <p>%tree1%</p>
+    <p class="path" dir="ltr" id="path"></p>
+    <label class="switch"><input type="checkbox" id="pass3"><i></i><span>Passphrase</span></label>
+    <p class="after"><span id="say3">%leads%</span><b dir="ltr" id="addr3"></b></p>
+    <p class="fine">%tree2%</p>
+  </div></div></section>
+  <section class="pin" data-ch="4"><div class="hold"><div class="say">
+    <h2><small>%moneyQ%</small> <span>%moneyA%</span></h2>
+    <p>%money1%</p>
+    <dl class="pair">
+      <div class="open"><dt>%sign:yes%%addr%</dt><dd dir="ltr">%etherAddress%</dd><dd>%addrSay%</dd></div>
+      <div class="shut"><dt>%sign:lock%<bdi>Private Key</bdi></dt><dd dir="ltr">%etherKey%</dd><dd>%privSay%</dd></div>
+    </dl>
+    <p class="fine">%privSample%</p>
+  </div></div></section>
+  <section class="pin long" data-ch="5" id="lost"><div class="hold"><div class="say">
+    <h2><small>%lostQ%</small> <span>%lostA%</span></h2>
+    <p>%lost1%</p>
+    <div class="hunt" id="hunt">
+      <p><span>%target%</span><b dir="ltr" id="target"></b></p>
+      <p><span id="nth"></span><b dir="ltr" id="tryPath"></b><b dir="ltr" id="tryAddr"></b></p>
+      <p class="ok">%got%</p>
+    </div>
+  </div></div></section>
+
+  <div id="cover">
+  <section class="field" id="jobs"><div class="wrap">
+    <h2><small>%jobsQ%</small> <span>%jobsA%</span></h2><p class="mid">%jobsLead%</p>
+    <div class="groups">%jobGroups%</div>
+  </div></section>
+  <section class="field alt" id="missing"><div class="wrap two">
+    <div>
+      <h2><small>%wordQ%</small> <span>%wordA%</span></h2>
+      <p>%word1%</p>
+      <ol id="phrase" dir="ltr"></ol>
+      <p class="verdict" id="verdict"></p>
+      <p class="acts"><a class="btn" href="v4seed.html#repair%lang2%">%gapButton%</a><button class="btn quiet" id="again" type="button">%replay%</button></p>
+    </div>
+    <canvas id="dots" role="img" aria-label="%dotsLabel%"></canvas>
+  </div></section>
+  <section class="band" id="networks"><div class="wrap">
+    <div class="two top">
+      <div><h2><small>%netsQ%</small> <span>%netsA%</span></h2><p>%nets1%</p>
+      <label class="switch"><input type="checkbox" id="pass"><i></i><bdi dir="ltr">Passphrase: Ali1370</bdi></label></div>
+      <canvas id="seedmap" role="img" aria-label="%seedLabel%"></canvas>
+    </div>
+    <div class="show" dir="ltr"><span id="npath"></span><b id="naddr"></b></div>
+    <div id="nets"></div>
+    <p class="fine">%nets2%</p>
+  </div></section>
+  <section class="field" id="ways"><div class="wrap">
+    <h2><small>%waysQ%</small> <span>%waysA%</span></h2><p class="mid">%ways1%</p>
+    <ul class="ways">%modeList%</ul>
+    <p class="mid small">%fastRisk%</p>
+  </div></section>
+  <section class="field alt" id="trust"><div class="wrap two">
+    <div><h2><small>%trustQ%</small> <span>%trustA%</span></h2><p>%trust1%</p><p class="acts"><a class="btn" href="%aboutFile%">%trustLink%</a></p></div>
+    <figure class="file" dir="ltr"><b>v4seed.html</b><canvas id="filemap" data-hash="%HASH%" role="img" aria-label="SHA-256"></canvas><figcaption>SHA-256 <code>%HASH%</code></figcaption></figure>
+  </div></section>
+  <section class="field" id="help"><div class="wrap">
+    <div class="ask-head"><h2><small>%faqQ%</small> <span>%faqA%</span></h2><p class="links"><a href="%helpFile%">%sign:guide%%siteHelp%</a><a href="%aboutFile%#contact">%sign:chat%%contact%</a></p></div>
+    <div id="faq">%faq%</div>
+    <p class="fine">%sign:lock%%tFake%</p>
+  </div></section>
+  </div>
+
+  <section class="last" data-ch="6" id="last">
+    <footer>
+      <p class="sign-off"><a class="brand" href="#top" dir="ltr" aria-label="V4Seed">%mark%<b>V4 Seed</b></a> <span>%slogan%</span></p>
+      <p>%neverAsk%</p>
+      <ul><li><a href="%aboutFile%#contact">%sign:chat%%contact%</a></li><li><a href="https://github.com/dahraf/V4Seed" target="_blank" rel="noopener noreferrer">%sign:github%GitHub</a></li><li><a href="app.html%toolHash%">%sign:phone%%siteInstall%</a></li><li><a href="%aboutFile%">%sign:trust%%nav%</a></li>%donateItem%<li><a href="licenses.txt">%sign:license%%licenses%</a></li></ul>
+      <p class="fine">%version% %versionNumber%. %footer%</p>
+    </footer>
+  </section>
+</main>
+<button id="skip" type="button">%skip%</button>
+<script>/*JS*/</script>
+</body>
+</html>

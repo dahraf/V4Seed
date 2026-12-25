@@ -2,7 +2,9 @@
 // It never asks for words or keys: the signature comes from the Trust Wallet extension or from the V4Seed tool, used without internet.
 import * as b from './bep2.js';
 import { BEP2_TEXT, TEXT } from './text.js';
+import { LANGS, at } from './lang.js';
 import { coin, drawFrame, el, startFrame, wanted } from './online-frame.js';
+import { label, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // put in by build.js
 
@@ -21,17 +23,17 @@ let ready = null; // { signed, data } once approved
 let sending = false;
 const results = new Map(); // what happened to each signature or lock: { key, args, hash }
 
-const t = (k, ...args) => { const v = (BEP2_TEXT[k] ?? TEXT[k])[lang === 'fa' ? 0 : 1]; return typeof v === 'function' ? v(...args) : v; };
+const t = (k, ...args) => { const v = (BEP2_TEXT[k] ?? TEXT[k])[at(lang)]; return typeof v === 'function' ? v(...args) : v; };
 const error = (id, text) => { $(id + '-err').textContent = text; };
 const data = (text) => { const n = el('span', { className: 'data' }, text); n.dir = 'ltr'; return n; };
-const button = (text, onclick, className = 'second') => el('button', { type: 'button', className, onclick, disabled: sending }, text);
+const button = (text, onclick, className = 'second') => el('button', { type: 'button', className, onclick, disabled: sending }, ...[text].flat());
 
 function code(name, text, qr = true) {
   const note = el('p', { className: 'hint' });
   const image = el('div');
   return el('dl', {}, el('dt', {}, name), el('dd', {}, data(text), el('div', { className: 'acts' },
-    button(t('copy'), async () => { try { await navigator.clipboard.writeText(text); note.textContent = t('copied'); } catch { note.textContent = t('copyFail'); } }),
-    qr ? button(t('qr'), () => (image.firstChild ? image.replaceChildren() : image.append(qrImage(text, 'QR')))) : null), image, note));
+    button([sign('copy'), t('copy')], async () => { try { await navigator.clipboard.writeText(text); note.textContent = t('copied'); } catch { note.textContent = t('copyFail'); } }),
+    qr ? button([sign('qr'), t('qr')], () => (image.firstChild ? image.replaceChildren() : image.append(qrImage(text, 'QR')))) : null), image, note));
 }
 
 // ---------- the recovery server ----------
@@ -176,12 +178,15 @@ function render() {
   drawFrame({ page: 'bep2', texts: BEP2_TEXT, lang, theme });
   for (const n of document.querySelectorAll('[name=way]')) { n.checked = n.value === way; n.disabled = sending; }
   $('trust').hidden = way !== 'trust';
-  $('ext').textContent = canSign() ? t('found') : way === 'file' && matchMedia('(min-width:60rem) and (hover:hover)').matches ? t('notFound') : '';
+  // A phone has no extension, so it gets one way and no question.
+  const phone = !canSign() && way === 'file' && matchMedia('(hover:none)').matches;
+  $('ways').hidden = phone;
+  $('ext').textContent = phone ? t('phoneHint') : canSign() ? t('found') : way === 'file' && matchMedia('(min-width:60rem) and (hover:hover)').matches ? t('notFound') : '';
   $('route').hidden = way !== 'file';
-  $('route').replaceChildren(...t('route').map(([net, name, text], i) => { const n = el('li', { className: step === i + 1 ? 'now' : '' }, el('small', {}, net), el('b', {}, `${(i + 1).toLocaleString(lang)}. ${name}`), el('span', {}, text)); if (step === i + 1) n.setAttribute('aria-current', 'step'); return n; }));
+  $('route').replaceChildren(...t('route').map(([net, name, text], i) => { const n = el('li', { className: step === i + 1 ? 'now' : '' }, el('i', { className: 'cube' }, sign(['check', 'plane', 'send'][i])), el('small', {}, net), el('b', {}, `${(i + 1).toLocaleString(lang)}. ${name}`), el('span', {}, text)); if (step === i + 1) n.setAttribute('aria-current', 'step'); return n; }));
   for (const n of [1, 2, 3]) $('step' + n).hidden = way !== 'file' || step !== n;
   $('tokens').hidden = way === 'file' && step !== 1;
-  $('connect').textContent = t(linked ? 'reconnect' : 'connect');
+  $('connect').replaceChildren(sign('trustwallet'), t(linked ? 'reconnect' : 'connect'));
   $('connect').className = linked ? 'second' : 'main';
   $('connect').disabled = sending;
   $('form-old').hidden = !linked || !!linked.from;
@@ -189,7 +194,7 @@ function render() {
   drawTokens();
   $('chosen').replaceChildren(...(chosen ? [data(`${b.showBep2Amount(chosen.amount)} ${chosen.symbol}`)] : []));
   $('after').hidden = !request;
-  $('open-tool').href = 'v4seed.html#' + ['bep2', lang === 'en' && 'en', theme].filter(Boolean).join();
+  $('open-tool').href = 'v4seed.html#' + ['bep2', lang !== 'fa' && lang, theme].filter(Boolean).join();
   $('make').hidden = !!request;
   $('request').replaceChildren(...(request ? [code(t('request'), request)] : []));
   drawSend();
@@ -202,16 +207,17 @@ function drawTokens() {
     const trust = way === 'trust' && linked?.from === tokens.from;
     const over = [4, 5].includes(x.status) && x.unlock && x.unlock < Date.now() && x.recipient && x.contract;
     const box = `${tokens.from} ${x.symbol} ${x.unlock}`;
-    return el('li', {}, el('div', { className: 'name' }, x.symbol === 'BNB' ? bnb() : null, el('b', {}, data(`${b.showBep2Amount(x.amount)} ${x.symbol}`))), el('span', { className: 'hint' }, x.name), el('p', {}, stateOf(x.status)),
-      x.unlock && [4, 5].includes(x.status) ? el('p', { className: 'hint' }, t('unlock', new Date(x.unlock).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB'))) : null,
-      x.status === 2 && mayRepeat(box) ? button(t('pick'), () => {
+    return el('li', {}, el('div', { className: 'name' }, x.symbol === 'BNB' ? bnb() : null, el('b', {}, data(`${b.showBep2Amount(x.amount)} ${x.symbol}`))), el('span', { className: 'hint' }, x.name), el('p', { className: `state s${x.status}` }, sign({ 1: 'no', 2: 'yes', 6: 'yes', 7: 'no' }[x.status] ?? 'clock'), stateOf(x.status)),
+      [3, 4, 5, 6].includes(x.status) ? el('ol', { className: 'track', ariaHidden: 'true' }, ...t('track').map((name, i) => el('li', { className: i < x.status - 2 - (x.status === 6 ? 1 : 0) || x.status === 6 ? 'on' : '' }, name))) : null,
+      x.unlock && [4, 5].includes(x.status) ? el('p', { className: 'hint' }, t('unlock', new Date(x.unlock).toLocaleString(LANGS[at(lang)].date))) : null,
+      x.status === 2 && mayRepeat(box) ? button([sign('bep2'), t('pick')], () => {
         if (trust) return moveWithTrust(box, x);
         chosen = { from: tokens.from, symbol: x.symbol, amount: x.amount };
         request = '';
         toStep(2);
       }) : null,
       over ? el('p', { className: 'hint' }, t('claimHint')) : null,
-      over && mayRepeat(box) ? el('div', { className: 'acts' }, ...(walletList().length ? walletList().map((w) => button(`${t('claim')}: ${w.name}`, () => start(box, w, { from: null, to: b.TOKEN_HUB, data: b.withdrawData(x.contract, x.recipient), gas: '0x493e0' }, 'paid'))) : [el('p', { className: 'hint' }, t('noWalletClaim'))])) : null,
+      over && mayRepeat(box) ? el('div', { className: 'acts' }, ...(walletList().length ? walletList().map((w) => button([sign('wallet'), `${t('claim')}: ${w.name}`], () => start(box, w, { from: null, to: b.TOKEN_HUB, data: b.withdrawData(x.contract, x.recipient), gas: '0x493e0' }, 'paid'))) : [el('p', { className: 'hint' }, t('noWalletClaim'))])) : null,
       drawResult(box));
   })));
 }
@@ -222,8 +228,8 @@ function drawSend() {
   const { signed } = ready;
   const found = walletList();
   $('send').replaceChildren(...[el('h3', {}, t('s4')), el('p', {}, t('sendText', b.showBep2Amount(signed.amount), signed.symbol, signed.to)),
-    mayRepeat(signed.signature) && !found.length ? el('div', { className: 'note' }, el('p', {}, t('noWallet')), button(t('again'), render)) : null,
-    ...(mayRepeat(signed.signature) ? found.map((w) => button(t('send', w.name), () => start(signed.signature, w, { from: signed.to, to: b.RECOVER_PORTAL, data: ready.data, gas: '0xf4240' }), 'main')) : []),
+    mayRepeat(signed.signature) && !found.length ? el('div', { className: 'note' }, el('p', {}, t('noWallet')), button([sign('again'), t('again')], render)) : null,
+    ...(mayRepeat(signed.signature) ? found.map((w) => button([sign('send'), t('send', w.name)], () => start(signed.signature, w, { from: signed.to, to: b.RECOVER_PORTAL, data: ready.data, gas: '0xf4240' }), 'main')) : []),
     drawResult(signed.signature),
     el('details', {}, el('summary', {}, t('raw')), code(t('contract'), b.RECOVER_PORTAL, false), code(t('data'), ready.data, false))].filter(Boolean));
 }
@@ -235,7 +241,7 @@ async function busy(form, work) {
   if (act.disabled) return;
   act.disabled = true;
   act.textContent = t('wait');
-  try { await work(); } finally { act.disabled = false; act.textContent = t(act.dataset.t); }
+  try { await work(); } finally { act.disabled = false; label(act, t(act.dataset.t)); }
 }
 
 function toStep(n) {

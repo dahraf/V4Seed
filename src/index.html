@@ -12,40 +12,41 @@
 <body>
 <a id="skip" href="#main" data-t="skip"></a>
 <header id="top">
-  <button type="button" id="brand" data-go="home">V4Seed</button>
+  <button type="button" id="menu" class="quiet" aria-controls="menu-box" aria-expanded="false"></button>
+  <button type="button" id="brand" dir="ltr"><!--logo-->V4 Seed</button>
   <span id="pill"></span>
   <span class="grow"></span>
   <button type="button" class="quiet theme"></button>
-  <button type="button" id="lang" class="quiet"></button>
-  <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
+  <details id="lang" class="langs"></details>
 </header>
 <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 <div id="frame">
 <nav id="nav" data-label="menu"></nav>
 <main id="main" tabindex="-1">
+  <p id="draft" class="draft" hidden></p>
   <button type="button" id="back" class="quiet" data-go="home"></button>
-  <div id="net" role="status" aria-live="polite"><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button></div>
+  <div id="net" role="status" aria-live="polite"><b id="net-title" hidden></b><span id="net-text"></span> <button type="button" id="practice-end" class="link" data-t="practiceEnd" hidden></button><ol id="net-steps" hidden></ol></div>
   <p id="notice" role="alert"></p>
 
   <section id="view-home" class="view">
-    <h1 data-t="homeTitle"></h1>
+    <h1><small data-t="homeAsk"></small><span data-t="homeTitle"></span></h1>
     <p class="lead" data-t="homeText"></p>
     <div id="jobs"></div>
     <div id="get" hidden>
       <h2 data-t="getTitle"></h2>
       <div class="ways">
-        <div><h3 data-t="getFast"></h3><p data-t="getFastText"></p><p class="warn" data-t="getFastRisk"></p></div>
-        <div class="safe"><h3 data-t="getSafe"></h3><p data-t="getText"></p><a class="second" href="v4seed.html" download="v4seed.html" data-t="download"></a></div>
+        <div><h3 data-t="getFast" data-sign="check"></h3><p data-t="getFastText"></p><p class="warn" data-t="getFastRisk"></p></div>
+        <div class="safe"><h3 data-t="getSafe" data-sign="lock"></h3><p data-t="getText"></p><a class="second" href="v4seed.html" download="v4seed.html" data-t="download" data-sign="download"></a></div>
       </div>
     </div>
-    <p class="warn" data-t="tAudit"></p>
+    <p id="audit"><span data-t="auditShort"></span> <button type="button" class="link" data-go="trust" data-t="auditMore"></button></p>
   </section>
 
   <div id="work" hidden>
     <div id="heading"><div><h1 id="title"></h1><p id="subtitle"></p></div>
-      <div class="acts"><button type="button" id="practice" class="second" data-t="practice"></button><button type="button" id="wipe" class="danger" data-t="wipe"></button></div></div>
-    <section id="risk" class="note" aria-labelledby="risk-title" hidden><h2 id="risk-title" data-t="riskTitle"></h2><p data-t="riskText"></p><ul data-list="riskList"></ul>
-      <div class="acts"><a class="main" href="v4seed.html" download="v4seed.html" data-t="riskFile"></a><button type="button" id="risk-accept" class="second" data-t="riskAccept"></button></div></section>
+      <div class="acts"><button type="button" id="practice" class="second" data-t="practice" data-sign="practice"></button><button type="button" id="wipe" class="danger" data-t="wipe" data-sign="trash"></button></div></div>
+    <section id="risk" class="note" aria-labelledby="risk-title" hidden><h2 id="risk-title" data-t="riskTitle" data-sign="warn"></h2><p data-t="riskText"></p><ul data-facts="riskList"></ul><p data-t="riskSafe"></p>
+      <div class="acts"><a class="main" href="v4seed.html" download="v4seed.html" data-t="riskFile" data-sign="download"></a><button type="button" id="risk-accept" class="second" data-t="riskAccept"></button></div></section>
     <ol id="route" class="route for-bep2"></ol>
     <div id="input">
 
@@ -59,7 +60,7 @@
       </form>
 
       <form id="request-box" class="for-bep2" autocomplete="off" novalidate>
-        <div id="to-online" class="note"><p data-t="toOnlineText"></p><a class="second" data-online data-t="toOnline"></a></div>
+        <div id="to-online" class="note"><p data-t="toOnlineText"></p><a class="second" data-online data-t="toOnline" data-sign="check"></a></div>
           <label for="request" data-t="request"></label>
           <p class="hint" id="request-hint" data-t="requestHint"></p>
           <textarea id="request" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="request-hint request-err"></textarea>
@@ -144,7 +145,7 @@
       </form>
 
       <form id="form-find" class="for-find" autocomplete="off" novalidate>
-        <button type="submit" class="main act" data-t="go"></button>
+        <button type="submit" class="main act" data-t="go" data-sign="find"></button>
       </form>
 
       <form id="form-repair" class="for-repair" autocomplete="off" novalidate>
@@ -164,7 +165,7 @@
           <input id="resume" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1234-ab12" aria-describedby="resume-hint resume-err">
           <p class="err" id="resume-err" role="alert"></p></details>
         <p class="hint" data-t="repairWhy"></p>
-        <button type="submit" class="main act" data-t="goRepair"></button>
+        <button type="submit" class="main act" data-t="goRepair" data-sign="repair"></button>
       </form>
 
       <form id="form-assets" class="for-assets" autocomplete="off" novalidate>
@@ -185,8 +186,8 @@
 
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
         <fieldset class="tabs"><legend><span data-t="method" data-i="method"></span></legend>
-          <label><input type="radio" name="method" value="random" checked><span data-t="mRandom"></span></label>
-          <label><input type="radio" name="method" value="entropy"><span data-t="mEntropy"></span></label>
+          <label><input type="radio" name="method" value="random" checked><span data-t="mRandom" data-sign="shuffle"></span></label>
+          <label><input type="radio" name="method" value="entropy"><span data-t="mEntropy" data-sign="create"></span></label>
         </fieldset>
         <div id="by-entropy" hidden>
           <label for="entropy" data-t="entropy"></label>
@@ -202,12 +203,12 @@
         <label for="word-lang" data-t="lang" data-i="lang"></label>
         <p class="hint" id="lang-hint" data-t="langHint"></p>
         <select id="word-lang" aria-describedby="lang-hint"></select>
-        <button type="submit" class="main act" data-t="make"></button>
+        <button type="submit" class="main act" data-t="make" data-sign="create"></button>
       </form>
 
       <div id="tool-tabs" class="for-bip38"><fieldset class="tabs"><legend data-t="tool"></legend>
-        <label><input type="radio" name="tool" value="lock" checked><span data-t="tLock"></span></label>
-        <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock"></span></label>
+        <label><input type="radio" name="tool" value="lock" checked><span data-t="tLock" data-sign="lock"></span></label>
+        <label><input type="radio" name="tool" value="unlock"><span data-t="tUnlock" data-sign="unlock"></span></label>
       </fieldset></div>
 
       <form id="form-shares" class="for-shares" autocomplete="off" novalidate>
@@ -261,7 +262,7 @@
           <label class="check" id="live-box"><input type="checkbox" id="live" checked><span data-t="live"></span></label>
           <label class="check" id="ltub-box"><input type="checkbox" id="ltub" checked><span data-t="ltub"></span></label>
         </details>
-        <button type="submit" class="main act" data-t="makeTable"></button>
+        <button type="submit" class="main act" data-t="makeTable" data-sign="keys"></button>
       </form>
 
       <form id="form-tool" class="for-bip38 for-keystore for-bip85 for-key for-bep2" autocomplete="off" novalidate>
@@ -311,7 +312,7 @@
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title" data-t="menu"></h2><button type="button" id="menu-close" class="second" data-t="close"></button></div><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
 <dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
 <dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
   <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">

@@ -169,3 +169,24 @@ export const TEST_LOGOS = {
   'npm audit': ['simple-icons/npm.svg', '#CB3837'],
   ethers: ['simple-icons/ethers.svg', '#2535A0'],
 };
+
+// Real logos of services, systems and wallets that the pages name: [file in vendor/, colour of a one-colour logo]. currentColor follows the text.
+export const BRAND_LOGOS = {
+  'flag-fa': ['../src/flag-fa.svg'],
+  'flag-gb': ['flag-icons/gb.svg'],
+  'flag-ae': ['flag-icons/ae.svg'],
+  'flag-br': ['flag-icons/br.svg'],
+  'flag-es': ['../src/flag-es.svg'],
+  'flag-tr': ['flag-icons/tr.svg'],
+  'flag-ru': ['flag-icons/ru.svg'],
+  github: ['simple-icons/github.svg', 'currentColor'],
+  telegram: ['simple-icons/telegram.svg', '#26A5E4'],
+  apple: ['simple-icons/apple.svg', 'currentColor'],
+  android: ['simple-icons/android.svg', '#3DDC84'],
+  linux: ['simple-icons/linux.svg', 'currentColor'],
+  windows: ['devicon/windows11.svg'],
+  trustwallet: ['web3icons/raw-svgs/wallets/branded/trust.svg'],
+  metamask: ['web3icons/raw-svgs/wallets/branded/metamask.svg'],
+  ledger: ['web3icons/raw-svgs/wallets/branded/ledger.svg', 'currentColor'],
+  trezor: ['web3icons/raw-svgs/wallets/branded/trezor.svg', 'currentColor'],
+};
