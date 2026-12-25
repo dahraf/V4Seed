@@ -206,6 +206,16 @@ function render() {
   $('net').className = !healthy ? 'bad' : unlocked() && !practice && !risky() ? 'off' : practice || exposed ? '' : 'on';
   $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
+  // Three steps: go offline, type, clear. The file shows them all the time, the website copy once the internet is off.
+  const off = unlocked() && !practice && !risky();
+  const steps = healthy && !practice && !exposed && !risky() && !['trust', 'terms'].includes(view) && (off || !hosted);
+  const at = !off ? 0 : output ? 2 : 1;
+  $('net-title').hidden = $('net-steps').hidden = !steps;
+  $('net-text').hidden = steps && !(off && hosted);
+  if (steps) {
+    $('net-title').replaceChildren(sign(off ? 'unlock' : 'lock'), t(off ? 'netReady' : 'netAsk'));
+    $('net-steps').replaceChildren(...t('netSteps').map(([mark, name, text], i) => el('li', { className: i < at ? 'done' : i === at ? 'now' : '' }, el('i', { className: 'cube' }, sign(i < at ? 'yes' : mark)), el('div', {}, el('b', {}, name), el('small', {}, text)))));
+  }
   $('risk').hidden = !hosted || exposed || !healthy || practice || accepted || !navigator.onLine || view === 'trust' || view === 'terms';
   // The box says the same and more, so the line above it is not needed as well.
   $('net').hidden = !$('risk').hidden && !['home', 'trust', 'terms'].includes(view);

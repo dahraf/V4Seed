@@ -85,3 +85,7 @@ html[lang=fa] .move[lang=en],html[lang=en] .move[lang=fa]{display:none}
 .os details{border-top:1px solid var(--line)}.os summary{min-height:3.25rem;display:flex;align-items:center;gap:.5rem;font-weight:700}
 @media (min-width:44rem){.os{display:block}}
 .tokens .coin{flex:none;width:2rem;height:2rem}.tokens .coin svg{display:block;width:100%;height:100%;margin:0}
+/* Short facts below the work, side by side: no empty column next to it. */
+@media (min-width:76rem){.beside:has(.tiles){display:block}.tiles{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))!important}}
+.await{display:grid;justify-items:center;gap:1rem;padding:2.5rem 1.25rem!important;text-align:center;color:var(--soft);border-style:dashed!important}
+.await svg{width:9rem;height:9rem;margin:0;opacity:.35}

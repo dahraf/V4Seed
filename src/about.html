@@ -19,20 +19,20 @@
 </head>
 <body>
 <div id="hero">
-<header><a class="brand" href="%home%" dir="ltr" aria-label="V4Seed">%mark%<b>V4 Seed</b></a><nav><a href="%home%">%siteHome%</a><a href="%helpFile%">%navGuide%</a><a href="v4seed.html%toolHash%">%practice%</a></nav><a class="other" href="%otherFile%" lang="%otherLang%">%other%</a><details class="menu"><summary>%menuSign%<span>%menu%</span></summary><ul>%menuList%</ul></details></header>
+<header><a class="brand" href="%home%" dir="ltr" aria-label="V4Seed">%mark%<b>V4 Seed</b></a><nav>%headNav%</nav><a class="other" href="%otherFile%" lang="%otherLang%">%other%</a><a class="go small" href="v4seed.html%toolHash%">%practice%</a><details class="menu"><summary>%menuSign%<span>%menu%</span></summary><ul>%menuList%</ul></details></header>
 <div class="in"><div><h1>%title%</h1><p class="lead">%lead%</p></div>%art%</div>
 </div>
 <main class="in about">
-<section><h2>%whoTitle%</h2>%who%
+<section class="who"><h2>%whoTitle%</h2><div class="three">%who%</div>
   <p class="links"><a href="https://github.com/dahraf/V4Seed" target="_blank" rel="noopener noreferrer">%sign:github%%source1%</a><a href="https://t.me/Dahraf_m" target="_blank" rel="noopener noreferrer">%sign:telegram%%telegram%</a><a href="licenses.txt">%sign:license%%licenses%</a></p></section>
 <section><h2>%auditTitle%</h2><p>%auditText%</p>
-  <div class="halves"><div><h3>%tWhat%</h3><ul class="marks yes">%tWhatList%</ul></div><div><h3>%tNot%</h3><ul class="marks no">%tNotList%</ul></div></div></section>
+  <div class="halves boxes"><div><h3>%tWhat%</h3><ul class="marks yes">%tWhatList%</ul></div><div><h3>%tNot%</h3><ul class="marks no">%tNotList%</ul></div></div></section>
 <section><h2>%proof%</h2><p>%proofBy%</p><ul class="proof">%proofs%</ul>
-  <h3>%proofMore%</h3><ul class="more">%proofsMore%</ul>
+  <details><summary>%proofMore%</summary><ul class="more">%proofsMore%</ul></details>
   <p class="links"><a href="https://github.com/dahraf/V4Seed/actions" target="_blank" rel="noopener noreferrer">%sign:github%%runs%</a><a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">%sign:report%%report%</a></p></section>
 <section id="check"><h2>%checkTitle%</h2><p>%checkText%</p>
   <p class="hint">SHA-256, v4seed.html</p><pre>%HASH%</pre>
-  <div class="three"><div><h3>%sign:windows%Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h3>%sign:apple%macOS</h3><pre>shasum -a 256 v4seed.html</pre></div><div><h3>%sign:linux%%sign:android%Linux, Termux</h3><pre>sha256sum v4seed.html</pre></div></div>
+  <details><summary>%howCheck%</summary><div class="three"><div><h3>%sign:windows%Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h3>%sign:apple%macOS</h3><pre>shasum -a 256 v4seed.html</pre></div><div><h3>%sign:linux%%sign:android%Linux, Termux</h3><pre>sha256sum v4seed.html</pre></div></div></details>
   <p class="links"><a href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS" target="_blank" rel="noopener noreferrer">%sign:github%%repoHash%</a></p></section>
 </main>
 %foot%

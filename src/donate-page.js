@@ -29,7 +29,7 @@ function draw({ network, logo, coins, address }) {
 }
 // Nothing is chosen at first, so that nobody copies the address of a network they do not use.
 const choice = (d) => el('label', {}, el('input', { type: 'radio', name: 'network', checked: d === chosen, onchange: () => { chosen = d; show(); } }), picture(d.logo, d.network), el('bdi', {}, d.network));
-const show = () => $('one').replaceChildren(...(chosen ? [draw(chosen)] : []));
+const show = () => $('one').replaceChildren(chosen ? draw(chosen) : el('section', { className: 'await' }, sign('qr'), el('p', {}, t('await'))));
 function render() {
   drawFrame({ page: 'donate', texts: TEXTS, lang, theme });
   $('compare').href = t('checkLink');

@@ -198,3 +198,6 @@ morph($('filemap'), bitsOf($('filemap').dataset.hash), 16, '#dbe6ff', '#3a5bb5')
 if (still || !S3) document.querySelectorAll('.say').forEach((e) => e.classList.add('on'));
 document.querySelectorAll('#cover h2').forEach((h) => seen(h, () => h.classList.add('on'), .8));
 $('skip').onclick = () => $('jobs').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+
+// Beside the list there is always an answer, so the open question does not close on a wide page.
+for (const x of document.querySelectorAll('#faq summary')) x.addEventListener('click', (e) => { if (!phone.matches && x.parentElement.open) e.preventDefault(); });

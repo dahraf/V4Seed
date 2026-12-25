@@ -5,6 +5,8 @@
 - New look on every page, with the V4 logo and slogan: a seed with twelve roots, the recovery words, and a branch for every coin. Deep blue ground, gold only for the words, green only for found or safe, red only for danger, every branch in the colour of its coin.
 - New home page. A 3D picture follows the scroll and shows with real sample data how words become a seed, keys and addresses, where the money is, and how a lost address is found. It respects reduced motion, and a still drawing takes its place without WebGL. The sample private key is shown beside the address with a clear warning.
 - All tasks stand on the home page in the words of a visitor. The task groups have clearer names there and in the menu.
+- The questions of the home page are a list with picture answers and the way to the right tool, seven instead of ten. Every page of the website has the same links on top, next to the logo.
+- Going offline stands in three steps on top of the tool and turns green once the internet is off. The side menu fits into the window of a laptop.
 - New page "About and trust": who made it, what was checked and what not, and how to check the file.
 - New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
 - A found path is shown in the tool as a branch that ends at the address.

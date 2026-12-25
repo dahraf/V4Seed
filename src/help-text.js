@@ -1,5 +1,5 @@
 // The help pages of the website, one per problem: [Persian, English], each { title, lead, parts: [[heading, paragraph or steps]], button: [task or page, text] }.
-export const HELP_TITLE = ['راهنمای حل مشکل', 'Help by problem'];
+export const HELP_TITLE = ['راهنما', 'Help'];
 export const HELP_LEAD = ['مشکلت رو پیدا کن و قدم‌به‌قدم جلو برو.', 'Find your problem and follow the steps.'];
 export const HELP_MORE = ['راهنماهای دیگه', 'More help'];
 export const HELP = {

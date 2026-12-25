@@ -34,8 +34,10 @@ export const TEXT = {
   sitelocked: ['قفله تا هشدار بالا رو قبول کنی یا اینترنت رو قطع کنی.', 'Locked until you accept the warning above or turn the internet off.'],
   online: ['برای باز شدن کادرها، حالت پرواز رو روشن و Wi-Fi رو خاموش کن.', 'To unlock the fields, turn on airplane mode and turn Wi-Fi off.'],
   offline: ['آفلاین هستی. کادرها باز شدن.', 'You are offline. The fields are unlocked.'],
+  netAsk: ['سه مرحله تا یه کار امن', 'Three steps for safe work'], netReady: ['اینترنت قطعه، کادرها باز شدن', 'The internet is off, the fields are open'],
+  netSteps: [[['plane', 'اینترنت رو قطع کن', 'حالت پرواز روشن، Wi-Fi خاموش'], ['pen', 'کلمه‌هات رو بنویس', 'کادرها خودشون باز می‌شن'], ['trash', 'آخرش پاک کن', 'بعد دوباره آنلاین شو']], [['plane', 'Turn the internet off', 'Airplane mode on, Wi-Fi off'], ['pen', 'Type your words', 'The fields open by themselves'], ['trash', 'Clear everything', 'Then go online again']]],
   siteonline: ['کادرهای کلمه‌ها و کلید قفلن. توی هر ابزار می‌تونی هشدار رو قبول کنی و آنلاین ادامه بدی، یا اینترنت رو قطع کنی.', 'The fields for words and keys are locked. Inside each tool you can accept the warning and continue online, or turn the internet off.'],
-  siteoffline: ['آفلاین هستی و کادرها باز شدن. قبل از وصل شدن اینترنت، همه‌چیز رو پاک کن و این برگه رو ببند.', 'You are offline and the fields are unlocked. Before you go online again, clear everything and close this tab.'],
+  siteoffline: ['قبل از وصل شدن اینترنت، همه‌چیز رو پاک کن و این برگه رو ببند.', 'Before you go online again, clear everything and close this tab.'],
   exposed: ['این صفحه توی سایت دیگه‌ای یا بدون رمزگذاری (https) باز شده و برای کلمه‌های واقعی باز نمی‌شه.', 'This page is inside another site or came without encryption (https), so it stays locked for real words.'],
   practiceOn: ['تمرین با داده عمومی. به هیچ آدرسی از اینجا پول نفرست.', 'Practice with public data. Never send money to any address shown here.'],
   broken: ['این دستگاه توی خودآزمایی جواب غلط داد. ازش استفاده نکن.', 'This device gave a wrong answer in the self-test. Do not use it.'],
@@ -46,7 +48,7 @@ export const TEXT = {
   cleared: ['همه‌چیز پاک شد.', 'Everything was cleared.'], giveTitle: ['کارت راه افتاد؟', 'Did it help?'], giveText: ['یه شیرینی مهمونمون کن. V4Seed رایگانه و با همین حمایت‌ها ادامه پیدا می‌کنه.', 'Buy us a treat. V4Seed is free and keeps going on support like this.'], giveButton: ['حمایت از V4Seed', 'Support V4Seed'], giveLater: ['وقتی آنلاین شدی باز می‌شه.', 'It opens once you are online.'], wipeDone: ['کارم تموم شد، همه‌چیز رو پاک کن', 'I am done, clear everything'],
 
   homeAsk: ['از کجا شروع کنیم؟', 'Where shall we start?'], homeTitle: ['یکی از این کارها رو انتخاب کن', 'Choose what you need'],
-  siteHome: ['صفحه اصلی سایت', 'Website home'], siteHelp: ['راهنما', 'Help'], siteGive: ['حمایت مالی', 'Donate'],
+  siteHome: ['صفحه اصلی', 'Home page'], siteHelp: ['راهنما', 'Help'], siteGive: ['حمایت مالی', 'Donate'],
   auditShort: ['هنوز هیچ متخصص مستقلی این ابزار رو بررسی نکرده. اول با نمونه و بعد با مبلغ کم امتحان کن.', 'No independent expert has reviewed this tool yet. Try the sample first, then a small amount.'], auditMore: ['چی رو بررسی کردیم؟', 'What was checked?'],
   homeText: ['این صفحه یه فایل تنهاست. چیزی نمی‌فرسته و چیزی ذخیره نمی‌کنه.', 'This page is a single file. It sends nothing and stores nothing.'],
   getTitle: ['دو راه برای کار واقعی', 'Two ways to use it for real'],
@@ -520,16 +522,36 @@ export const HOME = {
   trustQ: ['چرا به ما اعتماد کنی؟', 'Why trust us?'], trustA: ['نکن، خودت بررسی کن', 'Don’t. Check it yourself'],
   trust1: ['کد بازه، همه آزمون‌ها رو می‌شه دوباره اجرا کرد و هش فایل هم منتشر شده. هنوز هیچ متخصص مستقلی کل ابزار رو بررسی نکرده؛ این رو هم پنهان نمی‌کنیم.', 'The code is open, every test can be run again, and the hash of the file is published. No independent expert has reviewed the whole tool yet, and we do not hide that.'],
   trustLink: ['درباره ما و روش بررسی', 'About us and how to check'],
-  faqQ: ['هنوز سؤال داری؟', 'Still have a question?'], faqA: ['شاید جوابش اینجاست', 'The answer may be here'],
-  // Asked on the home page before the common questions of SITE.
+  faqQ: ['هنوز سؤال داری؟', 'Still have a question?'], faqA: ['سؤالت رو بزن، جوابش میاد', 'Press it and see the answer'],
+  // [group, colour, [[question, sign, answer, tiles, one more line, place of the button, its name]]]. A tile: [sign, or btc for the logo, name, text, good or bad].
   faq: [[
-    ['آدرس قدیمیم رو ندارم. چی کار کنم؟', 'با «کلمه‌هام چه آدرس‌هایی داره؟» آدرس شبکه‌های معروف رو بساز، بعد صفحه رو پاک کن و آدرس‌ها رو توی «بررسی آنلاین آدرس» ببین. توی سابقه صرافی، ایمیل‌ها و عکس‌های قدیمی هم دنبال آدرست بگرد.'],
-    ['چرا بیت‌کوین چند شکل آدرس داره؟', 'بیت‌کوین توی این سال‌ها چند نوع آدرس گرفته: با 1، با 3، با bc1q و با bc1p. هر نوع شاخه خودش رو داره و موجودیش جداست. برای همین ممکنه پولت روی یکی باشه و کیف پول اون یکی رو نشون بده.'],
-    ['چی برنمی‌گرده؟', 'اگه همه کلمه‌ها و کلیدها گم شده باشن، راهی نیست. پولی که دزدیده یا اشتباه فرستاده شده هم برنمی‌گرده، چون تراکنش بلاکچین برگشت نداره.'],
+    ['موجودی و آدرس', 'gFix', [
+      ['موجودیم چرا ناپدید شده؟', 'wallet', 'معمولاً سر جاشه، کیف پولت یه جای دیگه رو نگاه می‌کنه', [['wallet', 'کیف پول تازه', 'این شاخه رو می‌بینه: خالی', ''], ['yes', 'پولت', 'روی یه شاخه دیگه‌ست', 'good']], 'هر شاخه یه Derivation Path داره. بلدش نیستی؟ «نمی‌دونم» رو نگه دار تا همه راه‌های رایج رو بگردیم.', 'find', 'پیدا کردن دارایی گم‌شده'],
+      ['چرا بیت‌کوین چند شکل آدرس داره؟', 'btc', 'چهار نوع آدرس داره، با چهار موجودی جدا', [['btc', '1…', 'خالی', ''], ['btc', '3…', 'خالی', ''], ['btc', 'bc1q…', 'پولت اینجاست', 'good'], ['btc', 'bc1p…', 'کیف پولت اینجا رو می‌بینه', '']], 'این یه مثاله. هر چهار تا از همون کلمه‌ها درمیان و ما همه رو می‌گردیم.', 'find', 'پیدا کردن دارایی گم‌شده'],
+      ['آدرس قدیمیم رو ندارم. چی کار کنم؟', 'find', 'از روی کلمه‌هات بسازش، بعد موجودیش رو ببین', [['assets', '۱. آدرس‌ها رو بساز', 'با کلمه‌هات، بدون اینترنت', ''], ['trash', '۲. صفحه رو پاک کن', 'فقط آدرس‌ها رو نگه دار', ''], ['check', '۳. موجودی رو ببین', 'آنلاین، فقط با آدرس', 'good']], 'توی سابقه صرافی، ایمیل‌ها و عکس‌های قدیمی هم دنبال آدرست بگرد.', 'assets', 'ساختن آدرس‌ها'],
+    ]],
+    ['کلمه‌ها', 'gOld', [
+      ['کلمه‌هام رو ندارم. برمی‌گرده؟', 'repair', 'بستگی داره چی برات مونده', [['yes', 'چند کلمه کمه', 'تا سه کلمه رو می‌گردیم', 'good'], ['yes', 'Private Key داری', 'همون آدرس باز می‌شه', 'good'], ['no', 'هیچ‌کدوم نمونده', 'هیچ ابزاری نمی‌تونه', 'bad']], 'کسی که بدون کلمه و کلید قول برگردوندن پول می‌ده، معمولاً کلاهبرداره.', 'repair', 'تعمیر کلمه‌ها'],
+      ['چه پولی برنمی‌گرده؟', 'again', 'پولی که از کیف پولت رفته باشه', [['no', 'دزدیده شده', 'دزد باید خودش پسش بده', 'bad'], ['no', 'اشتباه فرستاده شده', 'فقط گیرنده می‌تونه برگردونه', 'bad']], 'تراکنش بلاکچین دکمه برگشت نداره. نه ما، نه کس دیگه‌ای نمی‌تونه لغوش کنه.', 'help-scams', 'شناختن کلاهبردارها'],
+    ]],
+    ['خود V4Seed', 'gMake', [
+      ['کیف پوله؟ پولی می‌گیرید؟', 'help', 'نه کیف پوله، نه پولی می‌گیره', [['yes', 'آدرس و کلید می‌سازه', 'از کلمه‌های خودت', 'good'], ['yes', 'رایگانه', 'همه کارهاش، برای همه', 'good'], ['no', 'پول نگه نمی‌داره', 'پولت روی بلاکچینه', ''], ['no', 'کلمه‌هات رو نمی‌خواد', 'توی تلگرام هم نه', '']], '', 'about', 'درباره V4Seed'],
+      ['آنلاین یا آفلاین؟', 'plane', 'هر چی مبلغ بیشتره، آفلاین‌تر', [['check', 'نسخه آنلاین', 'تمرین و مبلغ کم', ''], ['download', 'فایل آفلاین', 'مبلغ زیاد', 'good']], 'هر کی کلمه‌هات رو ببینه، همه پولت رو می‌بره. بدون اینترنت، راهی برای فرستادنشون نیست.', '#ways', 'دیدن هر سه راه'],
+    ]],
   ], [
-    ['I do not have my old address. What can I do?', 'Use “Which addresses do my words have?” to make the addresses of well-known networks, clear the page, and look at them in “Check an address online”. Search exchange records, e-mails and old screenshots for your address too.'],
-    ['Why does Bitcoin have several kinds of address?', 'Bitcoin has gained new kinds over the years: starting with 1, with 3, with bc1q and with bc1p. Each has its own branch and its own balance. Your money may be on one while the wallet shows another.'],
-    ['What cannot be recovered?', 'If all words and keys are gone, there is no way. Money that was stolen or sent by mistake does not come back either, because blockchain transactions cannot be reversed.'],
+    ['Balance and address', 'gFix', [
+      ['Why did my balance disappear?', 'wallet', 'It is usually still there. Your wallet looks somewhere else', [['wallet', 'The new wallet', 'Looks at this branch: empty', ''], ['yes', 'Your money', 'Is on another branch', 'good']], 'Every branch has a derivation path. You do not know yours? Keep “I do not know” and we search every common one.', 'find', 'Find missing funds'],
+      ['Why does Bitcoin have several kinds of address?', 'btc', 'It has four kinds, each with its own balance', [['btc', '1…', 'Empty', ''], ['btc', '3…', 'Empty', ''], ['btc', 'bc1q…', 'Your money is here', 'good'], ['btc', 'bc1p…', 'Your wallet looks here', '']], 'This is an example. All four come from the same words, and we search them all.', 'find', 'Find missing funds'],
+      ['I do not have my old address. What now?', 'find', 'Make it from your words, then look at its balance', [['assets', '1. Make the addresses', 'From your words, offline', ''], ['trash', '2. Clear the page', 'Keep only the addresses', ''], ['check', '3. See the balance', 'Online, with the address only', 'good']], 'Search exchange records, e-mails and old screenshots for your address too.', 'assets', 'Make the addresses'],
+    ]],
+    ['The words', 'gOld', [
+      ['I do not have my words. Can I get it back?', 'repair', 'That depends on what you still have', [['yes', 'A few words are missing', 'We search for up to three', 'good'], ['yes', 'You have a private key', 'It opens that one address', 'good'], ['no', 'Nothing is left', 'No tool can do it', 'bad']], 'Someone who promises to recover money without words or a key is usually a scammer.', 'repair', 'Repair the words'],
+      ['Which money cannot come back?', 'again', 'Money that has left your wallet', [['no', 'It was stolen', 'Only the thief could return it', 'bad'], ['no', 'It was sent by mistake', 'Only the receiver can return it', 'bad']], 'A blockchain transaction has no undo button. Nobody can cancel it, and neither can we.', 'help-scams', 'How to spot a scammer'],
+    ]],
+    ['V4Seed itself', 'gMake', [
+      ['Is it a wallet? Does it cost money?', 'help', 'It is not a wallet and it takes no money', [['yes', 'Makes addresses and keys', 'From your own words', 'good'], ['yes', 'Is free', 'All of it, for everyone', 'good'], ['no', 'Holds no money', 'Your money is on the blockchain', ''], ['no', 'Never asks for your words', 'Not on Telegram either', '']], '', 'about', 'About V4Seed'],
+      ['Online or offline?', 'plane', 'The larger the amount, the more offline', [['check', 'Online version', 'Practice and small amounts', ''], ['download', 'Offline file', 'Large amounts', 'good']], 'Anyone who sees your words can take all your money. Without internet there is no way to send them.', '#ways', 'See all three ways'],
+    ]],
   ]],
 };
 
@@ -548,7 +570,7 @@ export const ABOUT = {
     'The network data and some tables come from the open-source tool <bdi>iancoleman/bip39</bdi>. Its license and those of all libraries stand next to our own.',
   ]],
   auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
-  checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'],
+  checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], howCheck: ['دستور بررسی توی Windows، macOS و Linux', 'The command on Windows, macOS and Linux'],
 };
 
 // The three real blocks on the help page about the blockchain.
@@ -573,23 +595,6 @@ export const SITE = {
     ['phone', 'Install on a phone or computer', 'Like an app, with its own icon', [['The copy', 'Stays on the device and updates from the website while you are online.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'People who use the tool often.']]],
   ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
-  faq: [[
-    ['کلمه‌هام رو ندارم. می‌تونید داراییم رو برگردونید؟', 'نه. بدون Recovery Phrase یا Private Key هیچ ابزاری نمی‌تونه این کار رو بکنه. کسی که چنین قولی می‌ده معمولاً کلاهبرداره.'],
-    ['V4Seed کیف پوله؟', 'نه. پولی نگه نمی‌داره. صفحه «بررسی آنلاین آدرس» موجودی چند شبکه رو نشون می‌ده و ابزار اصلی از کلمه‌های خودت آدرس و کلید می‌سازه تا اون‌ها رو توی کیف پولت وارد کنی.'],
-    ['موجودیم چرا ناپدید شده؟', 'معمولاً دارایی سر جاشه و کیف پول تازه Derivation Path دیگه‌ای رو نشون می‌ده. «پیدا کردن دارایی گم‌شده» همین Path رو پیدا می‌کنه.'],
-    ['Derivation Path رو بلد نیستم. مشکلی هست؟', 'نه. گزینه «نمی‌دونم» رو نگه دار تا همه Pathهای رایج جست‌وجو بشه.'],
-    ['نسخه آنلاین رو بردارم یا آفلاین؟', 'برای تمرین یا مبلغ کم، آنلاین ساده‌تره. برای مبلغ زیاد نسخه آفلاین رو بگیر: هر کس کلمه‌هات رو ببینه می‌تونه همه دارایی رو برداره، و بدون اینترنت راهی برای فرستادن اون‌ها نیست.'],
-    ['روی آیفون هم کار می‌کنه؟', 'باید توی Safari باز بشه، ولی هنوز روی آیفون واقعی امتحان نشده. اول با نمونه تمرین کن.'],
-    ['پولی می‌گیرید؟', 'نه. ابزار رایگانه. هیچ‌کس از طرف V4Seed کلمه‌ها یا پولت رو نمی‌خواد.'],
-  ], [
-    ['I do not have my words. Can you recover the funds?', 'No. Without the recovery phrase or a private key, no tool can. Someone who promises it is usually a scammer.'],
-    ['Is V4Seed a wallet?', 'No. It holds no money. Check an address online shows balances on a few networks, and the tool itself makes addresses and keys from your own words, so that you can enter them in your wallet.'],
-    ['Why did my balance disappear?', 'Usually the funds are still there and the new wallet looks at another derivation path. Find missing funds looks for the right one.'],
-    ['I know nothing about derivation paths. Is that a problem?', 'No. Keep “I do not know” and every common path is searched.'],
-    ['Online version or offline version?', 'For practice or a small amount, online is simpler. For large amounts take the offline version: anyone who sees your words can take everything, and without internet there is no way to send them.'],
-    ['Does it work on an iPhone?', 'It should open in Safari, but it has not been tested on a real iPhone yet. Practice with the sample first.'],
-    ['Do you charge money?', 'No. The tool is free. Nobody from V4Seed will ask for your words or your money.'],
-  ]],
   proofMore: ['بررسی‌های دیگه', 'Other checks'],
   proofMoreList: [[
     ['bip_utils', 'مقایسه آدرس‌ها'], ['ethers', 'مقایسه آدرس‌ها'], ['bitcoinjs', 'مقایسه آدرس‌ها'], ['Semgrep', 'ضعف‌های امنیتی کد'], ['ESLint', 'دستورهای خطرناک توی کد'], ['gitleaks', 'راز جامانده توی کد'],
@@ -758,6 +763,7 @@ export const DONATE_TEXT = {
   homeLink: ['حمایت از V4Seed', 'Support V4Seed'], footLink: ['حمایت مالی', 'Donate'],
   title: ['V4Seed به کارت اومد؟', 'Did V4Seed help you?'],
   lead: ['یه شیرینی مهمونمون کن. V4Seed رایگانه، تبلیغ نداره و حمایتت صرف توسعه و ادامه همین مسیر می‌شه.', 'Buy us a treat. V4Seed is free, has no ads, and your support goes into developing it and keeping it going.'],
+  await: ['شبکه رو انتخاب کن تا آدرس و QR همین‌جا بیاد.', 'Choose a network, and its address and QR code appear here.'],
   choose: ['با کدوم شبکه می‌فرستی؟', 'Which network will you use?'],
   checkTitle: ['قبل از فرستادن، آدرس رو مقایسه کن', 'Compare the address before you send'],
   checkText: ['همین آدرس‌ها توی GitHub هم هستن. اگه حتی یه حرف فرق داشت، چیزی نفرست و به ما خبر بده.', 'The same addresses are on GitHub. If even one character differs, send nothing and tell us.'],

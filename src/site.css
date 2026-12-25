@@ -145,3 +145,24 @@ footer li .sign:not(.brand){color:#8fb0ff}
 
 .treat{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;margin-top:2.5rem;padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
 .treat p{flex:1 1 14rem;margin:0}.treat b{display:block}
+
+/* The same bar as on the home page: the logo, the links next to it, the button at the far end. */
+header .brand{flex:none}
+header nav{flex:1;gap:1.6rem}
+header .go{min-height:2.6rem;padding:.2rem 1.1rem;background:#fff;color:#0d1c4d;font-weight:700}
+header .go:hover{filter:none;background:#dbe5ff;text-decoration:none!important}
+@media (max-width:67rem){header{gap:0 1.1rem}header nav{gap:1.05rem}}
+@media (max-width:51.99rem){header .other{margin-inline-start:auto}header .go{display:none}}
+/* Boxes side by side fill the width, so that long lists do not leave half of the page empty. */
+.about section>p{max-width:52rem}
+.boxes{gap:1rem;margin-top:1.25rem}
+.boxes>div{padding:1.1rem 1.25rem;border:1px solid var(--line);border-top:.3rem solid var(--ok);border-radius:.9rem;background:var(--field)}
+.boxes>div+div{border-top-color:var(--bad)}
+.boxes h3{margin:0 0 .3rem}
+.about details{margin-top:1rem;border-top:1px solid var(--line)}
+.about summary{display:flex;align-items:center;justify-content:space-between;min-height:3.5rem;font-weight:700;cursor:pointer;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"";width:.65rem;height:.65rem;border:solid var(--mark);border-width:0 .16rem .16rem 0;transform:translateY(-.15rem) rotate(45deg);transition:transform .2s}
+.about [open]>summary::after{transform:translateY(.15rem) rotate(225deg)}
+@media (min-width:44rem){footer ul{display:flex;flex-wrap:wrap;gap:0 2rem}footer li a{width:auto}}
+.who .three{gap:.6rem 2rem}.who .three p{margin:0}
