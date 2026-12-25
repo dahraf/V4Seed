@@ -41,7 +41,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - The website opens with what the tool is for, how it works, why to trust it and common questions.
 - Movement only where something changed, and none if the device asks for less.
 
-## 0.9 - current: new design, more networks, online or offline
+## 0.9 - done: new design, more networks, online or offline
 - New colours, menu, header and footer. Shorter forms, with rare choices folded.
 - BEP2 as three steps that link the tool and the online page. The page notices the Trust Wallet extension.
 - BIP38 for a whole table, an address table that follows typing, contact, and all license texts.
@@ -50,7 +50,11 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - A separate page checks addresses online, without words or keys.
 - 126 networks compared with the project's own code, and 16 inherited mistakes corrected.
 
-## 0.10 - more proof and real devices
+## 0.10 - current: the seed and its tree
+- One picture for the whole project, a new home page that explains it with real sample data, a page about trust, and a drawing on every help page.
+- Persian in spoken language, clearer names for the groups of tasks.
+
+## 0.11 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

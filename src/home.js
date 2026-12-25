@@ -125,7 +125,7 @@ function frame(now) {
   };
   // the part of the screen that belongs to the picture
   const side = lang ? -1 : 1, d0 = { x: -.215 * side, y: .015, w: .52, h: .92 }, d1 = { x: -.17 * side, y: 0, w: .56, h: .86 };
-  const m7 = { x: 0, y: .015, w: .95, h: .5 };
+  const m7 = { x: 0, y: -.045, w: .95, h: .42 };
   // on a phone the picture gets whatever the text of that chapter leaves free
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = vh - r - 34, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);

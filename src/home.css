@@ -179,3 +179,9 @@ footer{display:grid;gap:10px;font-size:15px;padding-bottom:6px}footer>p{max-widt
 @media(max-width:820px) and (max-height:700px){.pin[data-ch='2'] .hex{display:none}}
 .no3d .pin{height:auto!important;margin:0!important}.no3d .hold{height:auto!important;min-height:0;padding-block:56px}.no3d .pin.hero .hold{min-height:100vh;min-height:100svh}.no3d #skip,.no3d .switch{display:none}
 .sign{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sign.brand{fill:revert-layer;stroke:none}.coin{border-radius:50%;overflow:hidden}
+/* Low windows of laptops: everything of a chapter fits below the header. */
+@media(min-width:821px) and (max-height:800px){.hero .hold{padding-top:64px}h1{font-size:clamp(40px,11vh,84px)}.say{gap:12px;line-height:1.7}.hero .say{gap:11px}.lead{font-size:16.5px}.found{margin-top:0}.say h2{font-size:clamp(26px,4.6vh,38px)}.pair{gap:9px}.pair>div{padding:9px 14px 10px}.pair .shut{padding-bottom:14px}}
+@media(min-width:821px) and (max-height:620px){.hero .fine,.hero .jump,.hex,.pin[data-ch='3'] .fine{display:none}}
+@media(min-width:821px){[dir=ltr] #skip{left:auto;right:clamp(16px,4vw,56px)}}
+.no3d .hero .hold{padding-top:84px!important}
+@media(max-width:820px) and (max-height:700px){.pin[data-ch='4'] .say>p,.pin[data-ch='3'] .switch{display:none}}

@@ -1,5 +1,5 @@
 // Every text of the page: [Persian, English]. A function gets its numbers already written in the right digits.
-export const VERSION = '0.9';
+export const VERSION = '0.10';
 // The version as text. Never a number: 0.10 is not 0.1.
 export const versionIn = (i) => (i ? VERSION : VERSION.replace('.', '٫').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
 export const TEXT = {
@@ -560,17 +560,7 @@ export const CHAIN_TEXT = {
 
 // The introduction page of the website copy.
 export const SITE = {
-  heroTitle: ['دوازده کلمه، همه داراییت', 'Twelve words. All your coins.'],
-  heroLead: ['آدرس رو داری ولی کیف پول چیزی نشون نمی‌ده؟ مسیرش رو پیدا کن، روی دستگاه خودت.', 'You know the address, but your wallet shows nothing? Find its path, on your own device.'],
-  findTitle: ['آدرس رو بده، Path رو بگیر', 'Give the address, get the path'],
-  findText: ['کیف پول‌ها از همون کلمه‌ها، آدرس‌های متفاوتی می‌سازن. V4Seed مسیرهای کیف پول‌های معروف و قدیمی رو می‌گرده تا به آدرست برسه.', 'Wallets make different addresses from the same words. V4Seed goes through the paths of well-known and older wallets until it reaches your address.'],
-  findButton: ['پیدا کردن دارایی', 'Find missing funds'], foundTitle: ['آدرس پیدا شد', 'Address found'],
-  gapTitle: ['یه کلمه گم شده؟', 'One word missing?'],
-  gapText: ['جای کلمه گم یا ناخوانا رو علامت بزن. ابزار کلمه‌های ممکن رو با آدرست می‌سنجه.', 'Mark the place of the missing or unreadable word. The tool tries the possible words against your address.'],
   gapButton: ['تعمیر کلمه‌ها', 'Repair the words'],
-  offTitle: ['اینترنت رو قطع کن، کار می‌کنه', 'Turn the internet off. It still works.'],
-  offText: ['V4Seed یه فایل HTML است. همه حساب‌ها روی دستگاه خودت انجام می‌شه و کلمه‌ها جایی فرستاده نمی‌شن.', 'V4Seed is one HTML file. Everything is worked out on your own device, and your words are sent nowhere.'],
-  modeTitle: ['سه راه برای یه ابزار', 'Three ways to the same tool'],
   // [sign, action, kind, [[question, answer]...]]. The actions carry the names of the buttons at the top of the page.
   modes: [[
     ['check', 'باز کردن ابزار', 'نسخه آنلاین، توی همین مرورگر', [['نسخه', 'هر بار از سایت میاد.'], ['کادر کلمه‌ها', 'با قطع اینترنت، یا بعد از قبول کردن هشدار.'], ['مناسب', 'تمرین و مبلغ کم.']]],
@@ -582,16 +572,6 @@ export const SITE = {
     ['phone', 'Install on a phone or computer', 'Like an app, with its own icon', [['The copy', 'Stays on the device and updates from the website while you are online.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'People who use the tool often.']]],
   ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
-  needs: [[
-    ['find', 'موجودیم دیده نمی‌شه', 'آدرس رو دارم، کیف پول نشونش نمی‌ده'], ['check', 'می‌خوام موجودی یه آدرس رو ببینم', 'فقط با آدرس، بدون کلمه‌ها و کلید'], ['repair', 'کلمه‌ای گم، غلط یا جابه‌جاست', 'تعمیر Recovery Phrase'], ['assets', 'نمی‌دونم کلمه‌هام چه ارزی داره', 'دیدن آدرس‌های شبکه‌های معروف'],
-    ['keys', 'آدرس و کلید می‌خوام', 'از کلمه‌های خودم، با QR و CSV'], ['create', 'کلمه‌های تازه می‌خوام', 'برای یه کیف پول جدید، بدون اینترنت'], ['fixkey', 'Private Key من ناخواناست', 'تعمیر چند حرف پاک یا اشتباه'], ['bep2', 'توکن BEP2 دارم', 'انتقال از شبکه بسته‌شده به BSC'],
-  ], [
-    ['find', 'My balance does not show', 'I know the address, my wallet does not show it'], ['check', 'I want to see what an address holds', 'Address only, no words or keys'], ['repair', 'Words are missing, wrong or mixed up', 'Repair the recovery phrase'], ['assets', 'I do not know what my words hold', 'See the addresses of well-known networks'],
-    ['keys', 'I need addresses and keys', 'From my own words, with QR and CSV'], ['create', 'I need new words', 'For a new wallet, made without internet'], ['fixkey', 'My private key is unreadable in places', 'Repair a few faded or wrong characters'], ['bep2', 'I have BEP2 tokens', 'Move them from the closed chain to BSC'],
-  ]],
-  trustTitle: ['چرا اعتماد کنم؟', 'Why trust it?'],
-  trustLead: ['به حرف ما اعتماد نکن. کد بازه و هر چیزی که اینجا می‌بینی، خودت هم می‌تونی بررسیش کنی.', 'Do not take our word for it. The code is open, and you can check everything on this page yourself.'],
-  faqTitle: ['سؤال‌های رایج', 'Common questions'],
   faq: [[
     ['کلمه‌هام رو ندارم. می‌تونید داراییم رو برگردونید؟', 'نه. بدون Recovery Phrase یا Private Key هیچ ابزاری نمی‌تونه این کار رو بکنه. کسی که چنین قولی می‌ده معمولاً کلاهبرداره.'],
     ['V4Seed کیف پوله؟', 'نه. پولی نگه نمی‌داره. صفحه «بررسی آنلاین آدرس» موجودی چند شبکه رو نشون می‌ده و ابزار اصلی از کلمه‌های خودت آدرس و کلید می‌سازه تا اون‌ها رو توی کیف پولت وارد کنی.'],
@@ -619,17 +599,12 @@ export const SITE = {
   ]],
   report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده توی GitHub', 'Live results on GitHub'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کن.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز کیف پول ارز دیجیتال: پیدا کردن دارایی گم‌شده، تعمیر Recovery Phrase و ساخت آدرس برای ۲۷۸ شبکه.', 'Offline, open-source crypto wallet tool: find missing funds, repair a recovery phrase and list addresses for 278 networks.'],
-  never: ['ما هرگز کلمه‌هات رو نمی‌خوایم. امن‌ترین راه، فایل آفلاینه.', 'We never ask for your words. The offline file is the safest way.'],
-  sample: ['این کلمه‌ها نمونه عمومی‌ان. هیچ‌وقت بهشون پول نفرست.', 'These words are a public sample. Never send money to them.'],
   navHow: ['راهنما', 'Help'],
   navJobs: ['ابزارها', 'Tools'],
   navTrust: ['امنیت', 'Security'],
   nets: [(n) => `${n} شبکه، توی یه فایل`, (n) => `${n} networks in one file`],
-  netsText: ['نام و نماد هر شبکه مال صاحب اونه. V4Seed به هیچ‌کدوم وابسته نیست.', 'Names and logos belong to their owners. V4Seed is not affiliated with any of them.'],
   download: ['دانلود فایل', 'Download the file'], practice: ['باز کردن ابزار', 'Open the tool'],
-  size: [(kb) => `یه فایل HTML، ${kb} کیلوبایت`, (kb) => `one HTML file, ${kb} KB`],
-  jobsTitle: ['دیگه چی لازم داری؟', 'What else do you need?'],
-  fastRisk: ['این راه به سالم بودن سایت و مرورگرت توی همون لحظه وابسته‌ست. اگه سایت هک شده باشه، نسخه تقلبی می‌تونه کلمه‌ها رو بدزده. برای مبلغ زیاد فایل رو بگیر.', 'This way depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
+  fastRisk: ['باز کردن آنلاین به سالم بودن سایت و مرورگرت توی همون لحظه وابسته‌ست. اگه سایت هک شده باشه، نسخه تقلبی می‌تونه کلمه‌ها رو بدزده. برای مبلغ زیاد فایل رو بگیر.', 'Opening it online depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
   checkText: ['هش فایل دانلودشده باید با این خط یکی باشه. اگه کسی این سایت رو هک کنه، می‌تونه همین خط رو هم عوض کنه؛ پس اون رو با مخزن GitHub هم مقایسه کن.', 'The hash of your download must equal this line. Someone who breaks into this website could change the line too, so compare it with the GitHub repository as well.'],
   repoHash: ['دیدن هش توی مخزن GitHub', 'See the hash in the GitHub repository'],
 };

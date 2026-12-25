@@ -1,4 +1,4 @@
-<p align="center"><a href="https://dahraf.github.io/V4Seed/"><img src="docs/cover.png" alt="V4Seed: دوازده کلمه نمونه روی صفحه فولادی، با آدرس‌های Bitcoin، Ethereum، Solana و Tron که از آن‌ها ساخته می‌شود" width="860"></a></p>
+<p align="center"><a href="https://dahraf.github.io/V4Seed/"><img src="docs/cover.png" alt="V4Seed: دانه‌ای با دوازده ریشه طلایی، هر ریشه یک کلمه نمونه، و یک شاخه برای هر ارز" width="860"></a></p>
 
 <h1 align="center">V4Seed</h1>
 
@@ -21,7 +21,7 @@
 
 > **برای پول واقعی، فایل دانلودشده را بدون اینترنت به کار ببرید. Recovery Phrase را هرگز در Issues ننویسید.** هیچ‌کس از این پروژه آن را از شما نمی‌خواهد.
 
-**نسخه 0.9.** یک فایل HTML، فارسی و انگلیسی، برای گوشی، تبلت و کامپیوتر، روشن و تیره. با ابزارهای خودکار امنیتی و تست نفوذ بررسی شده است ([گزارش](SECURITY.md))، ولی هیچ متخصص مستقلی آن را بررسی نکرده است. اول با نمونه تمرین کنید، بعد با مبلغ کم امتحان کنید. این ابزار غیررسمی است و به هیچ کیف پول یا شبکه‌ای وابسته نیست.
+**نسخه 0.10.** یک فایل HTML، فارسی و انگلیسی، برای گوشی، تبلت و کامپیوتر، روشن و تیره. با ابزارهای خودکار امنیتی و تست نفوذ بررسی شده است ([گزارش](SECURITY.md))، ولی هیچ متخصص مستقلی آن را بررسی نکرده است. اول با نمونه تمرین کنید، بعد با مبلغ کم امتحان کنید. این ابزار غیررسمی است و به هیچ کیف پول یا شبکه‌ای وابسته نیست.
 
 </div>
 
@@ -156,6 +156,6 @@ V4Seed رایگان است و تبلیغ ندارد. اگر به کارتان آ
 
 ## لایسنس و منابع
 
-لایسنس پروژه MIT است. داده شبکه‌ها، جدول‌های Entropy و روش سه کارت از [iancoleman/bip39](https://github.com/iancoleman/bip39) آمده است (MIT، © Ian Coleman و مشارکت‌کنندگان). کتابخانه‌های `vendor/` (noble، scure و qr از Paul Miller، و groestl-hash-js) لایسنس خودشان را دارند. متن همه لایسنس‌ها در [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) و داخل ابزار هست. فونت [Vazirmatn](https://github.com/rastikerdar/vazirmatn) است (OFL 1.1). نماد شبکه‌ها از [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) و [web3icons](https://github.com/0xa3k5/web3icons) (MIT) است. نمادها علامت تجاری صاحبانشان هستند، فقط برای شناختن شبکه نشان داده می‌شوند و به معنی وابستگی نیستند. شبکه‌هایی که در این مجموعه‌ها نماد ندارند، حرف اولشان نشان داده می‌شود.
+لایسنس پروژه MIT است. داده شبکه‌ها، جدول‌های Entropy و روش سه کارت از [iancoleman/bip39](https://github.com/iancoleman/bip39) آمده است (MIT، © Ian Coleman و مشارکت‌کنندگان). کتابخانه‌های `vendor/` (noble، scure و qr از Paul Miller، و groestl-hash-js) لایسنس خودشان را دارند. متن همه لایسنس‌ها در [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) و داخل ابزار هست. فونت [Vazirmatn](https://github.com/rastikerdar/vazirmatn) است (OFL 1.1). صفحه اول سایت از [three.js](https://github.com/mrdoob/three.js) استفاده می‌کند (MIT). نماد شبکه‌ها از [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) و [web3icons](https://github.com/0xa3k5/web3icons) (MIT) است. نمادها علامت تجاری صاحبانشان هستند، فقط برای شناختن شبکه نشان داده می‌شوند و به معنی وابستگی نیستند. شبکه‌هایی که در این مجموعه‌ها نماد ندارند، حرف اولشان نشان داده می‌شود.
 
 </div>

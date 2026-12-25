@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## Unreleased (0.10)
 
+- New look on every page, with the V4 logo and slogan: a seed with twelve roots, the recovery words, and a branch for every coin. Deep blue ground, gold only for the words, green only for found or safe, red only for danger, every branch in the colour of its coin.
+- New home page. A 3D picture follows the scroll and shows with real sample data how words become a seed, keys and addresses, where the money is, and how a lost address is found. It respects reduced motion, and a still drawing takes its place without WebGL. The sample private key is shown beside the address with a clear warning.
+- All tasks stand on the home page in the words of a visitor. The task groups have clearer names there and in the menu.
+- New page "About and trust": who made it, what was checked and what not, and how to check the file.
+- New help page about the blockchain with the first three Bitcoin blocks, whose chain breaks when one digit is changed. Every help page has a drawing of where its problem sits.
+- A found path is shown in the tool as a branch that ends at the address.
+- The donation page shows a larger code in the colour of the network and stresses the first and last characters of the address.
+- Persian texts in everyday spoken language.
+- Corrected: a version such as 0.10 would have been shown as 0.1.
 - Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
 - Wide screens are used in full, in the tool and on the online pages. No card stands alone in its row.
 - Addresses and keys: the columns are chosen above the table, not below it. The other parts stand in two groups, keys and details, and keeping the words.

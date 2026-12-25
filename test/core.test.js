@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INFO, INSTALL_TEXT, SITE, TEXT } from '../src/text.js';
+import { ABOUT, BEP2_TEXT, CHAIN_TEXT, CHECK_TEXT, DONATE_TEXT, HOME, INFO, INSTALL_TEXT, SITE, TEXT, VERSION, versionIn } from '../src/text.js';
 import { BRAND_LOGOS, LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
 import sources from './sources.json';
@@ -484,7 +484,24 @@ test('the file holds the license of everything inside it', () => {
 });
 
 test('every text exists in Persian and English', () => {
-  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT), ...Object.entries(DONATE_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+  for (const [k, pair] of [...Object.entries(TEXT), ...Object.entries(SITE), ...Object.entries(HOME), ...Object.entries(ABOUT), ...Object.entries(CHAIN_TEXT), ...Object.entries(BEP2_TEXT), ...Object.entries(CHECK_TEXT), ...Object.entries(DONATE_TEXT)]) expect([k, pair.length, typeof pair[0], !!pair[1]]).toEqual([k, 2, typeof pair[1], true]);
+});
+
+test('the version is shown as written, 0.10 is not 0.1', () => {
+  expect(versionIn(1)).toBe(VERSION);
+  expect(versionIn(0).replace('٫', '.').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).toBe(VERSION);
+});
+test('the picture of the home page shows what the tool itself computes', async () => {
+  const { default: story } = await import('../src/story.js');
+  const seed = await c.fastSeed(story.words.join(' '), '', 2048);
+  expect(Buffer.from(seed).toString('hex')).toBe(story.seed);
+  const tree = c.treeFromSeed(seed, {});
+  for (const n of story.nets) expect([n.k, c.rowAt(tree, c.findNetwork(n.id), n.form, n.path).address]).toEqual([n.k, n.a]);
+  const eth = story.nets.find((n) => n.k === 'eth');
+  expect(c.rowAt(tree, c.findNetwork(eth.id), eth.form, eth.path).privateKey).toBe(eth.priv);
+  const [path, address] = story.tries[story.lost - 1];
+  expect(c.rowAt(tree, c.findNetwork(eth.id), eth.form, path).address).toBe(address);
+  for (const b of story.blocks.slice(1)) expect(b.prev).toBe(story.blocks[b.n - 1].hash);
 });
 
 test('paths and numbers as people type them', () => {
