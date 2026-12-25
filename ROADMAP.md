@@ -55,10 +55,13 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Persian in spoken language, clearer names for the groups of tasks.
 - Arabic, Portuguese, Spanish, Turkish and Russian. Open: a native speaker reads each, above all the warnings. Then remove its `draft` line in `src/lang.js`.
 
-## 0.11 - current: English first, and phones
+## 0.11 - English first, and phones
 - English by default, with the language of the browser before it. Light and dark next to the flag. Phone faults of 0.10 corrected.
 
-## 0.12 - more proof and real devices
+## 0.12 - current: an icon in the tab
+- The V4 logo on every page and in the downloaded file.
+
+## 0.13 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

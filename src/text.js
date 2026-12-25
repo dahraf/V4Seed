@@ -6,7 +6,7 @@ import * as tr from './lang/tr.js';
 import * as ru from './lang/ru.js';
 import { withMore } from './lang.js';
 
-export const VERSION = '0.11';
+export const VERSION = '0.12';
 // The version as text. Never a number: 0.10 is not 0.1.
 export const versionIn = (i) => (i ? VERSION : VERSION.replace('.', '٫').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
 export const TEXT = /* @__PURE__ */ withMore({

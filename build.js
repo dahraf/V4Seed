@@ -31,11 +31,11 @@ async function page(entry, template, css, connect, more = [], minify = false, fi
   const out = await Bun.build({ entrypoints: [`${root}/src/${entry}`], target: 'browser', format: 'iife', minify, plugins: [plugin] });
   if (!out.success) { console.error(out.logs); process.exit(1); }
   const js = '\n' + (await out.outputs[0].text()).replaceAll('</script', '<\\/script') + '\n';
-  const csp = ["default-src 'none'", `script-src ${hash(js)}${first && ` ${hash(first)}`}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, ...more, "form-action 'none'", "base-uri 'none'"].join('; ');
-  return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('<!--logo-->', () => MARK).replace('<!--move-->', () => LANGS.map((l, i) => `<div class="move" lang="${l.id}">${move(i)}</div>`).join('')).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
+  const csp = ["default-src 'none'", `script-src ${hash(js)}${first && ` ${hash(first)}`}`, `style-src ${hash(css)}`, 'font-src data:', `connect-src ${connect}`, ...more, ...(more.some((x) => x.startsWith('img-src')) ? [] : ['img-src data:']), "form-action 'none'", "base-uri 'none'"].join('; ');
+  return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('<!--icon-->', () => TAB_ICON).replace('<!--logo-->', () => MARK).replace('<!--move-->', () => LANGS.map((l, i) => `<div class="move" lang="${l.id}">${move(i)}</div>`).join('')).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 }
 const MARK = '<svg viewBox="4 3 92 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor"><path d="M10 22L40 84M70 22V84" stroke-width="11"/><path d="M47.7 68H83" stroke-width="10"/></g><path class="link" d="M40 84L70 22" stroke-width="11"/></svg>'; // the logo of V4, as in V4Hub
-// The icon in the tab of the browser: the logo on our blue, as a data address, so that nothing is loaded for it. Only pages whose CSP allows img-src data: can show it.
+// The icon in the tab of the browser: the logo on our blue, as a data address, so that nothing is loaded for it. img-src data: is in the CSP of every page for it.
 const TAB_ICON = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(MARK.replace('viewBox="4 3 92 92" ', 'xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4.5 101 101" ').replace('<g stroke="currentColor">', '<rect x="-4" y="-4.5" width="101" height="101" rx="22" fill="#12307f"/><g stroke="#fff">').replace('class="link"', 'stroke="#8fb0ff"'))}">`;
 const css = '\n' + font + '\n' + readFileSync(`${root}/src/style.css`, 'utf8');
 const html = await page('app.js', 'index.html', css, "'none'");
@@ -60,7 +60,7 @@ const siteCss = '\n' + cubes + css.split('\n').filter((l) => /^(@font-face|:root
 const themeBuild = await Bun.build({ entrypoints: [`${root}/src/theme-page.js`], target: 'browser', format: 'iife', minify: true, plugins: [plugin] });
 if (!themeBuild.success) { console.error(themeBuild.logs); process.exit(1); }
 const themeJs = (await themeBuild.outputs[0].text()).trim().replaceAll('</script', '<\\/script');
-const policy = (script) => ["default-src 'none'", `script-src ${[themeJs, script].filter(Boolean).map(hash).join(' ')}`, `style-src ${hash(siteCss)}`, 'font-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
+const policy = (script) => ["default-src 'none'", `script-src ${[themeJs, script].filter(Boolean).map(hash).join(' ')}`, `style-src ${hash(siteCss)}`, 'font-src data:', 'img-src data:', "form-action 'none'", "base-uri 'none'"].join('; ');
 const siteCsp = policy('');
 const items = (list) => list.map((x) => `<li>${x}</li>`).join('');
 const line = (d) => `<svg class="line" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -124,7 +124,7 @@ const move = (i) => `<svg class="moving" viewBox="0 0 400 214" direction="ltr" r
 // The two long groups stand side by side, the two short ones below them.
 const jobGroups = (i) => [0, 3, 1, 2].map((n) => GROUPS[n]).map(([g, jobs]) => `<div data-g="${g}"><h3>${TEXT[g][i]}</h3>${g === 'gOld' ? move(i) : ''}<ul>${items(jobs.map((k) => `<a href="${open(k, i)}"><i class="cube">${sign(k)}</i><span><b>${HOME.jobs[i][k][0]}</b><small>${HOME.jobs[i][k][1]}</small></span></a>`))}</ul></div>`).join('');
 const homeCss = '\n' + font + '\n' + cubes + readFileSync(`${root}/src/site.css`, 'utf8').split('\n').filter((l) => /^(\.menu|@media \(hover:hover\)\{\.menu)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/home.css`, 'utf8');
-const home = await page('home.js', 'home.html', homeCss, "'none'", ['img-src data:'], true, themeJs);
+const home = await page('home.js', 'home.html', homeCss, "'none'", [], true, themeJs);
 const fill = (html, words, t) => { const [head, script = ''] = html.split('<script>\n'); return head.replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)) + (script && '<script>\n' + script); };
 for (const i of LANGS.keys()) {
   const { id: lang, dir, num } = LANGS[i], number = (n) => n.toLocaleString(num);
@@ -160,7 +160,7 @@ for (const i of LANGS.keys()) for (const [slug, pair] of [['', null], ...Object.
   const h = pair?.[i];
   const [job, name] = h?.button ?? [];
   const words = {
-    LANG: LANGS[i].id, DIR: LANGS[i].dir, head: `<script>${themeJs}</script>`, themeSigns, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
+    LANG: LANGS[i].id, DIR: LANGS[i].dir, tabIcon: TAB_ICON, head: `<script>${themeJs}</script>`, themeSigns, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
     titleSign: slug ? helpSign(slug) : sign('help'), title: h?.title ?? HELP_TITLE[i], lead: h?.lead ?? HELP_LEAD[i],
     kind: h ? 'article' : 'list', body: h ? (h.demo ? chainDemo(i) + '\n' : '') + h.parts.map(([head, text]) => `<section class="card" data-g="${groupOf(slug)}"><h2 class="head"><i class="cube">${sign(Array.isArray(text) ? 'path' : /[?؟]$/.test(head) ? 'help' : 'terms')}</i>${head}</h2>${Array.isArray(text) ? `<ol class="steps">${items(text)}</ol>` : `<p>${text}</p>`}</section>`).join('\n') + `\n<section class="end"><a class="go" href="${open(job, i)}">${ICONS[job] ? sign(job) : ''}${name}</a></section>` : `<section class="guides">${guides(i)}</section>`,
     give: DONATIONS.length ? `<aside class="treat" data-g="gExpert"><i class="cube">${sign('heart')}</i><p><b>${TEXT.giveTitle[i]}</b> ${TEXT.giveText[i]}</p><a class="go" href="donate.html${inHash(i)}">${TEXT.giveButton[i]}</a></aside>` : '',
@@ -182,7 +182,7 @@ writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page
 if (DONATIONS.length) writeFileSync(`${root}/site/donate.html`, await page('donate-page.js', 'donate-page.html', onlineCss, "'none'"));
 else rmSync(`${root}/site/donate.html`, { force: true });
 // Installing on a phone: app.html asks, sw.js keeps checked copies of these files and of nothing else. v4seed.html knows nothing of it.
-writeFileSync(`${root}/site/app.html`, await page('install-page.js', 'install-page.html', onlineCss, "'none'", ["worker-src 'self'", "manifest-src 'self'", "img-src 'self'"]));
+writeFileSync(`${root}/site/app.html`, await page('install-page.js', 'install-page.html', onlineCss, "'none'", ["worker-src 'self'", "manifest-src 'self'", "img-src 'self' data:"]));
 writeFileSync(`${root}/site/app.webmanifest`, JSON.stringify({ name: 'V4Seed', short_name: 'V4Seed', id: './app.html', start_url: './app.html', scope: './', display: 'standalone', background_color: '#091335', theme_color: '#091335', icons: [192, 512].map((n) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' })) }));
 for (const n of [180, 192, 512]) copyFileSync(`${root}/src/icons/icon-${n}.png`, `${root}/site/icon-${n}.png`);
 const files = Object.fromEntries(['v4seed.html', 'app.html', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].map((f) => [f, createHash('sha256').update(readFileSync(`${root}/site/${f}`)).digest('hex')]));
