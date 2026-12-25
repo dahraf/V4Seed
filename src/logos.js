@@ -172,6 +172,10 @@ export const TEST_LOGOS = {
 
 // Real logos of services, systems and wallets that the pages name: [file in vendor/, colour of a one-colour logo]. currentColor follows the text.
 export const BRAND_LOGOS = {
+  'flag-fa': ['../src/flag-fa.svg'],
+  'flag-gb': ['flag-icons/gb.svg'],
+  'flag-ae': ['flag-icons/ae.svg'],
+  'flag-br': ['flag-icons/br.svg'],
   github: ['simple-icons/github.svg', 'currentColor'],
   telegram: ['simple-icons/telegram.svg', '#26A5E4'],
   apple: ['simple-icons/apple.svg', 'currentColor'],

@@ -268,7 +268,7 @@ function render() {
   $('view-terms').hidden = view !== 'terms';
   $('work').hidden = ['home', 'trust', 'terms'].includes(view);
   if (view === 'trust') drawTrust();
-  if (view === 'terms') $('view-terms').replaceChildren(el('h1', {}, t('terms')), el('p', { className: 'lead' }, t('termsText')), el('dl', {}, ...Object.keys(INFO).flatMap((k) => { const [name, what, advice] = info(k); return el('div', {}, el('dt', {}, name), el('dd', {}, el('p', {}, what), el('p', {}, advice))); })));
+  if (view === 'terms') $('view-terms').replaceChildren(el('h1', {}, t('terms')), el('p', { className: 'lead' }, t('termsText')), el('dl', {}, ...Object.keys(INFO).flatMap((k) => { const [name, what, advice] = info(k); return colour(el('div', { className: 'tile' }, el('dt', { className: 'head' }, cube(sign(TERM_SIGNS[k])), name), el('dd', {}, el('p', {}, what), el('p', {}, advice))), k); })));
   if ($('work').hidden) return;
 
   $('title').replaceChildren(cube(icon(view)), t(view));
@@ -290,6 +290,12 @@ function render() {
   drawSteps();
   drawOutput();
 }
+
+// The sign of each word in the list of terms.
+const TERM_SIGNS = { target: 'home', phrase: 'terms', pass: 'lock', srcKind: 'pen', seed: 'hash', xkey: 'key', rounds: 'again', path: 'path', guesses: 'help', method: 'shuffle', length: 'columns', lang: 'check', network: 'bep2', form: 'license', account: 'wallet', change: 'order', start: 'meter', hardened: 'trust', priv: 'fixkey', pub: 'unlock', password: 'bip38', childKind: 'bip85', keystore: 'keystore', shares: 'shares', checksum: 'yes' };
+
+// Blue: about the words. Orange: about keys. Purple: about addresses.
+const colour = (node, k) => { node.dataset.g = ['phrase', 'pass', 'seed', 'rounds', 'guesses', 'method', 'length', 'lang', 'checksum', 'srcKind'].includes(k) ? 'gFix' : ['priv', 'pub', 'xkey', 'hardened', 'password', 'childKind', 'keystore', 'shares'].includes(k) ? 'gExpert' : 'gMake'; return node; };
 
 // The three steps of moving a BEP2 token. This tool is the middle one.
 function drawRoute() {
@@ -602,23 +608,26 @@ function drawTrust() {
   const sourced = core.NETWORKS.filter((n) => !n.published && n.sourced);
   const compared = core.NETWORKS.filter((n) => !n.published && !n.sourced);
   const names = (nets) => nets.map((n) => n.name).join(', ');
+  const head = (mark, group, text) => { const h = el('h2', { className: 'head' }, el('i', { className: 'cube' }, sign(mark)), text); h.dataset.g = group; return h; };
+  const proofs = el('ul', {}, ...t('proofList').map(([name, , figure, unit, text]) => el('li', {}, el('b', {}, name), el('p', {}, text), el('span', {}, `${figure} ${unit}`))));
+  proofs.classList.add('proofs');
   $('view-trust').replaceChildren(
     el('h1', {}, t('trust')),
     el('p', { className: 'warn' }, t('tAudit')),
     el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'broken')),
     el('div', { className: 'cols' },
-      el('section', {}, el('h2', {}, t('tWhat')), marks('yes', t('tWhatList'))),
-      el('section', {}, el('h2', {}, t('tNot')), marks('no', t('tNotList'))),
-      el('section', {}, el('h2', {}, t('proof')), ul(t('proofList').map(([name, , figure, unit, text]) => `${name}: ${figure} ${unit}. ${text}`)), el('p', { className: 'hint' }, t('proofBy'))),
-      el('section', {}, el('h2', {}, t('tCheck')), el('p', {}, t('tCheckText')),
+      el('section', { className: 'tile yes' }, head('yes', 'gFix', t('tWhat')), marks('yes', t('tWhatList'))),
+      el('section', { className: 'tile no' }, head('warn', 'gExpert', t('tNot')), marks('no', t('tNotList'))),
+      el('section', { className: 'tile' }, head('report', 'gMake', t('proof')), proofs, el('p', { className: 'hint' }, t('proofBy'))),
+      el('section', { className: 'tile' }, head('hash', 'gLearn', t('tCheck')), el('p', {}, t('tCheckText')),
         ...[[['windows'], 'Windows', 'certutil -hashfile v4seed.html SHA256'], [['apple'], 'macOS', 'shasum -a 256 v4seed.html'], [['linux', 'android'], 'Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([marksOf, os, cmd]) => [el('h3', {}, ...marksOf.map(sign), os), el('pre', {}, cmd)]),
-        el('h2', {}, t('tBest')), el('p', {}, t('tBestText')))),
+        head('plane', 'gFix', t('tBest')), el('p', {}, t('tBestText')))),
     el('p', { className: 'warn' }, t('tFake')),
-    el('details', { id: 'licenses' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
-    el('h2', {}, t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
+    el('section', { className: 'tile' }, head('columns', 'gStart', t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
     el('details', {}, el('summary', {}, t('tListA')), el('p', { dir: 'ltr' }, names(published))),
     el('details', {}, el('summary', {}, t('tListS')), el('p', { dir: 'ltr' }, names(sourced))),
-    el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared))),
+    el('details', {}, el('summary', {}, t('tListB')), el('p', { dir: 'ltr' }, names(compared)))),
+    el('details', { id: 'licenses', className: 'tile' }, el('summary', {}, t('licenses')), el('p', {}, t('licensesText')), ...LICENSES.flatMap(([name, text]) => [el('h3', {}, name), el('pre', {}, text)])),
   );
 }
 

@@ -1,10 +1,10 @@
 // The languages of the pages. The place in this list is the place of the text in every list of text.js and help-text.js.
-// `num`: how numbers are written. `date`: how dates are written. `draft`: shown until a native speaker has read the translation, with a link to the English page.
+// `flag`: the picture in the menu of languages, a name in BRAND_LOGOS. `num`: how numbers are written. `date`: how dates are written. `draft`: shown until a native speaker has read the translation, with a link to the English page.
 export const LANGS = [
-  { id: 'fa', dir: 'rtl', name: 'فارسی', num: 'fa', date: 'fa-IR', comma: '،' },
-  { id: 'en', dir: 'ltr', name: 'English', num: 'en', date: 'en-GB', comma: ',' },
-  { id: 'ar', dir: 'rtl', name: 'العربية', num: 'en', date: 'ar-u-nu-latn', comma: '،', draft: ['لم يراجع هذه الترجمة بعدُ متحدث أصلي بالعربية. إن بدا لك أي تحذير غير واضح فاقرأ', 'النسخة الإنجليزية'] },
-  { id: 'pt', dir: 'ltr', name: 'Português', num: 'pt-BR', date: 'pt-BR', comma: ',', draft: ['Esta tradução ainda não foi revisada por um falante nativo. Se algum aviso não estiver claro, leia a', 'versão em inglês'] },
+  { id: 'fa', dir: 'rtl', name: 'فارسی', flag: 'flag-fa', num: 'fa', date: 'fa-IR', comma: '،' },
+  { id: 'en', dir: 'ltr', name: 'English', flag: 'flag-gb', num: 'en', date: 'en-GB', comma: ',' },
+  { id: 'ar', dir: 'rtl', name: 'العربية', flag: 'flag-ae', num: 'en', date: 'ar-u-nu-latn', comma: '،', draft: ['لم يراجع هذه الترجمة بعدُ متحدث أصلي بالعربية. إن بدا لك أي تحذير غير واضح فاقرأ', 'النسخة الإنجليزية'] },
+  { id: 'pt', dir: 'ltr', name: 'Português', flag: 'flag-br', num: 'pt-BR', date: 'pt-BR', comma: ',', draft: ['Esta tradução ainda não foi revisada por um falante nativo. Se algum aviso não estiver claro, leia a', 'versão em inglês'] },
 ];
 export const at = (id) => Math.max(0, LANGS.findIndex((l) => l.id === id));
 // The language named in the address of a page (#find,en). Persian without one.

@@ -73,10 +73,11 @@ export function langMenu(box, lang, pick) {
   box.open = false;
   const now = document.createElement('span'), top = document.createElement('summary'), list = document.createElement('ul');
   now.textContent = LANGS[at(lang)].name;
-  top.append(sign('check'), now);
+  top.append(sign(LANGS[at(lang)].flag), now);
   list.append(...LANGS.map((l) => {
     const li = document.createElement('li'), b = document.createElement('button');
-    Object.assign(b, { type: 'button', lang: l.id, dir: l.dir, textContent: l.name, onclick: () => { box.open = false; if (l.id !== lang) pick(l.id); } });
+    Object.assign(b, { type: 'button', lang: l.id, onclick: () => { box.open = false; if (l.id !== lang) pick(l.id); } });
+    b.append(sign(l.flag), l.name);
     if (l.id === lang) b.setAttribute('aria-current', 'true');
     li.append(b);
     return li;
