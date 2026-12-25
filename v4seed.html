@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gwwcENf6wA7+E/kXPendgg0Pjk3BU6RK8aOz2URP1iw='; style-src 'sha256-Lgh7Uyh5SS/FzYYW4yQixIqd0SQJGVccAaTAC7Puf7w='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gwwcENf6wA7+E/kXPendgg0Pjk3BU6RK8aOz2URP1iw='; style-src 'sha256-UJHbJzhftz0anw56F1hD0Pr8PZ6aL4ph4BawvFDfN+E='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -287,7 +287,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #nav .cube svg,#menu-list .cube svg{width:1.3rem;height:1.3rem}
 #nav [aria-current],#menu-list [aria-current]{background:color-mix(in srgb,var(--g) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--g);color:#fff;font-weight:700}
 /* The menu of a phone: a sheet with one panel for each group. */
-#menu-box{width:min(30rem,100%);max-width:none;height:100%;max-height:none;margin:0;margin-inline-start:auto;padding:0 1rem 1.5rem;border-radius:0;background:#091335;color:#eef2ff}
+#menu-box{width:min(30rem,100%);max-width:none;height:100%;max-height:none;margin:0;margin-inline-end:auto;padding:0 1rem 1.5rem;border-radius:0;background:#091335;color:#eef2ff}
 #menu-box .bar{position:sticky;top:0;z-index:1;align-items:center;margin:0 -1rem;padding:.6rem 1rem;background:#091335;border-bottom:1px solid #ffffff2e}
 #menu-box .bar h2{margin:0}
 #menu-box .bar .second{min-height:2.75rem;border-color:#8fb0ff;color:#fff}
@@ -304,7 +304,9 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
   #menu-box[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
   #menu-box[open] .set{animation:rise .36s cubic-bezier(.2,.8,.2,1) backwards}
   #menu-box[open] .set:nth-child(2){animation-delay:.05s}#menu-box[open] .set:nth-child(3){animation-delay:.1s}#menu-box[open] .set:nth-child(4){animation-delay:.15s}#menu-box[open] .set:nth-child(n+5){animation-delay:.2s}
-  @keyframes sheet{from{transform:translateX(3rem);opacity:0}}
+  @keyframes sheet{from{transform:translateX(-3rem);opacity:0}}
+  [dir=rtl] #menu-box[open]{animation-name:sheet-rtl}
+  @keyframes sheet-rtl{from{transform:translateX(3rem);opacity:0}}
   @keyframes rise{from{transform:translateY(1rem);opacity:0}}
 }
 @media (min-width:76rem){
@@ -519,17 +521,18 @@ html .facts,html .route,html .track{list-style:none!important}
 .draft :is(a,button){display:inline;min-height:0;padding:0;color:inherit;font-size:inherit;text-decoration:underline}
 @media (max-width:51.99rem){.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.langs summary{min-width:2.75rem;justify-content:center}}
 @media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
+@media (max-width:22rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center}}
 </style>
 </head>
 <body>
 <a id="skip" href="#main" data-t="skip"></a>
 <header id="top">
+  <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
   <button type="button" id="brand" dir="ltr"><svg viewBox="4 3 92 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor"><path d="M10 22L40 84M70 22V84" stroke-width="11"/><path d="M47.7 68H83" stroke-width="10"/></g><path class="link" d="M40 84L70 22" stroke-width="11"/></svg>V4 Seed</button>
   <span id="pill"></span>
   <span class="grow"></span>
   <button type="button" class="quiet theme"></button>
   <details id="lang" class="langs"></details>
-  <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
 </header>
 <noscript>This page needs JavaScript. It runs only on this device.</noscript>
 <div id="frame">

@@ -92,7 +92,7 @@ function frame(now) {
   const intro = still ? 1 : clamp(t / 1.7), grown = still ? 1 : clamp((t - .7) / 2.6);
 
   for (const p of pins) {
-    const inn = p.i === 0 ? 1 : step(p.i - .34, p.i - .06, q), outt = phone.matches ? step(p.i + .5, p.i + .62, q) : step(p.i + .52, p.i + .74, q);
+    const inn = p.i === 0 ? 1 : step(p.i - (phone.matches ? .34 : .3), p.i - (phone.matches ? .06 : .04), q), outt = phone.matches ? step(p.i + .5, p.i + .62, q) : step(p.i + .52, p.i + .74, q);
     const o = inn * (1 - outt); p.say.style.opacity = o; p.say.style.visibility = o < .01 ? 'hidden' : 'visible'; p.say.classList.toggle('on', o > .55);
     p.say.style.transform = still ? '' : `translateY(${(1 - inn) * 26 - outt * 26}px)`;
   }
@@ -103,7 +103,7 @@ function frame(now) {
   const ri = Math.round(clamp((f(2) - .06) / .78) * (D.rounds.length - 1));
   if (ri !== roundWas) { roundWas = ri; $('round').textContent = say('round', num(D.rounds[ri][0])); $('hex').textContent = D.rounds[ri][1].match(/.{8}/g).join(' '); document.querySelector('.end').classList.toggle('on', ri === D.rounds.length - 1); }
   // chapter 3: the path, one fork at a time
-  const reach = clamp((f(3) - .06) / .66), forksAt = [.17, .3, .55, .72, .86, .985];
+  const reach = phone.matches ? clamp((f(3) - .06) / .66) : clamp((f(3) - .26) / .5), forksAt = [.17, .3, .55, .72, .86, .985];
   const n = q < 2.9 ? 0 : reach <= 0 ? 0 : forksAt.filter((x) => x <= reach * 1.0).length;
   if (n !== pathWas) { pathWas = n; [...$('path').children].forEach((s, i) => s.classList.toggle('on', i < n)); }
   // chapter 5: the paths V4Seed tries, in its own order
@@ -118,37 +118,42 @@ function frame(now) {
   const grow = (q < 1 ? grown * (1 - step(.42, .74, q)) : step(2.6, 3.0, q)) * regrow;
   const narrow = phone.matches ? .65 : .5;
   const s = {
-    roots: q < 1 ? intro * (1 - step(.42, .66, q)) : step(5.6, 5.9, q),
-    q, intro, show: end ? 1 : 1 - step(3.62, 3.88, q), words, grow, split: 0, other: $('pass3').checked,
+    roots: q < 1 ? intro * (1 - step(.42, .66, q)) : phone.matches ? step(5.6, 5.9, q) : step(2.75, 3.02, q),
+    q, intro, show: end || !phone.matches ? 1 : 1 - step(3.62, 3.88, q), words, grow, split: 0, other: $('pass3').checked,
     check: step(1.02, 1.14, q),
     data: q < .5 ? 'master' : q < 1.72 ? 'phrase' : q < 2.62 ? 'round' : 'master', round: ri,
-    sel: q < .8 ? (picked === 'bnb' ? 'eth' : picked) : end ? '' : 'eth', selA: q < .8 ? (grown > .95 ? 1 : 0) : q < 4.85 ? 1 : 0,
+    sel: q < .8 ? (picked === 'bnb' ? 'eth' : picked) : end ? '' : 'eth', selA: q < .8 ? (grown > .95 ? 1 : 0) : q < 4.85 ? 1 : phone.matches ? 0 : .4,
     reach: q > .9 && q < 3.6 ? reach * 1.04 : 2,
-    dim: q < .8 ? .35 : end ? 0 : step(3.03, 3.2, q), tryAt: done || q < 4.98 || end ? -9 : tr, found: end ? 0 : step(.76, .84, sf) * (q > 4.9 ? 1 : 0),
-    all: end ? .5 + (still ? 0 : Math.sin(t * .8) * .2) : 0, others: end ? 1 : 1 - step(3.04, 3.16, q), hide: end ? 0 : narrow * step(3.04, 3.16, q) + (1 - narrow) * step(3.55, 3.85, q),
+    dim: q < .8 ? .35 : end ? 0 : phone.matches ? step(3.03, 3.2, q) : step(3.09, 3.18, q) * .8, tryAt: done || q < 4.98 || end ? -9 : tr, found: end ? 0 : step(.76, .84, sf) * (q > 4.9 ? 1 : 0),
+    all: end ? .5 + (still ? 0 : Math.sin(t * .8) * .2) : 0, others: end ? 1 : phone.matches ? 1 - step(3.04, 3.16, q) : 1 - step(3.09, 3.18, q), hide: end || !phone.matches ? 0 : narrow * step(3.04, 3.16, q) + (1 - narrow) * step(3.55, 3.85, q),
     ethLogo: end ? 1 : 1 - step(3.6, 3.85, q), addr: step(3.7, 3.95, q) * (1 - step(4.6, 4.8, q)), chain: step(3.72, 4.04, q) * (1 - step(4.5, 4.68, q)),
   };
   // the part of the screen that belongs to the picture
-  const side = ltr ? -1 : 1, d0 = { x: -.215 * side, y: .015, w: .52, h: .92 }, d1 = { x: -.17 * side, y: 0, w: .56, h: .86 };
+  // on a wide screen: everything beside the text, from the edge of the window to the edge of the text
+  const beside = (i) => { const r = pins[Math.min(5, i)].say.getBoundingClientRect(), gap = Math.min(56, vw * .03), x0 = ltr ? r.right + gap : gap, x1 = ltr ? vw - gap : r.left - gap, top = 74, low = vh - 22; return { x: (x0 + x1) / 2 / vw - .5, y: (top + low) / 2 / vh - .5, w: (x1 - x0) / vw, h: (low - top) / vh }; };
   const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = vh - r - 34, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
-  const a = phone.matches ? free(at) : at ? d1 : d0, b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : d1, k = end ? 1 : step(.5, 1, q - at);
+  const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
   if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
-  const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) };
+  const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k), wide: !phone.matches };
   $('scene').classList.toggle('top', phone.matches && q > .9 && !end);
   document.body.style.setProperty('--gx', phone.matches ? '50%' : ltr ? '70%' : '30%');
   S3.draw(s, off, t, dt);
 
   const put = (el, p, o, dx = 0, dy = 0, anchor = 0) => { const [x, y2] = S3.project(p); el.style.opacity = o; el.style.transform = `translate(${x + dx}px,${y2 + dy}px) translate(${anchor}%,-50%)`; };
-  rootTags.forEach((el, i) => put(el, S3.rootEnd[i], end || phone.matches ? 0 : s.roots * step(.9, 1, s.roots) * (S3.rootEnd[i].z > -.6 ? 1 : .0), 0, 0, S3.rootEnd[i].x > 0 ? 0 : -100));
+  rootTags.forEach((el, i) => put(el, S3.rootEnd[i], end || phone.matches || q > 1 ? 0 : s.roots * step(.9, 1, s.roots) * (S3.rootEnd[i].z > -.6 ? 1 : .0), 0, 0, S3.rootEnd[i].x > 0 ? 0 : -100));
   const wo = step(.86, 1, q) * (1 - step(1.5, 1.6, q));
   wordTags.forEach((el, i) => put(el, S3.row(i), wo * step(i / 16, i / 16 + .3, clamp((q - .84) * 5)), -10, 0, -100));
   const po = step(3, 3.04, q) * (1 - step(3.5, 3.6, q)) * regrow;
-  pathTags.forEach((el, i) => put(el, S3.marks[markKeys[i]], i < n ? po : 0, i === 5 ? (phone.matches ? 22 : 38) : 10, 0));
-  chainTags.forEach((el, i) => put(el, S3.chainAt(i), s.chain, phone.matches ? vw * .47 - 14 : 0, phone.matches ? (i ? -34 : 36) : -62, phone.matches ? -100 : -50));
-  put(addrTag, S3.addrAt, s.addr, phone.matches ? -20 : 26, 0, phone.matches ? -100 : 0);
+  // names of the forks, from the top down: each one below the last, none past the edge
+  for (let i = 5, low = -99; i >= 0; i--) {
+    const el = pathTags[i], [x, y2] = S3.project(S3.marks[markKeys[i]]), dx = i === 5 ? (phone.matches ? 22 : 38) : 10; low = Math.max(y2, low + 28);
+    el.style.opacity = i < n ? po : 0; el.style.transform = `translate(${Math.min(x + dx, vw - el.offsetWidth - 8)}px,${low}px) translateY(-50%)`;
+  }
+  chainTags.forEach((el, i) => put(el, S3.chainAt(i), s.chain, phone.matches ? vw * .47 - 14 : 0, phone.matches ? (i ? -34 : 36) : -17, phone.matches ? -100 : -50));
+  put(addrTag, S3.addrAt(), s.addr, phone.matches ? -20 : 26, 0, phone.matches ? -100 : 0);
   put(keyTag, S3.keyAt, s.addr, phone.matches ? -20 : 26, phone.matches ? 6 : 4, phone.matches ? -100 : 0);
   $('skip').classList.toggle('on', q > .45 && q < 5.3);
   phone.matches ? put(winTag, S3.winAt, s.found, 0, -40, -50) : put(winTag, S3.winAt, s.found, 34, 0, 0);

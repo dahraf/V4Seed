@@ -67,6 +67,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
     late[i] = rnd(); spin.push((rnd() - .5) * 5);
     on[i] = masterBits[i];
   }
+  let K = 1; // on a wide screen the whole tree stays in view, so key, address and blocks are drawn larger
   const dummy = new T.Object3D(), col = new T.Color(), p1 = V();
 
   function drawBits(s, dt) {
@@ -81,7 +82,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
       p1.y += (i < 256 ? 1 : -1) * s.split;
       const intro = step(late[i] * .5, .5 + late[i] * .5, s.intro);
       const bow = Math.sin(w * Math.PI) * .8 + (1 - intro);
-      p1.lerp(rows[i], w).addScaledVector(far[i], bow * .55);
+      p1.lerp(rows[i], w).addScaledVector(far[i], bow * (K > 1 ? .34 : .55));
       dummy.position.copy(p1);
       dummy.rotation.set(o * Math.PI + bow * spin[i], bow * spin[i] * .7, 0);
       const big = mix(.13, .235, o), flat = mix(.12, .27, o);
@@ -232,7 +233,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
       const st = strands[i], g = step(.86, 1.02, s.grow * 1.2 - .1);
       const now = st.leaf >= 0 && Math.abs(st.leaf - s.tryAt) < .6, win = st.leaf === D.lost - 1 ? s.found : 0, past = st.leaf >= 0 && st.leaf < s.tryAt;
       dummy.position.copy(sway(p, t)); dummy.rotation.set(i * .7, i * 1.3 + (win && !still ? t * .8 : 0), 0);
-      dummy.scale.setScalar(Math.max(.0001, g * (st.coin === byKey.eth.i ? 1 : 1 - s.hide) * (.034 + (now ? .06 : 0) + win * .1 + 0)));
+      dummy.scale.setScalar(Math.max(.0001, g * (st.coin === byKey.eth.i ? 1 : 1 - s.hide) * (.034 + ((now ? .06 : 0) + win * .1) * K)));
       dummy.updateMatrix(); beads.setMatrixAt(i, dummy.matrix);
       col.copy(own[c.i]); if (s.dim && st.coin !== byKey.eth.i) col.multiplyScalar(mix(1, .4, s.dim)); if (past && !win) col.multiplyScalar(.45); if (now) col.copy(HOT).multiplyScalar(1.6); if (win) col.lerp(MINT, win);
       beads.setColorAt(i, col); i++;
@@ -299,8 +300,9 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   const stem = new T.Mesh(new T.CylinderGeometry(.018, .018, .22, 8), white), head = new T.Mesh(new T.ConeGeometry(.065, .13, 16), white);
   keyCube.scale.setScalar(.62); addrCube.scale.setScalar(.62); addrCube.position.y = LIFT; stem.position.y = LIFT / 2 - .05; head.position.y = LIFT / 2 + .1;
   pairOf.add(keyCube, addrCube, stem, head); scene.add(pairOf);
+  const high = (ch) => ch.y + (K > 1 && ch.at ? .55 : 0); // room for the name between the two chains
   function drawChains(s, t) {
-    pairOf.visible = s.addr > .01; pairOf.position.copy(byKey.eth.end); pairOf.scale.setScalar(Math.max(.0001, s.addr));
+    pairOf.visible = s.addr > .01; pairOf.position.copy(byKey.eth.end); pairOf.scale.setScalar(Math.max(.0001, s.addr * K));
     const E = byKey.eth.end, p = still ? 0 : t / 2.1, k = Math.floor(p), fr = still ? 0 : step(.45, 1, p - k);
     for (const ch of chains) {
       ch.g.visible = ch.beam.visible = ch.glow.visible = s.chain > .01;
@@ -310,14 +312,14 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
         const j = k + n - 4, slot = j - k - fr, x = slot * GAP, mine = (((j + ch.at) % 3) + 3) % 3 === 0;
         const vis = (1 - step(1.7, 2.5, Math.abs(slot))) * step(n / SLOTS * .5, .5 + n / SLOTS * .5, s.chain);
         if (mine) hit = Math.max(hit, 1 - step(.12, .5, Math.abs(slot)));
-        dummy.position.set(E.x + x, E.y + ch.y, E.z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(Math.max(.0001, vis)); dummy.updateMatrix(); ch.body.setMatrixAt(n, dummy.matrix);
+        dummy.position.set(E.x + x * K, E.y + high(ch) * K, E.z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(Math.max(.0001, vis * K)); dummy.updateMatrix(); ch.body.setMatrixAt(n, dummy.matrix);
         col.copy(ch.color).multiplyScalar(mine ? 1 : .34); ch.body.setColorAt(n, col);
-        dummy.position.x += GAP / 2; dummy.scale.set(Math.max(.0001, vis * (1 - step(1.5, 2.1, Math.abs(slot + .5)))), Math.max(.0001, vis), Math.max(.0001, vis)); dummy.updateMatrix(); ch.link.setMatrixAt(n, dummy.matrix);
+        dummy.position.x += GAP / 2 * K; dummy.scale.set(Math.max(.0001, K * vis * (1 - step(1.5, 2.1, Math.abs(slot + .5)))), Math.max(.0001, K * vis), Math.max(.0001, K * vis)); dummy.updateMatrix(); ch.link.setMatrixAt(n, dummy.matrix);
       }
       ch.body.instanceMatrix.needsUpdate = ch.link.instanceMatrix.needsUpdate = ch.body.instanceColor.needsUpdate = true;
-      const a = LIFT + .17, b = ch.y - .28, on = hit * s.chain, back = ch.k === 'bnb' ? -.42 : 0;
+      const a = (LIFT + .17) * K, b = (high(ch) - .28) * K, on = hit * s.chain, back = ch.k === 'bnb' ? -.42 : 0;
       ch.beam.position.set(E.x, E.y + (a + b) / 2, E.z + back); ch.beam.scale.set(1, b - a, 1); ch.beam.material.opacity = on;
-      ch.glow.position.set(E.x, E.y + ch.y, E.z + .34); ch.glow.scale.setScalar(1.5); ch.glow.material.color.copy(ch.color); ch.glow.material.opacity = on * .75;
+      ch.glow.position.set(E.x, E.y + high(ch) * K, E.z + .34); ch.glow.scale.setScalar(1.5 * K); ch.glow.material.color.copy(ch.color); ch.glow.material.opacity = on * .75;
     }
   }
 
@@ -327,17 +329,32 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   let W = 1, H = 1;
   function size(w, h) { W = w; H = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; }
   // shots: eye, look, the width and height that must stay visible
-  const shots = [
+  const narrowShots = [
     { e: V(5.6, 6.2, 17), l: V(.1, 2.9, 0), w: 10.8, h: 13.9 },
     { e: V(0, 0, 12), l: V(0, 0, 0), w: 6.6, h: 6.4 },
     { e: V(4.2, 3.4, 8.2), l: V(0, 0, 0), w: 4.2, h: 4.6 },
-    { e: V(-2.2, 3.4, 11), l: V(-.5, 3.9, .4), w: 6.2, h: 9.6 },
+    { e: V(-2.2, 3.4, 11), l: V(-.2, 3.6, .4), w: 8.6, h: 10.6 },
     { e: E.clone().add(V(-1.5, 1.7, 8)), l: E.clone().add(V(0, 1.12, 0)), w: 5.2, h: 4.7 },
     { e: E.clone().add(V(1.5, 1.2, 7)), l: E.clone().add(V(0, -.5, 0)), w: 3.4, h: 4.1 },
     { e: V(-6, 5, 16.5), l: V(0, 2.8, 0), w: 10.8, h: 13.2 },
   ];
+  // On a wide screen every shot is measured from what it shows, so nothing is cut off and nothing runs under the text.
+  const crown = coins.flatMap((c) => [[-1, 0], [1, 0], [0, 1]].map(([x, y]) => c.end.clone().add(V(x * .42, y * .42, 0)))), foot = rootEnd.map((p) => p.clone().add(V(0, -.15, 0)));
+  const box = (x, y, z) => [V(-x, -y, -z), V(x, -y, -z), V(-x, y, -z), V(x, y, -z), V(-x, -y, z), V(x, -y, z), V(-x, y, z), V(x, y, z)];
+  const whole = [...crown, ...foot, ...box(1.15, 1.15, 1.15)], above = [[-2.3, 3.95], [2.3, 3.95]].map(([x, y]) => E.clone().add(V(x * 1.5, y * 1.5, 0)));
+  const shows = [whole, [V(-3.15, 2.65, 0), V(2.8, 2.65, 0), V(-3.15, -2.65, 0), V(2.8, -2.65, 0)], box(1.35, 1.35, 1.35), whole, [...whole, ...above], whole, whole];
+  const wide = narrowShots.map((s, i) => {
+    if (i > 2 && i < 6) s = { e: V(-1.5, 4.6, 17), l: V(0, 3, 0) };
+    const back = s.e.clone().sub(s.l).normalize(), right = V(0, 1, 0).cross(back).normalize(), upward = back.clone().cross(right), far = 17;
+    const at = (p) => { const d = p.clone().sub(s.l), k = far / (far - d.dot(back)); return [d.dot(right) * k, d.dot(upward) * k]; };
+    const xy = shows[i].map(at), x = xy.map((p) => p[0]), y = xy.map((p) => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
+    const mid = right.multiplyScalar((x0 + x1) / 2).addScaledVector(upward, (y0 + y1) / 2);
+    return { e: s.e.clone().add(mid), l: s.l.clone().add(mid), w: (x1 - x0) * 1.04, h: (y1 - y0) * 1.03 };
+  });
+  narrowShots[6] = wide[6];
   const tmpE = V(), tmpL = V();
   function aim(q, off, t) {
+    const shots = off.wide ? wide : narrowShots; K = off.wide ? 1.5 : 1;
     const i = Math.min(shots.length - 1, Math.floor(q)), k = i === shots.length - 1 ? 0 : step(.5, 1, q - i), a = shots[i], b = shots[Math.min(shots.length - 1, i + 1)];
     const place = (s) => { // move back until the shot fits the free part of the screen
       const fit = Math.max(s.h / off.h, (s.w / off.w) / cam.aspect) / (2 * Math.tan((cam.fov * Math.PI) / 360));
@@ -355,7 +372,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   const ethC = byKey.eth;
   const marks = { m: M, purpose: forks["44'"], coin: ethC.node, account: ethC.acct, change: ethC.change, index: ethC.end };
   return {
-    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, chains[n].y, 0)), addrAt: E.clone().add(V(0, LIFT, 0)), keyAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
+    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, high(chains[n]) * K + (K > 1 ? .28 * K : 0), 0)), addrAt: () => E.clone().add(V(0, LIFT * K, 0)), keyAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
     half: (up, split, out) => out ? V(0, (up ? 1 : -1) * (1.15 + split), 0) : V(1.15, (up ? 1 : -1) * (.54 + split), 1), winAt: ethC.leaves[D.lost - 1],
     pick(x, y) { ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), cam); return ray.intersectObjects(hits.filter((h) => h.parent.visible))[0]?.object.userData.k; },
     draw(s, off, t, dt) { aim(s.q, off, t); drawBits(s, dt); drawTree(s, t, dt); drawChains(s, t); drawRoots(s, t); gl.render(scene, cam); },

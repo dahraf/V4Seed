@@ -131,7 +131,7 @@ footer li,footer a{display:inline-flex;align-items:center;min-height:2.75rem}
 .menu summary{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;font-size:.9375rem;font-weight:500;cursor:pointer;list-style:none}
 .menu summary::-webkit-details-marker{display:none}
 .menu summary svg{width:1.4rem;height:1.4rem}
-.menu ul{position:absolute;z-index:9;inset-inline-end:0;top:3.1rem;display:grid;gap:.15rem;width:min(18rem,86vw);padding:.6rem;border-radius:.9rem;background:#0e1b47;box-shadow:0 0 0 1px #ffffff2e,0 1.2rem 3rem #0009;color:#eef2ff;list-style:none}
+.menu ul{position:absolute;z-index:9;inset-inline-start:0;top:3.1rem;display:grid;gap:.15rem;width:min(18rem,86vw);padding:.6rem;border-radius:.9rem;background:#0e1b47;box-shadow:0 0 0 1px #ffffff2e,0 1.2rem 3rem #0009;color:#eef2ff;list-style:none}
 .menu a{display:flex;align-items:center;gap:.8rem;min-height:3.25rem;padding:.3rem .6rem;border-radius:.6rem;font-size:1rem;font-weight:600;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
 .menu a:active{background:color-mix(in srgb,var(--g) 32%,transparent)}
 .menu .cube{width:2.2rem;height:2.2rem;border-radius:.5rem}
