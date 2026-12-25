@@ -1,5 +1,5 @@
 // Signs and logos in front of names, for the pages. Needs a DOM. No network code.
-import { ICONS, SIGNS } from './icons.js';
+import { CROSS, ICONS, MENU, SIGNS } from './icons.js';
 import { LANGS, at } from './lang.js';
 import BRANDS from 'brands'; // the logos named in BRAND_LOGOS, put in by build.js
 
@@ -48,6 +48,23 @@ export function facts(node, list) {
 export function label(node, text) {
   const names = node.dataset.sign?.split(' ') ?? (node.classList.contains('warn') ? ['warn'] : []);
   node.replaceChildren(...names.map(sign), text);
+}
+// The menu of a small window opens under the header, which stays in its place. The button turns into a cross, the page below rests.
+export const menuSign = () => (document.getElementById('menu-box').open ? CROSS : MENU);
+export function menuBox(before = () => {}) {
+  const box = document.getElementById('menu-box'), button = document.getElementById('menu'), top = document.getElementById('top');
+  const show = () => {
+    button.setAttribute('aria-expanded', box.open);
+    button.querySelector('path').setAttribute('d', menuSign());
+    for (const n of document.body.children) if (n !== box && n !== top && n.localName !== 'dialog' && n.localName !== 'script') n.inert = box.open;
+  };
+  const place = () => box.style.setProperty('--top', `${top.getBoundingClientRect().bottom}px`);
+  button.addEventListener('click', () => { if (box.open) return box.close(); before(); place(); box.show(); box.scrollTop = 0; show(); });
+  box.addEventListener('close', show);
+  // The path, not the target: the sign that was pressed may have been drawn anew by now.
+  document.addEventListener('click', (e) => { const way = e.composedPath(); if (box.open && !way.includes(box) && !way.includes(top)) box.close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open && !top.querySelector('.langs[open]')) { box.close(); button.focus(); } });
+  addEventListener('resize', () => { if (!box.open) return; if (button.offsetParent) place(); else box.close(); });
 }
 // The menu of languages in the header. `pick` gets the chosen one.
 export function langMenu(box, lang, pick) {

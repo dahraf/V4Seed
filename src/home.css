@@ -221,3 +221,5 @@ footer{display:grid;gap:10px;font-size:15px;padding-bottom:6px}footer>p{max-widt
 @media(min-width:821px){.say{width:min(450px,42vw)}#tags .c{background:#0b1743;border-radius:14px;padding:2px 10px 2px 3px}}
 #tags .n{gap:0;align-items:stretch}#tags .n:before{align-self:center}#tags .n code,#tags .n i{display:flex;align-items:center}#tags .n code{background:#0b1743;border-radius:6px 0 0 6px;padding:3px 2px 3px 9px}#tags .n i{background:#0b1743;border-radius:0 6px 6px 0;padding:4px 9px 4px 6px}
 .say p,.pair dd{text-wrap:pretty}
+/* The open menu stands under the header, which stays in its place. */
+.menu ul{top:100%}header:has(.menu[open]){background:#091335;color:#fff;transform:none}header:has(.menu[open]) .link{stroke:#8fb0ff}@media(max-width:820px){html:has(.menu[open]){overflow:hidden}}

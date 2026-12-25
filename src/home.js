@@ -58,6 +58,10 @@ let S3;
 try { S3 = makeScene($('scene'), { small: phone.matches, still }); } catch (e) { console.log('no 3D', e.message); document.documentElement.classList.add('no3d'); }
 
 const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.dataset.ch, say: el.querySelector('.say') }));
+// The menu of a phone opens without this script. The script only closes it again.
+const menu = document.querySelector('.menu');
+document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 const cover = $('cover'), last = $('last'), head = document.querySelector('header');
 let vh = innerHeight, vw = innerWidth, q = 0, aimQ = 0, covered = false, lastY = 0;
 
@@ -84,7 +88,7 @@ function frame(now) {
   readScroll();
   const y = scrollY;
   head.classList.toggle('light', cover.getBoundingClientRect().top < 60 && cover.getBoundingClientRect().bottom > 60);
-  if (Math.abs(y - lastY) > 6) { head.classList.toggle('away', y > lastY && y > vh * .12); lastY = y; }
+  if (Math.abs(y - lastY) > 6) { head.classList.toggle('away', y > lastY && y > vh * .12 && !menu.open); lastY = y; }
   if (covered) { $('tags').style.opacity = 0; $('skip').classList.remove('on'); return; }
   $('tags').style.opacity = cover.getBoundingClientRect().top < vh * .8 ? 0 : 1;
   q = still ? aimQ : Math.abs(aimQ - q) > 2.2 ? aimQ : q + (aimQ - q) * (1 - Math.exp(-dt * 6.5));

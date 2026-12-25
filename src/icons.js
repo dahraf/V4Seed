@@ -17,6 +17,7 @@ export const EYE = 'M3 16c3-6 8-9 13-9s10 3 13 9c-3 6-8 9-13 9S6 22 3 16zM12 16a
 export const EYE_OFF = EYE + 'M5 28 27 4';
 export const THEME = 'M16 4a12 12 0 1 0 .01 0M16 4v24M16 9h6M16 14h11M16 19h11M16 24h7';
 export const MENU = 'M5 9h22M5 16h22M5 23h22';
+export const CROSS = 'M7 7l18 18M25 7 7 25';
 
 export const ICONS = {
   check: 'M16 4a12 12 0 1 0 .01 0M4.500 16h23M16 4c-4 4-5 8-5 12s1 8 5 12M16 4c4 4 5 8 5 12s-1 8-5 12',

@@ -127,17 +127,18 @@ footer li,footer a{display:inline-flex;align-items:center;min-height:2.75rem}
 .panel[data-g] a:active>:first-child{transform:translateY(.22rem);box-shadow:none}
 .panel a{-webkit-tap-highlight-color:transparent}
 .panel a:active{color:var(--mark)}
-.menu{display:none;position:relative}
+.menu{display:none}
 .menu summary{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;font-size:.9375rem;font-weight:500;cursor:pointer;list-style:none}
 .menu summary::-webkit-details-marker{display:none}
 .menu summary svg{width:1.4rem;height:1.4rem}
-.menu ul{position:absolute;z-index:9;inset-inline-start:0;top:3.1rem;display:grid;gap:.15rem;width:min(18rem,86vw);padding:.6rem;border-radius:.9rem;background:#0e1b47;box-shadow:0 0 0 1px #ffffff2e,0 1.2rem 3rem #0009;color:#eef2ff;list-style:none}
+.menu summary svg:nth-of-type(2),.menu[open] summary svg:first-of-type{display:none}.menu[open] summary svg:nth-of-type(2){display:block}
+.menu ul{position:absolute;z-index:9;inset-inline-start:0;top:4.25rem;box-sizing:border-box;display:grid;gap:.15rem;width:min(30rem,100%);max-height:calc(100dvh - 4rem);overflow:auto;margin:0;padding:.6rem .75rem 1rem;border-top:1px solid #ffffff2e;background:#091335;box-shadow:0 0 0 200vmax #000000a6;clip-path:inset(0 -200vmax -200vmax);color:#eef2ff;list-style:none}
 .menu a{display:flex;align-items:center;gap:.8rem;min-height:3.25rem;padding:.3rem .6rem;border-radius:.6rem;font-size:1rem;font-weight:600;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
 .menu a:active{background:color-mix(in srgb,var(--g) 32%,transparent)}
 .menu .cube{width:2.2rem;height:2.2rem;border-radius:.5rem}
 .menu a:active .cube{transform:translateY(.22rem);box-shadow:none}
 @media (hover:hover){.menu a:hover{background:color-mix(in srgb,var(--g) 20%,transparent)}}
-@media (max-width:51.99rem){.menu{display:block}header nav{display:none}}
+@media (max-width:51.99rem){.menu{display:block}header nav{display:none}#hero:has(.menu[open]){position:relative;z-index:2}#hero:has(.menu[open])::before{content:"";position:absolute;inset:0 0 auto;height:4.25rem;background:#091335}header>*{position:relative}header>.menu{position:static}header>.menu>summary{position:relative}html:has(.menu[open]){overflow:hidden}}
 footer ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:0 1rem;margin:1rem 0}
 footer li a{width:100%;text-decoration:none}
 footer li .sign{width:1.4rem;height:1.4rem;margin-inline-end:.6rem}

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gwwcENf6wA7+E/kXPendgg0Pjk3BU6RK8aOz2URP1iw='; style-src 'sha256-UJHbJzhftz0anw56F1hD0Pr8PZ6aL4ph4BawvFDfN+E='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xwm+XoIj02518Sfn0X3Asik3WLNp1Lj2uhL0idotYgA='; style-src 'sha256-WnP8PghKg70Qbx3Qk8N8wFbYQyQAZPgcwe4iqNcN2ao='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -33,6 +33,7 @@ p{margin:.5rem 0}
 #top #brand svg{width:2.1rem;height:2.1rem}
 #brand .link{stroke:#8fb0ff}
 #top .quiet{color:var(--on-frame);font-size:.9375rem}
+@media (hover:hover){#top .quiet:hover{background:#ffffff1f;color:#fff}}
 #top .quiet[aria-pressed=true]{background:#ffffff26;color:#fff}
 #top :focus-visible,#nav :focus-visible{outline-color:var(--pick)}
 #pill{display:flex;align-items:center;gap:.4rem;padding:.2rem .8rem;border-radius:2rem;border:1px solid #ffffff59;color:#fff;font-size:.875rem;font-weight:600;white-space:nowrap}
@@ -287,10 +288,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #nav .cube svg,#menu-list .cube svg{width:1.3rem;height:1.3rem}
 #nav [aria-current],#menu-list [aria-current]{background:color-mix(in srgb,var(--g) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--g);color:#fff;font-weight:700}
 /* The menu of a phone: a sheet with one panel for each group. */
-#menu-box{width:min(30rem,100%);max-width:none;height:100%;max-height:none;margin:0;margin-inline-end:auto;padding:0 1rem 1.5rem;border-radius:0;background:#091335;color:#eef2ff}
-#menu-box .bar{position:sticky;top:0;z-index:1;align-items:center;margin:0 -1rem;padding:.6rem 1rem;background:#091335;border-bottom:1px solid #ffffff2e}
-#menu-box .bar h2{margin:0}
-#menu-box .bar .second{min-height:2.75rem;border-color:#8fb0ff;color:#fff}
+#menu-box{position:fixed;z-index:2;inset:var(--top,3.75rem) 0 auto;box-sizing:border-box;width:min(30rem,100%);max-width:none;height:calc(100% - var(--top,3.75rem));height:calc(100dvh - var(--top,3.75rem));max-height:none;margin:0;margin-inline-end:auto;padding:0 1rem 1.5rem;border-radius:0;border-top:1px solid #ffffff2e;background:#091335;color:#eef2ff;box-shadow:0 0 0 200vmax #000000a6;overscroll-behavior:contain}
 #menu-box .theme{margin-top:1rem;color:#c3d0fa}
 #menu-list{display:grid;gap:.75rem;margin-top:1rem}
 #menu-list .set{padding:.35rem .35rem .5rem;border-radius:.9rem;background:color-mix(in srgb,var(--g) 15%,#0e1b47)}
@@ -301,12 +299,10 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 :is(button,a):is(:active,.picked)>.cube{transform:translateY(.25rem);box-shadow:0 0 0 color-mix(in srgb,var(--g) 58%,#000),0 0 0 .3rem color-mix(in srgb,var(--g) 35%,transparent)}
 @media (hover:hover){:is(#jobs .set,#nav,#menu-list) :is(button,a):not([aria-current],:active):hover{background:color-mix(in srgb,var(--g) 16%,transparent)}:is(#jobs,#nav,#menu-list) :is(button,a):not(:active):hover>.cube{transform:translateY(-.12rem);box-shadow:0 .37rem 0 color-mix(in srgb,var(--g) 58%,#000)}}
 @media (prefers-reduced-motion:no-preference){
-  #menu-box[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+  #menu-box[open]{animation:sheet .24s cubic-bezier(.2,.8,.2,1)}
   #menu-box[open] .set{animation:rise .36s cubic-bezier(.2,.8,.2,1) backwards}
   #menu-box[open] .set:nth-child(2){animation-delay:.05s}#menu-box[open] .set:nth-child(3){animation-delay:.1s}#menu-box[open] .set:nth-child(4){animation-delay:.15s}#menu-box[open] .set:nth-child(n+5){animation-delay:.2s}
-  @keyframes sheet{from{transform:translateX(-3rem);opacity:0}}
-  [dir=rtl] #menu-box[open]{animation-name:sheet-rtl}
-  @keyframes sheet-rtl{from{transform:translateX(3rem);opacity:0}}
+  @keyframes sheet{from{transform:translateY(-1.25rem);opacity:0}}
   @keyframes rise{from{transform:translateY(1rem);opacity:0}}
 }
 @media (min-width:76rem){
@@ -452,7 +448,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 .acts svg:not(.sign){width:1.35rem;height:1.35rem;vertical-align:-.3em;margin-inline-end:.45rem}
 .acts .eye svg{margin:0}
 
-@media (hover:hover){#menu-box :is(.bar .second,.theme):hover:enabled{background:#ffffff1f}}
+@media (hover:hover){#menu-box .theme:hover:enabled{background:#ffffff1f}}
 
 /* Facts and steps: a sign on a block and few words. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -527,7 +523,7 @@ html .facts,html .route,html .track{list-style:none!important}
 <body>
 <a id="skip" href="#main" data-t="skip"></a>
 <header id="top">
-  <button type="button" id="menu" class="quiet" aria-haspopup="dialog"></button>
+  <button type="button" id="menu" class="quiet" aria-controls="menu-box" aria-expanded="false"></button>
   <button type="button" id="brand" dir="ltr"><svg viewBox="4 3 92 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor"><path d="M10 22L40 84M70 22V84" stroke-width="11"/><path d="M47.7 68H83" stroke-width="10"/></g><path class="link" d="M40 84L70 22" stroke-width="11"/></svg>V4 Seed</button>
   <span id="pill"></span>
   <span class="grow"></span>
@@ -827,7 +823,7 @@ html .facts,html .route,html .track{list-style:none!important}
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box" aria-labelledby="menu-title"><div class="bar"><h2 id="menu-title" data-t="menu"></h2><button type="button" id="menu-close" class="second" data-t="close"></button></div><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
 <dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
 <dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
   <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
@@ -41997,6 +41993,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   var EYE_OFF = EYE + "M5 28 27 4";
   var THEME = "M16 4a12 12 0 1 0 .01 0M16 4v24M16 9h6M16 14h11M16 19h11M16 24h7";
   var MENU = "M5 9h22M5 16h22M5 23h22";
+  var CROSS = "M7 7l18 18M25 7 7 25";
   var ICONS = {
     check: "M16 4a12 12 0 1 0 .01 0M4.500 16h23M16 4c-4 4-5 8-5 12s1 8 5 12M16 4c4 4 5 8 5 12s-1 8-5 12",
     find: "M17 17a9 9 0 1 0-1 1l9 9M7 11h8M11 7v8",
@@ -42176,6 +42173,47 @@ thigh throne total unseen weapon weary`.split(/\s/);
   function label(node, text) {
     const names = node.dataset.sign?.split(" ") ?? (node.classList.contains("warn") ? ["warn"] : []);
     node.replaceChildren(...names.map(sign2), text);
+  }
+  var menuSign = () => document.getElementById("menu-box").open ? CROSS : MENU;
+  function menuBox(before = () => {}) {
+    const box = document.getElementById("menu-box"), button = document.getElementById("menu"), top2 = document.getElementById("top");
+    const show = () => {
+      button.setAttribute("aria-expanded", box.open);
+      button.querySelector("path").setAttribute("d", menuSign());
+      for (const n of document.body.children)
+        if (n !== box && n !== top2 && n.localName !== "dialog" && n.localName !== "script")
+          n.inert = box.open;
+    };
+    const place = () => box.style.setProperty("--top", `${top2.getBoundingClientRect().bottom}px`);
+    button.addEventListener("click", () => {
+      if (box.open)
+        return box.close();
+      before();
+      place();
+      box.show();
+      box.scrollTop = 0;
+      show();
+    });
+    box.addEventListener("close", show);
+    document.addEventListener("click", (e) => {
+      const way = e.composedPath();
+      if (box.open && !way.includes(box) && !way.includes(top2))
+        box.close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && box.open && !top2.querySelector(".langs[open]")) {
+        box.close();
+        button.focus();
+      }
+    });
+    addEventListener("resize", () => {
+      if (!box.open)
+        return;
+      if (button.offsetParent)
+        place();
+      else
+        box.close();
+    });
   }
   function langMenu(box, lang, pick) {
     if (box.dataset.now === lang)
@@ -43971,7 +44009,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
     for (const n of document.querySelectorAll(".theme"))
       n.replaceChildren(svg(32, THEME, true), el("span", {}, t(dark ? "toLight" : "toDark")));
-    $("menu").replaceChildren(svg(32, MENU, true), t("menu"));
+    $("menu").replaceChildren(svg(32, menuSign(), true), t("menu"));
+    $("menu-box").setAttribute("aria-label", t("menu"));
     langMenu($("lang"), lang, (x) => {
       lang = x;
       if ($("nets").open)
@@ -45809,11 +45848,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   $("nets").addEventListener("close", () => $("nets-list").replaceChildren());
   $("row-close").addEventListener("click", () => $("row").close());
   $("row").addEventListener("close", () => $("row-body").replaceChildren());
-  $("menu").addEventListener("click", () => {
-    render();
-    $("menu-box").showModal();
-  });
+  menuBox(render);
   $("brand").addEventListener("click", () => {
+    $("menu-box").close();
     if (!hosted || !navigator.onLine)
       return go("home");
     if (holdsSecret())
@@ -45822,11 +45859,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       location.href = siteHome();
   });
   document.addEventListener("input", hideGive);
-  $("menu-close").addEventListener("click", () => $("menu-box").close());
-  $("menu-box").addEventListener("click", (e) => {
-    if (e.target === $("menu-box"))
-      $("menu-box").close();
-  });
   for (const n of document.querySelectorAll(".theme"))
     n.addEventListener("click", () => {
       theme = (theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark";

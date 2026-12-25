@@ -49,7 +49,7 @@ writeFileSync(`${root}/THIRD-PARTY-LICENSES.txt`, `Written by build.js. Everythi
 const { HELP, HELP_ALL, HELP_ASK, HELP_GROUPS, HELP_LEAD, HELP_MORE, HELP_TITLE } = await import('./src/help-text.js');
 const { ABOUT, HOME, TEXT, SITE, DONATE_TEXT, INSTALL_TEXT, CHAIN_TEXT, versionIn } = await import('./src/text.js');
 const { NETWORKS } = await import('./src/networks.js');
-const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU } = await import('./src/icons.js');
+const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU, CROSS } = await import('./src/icons.js');
 const { treeArt, HELP_ART } = await import('./src/tree-art.js');
 // The blocks under the signs come from style.css, the menu of a phone from site.css.
 const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|@media \(max-width:51\.99rem\)\{\.langs)/.test(l)).join('\n') + '\n';
@@ -123,7 +123,7 @@ for (const i of LANGS.keys()) {
   const t = pick(HOME, SITE, TEXT);
   const jobCount = number(GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs).length);
   const common = {
-    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: i ? `,${LANGS[i].id}` : '', helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
+    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: i ? `,${LANGS[i].id}` : '', helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
     donateItem: donateItem(i), comma: LANGS[i].comma, versionNumber: versionIn(i),
   };
   writeFileSync(`${root}/site/${siteFile('index', i)}`, fill(home, {
@@ -149,7 +149,7 @@ for (const i of LANGS.keys()) for (const [slug, pair] of [['', null], ...Object.
   const h = pair?.[i];
   const [job, name] = h?.button ?? [];
   const words = {
-    LANG: LANGS[i].id, DIR: LANGS[i].dir, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
+    LANG: LANGS[i].id, DIR: LANGS[i].dir, draft: draft(`help${slug ? `-${slug}` : ''}`, i), CSP: policy(h?.demo ? demoJs : ''), menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), headNav: headNav(i), mark: MARK, foot: siteFoot(i), navGuide: SITE.navHow[i], art: treeArt(HELP_ART[slug]), script: h?.demo ? `<script>${demoJs}</script>\n` : '', SITE: SITE_URL, selfFile: helpFile(slug, i), langs: langs(`help${slug ? `-${slug}` : ''}`, i), alternates: alternates(`help${slug ? `-${slug}` : ''}`), home: siteFile('index', i), helpFile: helpFile('', i), helpTitle: HELP_TITLE[i], toolHash: inHash(i),
     titleSign: slug ? helpSign(slug) : sign('help'), title: h?.title ?? HELP_TITLE[i], lead: h?.lead ?? HELP_LEAD[i],
     kind: h ? 'article' : 'list', body: h ? (h.demo ? chainDemo(i) + '\n' : '') + h.parts.map(([head, text]) => `<section><h2>${head}</h2>${Array.isArray(text) ? `<ol class="steps">${items(text)}</ol>` : `<p>${text}</p>`}</section>`).join('\n') + `\n<section><a class="go" href="${open(job, i)}">${ICONS[job] ? sign(job) : ''}${name}</a></section>` : `<section class="guides">${guides(i)}</section>`,
     give: DONATIONS.length ? `<aside class="treat" data-g="gExpert"><i class="cube">${sign('heart')}</i><p><b>${TEXT.giveTitle[i]}</b> ${TEXT.giveText[i]}</p><a class="go" href="donate.html${inHash(i)}">${TEXT.giveButton[i]}</a></aside>` : '',

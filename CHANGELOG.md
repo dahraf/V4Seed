@@ -24,7 +24,7 @@
 - Persian texts in everyday spoken language.
 - Corrected: a version such as 0.10 would have been shown as 0.1.
 - On a wide screen the picture on the home page has its own part of the window: the whole tree with its roots stays in view in every step, and no text lies on it. Names in the picture stand on dark plates.
-- The menu opens on the side where reading starts, next to the logo: right in Persian and Arabic, left in English and Portuguese, the same side as the fixed menu of a wide window.
+- The menu opens on the side where reading starts, next to the logo: right in Persian and Arabic, left in English and Portuguese, the same side as the fixed menu of a wide window. It stands under the header, which stays in its place, and its button turns into a cross.
 - Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
 - Wide screens are used in full, in the tool and on the online pages. No card stands alone in its row.
 - Addresses and keys: the columns are chosen above the table, not below it. The other parts stand in two groups, keys and details, and keeping the words.

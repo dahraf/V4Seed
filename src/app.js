@@ -1,9 +1,9 @@
 import * as core from './core.js';
 import { INFO, TEXT, versionIn } from './text.js';
 import { LANGS, at as langAt, langIn, siteFile } from './lang.js';
-import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, MENU, ALL, HOUSE } from './icons.js';
+import { GROUPS, ICONS, UNLOCKED, CHECK, CLOSED, EYE, EYE_OFF, THEME, ALL, HOUSE } from './icons.js';
 import { treeArt } from './tree-art.js';
-import { draft, facts, label, langMenu, pictureOf, sign } from './draw.js';
+import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // the SVG files of vendor/, put in by build.js
 import LICENSES from 'licenses'; // [name, text] of everything inside this file, put in by build.js
@@ -199,7 +199,8 @@ function render() {
   if (theme) root.dataset.theme = theme;
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   for (const n of document.querySelectorAll('.theme')) n.replaceChildren(svg(32, THEME, true), el('span', {}, t(dark ? 'toLight' : 'toDark')));
-  $('menu').replaceChildren(svg(32, MENU, true), t('menu'));
+  $('menu').replaceChildren(svg(32, menuSign(), true), t('menu'));
+  $('menu-box').setAttribute('aria-label', t('menu'));
   langMenu($('lang'), lang, (x) => { lang = x; if ($('nets').open) $('nets').close(); if ($('row').open) $('row').close(); render(); });
   draft($('draft'), lang, () => { lang = 'en'; render(); });
   document.body.classList.toggle('home', view === 'home');
@@ -1672,12 +1673,10 @@ $('nets-close').addEventListener('click', () => $('nets').close());
 $('nets').addEventListener('close', () => $('nets-list').replaceChildren());
 $('row-close').addEventListener('click', () => $('row').close());
 $('row').addEventListener('close', () => $('row-body').replaceChildren());
-$('menu').addEventListener('click', () => { render(); $('menu-box').showModal(); });
+menuBox(render);
 // The logo leads to the home page of the website. The downloaded file, and a copy without a connection, stay with their own list of tasks.
-$('brand').addEventListener('click', () => { if (!hosted || !navigator.onLine) return go('home'); if (holdsSecret()) window.open(siteHome(), '_blank', 'noopener'); else location.href = siteHome(); });
+$('brand').addEventListener('click', () => { $('menu-box').close(); if (!hosted || !navigator.onLine) return go('home'); if (holdsSecret()) window.open(siteHome(), '_blank', 'noopener'); else location.href = siteHome(); });
 document.addEventListener('input', hideGive);
-$('menu-close').addEventListener('click', () => $('menu-box').close());
-$('menu-box').addEventListener('click', (e) => { if (e.target === $('menu-box')) $('menu-box').close(); });
 for (const n of document.querySelectorAll('.theme')) n.addEventListener('click', () => { theme = (theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; render(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', render);
 for (const id of ['pass', 'password', 'share-pass']) $(id + '-show').addEventListener('click', () => { $(id).type = $(id).type === 'password' ? 'text' : 'password'; render(); });

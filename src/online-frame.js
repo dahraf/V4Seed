@@ -1,8 +1,8 @@
 // The menu, header, footer and QR code of the online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
 import encodeQR from 'qr';
 import { ABOUT, TEXT, versionIn } from './text.js';
-import { ALL, GROUPS, HOUSE, ICONS, MENU, THEME } from './icons.js';
-import { draft, facts, label, langMenu, pictureOf, sign } from './draw.js';
+import { ALL, GROUPS, HOUSE, ICONS, THEME } from './icons.js';
+import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign } from './draw.js';
 import { LANGS, at, langIn, siteFile } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,9 +54,8 @@ export function drawFrame({ page, texts, lang, theme }) {
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   for (const n of document.querySelectorAll('.theme')) n.replaceChildren(line(THEME), el('span', {}, t(dark ? 'toLight' : 'toDark')));
   $('pill').textContent = t('pillOnline');
-  $('menu').replaceChildren(line(MENU), t('menu'));
-  $('menu-title').textContent = t('menu');
-  $('menu-close').textContent = t('close');
+  $('menu').replaceChildren(line(menuSign()), t('menu'));
+  $('menu-box').setAttribute('aria-label', t('menu'));
   langMenu($('lang'), lang, (x) => changed({ lang: x }));
   draft($('draft'), lang, () => changed({ lang: 'en' }));
   $('brand').href = siteFile('index', at(lang));
@@ -90,6 +89,5 @@ export function startFrame(state, change) {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => change({}));
   // Beside the work there is room for it from the start.
   if ($('know')) $('know').open = matchMedia('(min-width:76rem)').matches;
-  $('menu').addEventListener('click', () => $('menu-box').showModal());
-  $('menu-close').addEventListener('click', () => $('menu-box').close());
+  menuBox();
 }
