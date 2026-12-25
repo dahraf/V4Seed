@@ -73,7 +73,7 @@ export function drawFrame({ page, texts, lang, theme }) {
     $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs')), way(siteFile('help', i), sign('guide'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate'), way(place('app', lang, theme), sign('phone'), t('siteInstall'), page === 'app'), way(`${siteFile('about', i)}#contact`, sign('chat'), t('contact'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))))));
   }
   $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, way(house, HOUSE, t('siteHome')), ...[el('a', { href: siteFile('about', i) }, sign('trust'), ABOUT.nav[i]), el('a', { href: give }, sign('heart'), t('siteGive')),
-    out('https://t.me/Dahraf_m', 'telegram', t('telegram')), out('https://github.com/dahraf/V4Seed/issues', 'bug', t('problem')), out('https://github.com/dahraf/V4Seed', 'github', t('source1')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses'))].map((x) => el('li', {}, x))), el('p', {}, `${t('version')} ${versionIn(i)}. ${t('footer')}`));
+    el('a', { href: `${siteFile('about', i)}#contact` }, sign('chat'), t('contact')), out('https://github.com/dahraf/V4Seed', 'github', t('source1')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses'))].map((x) => el('li', {}, x))), el('p', {}, `${t('version')} ${versionIn(i)}. ${t('footer')}`));
 }
 
 // Language and theme from the address of the page.

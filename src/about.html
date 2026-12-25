@@ -30,10 +30,10 @@
 <section><h2>%proof%</h2><p>%proofBy%</p><ul class="proof">%proofs%</ul>
   <details><summary>%proofMore%</summary><ul class="more">%proofsMore%</ul></details>
   <p class="links"><a href="https://github.com/dahraf/V4Seed/actions" target="_blank" rel="noopener noreferrer">%sign:github%%runs%</a><a href="https://github.com/dahraf/V4Seed/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">%sign:report%%report%</a></p></section>
-<section id="check"><h2>%checkTitle%</h2><p>%checkText%</p>
-  <p class="hint">SHA-256, v4seed.html</p><pre>%HASH%</pre>
-  <details><summary>%howCheck%</summary><div class="three"><div><h3>%sign:windows%Windows</h3><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h3>%sign:apple%macOS</h3><pre>shasum -a 256 v4seed.html</pre></div><div><h3>%sign:linux%%sign:android%Linux, Termux</h3><pre>sha256sum v4seed.html</pre></div></div></details>
-  <p class="links"><a href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS" target="_blank" rel="noopener noreferrer">%sign:github%%repoHash%</a></p></section>
+<section id="check"><h2>%checkTitle%</h2><ol class="verify">
+  <li><div><h3>%check1%</h3><p>%check1Text%</p><div class="three"><div><h4>%sign:windows%Windows <small>CMD</small></h4><pre>certutil -hashfile v4seed.html SHA256</pre></div><div><h4>%sign:apple%macOS <small>Terminal</small></h4><pre>shasum -a 256 v4seed.html</pre></div><div><h4>%sign:linux%%sign:android%Linux <small>Termux</small></h4><pre>sha256sum v4seed.html</pre></div></div></div></li>
+  <li><div><h3>%check2%</h3><p>%check2Text%</p><pre class="hash">%HASH%</pre></div></li>
+  <li><div><h3>%check3%</h3><p>%check3Text%</p><a class="go" href="https://github.com/dahraf/V4Seed/blob/main/SHA256SUMS" target="_blank" rel="noopener noreferrer">%sign:github%%repoHash%</a></div></li></ol></section>
 </main>
 %foot%
 </body>

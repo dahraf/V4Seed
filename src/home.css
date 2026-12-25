@@ -230,3 +230,4 @@ footer{display:grid;gap:10px;font-size:15px;padding-bottom:6px}footer>p{max-widt
 @media(min-width:821px) and (max-width:1080px){header nav a{white-space:nowrap}nav{gap:13px}nav .btn.small{padding-inline:14px}[lang=pt] nav>a:first-child{display:none}}
 @media(min-width:821px) and (max-width:1080px){html:not([lang=pt]) h1{font-size:min(56px,5.2vw)}}
 @media(min-width:821px) and (max-width:1080px) and (max-height:720px){.hero .picker{display:none}}
+.ways{gap:16px}.ways li{padding:24px 24px 26px;border:1px solid #d5dcee;border-radius:18px;background:#fff}.ways .best{border:2px solid #0c8a57}

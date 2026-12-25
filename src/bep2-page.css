@@ -89,3 +89,4 @@ html[lang=fa] .move:not([lang=fa]),html[lang=en] .move:not([lang=en]),html[lang=
 @media (min-width:76rem){.beside:has(.tiles){display:block}.tiles{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))!important}}
 .await{display:grid;justify-items:center;gap:1rem;padding:2.5rem 1.25rem!important;text-align:center;color:var(--soft);border-style:dashed!important}
 .await svg{width:9rem;height:9rem;margin:0;opacity:.35}
+@media (min-width:76rem) and (max-width:88rem){.tiles:has(li:nth-child(4)):not(:has(li:nth-child(5))){grid-template-columns:1fr 1fr!important}}

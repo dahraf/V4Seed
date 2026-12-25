@@ -570,7 +570,8 @@ export const ABOUT = /* @__PURE__ */ withMore({
   contactWays: [[["telegram", "سؤال داری؟", "توی تلگرام به سازنده پیام بده.", "پیام به سازنده"], ["bug", "چیزی درست کار نمی‌کنه؟", "توی GitHub بنویس. نوشته‌ت رو همه می‌بینن، پس آدرس کیف پولت رو هم ننویس.", "گزارش مشکل"], ["report", "مشکل امنیتی پیدا کردی؟", "گزارش خصوصی بفرست. فقط سازنده اون رو می‌بینه.", "گزارش خصوصی"]], [["telegram", "A question?", "Write to the maker on Telegram.", "Message the maker"], ["bug", "Something does not work?", "Write it on GitHub. Everyone can read it, so leave out your wallet address too.", "Report a problem"], ["report", "Found a security problem?", "Send a private report. Only the maker sees it.", "Private report"]]],
   contactNever: ["ما هیچ‌وقت اول پیام نمی‌دیم و کلمه یا کلید نمی‌خوایم. هر کی این کار رو کرد کلاهبرداره.", "We never write to you first and never ask for words or keys. Anyone who does is a scammer."],
   auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
-  checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], howCheck: ['دستور بررسی توی Windows، macOS و Linux', 'The command on Windows, macOS and Linux'],
+  checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], checkSteps: [[["هش فایلت رو بگیر", "هش مثل اثر انگشت فایله. پنجره دستور رو توی پوشه دانلود باز کن و این رو بنویس:"], ["با این خط مقایسه کن", "جواب باید مو به مو همین باشه. حتی یه حرف فرق داشت، فایل رو باز نکن."], ["با GitHub هم مقایسه کن", "اگه کسی این سایت رو هک کنه، می‌تونه خط بالا رو هم عوض کنه. GitHub یه جای جداست، برای همین اونجا هم نگاه کن."]],
+    [["Get the hash of your file", "A hash is like the fingerprint of a file. Open a command window in the download folder and type this:"], ["Compare it with this line", "The answer must be exactly this. If even one character differs, do not open the file."], ["Compare it with GitHub too", "Someone who breaks into this website could change the line above as well. GitHub is a separate place, so look there too."]]],
 }, ar.ABOUT, pt.ABOUT);
 
 // The three real blocks on the help page about the blockchain.
@@ -611,7 +612,6 @@ export const SITE = /* @__PURE__ */ withMore({
   nets: [(n) => `${n} شبکه، توی یه فایل`, (n) => `${n} networks in one file`],
   download: ['دانلود فایل', 'Download the file'], practice: ['باز کردن ابزار', 'Open the tool'],
   fastRisk: ['باز کردن آنلاین به سالم بودن سایت و مرورگرت توی همون لحظه وابسته‌ست. اگه سایت هک شده باشه، نسخه تقلبی می‌تونه کلمه‌ها رو بدزده. برای مبلغ زیاد فایل رو بگیر.', 'Opening it online depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
-  checkText: ['هش فایل دانلودشده باید با این خط یکی باشه. اگه کسی این سایت رو هک کنه، می‌تونه همین خط رو هم عوض کنه؛ پس اون رو با مخزن GitHub هم مقایسه کن.', 'The hash of your download must equal this line. Someone who breaks into this website could change the line too, so compare it with the GitHub repository as well.'],
   repoHash: ['دیدن هش توی مخزن GitHub', 'See the hash in the GitHub repository'],
 }, ar.SITE, pt.SITE);
 

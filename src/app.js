@@ -15,7 +15,6 @@ const exposed = self !== top || (hosted && !isSecureContext);
 const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password', 'share-in', 'share-pass', 'tries', 'broken'];
 const IDLE = 10 * 60 * 1000;
 const REPO = 'https://github.com/dahraf/V4Seed';
-const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
@@ -259,7 +258,7 @@ function render() {
   $('foot').replaceChildren(
     el('p', { className: 'ask' }, t('neverAsk')),
     el('ul', {}, out(siteHome(), HOUSE, t('siteHome')), el('li', {}, open1('trust', 'link', sign('trust'), t('trust'))), el('li', {}, el('button', { type: 'button', className: 'link', onclick: () => { go('trust'); $('licenses').open = true; $('licenses').scrollIntoView({ block: 'start' }); } }, sign('license'), t('licenses'))),
-      el('li', {}, link(TELEGRAM, [sign('telegram'), t('telegram')])), el('li', {}, link(`${REPO}/issues`, [sign('bug'), t('problem')])), el('li', {}, link(REPO, [sign('github'), t('source1')])), out(online('donate'), sign('heart'), t('siteGive'))),
+      out(contact(), sign('chat'), t('contact')), el('li', {}, link(REPO, [sign('github'), t('source1')])), out(online('donate'), sign('heart'), t('siteGive'))),
     el('p', {}, `${t('version')} ${versionIn(langAt(lang))}. ${t('footer')}`));
   $('foot').querySelector('.away[href*="donate.html"]').parentElement.classList.add('give');
   hideGive();

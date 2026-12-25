@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E6EXgj3dKoOsMlfkltHQAY8u4c5x2OzjknfD/osAqHA='; style-src 'sha256-drDYeb8lEwaBQsR1lVZ+cwbZi7bO1RC6dwVcBbJQtQE='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FnriLEBNnKEKrN8qwSA7x1MRNrsm1kdKM15Qp/qGwNY='; style-src 'sha256-drDYeb8lEwaBQsR1lVZ+cwbZi7bO1RC6dwVcBbJQtQE='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -43801,7 +43801,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass", "tries", "broken"];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
-  var TELEGRAM = "https://t.me/Dahraf_m";
   var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[lang, theme].filter(Boolean).join()}`;
   var contact = () => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${siteFile("about", at(lang))}#contact`;
   var siteHome = () => hosted ? siteFile("index", at(lang)) : `https://dahraf.github.io/V4Seed/${lang === "fa" ? "" : siteFile("index", at(lang))}`;
@@ -44101,7 +44100,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       go("trust");
       $("licenses").open = true;
       $("licenses").scrollIntoView({ block: "start" });
-    } }, sign2("license"), t("licenses"))), el("li", {}, link(TELEGRAM, [sign2("telegram"), t("telegram")])), el("li", {}, link(`${REPO}/issues`, [sign2("bug"), t("problem")])), el("li", {}, link(REPO, [sign2("github"), t("source1")])), out(online("donate"), sign2("heart"), t("siteGive"))), el("p", {}, `${t("version")} ${versionIn(at(lang))}. ${t("footer")}`));
+    } }, sign2("license"), t("licenses"))), out(contact(), sign2("chat"), t("contact")), el("li", {}, link(REPO, [sign2("github"), t("source1")])), out(online("donate"), sign2("heart"), t("siteGive"))), el("p", {}, `${t("version")} ${versionIn(at(lang))}. ${t("footer")}`));
     $("foot").querySelector('.away[href*="donate.html"]').parentElement.classList.add("give");
     hideGive();
     $("get").hidden = !hosted;

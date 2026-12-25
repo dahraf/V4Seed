@@ -609,7 +609,7 @@ export const ABOUT = {
   auditTitle: "Passou por auditoria?",
   auditText: "Não, ainda não. Foi o criador quem fez os testes abaixo. Por isso, treine primeiro com o exemplo e depois comece com um valor pequeno.",
   checkTitle: "Como conferir o arquivo?",
-  howCheck: "O comando no Windows, macOS e Linux",
+  checkSteps: [["Obtenha o hash do seu arquivo", "O hash é como a impressão digital do arquivo. Abra uma janela de comando na pasta de downloads e digite:"], ["Compare com esta linha", "A resposta precisa ser exatamente esta. Se um só caractere for diferente, não abra o arquivo."], ["Compare também com o GitHub", "Quem invadir este site também poderia mudar a linha acima. O GitHub é um lugar separado, então olhe lá também."]],
 };
 export const CHAIN_TEXT = {
   title: "Experimente você mesmo",
@@ -638,7 +638,6 @@ export const SITE = {
   download: "Baixar o arquivo",
   practice: "Abrir a ferramenta",
   fastRisk: "Abrir online depende de o site e o seu navegador estarem íntegros naquele momento. Um site invadido poderia servir uma cópia falsa que rouba suas palavras. Para valores altos, use o arquivo.",
-  checkText: "O hash do seu download precisa ser igual a esta linha. Quem invadir este site também poderia mudar a linha, então compare com o repositório no GitHub.",
   repoHash: "Ver o hash no repositório do GitHub",
 };
 const ONLINE = {
