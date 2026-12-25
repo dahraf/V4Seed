@@ -56,7 +56,7 @@ export function drawFrame({ page, texts, lang, theme }) {
   $('menu-close').textContent = t('close');
   $('lang').textContent = t('other');
   $('lang').lang = lang === 'fa' ? 'en' : 'fa';
-  $('brand').href = lang === 'fa' ? './' : 'en.html';
+  $('brand').href = lang === 'fa' ? 'index.html' : 'en.html';
   $('brand').setAttribute('aria-label', `V4Seed, ${t('home')}`);
   const item = (job, d, name) => {
     const a = el('a', { href: job === page ? '#' : place(job, lang, theme) }, el('i', { className: 'cube' }, line(d)), el('span', {}, name));
@@ -65,7 +65,7 @@ export function drawFrame({ page, texts, lang, theme }) {
   };
   const way = (href, d, name, here) => { const a = el('a', { href }, el('i', { className: 'cube' }, typeof d === 'string' ? line(d) : d), el('span', {}, name)); if (here) a.setAttribute('aria-current', 'page'); return el('li', {}, a); };
   const set = (g, ...list) => { const n = el('section', { className: 'set' }, el('h2', {}, t(g)), el('ul', {}, ...list)); n.dataset.g = g; return n; };
-  const fa = lang === 'fa', house = fa ? './' : 'en.html', give = `donate.html#${[!fa && 'en', theme].filter(Boolean).join()}`;
+  const fa = lang === 'fa', house = fa ? 'index.html' : 'en.html', give = `donate.html#${[!fa && 'en', theme].filter(Boolean).join()}`;
   for (const id of ['nav', 'menu-list']) {
     $(id).setAttribute('aria-label', t('menu'));
     $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))),

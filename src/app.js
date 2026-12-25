@@ -18,7 +18,7 @@ const TELEGRAM = 'https://t.me/Dahraf_m';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
 const online = (page = 'bep2') => `${hosted ? '' : 'https://dahraf.github.io/V4Seed/'}${page}.html#${[lang, theme].filter(Boolean).join()}`;
 
-const siteHome = () => hosted ? (lang === 'fa' ? './' : 'en.html') : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : 'en.html'}`;
+const siteHome = () => hosted ? (lang === 'fa' ? 'index.html' : 'en.html') : `https://dahraf.github.io/V4Seed/${lang === 'fa' ? '' : 'en.html'}`;
 
 let lang = 'fa';
 let theme = ''; // 'light' or 'dark' once the visitor chose, else the device decides
