@@ -1,6 +1,6 @@
 // Signs and logos in front of names, for the pages. Needs a DOM. No network code.
-import { CROSS, ICONS, MENU, SIGNS } from './icons.js';
-import { LANGS, at } from './lang.js';
+import { CROSS, ICONS, MENU, MOON, SIGNS, SUN } from './icons.js';
+import { IN_MENU, LANGS, at } from './lang.js';
 import BRANDS from 'brands'; // the logos named in BRAND_LOGOS, put in by build.js
 
 const parsed = new Map();
@@ -66,6 +66,13 @@ export function menuBox(before = () => {}) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open && !top.querySelector('.langs[open]')) { box.close(); button.focus(); } });
   addEventListener('resize', () => { if (!box.open) return; if (button.offsetParent) place(); else box.close(); });
 }
+// The button for light and dark: the sun leads to the light one, the moon to the dark one.
+export function themeButton(node, dark, name) {
+  if (!node.firstChild) node.append(sign('home'));
+  node.querySelector('path').setAttribute('d', dark ? SUN : MOON);
+  node.title = name;
+  node.setAttribute('aria-label', name);
+}
 // The menu of languages in the header. `pick` gets the chosen one.
 export function langMenu(box, lang, pick) {
   if (box.dataset.now === lang) return;
@@ -73,8 +80,9 @@ export function langMenu(box, lang, pick) {
   box.open = false;
   const now = document.createElement('span'), top = document.createElement('summary'), list = document.createElement('ul');
   now.textContent = LANGS[at(lang)].name;
+  top.title = now.textContent;
   top.append(sign(LANGS[at(lang)].flag), now);
-  list.append(...LANGS.map((l) => {
+  list.append(...IN_MENU.map((l) => {
     const li = document.createElement('li'), b = document.createElement('button');
     Object.assign(b, { type: 'button', lang: l.id, onclick: () => { box.open = false; if (l.id !== lang) pick(l.id); } });
     b.append(sign(l.flag), l.name);

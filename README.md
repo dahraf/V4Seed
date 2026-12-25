@@ -8,7 +8,7 @@
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
-<a href="https://dahraf.github.io/V4Seed/v4seed.html"><b>Open the tool</b></a> &nbsp;|&nbsp;
+<a href="https://dahraf.github.io/V4Seed/v4seed.html#en"><b>Open the tool</b></a> &nbsp;|&nbsp;
 <a href="SECURITY.md"><b>Security report</b></a>
 </p>
 
@@ -19,7 +19,7 @@
 
 > **For real money, use the downloaded file without internet. Never post your recovery phrase in an issue.** Nobody from this project will ask for it.
 
-**Version 0.10.** One HTML file, in Persian, English, Arabic, Portuguese, Spanish, Turkish and Russian (the last five not yet read by a native speaker), for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
+**Version 0.11.** One HTML file, in Persian, English, Arabic, Portuguese, Spanish, Turkish and Russian (the last five not yet read by a native speaker), for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
 
 <p align="center"><img src="docs/find.png" alt="Find missing funds: the network of the address with its logo, the words, and the wallet that made it" width="330"> <img src="docs/result.png" alt="The result: the address, its derivation path cut into named parts, and a hidden private key" width="330"></p>
 
@@ -47,7 +47,7 @@ Hedera and Electrum words with 2FA are not included.
 
 ## Recovering BEP2 and BEP8 tokens
 
-BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site in July 2026. The [BEP2 page](https://dahraf.github.io/V4Seed/bep2.html) does the same job, and your words or key never enter it. There are two ways to sign.
+BNB Beacon Chain has stopped, and BNB Chain closed its own hosted recovery site in July 2026. The [BEP2 page](https://dahraf.github.io/V4Seed/bep2.html#en) does the same job, and your words or key never enter it. There are two ways to sign.
 
 **With the Trust Wallet extension, on a computer.** If the wallet is not in the extension yet, enter its words there, not on the page. Turn other wallet extensions off, connect, and press Move next to a token. The page asks the extension for the signature, gets BNB Chain's approval and hands over the transaction. Trust Wallet says that its phone app cannot do this, and Ledger accounts in the extension cannot either.
 
@@ -69,7 +69,7 @@ The code follows [BEP-299](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BE
 
 ## Use it safely
 
-**Online version, no download.** Open the [tool](https://dahraf.github.io/V4Seed/v4seed.html) in Chrome or Safari, not inside another app. Read the warning and accept the risk to continue online, or turn the internet off and the fields unlock on the same page. When you are done, press **Clear everything** and close the tab. This way trusts the website and your browser at that moment: a hacked site or a bad extension could steal your words at once. For large amounts use the file.
+**Online version, no download.** Open the [tool](https://dahraf.github.io/V4Seed/v4seed.html#en) in Chrome or Safari, not inside another app. Read the warning and accept the risk to continue online, or turn the internet off and the fields unlock on the same page. When you are done, press **Clear everything** and close the tab. This way trusts the website and your browser at that moment: a hacked site or a bad extension could steal your words at once. For large amounts use the file.
 
 **Offline version, safer, with a checked file:**
 
@@ -90,7 +90,7 @@ A second phone or computer, freshly reset, is the safest place.
 
 ## Check an address online
 
-The [address check](https://dahraf.github.io/V4Seed/check.html) is a separate page. It shows whether an address holds or held anything on Bitcoin, Ethereum, BNB Smart Chain or Arbitrum One. It asks mempool.space and PublicNode, which see the address and your IP address. It never needs words or keys, and clears them if they are pasted. None of its network code is in `v4seed.html`.
+The [address check](https://dahraf.github.io/V4Seed/check.html#en) is a separate page. It shows whether an address holds or held anything on Bitcoin, Ethereum, BNB Smart Chain or Arbitrum One. It asks mempool.space and PublicNode, which see the address and your IP address. It never needs words or keys, and clears them if they are pasted. None of its network code is in `v4seed.html`.
 
 ## What protects you
 

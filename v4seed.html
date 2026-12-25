@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iX6ua0Mfy+fOsQg7cP25ciUZkuHP7X0blZCn6GnO1Wg='; style-src 'sha256-sxIFF+0/IVTsP7gKb6o4n4uHn0V/F4YcKfJ+HPtoEik='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1iuNT85xLbTfHW7tXQoRMs3vXz5oVk1ouovJieTpMAs='; style-src 'sha256-R2JKKg/LFIQ6yMgUkBRWpeBdoI8xeiqpdKAmafv/jxU='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -87,8 +87,8 @@ html[dir=rtl] #jobs .set :is(button,a)::after{transform:rotate(-135deg)}
 #jobs b{font-size:1.0625rem;line-height:1.6;font-weight:700}
 #jobs small{color:var(--soft);font-size:.9063rem;line-height:1.6}
 #jobs .set>div>*+*{border-top:1px solid var(--line)}
-#audit{margin:0;color:var(--soft);font-size:.9375rem}
-#audit .link{padding:0;color:var(--act);font-size:inherit}
+#audit{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0;color:var(--soft);font-size:.9375rem}
+#audit .link{font-size:inherit;line-height:1.5}
 h1 small{display:block;margin-bottom:.1rem;color:var(--mark);font-size:1.0625rem;font-weight:600;line-height:1.6}
 .ways{display:grid;margin:.75rem 0 1.5rem;border:1px solid var(--line);border-radius:.75rem;overflow:hidden;background:var(--field)}
 .ways>div{padding:1.25rem}
@@ -289,7 +289,6 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #nav [aria-current],#menu-list [aria-current]{background:color-mix(in srgb,var(--g) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--g);color:#fff;font-weight:700}
 /* The menu of a phone: a sheet with one panel for each group. */
 #menu-box{position:fixed;z-index:2;inset:var(--top,3.75rem) 0 auto;box-sizing:border-box;width:min(30rem,100%);max-width:none;height:calc(100% - var(--top,3.75rem));height:calc(100dvh - var(--top,3.75rem));max-height:none;margin:0;margin-inline-end:auto;padding:0 1rem 1.5rem;border-radius:0;border-top:1px solid #ffffff2e;background:#091335;color:#eef2ff;box-shadow:0 0 0 200vmax #000000a6;overscroll-behavior:contain}
-#menu-box .theme{margin-top:1rem;color:#c3d0fa}
 #menu-list{display:grid;gap:.75rem;margin-top:1rem}
 #menu-list .set{padding:.35rem .35rem .5rem;border-radius:.9rem;background:color-mix(in srgb,var(--g) 15%,#0e1b47)}
 /* Pressing: the block goes down and its colour runs over the row. */
@@ -381,8 +380,8 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
 #subtitle{margin:.25rem 0}
 .acts .danger,.acts .second{width:auto;margin:0}
 .acts .danger:disabled{border-color:var(--edge);color:var(--soft)}
-#top svg,.eye svg,#back svg,dialog .theme svg{flex:none;width:1.35rem;height:1.35rem}
-#top .quiet,.eye,#back,dialog .theme{display:inline-flex;align-items:center;gap:.45rem}
+#top svg,.eye svg,#back svg{flex:none;width:1.35rem;height:1.35rem}
+#top .quiet,.eye,#back{display:inline-flex;align-items:center;gap:.45rem}
 .eye{border:1px solid var(--edge);font-size:.9375rem}
 .eye[aria-pressed=true]{background:var(--act);color:var(--on-act)}
 #phrase-eye{margin-top:.6rem}
@@ -440,8 +439,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 #foot .cube .sign{margin:0}
 #foot .link{background:none}
 @media (hover:hover){#foot :is(a,.link):hover{color:var(--mark)}}
-@media (max-width:43.99rem){#top .theme{display:none}#heading .acts{width:100%}#heading .acts button{flex:1}}
-@media (min-width:44rem){#menu-box .theme{display:none}}
+@media (max-width:43.99rem){#heading .acts{width:100%;gap:.5rem}#heading .acts button{flex:1 1 auto;padding-inline:.6rem;font-size:.9375rem}}
 @media (min-width:60rem){#output{padding:1.5rem}}
 @media (min-width:76rem){#back,#top #menu{display:none}}
 #sheet{display:none}
@@ -450,12 +448,11 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 
 #risk .acts{margin-top:1rem}
 #risk .acts>*{width:auto;margin:0;flex:0 1 auto;min-height:3rem;padding:.6rem 1.25rem}
-@media (max-width:43.99rem){#risk .acts>*{flex:1 0 100%}}
+@media (max-width:43.99rem){#risk .acts>*{flex:1 0 100%;padding-inline:.6rem;font-size:.9375rem}#foot ul{grid-template-columns:1fr 1fr;gap:0 .75rem}}
 .whole{white-space:nowrap}
 .acts svg:not(.sign){width:1.35rem;height:1.35rem;vertical-align:-.3em;margin-inline-end:.45rem}
 .acts .eye svg{margin:0}
 
-@media (hover:hover){#menu-box .theme:hover:enabled{background:#ffffff1f}}
 
 /* Facts and steps: a sign on a block and few words. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -528,9 +525,19 @@ html .facts,html .route,html .track{list-style:none!important}
 .draft{max-width:44rem;margin:.9rem 0;font-size:.9375rem;line-height:1.6}
 .draft svg{display:inline-block;width:1.2rem;height:1.2rem;margin-inline-end:.4rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .draft :is(a,button){display:inline;min-height:0;padding:.1rem .6rem;border-radius:1rem;background:#8fb0ff38;color:inherit;font-size:inherit;font-weight:600;text-decoration:none}
-@media (max-width:51.99rem){.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.langs summary{min-width:2.75rem;justify-content:center}}
+.langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.langs summary{min-width:2.75rem;justify-content:center}
+.theme{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
+.theme:hover{background:#8fb0ff38}
+.theme svg{width:1.5rem;height:1.5rem;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.theme .line:first-child{display:none}
+.theme .line:first-child:is([data-theme=dark] *){display:block}
+.theme .line:last-child:is([data-theme=dark] *){display:none}
+.also a{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;padding:.1rem 1.1rem;border-radius:2rem;background:#fff;color:#0d1c4d;font-weight:700;text-decoration:none}
+.also a:hover{background:#dbe5ff}
+.also svg{flex:none;width:1.7rem;height:1.275rem;margin:0;border-radius:.2rem;box-shadow:0 0 0 1px #0002}
 @media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
-@media (max-width:22rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center}}
+@media (max-width:22rem){#top #brand{font-size:0;gap:0}}
 /* Steps: numbers on blocks along one line. */
 #main ol:not([class]),.guide ol{list-style:none!important;counter-reset:n;display:grid;gap:.85rem;margin:.75rem 0 1.25rem;padding:0}
 #main ol:not([class])>li{position:relative;counter-increment:n;margin:0;padding:.05rem 0 0;padding-inline-start:2.75rem;min-height:1.9rem}
@@ -538,6 +545,8 @@ html .facts,html .route,html .track{list-style:none!important}
 html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
 #main ol:not([class])>li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:.85rem;top:2.1rem;bottom:-.65rem;width:.2rem;border-radius:1rem;background:var(--line)}
 #view-trust .head .cube .sign{color:var(--h)}.note ol:last-child{margin-bottom:0!important}.proofs+.hint{margin-top:.9rem}
+/* Narrow phones: the menu button keeps its sign, its word stays for screen readers. */
+@media (max-width:26rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center;margin-inline-end:0}#top #menu svg{margin:0}}
 </style>
 </head>
 <body>
@@ -843,7 +852,7 @@ html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
   <footer id="foot"></footer>
 </main>
 </div>
-<dialog id="menu-box"><nav id="menu-list" data-label="menu"></nav><button type="button" class="quiet theme"></button></dialog>
+<dialog id="menu-box"><nav id="menu-list" data-label="menu"></nav></dialog>
 <dialog id="row" aria-labelledby="row-title"><div class="bar"><h2 id="row-title"></h2><button type="button" id="row-close" class="second" data-t="close"></button></div><div id="row-body"></div></dialog>
 <dialog id="nets" aria-labelledby="nets-title"><div class="bar"><h2 id="nets-title" data-t="pick"></h2><button type="button" id="nets-close" class="second" data-t="close"></button></div>
   <input id="filter" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-label="filter" data-placeholder="filter">
@@ -43178,12 +43187,19 @@ thigh throne total unseen weapon weary`.split(/\s/);
     { id: "ru", dir: "ltr", name: "Русский", flag: "flag-ru", num: "ru-RU", date: "ru-RU", comma: ",", draft: ["Этот перевод ещё не проверил носитель языка. Если какое-то предупреждение непонятно, прочтите", "английскую версию"] }
   ];
   var at = (id) => Math.max(0, LANGS.findIndex((l) => l.id === id));
-  var langIn = (words) => LANGS.find((l) => words.includes(l.id))?.id ?? "fa";
-  var siteFile = (name, i) => name === "index" ? `${i ? LANGS[i].id : "index"}.html` : `${name}${i ? `-${LANGS[i].id}` : ""}.html`;
+  var IN_MENU = [LANGS[1], LANGS[0], ...LANGS.slice(2)];
+  var langIn = (words, browser = []) => LANGS.find((l) => words.includes(l.id))?.id ?? browser.map((x) => x.toLowerCase().split("-")[0]).find((x) => LANGS.some((l) => l.id === x)) ?? "en";
+  var siteFile = (name, i) => name === "index" ? `${LANGS[i].id}.html` : `${name}${i ? `-${LANGS[i].id}` : ""}.html`;
+  var themed = (href, theme) => {
+    const [path, hash = ""] = href.split("#"), file = path.split("?")[0], own = hash.split(",").filter((x) => x && x !== "light" && x !== "dark").join();
+    if (/(^|\/)(v4seed|bep2|check|donate|app)\.html$/.test(file))
+      return `${file}#${[own, theme].filter(Boolean).join()}`;
+    return file + (theme && `?${theme}`) + (own && `#${own}`);
+  };
   var withMore = (base, ...more) => Object.fromEntries(Object.entries(base).map(([k, pair]) => [k, [...pair, ...more.map((m) => m[k])]]));
 
   // src/text.js
-  var VERSION = "0.10";
+  var VERSION = "0.11";
   var versionIn = (i) => i ? VERSION : VERSION.replace(".", "٫").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
   var TEXT6 = /* @__PURE__ */ withMore({
     tagline: ["کلمه‌های کیف پول، آدرس و کلید؛ آفلاین روی دستگاه خودت", "Wallet words, addresses and keys, offline on your own device"],
@@ -43979,7 +43995,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
   var CLOSED = "M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4";
   var EYE = "M3 16c3-6 8-9 13-9s10 3 13 9c-3 6-8 9-13 9S6 22 3 16zM12 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0";
   var EYE_OFF = EYE + "M5 28 27 4";
-  var THEME = "M16 4a12 12 0 1 0 .01 0M16 4v24M16 9h6M16 14h11M16 19h11M16 24h7";
+  var SUN = "M16 10a6 6 0 1 0 .01 0M16 3v3M16 26v3M3 16h3M26 16h3M6.800 6.800l2.100 2.100M23.100 23.100l2.100 2.100M6.800 25.200l2.100-2.100M23.100 8.900l2.100-2.100";
+  var MOON = "M27 19A12 12 0 1 1 13 5a9.500 9.500 0 0 0 14 14z";
   var MENU = "M5 9h22M5 16h22M5 23h22";
   var CROSS = "M7 7l18 18M25 7 7 25";
   var ICONS = {
@@ -44267,6 +44284,13 @@ thigh throne total unseen weapon weary`.split(/\s/);
         box.close();
     });
   }
+  function themeButton(node, dark, name) {
+    if (!node.firstChild)
+      node.append(sign2("home"));
+    node.querySelector("path").setAttribute("d", dark ? SUN : MOON);
+    node.title = name;
+    node.setAttribute("aria-label", name);
+  }
   function langMenu(box, lang, pick) {
     if (box.dataset.now === lang)
       return;
@@ -44274,8 +44298,9 @@ thigh throne total unseen weapon weary`.split(/\s/);
     box.open = false;
     const now = document.createElement("span"), top2 = document.createElement("summary"), list = document.createElement("ul");
     now.textContent = LANGS[at(lang)].name;
+    top2.title = now.textContent;
     top2.append(sign2(LANGS[at(lang)].flag), now);
-    list.append(...LANGS.map((l) => {
+    list.append(...IN_MENU.map((l) => {
       const li = document.createElement("li"), b = document.createElement("button");
       Object.assign(b, { type: "button", lang: l.id, onclick: () => {
         box.open = false;
@@ -45866,9 +45891,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
   var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[lang, theme].filter(Boolean).join()}`;
-  var contact = () => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${siteFile("about", at(lang))}#contact`;
-  var siteHome = () => hosted ? siteFile("index", at(lang)) : `https://dahraf.github.io/V4Seed/${lang === "fa" ? "" : siteFile("index", at(lang))}`;
-  var lang = "fa";
+  var contact = () => (hosted ? "" : "https://dahraf.github.io/V4Seed/") + themed(`${siteFile("about", at(lang))}#contact`, theme);
+  var siteHome = () => (hosted ? "" : "https://dahraf.github.io/V4Seed/") + themed(siteFile("index", at(lang)), theme);
+  var lang = "en";
   var theme = "";
   var healthy = false;
   var practice = false;
@@ -46081,7 +46106,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       root.dataset.theme = theme;
     const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
     for (const n of document.querySelectorAll(".theme"))
-      n.replaceChildren(svg(32, THEME, true), el("span", {}, t(dark ? "toLight" : "toDark")));
+      themeButton(n, dark, t(dark ? "toLight" : "toDark"));
     $("menu").replaceChildren(svg(32, menuSign(), true), t("menu"));
     $("menu-box").setAttribute("aria-label", t("menu"));
     langMenu($("lang"), lang, (x) => {
@@ -47968,7 +47993,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       wipe("idle");
   }, 15000);
   var wanted = location.hash.slice(1).toLowerCase().split(",");
-  lang = langIn(wanted);
+  lang = langIn(wanted, navigator.languages);
   for (const x of ["light", "dark"])
     if (wanted.includes(x))
       theme = x;
