@@ -35,6 +35,8 @@ async function page(entry, template, css, connect, more = [], minify = false, fi
   return readFileSync(`${root}/src/${template}`, 'utf8').replace('%CSP%', () => csp).replace('<!--logo-->', () => MARK).replace('<!--move-->', () => LANGS.map((l, i) => `<div class="move" lang="${l.id}">${move(i)}</div>`).join('')).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 }
 const MARK = '<svg viewBox="4 3 92 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor"><path d="M10 22L40 84M70 22V84" stroke-width="11"/><path d="M47.7 68H83" stroke-width="10"/></g><path class="link" d="M40 84L70 22" stroke-width="11"/></svg>'; // the logo of V4, as in V4Hub
+// The icon in the tab of the browser: the logo on our blue, as a data address, so that nothing is loaded for it. Only pages whose CSP allows img-src data: can show it.
+const TAB_ICON = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(MARK.replace('viewBox="4 3 92 92" ', 'xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4.5 101 101" ').replace('<g stroke="currentColor">', '<rect x="-4" y="-4.5" width="101" height="101" rx="22" fill="#12307f"/><g stroke="#fff">').replace('class="link"', 'stroke="#8fb0ff"'))}">`;
 const css = '\n' + font + '\n' + readFileSync(`${root}/src/style.css`, 'utf8');
 const html = await page('app.js', 'index.html', css, "'none'");
 writeFileSync(`${root}/v4seed.html`, html);
@@ -130,7 +132,7 @@ for (const i of LANGS.keys()) {
   const t = pick(HOME, SITE, TEXT);
   const jobCount = number(GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs).length);
   const common = {
-    LANG: lang, DIR: dir, HASH: sum, menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: `,${LANGS[i].id}`, head: `<script>${themeJs}</script>`, themeSigns: themeSigns, helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
+    LANG: lang, DIR: dir, tabIcon: TAB_ICON, HASH: sum, menuSign: line(MENU) + line(CROSS), menu: TEXT.menu[i], menuList: menuList(i), mark: MARK, toolHash: inHash(i), lang2: `,${LANGS[i].id}`, head: `<script>${themeJs}</script>`, themeSigns: themeSigns, helpFile: helpFile('', i), aboutFile: aboutFile(i), helpTitle: HELP_TITLE[i], navGuide: SITE.navHow[i], nav: ABOUT.nav[i], home: siteFile('index', i),
     donateItem: donateItem(i), comma: LANGS[i].comma, versionNumber: versionIn(i),
   };
   const front = fill(home, {
