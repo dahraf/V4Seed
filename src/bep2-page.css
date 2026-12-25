@@ -63,8 +63,8 @@ h1>.sign{margin:0;box-sizing:border-box;width:2.75rem!important;height:2.75rem!i
 /* What happens: the token leaves the old chain for the new one. The same picture as on the home page. */
 .move{margin:1.25rem 0 0;padding:.5rem .75rem;border-radius:.9rem;background:#0a1236;overflow:hidden}
 .move svg{display:block;width:100%;max-width:34rem;height:auto;margin:0 auto}
-html[lang=fa] .move:not([lang=fa]),html[lang=en] .move:not([lang=en]),html[lang=ar] .move:not([lang=ar]),html[lang=pt] .move:not([lang=pt]){display:none}
-.moving text{font:700 15px Vazirmatn;fill:#fff}.moving .dim{fill:#a5b1d8;font-weight:500;font-size:13px}.moving .lit{fill:#7ff0bd;font-weight:500;font-size:13px}
+html[lang=fa] .move:not([lang=fa]),html[lang=en] .move:not([lang=en]),html[lang=ar] .move:not([lang=ar]),html[lang=pt] .move:not([lang=pt]),html[lang=es] .move:not([lang=es]),html[lang=tr] .move:not([lang=tr]),html[lang=ru] .move:not([lang=ru]){display:none}
+.moving text{font:700 15px Vazirmatn,"Segoe UI",Roboto,Tahoma,sans-serif;fill:#fff}.moving .dim{fill:#a5b1d8;font-weight:500;font-size:13px}.moving .lit{fill:#7ff0bd;font-weight:500;font-size:13px}
 .moving .run{transform:translate(312px,108px);animation:hop 5s cubic-bezier(.5,0,.3,1) 3}.moving .fresh{animation:wake 5s 3}
 @keyframes hop{0%,12%{transform:translate(0,0)}34%{transform:translate(0,46px)}56%,100%{transform:translate(312px,108px)}}
 @keyframes wake{0%,54%{fill:#7a5c12}62%,100%{fill:#f3ba2f}}

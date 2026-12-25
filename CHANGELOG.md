@@ -7,7 +7,7 @@
 - All tasks stand on the home page in the words of a visitor. The task groups have clearer names there and in the menu.
 - The questions of the home page are a list with picture answers and the way to the right tool, seven instead of ten. Every page of the website has the same links on top, next to the logo.
 - Going offline stands in three steps on top of the tool and turns green once the internet is off. The side menu fits into the window of a laptop.
-- Arabic and Portuguese (Brazil), for the tool and every page of the website, and a menu of languages with flags in every header. No native speaker has read these two translations yet; a line on top of their pages says so and links to the English page.
+- Arabic, Portuguese (Brazil), Spanish, Turkish and Russian, for the tool and every page of the website, and a menu of languages with flags in every header. No native speaker has read these five translations yet; a line on top of their pages says so and links to the English page.
 - New page "About and trust": who made it, what was checked and what not, and how to check the file in three steps that are always open. It also says how to reach the maker: Telegram, a public report or a private one, and that nobody writes first or asks for words.
 - Installing and contact are in the menus of the website, and the start of the home page links to the difference between opening, installing and downloading.
 - Links are buttons or stand on a coloured ground instead of being underlined. The help pages, the list of terms, the security page and the page about the project consist of boxes with their own signs.
@@ -26,7 +26,7 @@
 - Persian texts in everyday spoken language.
 - Corrected: a version such as 0.10 would have been shown as 0.1.
 - On a wide screen the picture on the home page has its own part of the window: the whole tree with its roots stays in view in every step, and no text lies on it. Names in the picture stand on dark plates.
-- The menu opens on the side where reading starts, next to the logo: right in Persian and Arabic, left in English and Portuguese, the same side as the fixed menu of a wide window. It stands under the header, which stays in its place, and its button turns into a cross.
+- The menu opens on the side where reading starts, next to the logo: right in Persian and Arabic, left in the other languages, the same side as the fixed menu of a wide window. It stands under the header, which stays in its place, and its button turns into a cross.
 - Signs and real logos on every page: Telegram, GitHub, Trust Wallet, MetaMask, Ledger, Trezor, Windows, Apple, Linux and Android, and signs in front of links, buttons, warnings and steps.
 - Wide screens are used in full, in the tool and on the online pages. No card stands alone in its row.
 - Addresses and keys: the columns are chosen above the table, not below it. The other parts stand in two groups, keys and details, and keeping the words.

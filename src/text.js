@@ -1,6 +1,9 @@
 // Every text of the page: [Persian, English]. A function gets its numbers already written in the right digits.
 import * as ar from './lang/ar.js';
 import * as pt from './lang/pt.js';
+import * as es from './lang/es.js';
+import * as tr from './lang/tr.js';
+import * as ru from './lang/ru.js';
 import { withMore } from './lang.js';
 
 export const VERSION = '0.10';
@@ -439,7 +442,7 @@ export const TEXT = /* @__PURE__ */ withMore({
   version: ['نسخه', 'Version'], contact: ['ارتباط با ما', 'Contact us'], telegram: ['پیام به سازنده', 'Message the maker'], problem: ['گزارش مشکل', 'Report a problem'], source1: ['کد توی GitHub', 'Code on GitHub'],
   neverAsk: ['ما هرگز کلمه‌ها یا کلیدت رو نمی‌خوایم، توی تلگرام هم نه. توی پیام یا گزارش مشکل هم اون‌ها رو ننویس.', 'We never ask for your words or keys, on Telegram either. Do not put them in a message or a problem report.'],
   licenses: ['لایسنس‌ها', 'Licenses'], licensesText: ['V4Seed با لایسنس MIT آزاده. داده شبکه‌ها، جدول‌های Entropy و روش سه کارت از iancoleman/bip39 اومده. متن کامل لایسنس اون و کتابخونه‌های داخل فایل:', 'V4Seed is free under the MIT license. Its network data, entropy tables and split-card method come from iancoleman/bip39. The full license of that project and of the libraries in this file:'],
-}, ar.TEXT, pt.TEXT);
+}, ar.TEXT, pt.TEXT, es.TEXT, tr.TEXT, ru.TEXT);
 
 // What the small i next to a field says: name, what it is, what to do.
 export const INFO = /* @__PURE__ */ withMore({
@@ -468,7 +471,7 @@ export const INFO = /* @__PURE__ */ withMore({
   keystore: [['Keystore و دیتای MetaMask', 'فایلی که Private Key رو با یه رمز قفل‌شده نگه می‌داره. کیف پول‌هایی مثل Geth و MyEtherWallet اون رو می‌سازن و نامش معمولاً با UTC شروع می‌شه. MetaMask هم Recovery Phrase و کلیدها رو به همین شکل، قفل‌شده با رمز، توی حافظه مرورگر نگه می‌داره.', 'رمز باید همون رمز زمان ساختن فایل یا همون رمز کیف پول MetaMask باشه، نه رمز ورود به گوشی.'], ['Keystore and MetaMask data', 'A file that holds a private key locked with a password. Wallets such as Geth and MyEtherWallet make it, and its name usually starts with UTC. MetaMask keeps your recovery phrase and keys the same way, locked with a password, in the browser storage.', 'The password is the one chosen when the file was made, or your MetaMask password, not the one of your phone.']],
   shares: [['پشتیبان چندتکه', 'کلمه‌ها به چند تکه تقسیم می‌شن تا دزدیدن یا گم شدن یه تکه، همه چیز رو از بین نبره.', 'SLIP39 برای Trezor و Seed XOR برای Coldcard است. نوعی رو انتخاب کن که تکه‌ها با اون ساخته شدن.'], ['Backup in parts', 'The words are split into parts, so that one stolen part does not give everything away.', 'SLIP39 is for Trezor and Seed XOR for Coldcard. Choose the kind your parts were made with.']],
   checksum: [['Checksum', 'بخشی از کلمه آخر که درستی بقیه رو نشون می‌ده. برای همین هر ۱۲ کلمه‌ای درست نیست.', 'اگه ابزار گفت کلمه‌ها با هم جور نیستن، ترتیب و املا رو ببین یا «تعمیر کلمه‌ها» رو باز کن.'], ['Checksum', 'Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.', 'If the words do not fit together, check order and spelling, or open Repair the words.']],
-}, ar.INFO, pt.INFO);
+}, ar.INFO, pt.INFO, es.INFO, tr.INFO, ru.INFO);
 
 // The home page of the website. Every heading is a question of the visitor and our answer.
 export const HOME = /* @__PURE__ */ withMore({
@@ -557,7 +560,7 @@ export const HOME = /* @__PURE__ */ withMore({
       ['Online or offline?', 'plane', 'The larger the amount, the more offline', [['check', 'Online version', 'Practice and small amounts', ''], ['download', 'Offline file', 'Large amounts', 'good']], 'Anyone who sees your words can take all your money. Without internet there is no way to send them.', '#ways', 'See all three ways'],
     ]],
   ]],
-}, ar.HOME, pt.HOME);
+}, ar.HOME, pt.HOME, es.HOME, tr.HOME, ru.HOME);
 
 // The page about the project and why to check it (site/about.html).
 export const ABOUT = /* @__PURE__ */ withMore({
@@ -572,7 +575,7 @@ export const ABOUT = /* @__PURE__ */ withMore({
   auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
   checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], checkSteps: [[["هش فایلت رو بگیر", "هش مثل اثر انگشت فایله. پنجره دستور رو توی پوشه دانلود باز کن و این رو بنویس:"], ["با این خط مقایسه کن", "جواب باید مو به مو همین باشه. حتی یه حرف فرق داشت، فایل رو باز نکن."], ["با GitHub هم مقایسه کن", "اگه کسی این سایت رو هک کنه، می‌تونه خط بالا رو هم عوض کنه. GitHub یه جای جداست، برای همین اونجا هم نگاه کن."]],
     [["Get the hash of your file", "A hash is like the fingerprint of a file. Open a command window in the download folder and type this:"], ["Compare it with this line", "The answer must be exactly this. If even one character differs, do not open the file."], ["Compare it with GitHub too", "Someone who breaks into this website could change the line above as well. GitHub is a separate place, so look there too."]]],
-}, ar.ABOUT, pt.ABOUT);
+}, ar.ABOUT, pt.ABOUT, es.ABOUT, tr.ABOUT, ru.ABOUT);
 
 // The three real blocks on the help page about the blockchain.
 export const CHAIN_TEXT = /* @__PURE__ */ withMore({
@@ -580,7 +583,7 @@ export const CHAIN_TEXT = /* @__PURE__ */ withMore({
   tamper: ['یه رقم رو عوض کن', 'Change one digit'], repair: ['درستش کن', 'Put it back'],
   whole: ['زنجیر سالمه. Hash هر بلاک با بلاک بعدی می‌خونه.', 'The chain is whole. The hash of each block matches the next one.'],
   broken: ['زنجیر پاره شد! Hash دیگه با بلاک ۱ نمی‌خونه. برای جا زدنش باید این بلاک و همه بلاک‌های بعدی رو از نو بسازی، اونم زودتر از بقیه شبکه.', 'The chain is broken! The hash no longer matches block 1. To pass it off, you would have to rebuild this block and every later one, faster than the rest of the network.'],
-}, ar.CHAIN_TEXT, pt.CHAIN_TEXT);
+}, ar.CHAIN_TEXT, pt.CHAIN_TEXT, es.CHAIN_TEXT, tr.CHAIN_TEXT, ru.CHAIN_TEXT);
 
 // The introduction page of the website copy.
 export const SITE = /* @__PURE__ */ withMore({
@@ -613,7 +616,7 @@ export const SITE = /* @__PURE__ */ withMore({
   download: ['دانلود فایل', 'Download the file'], practice: ['باز کردن ابزار', 'Open the tool'],
   fastRisk: ['باز کردن آنلاین به سالم بودن سایت و مرورگرت توی همون لحظه وابسته‌ست. اگه سایت هک شده باشه، نسخه تقلبی می‌تونه کلمه‌ها رو بدزده. برای مبلغ زیاد فایل رو بگیر.', 'Opening it online depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
   repoHash: ['دیدن هش توی مخزن GitHub', 'See the hash in the GitHub repository'],
-}, ar.SITE, pt.SITE);
+}, ar.SITE, pt.SITE, es.SITE, tr.SITE, ru.SITE);
 
 // The online BEP2 page (site/bep2.html). It has no field for words or keys.
 export const BEP2_TEXT = /* @__PURE__ */ withMore({
@@ -698,7 +701,7 @@ export const BEP2_TEXT = /* @__PURE__ */ withMore({
     ['wallet', 'Only the network fee', 'We take nothing. You need a little BNB in your wallet.'],
     ['link', 'BNB Chain pays', 'If its server closes, this page stops working too.'],
   ]],
-}, ar.BEP2_TEXT, pt.BEP2_TEXT);
+}, ar.BEP2_TEXT, pt.BEP2_TEXT, es.BEP2_TEXT, tr.BEP2_TEXT, ru.BEP2_TEXT);
 
 // The online address check (site/check.html). It has no field for words or keys.
 export const CHECK_TEXT = /* @__PURE__ */ withMore({
@@ -732,7 +735,7 @@ export const CHECK_TEXT = /* @__PURE__ */ withMore({
   nextTitle: ['حالا کلید یا کلمه‌ها لازم داری؟', 'Do you need the key or the words now?'],
   nextText: ['ابزار V4Seed رو باز کن. کلمه‌ها رو فقط اونجا بنویس، بهتره با اینترنت قطع.', 'Open the V4Seed tool. Type your words only there, best with the internet off.'],
   nextButton: ['پیدا کردن کلید', 'Find the key'],
-}, ar.CHECK_TEXT, pt.CHECK_TEXT);
+}, ar.CHECK_TEXT, pt.CHECK_TEXT, es.CHECK_TEXT, tr.CHECK_TEXT, ru.CHECK_TEXT);
 
 // The donation page (site/donate.html). It exists only when src/donate.js has addresses. Its common words come from BEP2_TEXT.
 // The page that keeps the tool on a phone (app.html).
@@ -755,7 +758,7 @@ export const INSTALL_TEXT = /* @__PURE__ */ withMore({
   use: [['اینترنت رو قطع کن: روی گوشی حالت پرواز، و Wi-Fi هم خاموش.', 'V4Seed رو از آیکن خودش باز کن.', 'بعد از کار «پاک کردن همه‌چیز» رو بزن و برنامه رو ببند. بعد آنلاین شو.'], ['Go offline: airplane mode on a phone, and Wi-Fi off.', 'Open V4Seed from its own icon.', 'When done, press Clear everything and close the app. Only then go online.']],
   risk: ['این نسخه از سایت میاد و وقتی آنلاین باشی خودش رو به‌روز می‌کنه. اگه سایت هک بشه، به‌روزرسانی هم می‌تونه تقلبی باشه. برای مبلغ زیاد، فایل دانلودی رو با هش GitHub مقایسه کن.', 'This copy comes from the website and updates itself while you are online. If the website is hacked, the update could be fake too. For large amounts, download the file and compare its hash with GitHub.'],
   remove: ['پاک کردن نسخه نگه‌داشته‌شده', 'Delete the kept copy'],
-}, ar.INSTALL_TEXT, pt.INSTALL_TEXT);
+}, ar.INSTALL_TEXT, pt.INSTALL_TEXT, es.INSTALL_TEXT, tr.INSTALL_TEXT, ru.INSTALL_TEXT);
 
 export const DONATE_TEXT = /* @__PURE__ */ withMore({
   homeTitle: ['V4Seed به کارت اومد؟', 'Did V4Seed help you?'],
@@ -783,4 +786,4 @@ export const DONATE_TEXT = /* @__PURE__ */ withMore({
   otherTitle: ['راه‌های دیگه حمایت', 'Other ways to help'],
   otherText: ['ستاره دادن توی GitHub یا معرفی V4Seed به یه دوست هم کمک بزرگیه.', 'A star on GitHub, or telling a friend about V4Seed, helps a lot too.'],
   star: ['ستاره دادن توی GitHub', 'Star it on GitHub'],
-}, ar.DONATE_TEXT, pt.DONATE_TEXT);
+}, ar.DONATE_TEXT, pt.DONATE_TEXT, es.DONATE_TEXT, tr.DONATE_TEXT, ru.DONATE_TEXT);

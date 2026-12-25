@@ -475,7 +475,7 @@ html .facts,html .route,html .track{list-style:none!important}
   #nav .cube{width:1.65rem;height:1.65rem;margin-bottom:.18rem;border-radius:.4rem;box-shadow:0 .18rem 0 color-mix(in srgb,var(--g) 58%,#000)}
   #nav .cube svg{width:1.05rem;height:1.05rem}
   #nav .set+.set{margin-top:.3rem;padding-top:.25rem}
-  #nav [data-g=gStart] ul{display:grid;grid-template-columns:1fr 1fr;gap:.1rem}
+  #nav [data-g=gStart] ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.1rem}
   #nav [data-g=gStart] :is(button,a){gap:.5rem;padding-inline:.45rem;font-size:.875rem;white-space:nowrap}
   #nav::after{content:"";position:sticky;bottom:0;display:block;height:1.6rem;margin:0 -.85rem;background:linear-gradient(transparent,var(--frame));pointer-events:none}
 }

@@ -25,4 +25,4 @@ simple-icons 16.41.0 1dcf5fd8a77c6e9ab8ece2ec8037a8e5a1bcc391
 iancoleman-bip39 0.5.6 (license text only; its data is in src/networks.js, src/phrase.js and test/)
 devicon 2.18.0 4fbcc685c9a85434bc01b1c236c9076f54806236
 three.js 0.188.0 8fdbde6ae66652f1fe0f5017cb3bf19cf41b1c33 (tag r188; build/three.module.js, build/three.core.js and RoundedBoxGeometry.js from the npm package, home page of the website only; one change: generateUUID in three.core.js takes its numbers from crypto.getRandomValues, a test compares the rest with the original)
-flag-icons 7.10.0 a5c42303493da4afb43613011795c7910e115e0e (gb, ae and br, unmodified; the plain three colours for Persian are src/flag-fa.svg)
+flag-icons 7.10.0 a5c42303493da4afb43613011795c7910e115e0e (gb, ae, br, tr and ru, unmodified; the plain colours for Persian and Spanish are src/flag-fa.svg and src/flag-es.svg)

@@ -5,6 +5,9 @@ export const LANGS = [
   { id: 'en', dir: 'ltr', name: 'English', flag: 'flag-gb', num: 'en', date: 'en-GB', comma: ',' },
   { id: 'ar', dir: 'rtl', name: 'العربية', flag: 'flag-ae', num: 'en', date: 'ar-u-nu-latn', comma: '،', draft: ['لم يراجع هذه الترجمة بعدُ متحدث أصلي بالعربية. إن بدا لك أي تحذير غير واضح فاقرأ', 'النسخة الإنجليزية'] },
   { id: 'pt', dir: 'ltr', name: 'Português', flag: 'flag-br', num: 'pt-BR', date: 'pt-BR', comma: ',', draft: ['Esta tradução ainda não foi revisada por um falante nativo. Se algum aviso não estiver claro, leia a', 'versão em inglês'] },
+  { id: 'es', dir: 'ltr', name: 'Español', flag: 'flag-es', num: 'es-ES', date: 'es-ES', comma: ',', draft: ['Ningún hablante nativo ha revisado aún esta traducción. Si algún aviso no te queda claro, lee la', 'versión en inglés'] },
+  { id: 'tr', dir: 'ltr', name: 'Türkçe', flag: 'flag-tr', num: 'tr-TR', date: 'tr-TR', comma: ',', draft: ['Bu çeviriyi henüz ana dili Türkçe olan biri okumadı. Bir uyarı açık değilse şunu okuyun:', 'İngilizce sürüm'] },
+  { id: 'ru', dir: 'ltr', name: 'Русский', flag: 'flag-ru', num: 'ru-RU', date: 'ru-RU', comma: ',', draft: ['Этот перевод ещё не проверил носитель языка. Если какое-то предупреждение непонятно, прочтите', 'английскую версию'] },
 ];
 export const at = (id) => Math.max(0, LANGS.findIndex((l) => l.id === id));
 // The language named in the address of a page (#find,en). Persian without one.

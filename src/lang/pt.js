@@ -51,7 +51,7 @@ export const TEXT = {
   wipeDone: "Terminei, limpar tudo",
   homeAsk: "Por onde começamos?",
   homeTitle: "Escolha o que você precisa",
-  siteHome: "Página inicial",
+  siteHome: "Início",
   siteHelp: "Ajuda",
   siteGive: "Doar",
   siteInstall: "Instalar",

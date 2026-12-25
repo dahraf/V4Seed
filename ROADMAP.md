@@ -53,7 +53,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## 0.10 - current: the seed and its tree
 - One picture for the whole project, a new home page that explains it with real sample data, a page about trust, and a drawing on every help page.
 - Persian in spoken language, clearer names for the groups of tasks.
-- Arabic and Portuguese. Open: a native speaker reads each, above all the warnings. Then remove its `draft` line in `src/lang.js`. Next languages: Spanish and Turkish.
+- Arabic, Portuguese, Spanish, Turkish and Russian. Open: a native speaker reads each, above all the warnings. Then remove its `draft` line in `src/lang.js`.
 
 ## 0.11 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.

@@ -208,3 +208,7 @@ footer{border-top:1px solid #2a3b7a}footer p{max-width:none}
 .article .end{margin-top:1.5rem!important}.article .treat{margin-top:1.5rem}
 @media (min-width:62rem){.article{gap:1.75rem}}
 @media (max-width:43.99rem){.card{padding:1.1rem}}
+header a{white-space:nowrap}
+@media (max-width:96rem){[lang=ru] nav .wide{display:none}}
+@media (max-width:67rem){:is([lang=es],[lang=tr],[lang=ru],[lang=pt]) header nav>a:first-child{display:none}}
+@media (min-width:52rem) and (max-width:67.5rem){[lang=ru] header{gap:0 .8rem}[lang=ru] header nav{gap:.75rem}[lang=ru] header nav a:not(.btn),[lang=ru] header .go{font-size:.875rem}[lang=ru] header .go{padding-inline:.7rem}}
