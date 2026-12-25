@@ -565,10 +565,11 @@ test('logos belong to known networks and hold no script, link or style', () => {
     expect(readFileSync(new URL('../vendor/' + logoFile(key), import.meta.url), 'utf8')).not.toMatch(/<script|<style|<image|<foreignObject|style=|\son\w+=|href="[^#]/i);
   }
 });
-test('the offline page may load nothing but its own font', () => {
+test('the offline page may load nothing but its own font and icon', () => {
   const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');
   const csp = page.match(/Content-Security-Policy" content="([^"]+)"/)[1].replace(/'sha256-[^']+'/g, 'HASH');
-  expect(csp).toBe("default-src 'none'; script-src HASH; style-src HASH; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
+  // Pictures only from inside the file: the icon in the tab.
+  expect(csp).toBe("default-src 'none'; script-src HASH; style-src HASH; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'");
 });
 
 test('chosen wallet paths', () => {

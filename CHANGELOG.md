@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12 - 25 December 2026
+
+- The V4 logo stands in the tab of the browser, on every page and in the downloaded file. The icon is inside the page, so nothing is loaded for it. For this the CSP allows `img-src data:`, pictures that are part of the page itself. No page can reach the network through it.
+
 ## 0.11 - 25 December 2026
 
 - English is the default language. The website, the online pages and the downloaded file open in the language of the browser if they have it: Persian, Arabic, Portuguese, Spanish, Turkish or Russian. A language chosen in the menu or named in a link always wins. Nothing is stored or sent for this.
