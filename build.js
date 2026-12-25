@@ -52,7 +52,7 @@ const { NETWORKS } = await import('./src/networks.js');
 const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU, CROSS, SUN, MOON } = await import('./src/icons.js');
 const { treeArt, HELP_ART } = await import('./src/tree-art.js');
 // The blocks under the signs come from style.css, the menu of a phone from site.css.
-const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|\.also|\.theme)/.test(l)).join('\n') + '\n';
+const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|\.theme)/.test(l)).join('\n') + '\n';
 const siteCss = '\n' + cubes + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 // Light and dark, and the language of the first page. In front of everything else, so that a page never flashes.
 const themeBuild = await Bun.build({ entrypoints: [`${root}/src/theme-page.js`], target: 'browser', format: 'iife', minify: true, plugins: [plugin] });
@@ -134,7 +134,7 @@ for (const i of LANGS.keys()) {
     donateItem: donateItem(i), comma: LANGS[i].comma, versionNumber: versionIn(i),
   };
   const front = fill(home, {
-    ...common, selfPath: i === 1 ? '' : siteFile('index', i), ask: '%ASK%', langs: langs('index', i), draft: i === 1 ? `<p class="also"><a href="${siteFile('index', 0)}" lang="fa" dir="rtl">${sign(LANGS[0].flag)}این سایت فارسی هم هست</a></p>` : draft('index', i), alternates: alternates('index'), treeArt: treeArt(),
+    ...common, selfPath: i === 1 ? '' : siteFile('index', i), ask: '%ASK%', langs: langs('index', i), draft: draft('index', i), alternates: alternates('index'), treeArt: treeArt(),
     etherAddress: STORY.nets.find((n) => n.k === 'eth').a, etherKey: STORY.nets.find((n) => n.k === 'eth').priv,
     roundOne: t('round')(number(1)), jobsA: t('jobsA')(jobCount), jobGroups: jobGroups(i), word1: t('word1')(number(STORY.cand.length)), netsA: t('netsA')(number(NETWORKS.length)),
     modeList: SITE.modes[i].map(([mark, name, kind, rows], n) => `<li${n === 1 ? ' class="best"' : ''}><i class="cube" data-g="${['gStart', 'gFix', 'gMake'][n]}">${sign(mark)}</i><h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v], r) => `<div>${sign(['copy', 'lock', 'star'][r])}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="acts"><a class="btn${n === 1 ? '' : ' quiet'}" href="${[`v4seed.html${inHash(i)}`, 'v4seed.html" download="v4seed.html', `app.html${inHash(i)}`][n]}">${name}</a></p></li>`).join(''),

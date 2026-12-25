@@ -522,9 +522,6 @@ html .facts,html .route,html .track{list-style:none!important}
 .theme .line:first-child{display:none}
 .theme .line:first-child:is([data-theme=dark] *){display:block}
 .theme .line:last-child:is([data-theme=dark] *){display:none}
-.also a{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;padding:.1rem 1.1rem;border-radius:2rem;background:#fff;color:#0d1c4d;font-weight:700;text-decoration:none}
-.also a:hover{background:#dbe5ff}
-.also svg{flex:none;width:1.7rem;height:1.275rem;margin:0;border-radius:.2rem;box-shadow:0 0 0 1px #0002}
 @media (max-width:26rem){#top{gap:.1rem;padding-inline:.75rem}}
 @media (max-width:22rem){#top #brand{font-size:0;gap:0}}
 /* Steps: numbers on blocks along one line. */

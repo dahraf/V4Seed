@@ -3,7 +3,7 @@
 ## 0.11 - 25 December 2026
 
 - English is the default language. The website, the online pages and the downloaded file open in the language of the browser if they have it: Persian, Arabic, Portuguese, Spanish, Turkish or Russian. A language chosen in the menu or named in a link always wins. Nothing is stored or sent for this.
-- The Persian home page has its own address, `fa.html`, and the English one offers Persian with a button on top. Old links to the Persian help pages still work.
+- The Persian home page has its own address, `fa.html`. Old links to the Persian help pages still work.
 - Light and dark have a button in every header, a sun or a moon next to the flag, instead of a line in the menu. The choice goes along to the next page.
 - The language button shows only the flag.
 - The home page and the help pages follow the dark theme from top to bottom.
