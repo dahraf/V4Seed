@@ -3,7 +3,7 @@
 import * as b from './bep2.js';
 import { BEP2_TEXT, TEXT } from './text.js';
 import { LANGS, at } from './lang.js';
-import { coin, drawFrame, el, startFrame, wanted } from './online-frame.js';
+import { coin, drawFrame, el, qrImage, startFrame, wanted } from './online-frame.js';
 import { label, sign } from './draw.js';
 import { LOGOS } from './logos.js';
 import PICTURES from 'pictures'; // put in by build.js
@@ -33,8 +33,7 @@ function code(name, text, qr = true) {
   const image = el('div');
   return el('dl', {}, el('dt', {}, name), el('dd', {}, data(text), el('div', { className: 'acts' },
     button([sign('copy'), t('copy')], async () => { try { await navigator.clipboard.writeText(text); note.textContent = t('copied'); } catch { note.textContent = t('copyFail'); } }),
-    qr ? button([sign('qr'), t('qr')], () => (image.firstChild ? image.replaceChildren() : // @ts-expect-error `qrImage` is not imported, so this button does nothing. Known, corrected in a change of its own.
-      image.append(qrImage(text, 'QR')))) : null), image, note));
+    qr ? button([sign('qr'), t('qr')], () => (image.firstChild ? image.replaceChildren() : image.append(qrImage(text, 'QR')))) : null), image, note));
 }
 
 // ---------- the recovery server ----------

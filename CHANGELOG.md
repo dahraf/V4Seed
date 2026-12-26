@@ -1,5 +1,10 @@
 # Changelog
 
+## Not published yet
+
+- Corrected: if the self-test at the start fails, the page again says that the device gave a wrong answer and must not be used. It said "Damaged key". The fields stayed locked in both cases.
+- Corrected: the QR button on the online BEP2 page works.
+
 ## 0.12 - 25 December 2026
 
 - The V4 logo stands in the tab of the browser, on every page and in the downloaded file. The icon is inside the page, so nothing is loaded for it. For this the CSP allows `img-src data:`, pictures that are part of the page itself. No page can reach the network through it.

@@ -46,7 +46,7 @@ export const TEXT = /* @__PURE__ */ withMore({
   siteoffline: ['قبل از وصل شدن اینترنت، همه‌چیز رو پاک کن و این برگه رو ببند.', 'Before you go online again, clear everything and close this tab.'],
   exposed: ['این صفحه توی سایت دیگه‌ای یا بدون رمزگذاری (https) باز شده و برای کلمه‌های واقعی باز نمی‌شه.', 'This page is inside another site or came without encryption (https), so it stays locked for real words.'],
   practiceOn: ['تمرین با داده عمومی. به هیچ آدرسی از اینجا پول نفرست.', 'Practice with public data. Never send money to any address shown here.'],
-  broken: ['این دستگاه توی خودآزمایی جواب غلط داد. ازش استفاده نکن.', 'This device gave a wrong answer in the self-test. Do not use it.'],
+  selfBad: ['این دستگاه توی خودآزمایی جواب غلط داد. ازش استفاده نکن.', 'This device gave a wrong answer in the self-test. Do not use it.'],
   practice: ['تمرین با نمونه', 'Practice with a sample'],
   practiceEnd: ['پایان تمرین', 'End practice'],
   wiped: ['اینترنت وصل شد، پس همه رازها از صفحه پاک شدن.', 'You went online, so every secret was cleared from the page.'],
@@ -238,7 +238,6 @@ export const TEXT = /* @__PURE__ */ withMore({
   assetsCopy: [(n) => `کپی ${n} آدرس Bitcoin و Ethereum`, (n) => `Copy ${n} Bitcoin and Ethereum addresses`], assetsOpen: ['باز کردن بررسی آنلاین', 'Open the online check'],
   assetsPrivacy: ['قبل از وصل شدن به اینترنت، «پاک کردن همه» رو بزن. سرویس بررسی می‌فهمه که این آدرس‌ها مال یه نفره.', 'Press Clear everything before you go online. The lookup service can tell that these addresses belong together.'],
   assetsNext: ['اینجا فقط اولین آدرس‌های شبکه‌های معروفه. خالی بودنشون یعنی دارایی شاید روی آدرس، Path یا شبکه دیگه‌ست، یا Passphrase داره. برای آدرس‌های بیشتر، «آدرس‌ها و کلیدها» رو باز کن.', 'These are only the first addresses of well-known networks. If they are empty, the funds may be on another address, path or network, or behind a passphrase. For more, open Addresses and keys.'],
-  // @ts-expect-error `broken` stands twice in this list and this second text wins. Known, corrected in a change of its own.
   broken: ['کلید خراب', 'Damaged key'], brokenHint: ['کلید WIF (با 5، K یا L)، کلید BIP38 (با 6P) یا ۶۴ رقم hex. جای هر حرف ناخوانا ? بذار. اگه نمی‌دونی کجا غلطه، همون رو که داری بنویس.', 'A WIF key (5, K or L), a BIP38 key (6P) or 64 hex digits. Put ? for each unreadable character. If you do not know where the mistake is, type what you have.'],
   brokenErr: [(n) => `این شبیه کلید نیست، یا بیش از ${n} علامت ? داره. برای حرف‌های ناخوانا، طول کلید باید کامل باشه: ۵۱، ۵۲، ۵۸ یا ۶۴ نویسه.`, (n) => `This does not look like a key, or it has more than ${n} question marks. With unreadable characters the length must be complete: 51, 52, 58 or 64.`],
   brokenAddress: ['آدرس این کلید', 'Address of this key'], brokenAddressHint: ['برای کلید hex لازمه. برای بقیه اختیاریه و جواب رو مطمئن‌تر می‌کنه.', 'Needed for a hex key. Optional for the others, where it confirms the answer.'], brokenNeeds: ['کلید hex کد کنترلی نداره. بدون آدرس معلوم نمی‌شه کدوم جواب درسته.', 'A hex key has no checksum. Without an address the right answer cannot be told from the others.'],

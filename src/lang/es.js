@@ -38,6 +38,7 @@ export const TEXT = {
   siteoffline: "Antes de volver a conectarte, borra todo y cierra esta pestaña.",
   exposed: "Esta página está dentro de otro sitio o llegó sin cifrar (https), así que sigue bloqueada para palabras reales.",
   practiceOn: "Práctica con datos públicos. Nunca envíes dinero a una dirección que veas aquí.",
+  selfBad: "Este dispositivo dio una respuesta incorrecta en la autoprueba. No lo uses.",
   broken: "Clave dañada",
   practice: "Probar con un ejemplo",
   practiceEnd: "Terminar la práctica",

@@ -38,6 +38,7 @@ export const TEXT = {
   siteoffline: "Tekrar çevrimiçi olmadan önce her şeyi silin ve bu sekmeyi kapatın.",
   exposed: "Bu sayfa başka bir sitenin içinde açılmış veya şifresiz (https olmadan) gelmiş, bu yüzden gerçek kelimeler için kilitli kalır.",
   practiceOn: "Herkese açık verilerle alıştırma. Burada gösterilen bir adrese asla para göndermeyin.",
+  selfBad: "Bu cihaz öz sınamada yanlış sonuç verdi. Bu cihazı kullanmayın.",
   broken: "Bozuk anahtar",
   practice: "Örnekle dene",
   practiceEnd: "Alıştırmayı bitir",
