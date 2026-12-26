@@ -158,8 +158,8 @@ browser('create: words from own entropy equal the published vector', async () =>
 }, LIMIT);
 
 // Long searches make seeds ahead while they compare addresses. Nothing may get lost between the batches of 32.
-const guesses = (n, right) => Array.from({ length: n }, (_, i) => (i === right ? 'TREZOR' : `guess ${i}`));
-const paste = (id, text) => read(`(() => { const n = document.getElementById('${id}'); n.value = ${JSON.stringify(text)}; n.dispatchEvent(new Event('input', { bubbles: true })); return n.value.length; })()`);
+// Types n guesses, one a line. The one at place `right` is the passphrase; -1: none is.
+const guess = (n, right) => read(`(() => { const box = document.getElementById('guesses'); box.value = Array.from({ length: ${Number(n)} }, (_, i) => (i === ${Number(right)} ? 'TREZOR' : 'guess ' + i)).join('\\n'); box.dispatchEvent(new Event('input', { bubbles: true })); return box.value.split('\\n').length; })()`);
 for (const [name, id] of [['Ethereum', 'ETH Ethereum'], ['Cardano', 'ADA Cardano']])
   browser(`repair: one of many passphrases, ${name}`, async () => {
     const net = core.findNetwork(id);
@@ -170,12 +170,12 @@ for (const [name, id] of [['Ethereum', 'ETH Ethereum'], ['Cardano', 'ADA Cardano
     await type('target', address);
     await type('phrase', v.ABANDON);
     for (const right of [0, 95, 96, 519]) { // first, both sides of a border, and the last one, in a batch that is not full
-      await paste('guesses', guesses(520, right).join('\n'));
+      expect(await guess(520, right)).toBe(520);
       const text = await answer('form-repair');
       expect(text).toContain('TREZOR');
       expect(text).toContain(address);
     }
-    await paste('guesses', guesses(520, -1).join('\n'));
+    expect(await guess(520, -1)).toBe(520);
     expect(await answer('form-repair')).toContain('520');
   }, LIMIT);
 
