@@ -293,6 +293,7 @@ export const SCORES = 20; // addresses in one question
 export const HIGH_SCORE = 60; // from here on Public AML calls a risk high
 const KINDS = ['cex', 'dex', 'bridge', 'mixer', 'gambling']; // in the order of CHECK_TEXT.amlKinds
 // Map of address to { score, high, name, kind } or null if Public AML does not know it. `score`: 0 to 100, or null without one. `kind`: a place in KINDS or -1.
+// Where it knows no owner it describes the group of an address instead ("sends to unnamed collector …"), which is no name.
 // An address it gave no answer about is missing from the map, so that silence never looks like "no risk".
 export async function readScores(get, way, addresses) {
   const got = await get(`${RELAY}/risk`, { chain: amlChain(way), addresses });
@@ -302,7 +303,7 @@ export async function readScores(get, way, addresses) {
     const x = got.known.find((y) => y?.address === a);
     if (x) {
       if (x.score !== null && !(x.score >= 0 && x.score <= 100)) wrong();
-      scores.set(a, { score: x.score === null ? null : Math.round(x.score), high: x.score >= HIGH_SCORE || x.level === 'CRITICAL', name: typeof x.name === 'string' ? x.name.slice(0, 60) : '', kind: KINDS.indexOf(x.kind) });
+      scores.set(a, { score: x.score === null ? null : Math.round(x.score), high: x.score >= HIGH_SCORE || x.level === 'CRITICAL', name: typeof x.name === 'string' && !/\bunnamed\b|\bgroup of\b/i.test(x.name) ? x.name.slice(0, 60) : '', kind: KINDS.indexOf(x.kind) });
     } else if (got.unknown.includes(a)) scores.set(a, null);
   }
   return scores;

@@ -867,7 +867,7 @@ test('tracing: without a key the relay is asked, with public data only', async (
   await readPast(get, way('evm1'), eth, me);
   await readPast(get, way('evm1'), usdt, me, { from: 2 });
   expect(get.asked).toEqual([[`${RELAY}/past`, { chain: 1, address: me, page: 1 }], [`${RELAY}/past`, { chain: 1, address: me, page: 2, token: usdt.token }]]);
-  const [a, b, d, f] = ['a', 'b', 'd', 'f'], score = answers({ known: [{ address: a, score: 71.6, level: 'HIGH', name: 'Shop', kind: 'cex' }, { address: b, score: null, level: null }, { address: 'other', score: 1 }], unknown: [d] });
+  const [a, b, d, f] = ['a', 'b', 'd', 'f'], score = answers({ known: [{ address: a, score: 71.6, level: 'HIGH', name: 'Shop', kind: 'cex' }, { address: b, score: null, level: null, name: 'sends to unnamed collector 0x1…, group of 9 addresses' }, { address: 'other', score: 1 }], unknown: [d] });
   const got = await readScores(score, way('btc'), [a, b, d, f]);
   expect(score.asked[0]).toEqual([`${RELAY}/risk`, { chain: 'bitcoin', addresses: [a, b, d, f] }]);
   // No answer about f, and an unknown address, never look like a score of 0.
