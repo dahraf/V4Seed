@@ -286,6 +286,9 @@ const ADDED = [
   ['QSR', 'Quasar', 118, 'cosmos:quasar:hex'],
   ['BLZ', 'Bluzelle', 483, 'cosmos:bluzelle:hex'],
   ['TON', 'TON', 607, 'ton', { path: "m/44'/607'/I'" }],
+  ['STX', 'Stacks', 5757, 'stx'],
+  ['KAS', 'Kaspa', 111111, 'kas', { x: [0x038f2ef4, 0x038f332e] }],
+  ['HBAR', 'Hedera', 3030, 'hbar', { path: "m/44'/3030'/0'/0'/I'" }],
 ];
 
 const POPULAR = ['BTC Bitcoin', 'ETH Ethereum', 'SOL Solana', 'TRX Tron', 'XRP Ripple', 'LTC Litecoin', 'DOGE Dogecoin', 'BCH Bitcoin Cash', 'ONE Harmony', 'ATOM Cosmos Hub', 'XLM Stellar', 'ADA Cardano', 'TON TON', 'DOT Polkadot'];

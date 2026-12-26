@@ -82,6 +82,8 @@ export const TRUST = [
   ["FIL Filecoin", "legacy", "m/44'/461'/0'/0/0", "f1zzykebxldfcakj5wdb5n3n7priul522fnmjzori"],
   ["ZIL Zilliqa", "legacy", "m/44'/313'/0'/0/0", "zil1mk6pqphhkmaguhalq6n3cq0h38ltcehg0rfmv6"],
   ["ICX ICON", "legacy", "m/44'/74'/0'/0/0", "hx18b380b53c23dc4ee9f6666bc20d1be02f3fe106"],
+  // The test there writes 0.0. in front, which is the long form of an account.
+  ["HBAR Hedera", "legacy", "m/44'/3030'/0'/0'", "302a300506032b657003210049eba62f64d0d941045595d9433e65d84ecc46bcdb1421de55e05fcf2d8357d5"],
   ["NEO NEO", "legacy", "m/44'/888'/0'/0/0", "AT6w7PJvwPcSqHvtbNBY2aHPDv12eW5Uuf"],
   ["ONT Ontology", "legacy", "m/44'/1024'/0'/0/0", "AHKTnybvnWo3TeY8uvNXekvYxMrXogUjeT"],
   ["XEC eCash", 'cashaddr', "m/44'/899'/0'/0/0", 'ecash:qpelrdn7a0hcucjlf9ascz3lkxv7r3rffgzn6x5377'],
@@ -254,7 +256,16 @@ export const OWN = [
   // Zondax/ledger-algorand, commit ff482d6a8a0c889738578296c6b14fc6975792a9, tests_zemu
   ['glory promote mansion idle axis finger extra february uncover one trip resource lawn turtle enact monster seven myth punch hobby comfort wild raise skin', [
     ['ALGO Algorand', 'legacy', "m/44'/283'/123'/0/0", 'ledger', 'BX63ZW4O5PWWFDH3J33QEB5YN7IN5XOKPDUQ5DCZ232EDY4DWN3XKUQRCA']]],
+  // stx-labs/stacks.js, packages/wallet-sdk/tests/derive.test.ts, read on 26 December 2026
+  ['sound idle panel often situate develop unit text design antenna vendor screen opinion balcony share trigger accuse scatter visa uniform brass update opinion media', [
+    ['STX Stacks', 'legacy', "m/44'/5757'/0'/0/0", '', 'SP384CVPNDTYA0E92TKJZQTYXQHNZSWGCAG7SAPVB']]],
 ];
+// kaspanet/rusty-kaspa, wallet/keys/src/derivation/gen1/hd.rs, read on 26 December 2026: the first key and addresses of account 0
+export const KASPA = {
+  kprv: 'kprv5y2qurMHCsXYrNfU3GCihuwG3vMqFji7PZXajMEqyBkNh9UZUJgoHYBLTKu1eM4MvUtomcXPQ3Sw9HZ5ebbM4byoUciHo1zrPJBQfqpLorQ',
+  rows: [['0/0', 'kaspa:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjellj43pf'], ['0/1', 'kaspa:qzn3qjzf2nzyd3zj303nk4sgv0aae42v3ufutk5xsxckfels57dxjjed4qvlx'],
+    ['0/2', 'kaspa:qpakxqlesqywgkq7rg4wyhjd93kmw7trkl3gpa3vd5flyt59a43yyjp28qsku'], ['1/0', 'kaspa:qrqrnyzdwh9ec2q05guzy3vv33f86nvdyw52qwlmk0mewzx3dgdss3pmcd692']],
+};
 // spesmilo/electrum, commit 397b390ddacdd891c4f7a284ee15598bde53299e, tests/test_wallet_vertical.py: [words, kind, form, path, address]
 export const ELECTRUM = [
   ['cycle rocket west magnet parrot shuffle foot correct salt library feed song', 'electrum', 'legacy', 'm/0/0', '1NNkttn1YvVGdqBW4PR6zvc3Zx3H5owKRf'],

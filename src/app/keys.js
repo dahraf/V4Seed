@@ -134,20 +134,23 @@ export const makeTable = job(async (mine) => {
     const keysOn = app.showKeys && rows.some((r) => r.privateKey);
     const sealed = rows.filter((r) => r.sealed).length;
     const open6p = fits().length - sealed;
-    const wide = columns.pathCol || columns.pub || keysOn || sealed;
+    // EOS and Hedera have no address in the keys. Their public key must not stand under "Address", where someone could send money to it.
+    const main = rows[0].address ? 'address' : 'pub';
+    const pubCol = columns.pub && main !== 'pub';
+    const wide = columns.pathCol || pubCol || keysOn || sealed;
     const cell = (name, node) => { const td = el('td', {}, node); td.dataset.name = t(name); return td; };
     const data = (text, secret, more = '') => el('span', { className: 'data' + (secret ? ' blur' : '') + more }, text);
     const tick = (name, on, set) => el('label', { className: 'check' }, el('input', { id: `tick-${name}`, type: 'checkbox', checked: on, onchange: (e) => { set(e.target.checked); drawOutput(); $(`tick-${name}`).focus(); } }), t(name));
     const [technical, ...backup] = phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : [];
     return [
-      el('div', { className: 'title' }, logo(net), el('h2', {}, `${net.name}: ${t('tableTitle')}`)), el('p', { className: 'hint' }, t('tapRow')),
-      el('div', { className: 'columns', role: 'group', 'aria-label': t('columns') }, el('span', {}, sign('columns'), t('columns')), tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('priv', app.showKeys || asking, (v) => { asking = v; if (!v) app.showKeys = false; }) : null),
+      el('div', { className: 'title' }, logo(net), el('h2', {}, `${net.name}: ${t(main === 'pub' ? 'pub' : 'tableTitle')}`)), el('p', { className: 'hint' }, main === 'pub' ? t('noAddress') : t('tapRow')),
+      el('div', { className: 'columns', role: 'group', 'aria-label': t('columns') }, el('span', {}, sign('columns'), t('columns')), tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), main === 'pub' ? null : tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('priv', app.showKeys || asking, (v) => { asking = v; if (!v) app.showKeys = false; }) : null),
       app.showKeys || asking ? el('div', { className: 'warn', role: 'status' }, el('p', {}, t('withKeysWarn')), app.showKeys ? null : el('button', { type: 'button', className: 'second', onclick: () => { app.showKeys = true; asking = false; drawOutput(); $('tick-priv').focus(); } }, sign('key'), t('withKeys'))) : null,
       el('table', { className: wide ? 'wide' : '' },
-        el('thead', {}, el('tr', {}, ...['index', 'address', ...(columns.pathCol ? ['pathCol'] : []), ...(columns.pub ? ['pub'] : []), ...(keysOn ? ['priv'] : []), ...(sealed ? ['sealed'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
+        el('thead', {}, el('tr', {}, ...['index', main, ...(columns.pathCol ? ['pathCol'] : []), ...(pubCol ? ['pub'] : []), ...(keysOn ? ['priv'] : []), ...(sealed ? ['sealed'] : [])].map((h) => el('th', { scope: 'col' }, t(h))))),
         el('tbody', {}, ...rows.map((r, i) => el('tr', {}, cell('index', data(String(start + i))),
-          cell('address', el('button', { type: 'button', onclick: () => openRow(r, net) }, data(r.address || r.publicKey))),
-          columns.pathCol ? cell('pathCol', data(r.path, false, ' whole')) : null, columns.pub ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null, sealed ? cell('sealed', data(r.sealed ?? '')) : null)))),
+          cell(main, el('button', { type: 'button', onclick: () => openRow(r, net) }, data(r.address || r.publicKey))),
+          columns.pathCol ? cell('pathCol', data(r.path, false, ' whole')) : null, pubCol ? cell('pub', data(r.publicKey)) : null, keysOn ? cell('priv', data(r.privateKey, true)) : null, sealed ? cell('sealed', data(r.sealed ?? '')) : null)))),
       el('div', { className: 'acts' },
         rows.length < core.MAX_ROWS && !app.sealing && !single ? el('button', { type: 'button', className: 'second', onclick: async () => {
         if (app.busy || !usable()) return;

@@ -4,7 +4,7 @@
 
 <p align="center"><b>English</b> &nbsp;|&nbsp; <a href="README.fa.md">Persian</a></p>
 
-<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 278 networks.</p>
+<p align="center">The offline crypto wallet tool. Find missing funds, repair a recovery phrase, and list addresses and keys for 281 networks.</p>
 
 <p align="center">
 <a href="https://dahraf.github.io/V4Seed/"><b>Website</b></a> &nbsp;|&nbsp;
@@ -43,7 +43,7 @@
 
 The website also has [help by problem](https://dahraf.github.io/V4Seed/help-en.html), and a page that [installs the tool on a phone or computer](https://dahraf.github.io/V4Seed/app.html#en) for use without internet.
 
-Hedera and Electrum words with 2FA are not included.
+Of Hedera only the keys are shown, because the network gives out the account number. Electrum words with 2FA are not included.
 
 ## Recovering BEP2 and BEP8 tokens
 
@@ -113,7 +113,7 @@ The [address check](https://dahraf.github.io/V4Seed/check.html#en) is a separate
 
 ## How the networks were checked
 
-- 109 of 278 networks have a published test vector, mostly from Trust Wallet Core. All 73 networks that are not in the older tool are among them.
+- 112 of 281 networks have a published test vector, mostly from Trust Wallet Core. All 76 networks that are not in the older tool are among them.
 - For another 126, the address and private key prefixes equal those in the project's own code. That corrected mistakes of the older tool in 16 networks. [Sources and corrections](docs/networks.md)
 - The remaining 43 were only compared with the output of [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. A mistake there would be here too. The page marks them.
 - BIP32, 38, 39 (ten languages), 49, 84, 85, 86, SEP-0005 and ERC-1191 are tested with the vectors of their own documents or reference projects.
