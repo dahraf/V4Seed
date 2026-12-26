@@ -29,7 +29,7 @@ export async function guess(mine, open) {
     await breathe();
     try { const box = await open(word, say); return app.run === mine ? { ...box, ...(total > 1 && { word }) } : null; } catch (e) {
       if (app.run !== mine) return null;
-      if (e.message === 'format') throw e;
+      if (e.message === 'format' || e.message === 'part') throw e;
       if (e.message !== 'password') throw e;
     }
     done++;

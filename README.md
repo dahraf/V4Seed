@@ -35,7 +35,7 @@
 | **Addresses and keys** | Legacy, wrapped SegWit, SegWit, Taproot, one-key P2WSH, CashAddr and BitPay forms; ready-made derivation paths (standard, Ledger Live, old Ledger, Coinomi, Bitcoin Core, MultiBit, Solana variants) or your own; accounts, change, custom and hardened paths; xprv, xpub and their variants; QR codes; CSV; BIP38 locking of all keys in the table. The table follows your typing once the words are complete and correct. Starts from words, a seed, an xprv, or an xpub (addresses only). |
 | **Other kinds of words** | Electrum words, old and new, the 24 words of TON wallets, the 25 words of Algorand wallets, Aezeed words of Lightning wallets (LND) and Monero's 25 or 13 words are recognized and opened by their own rules ([sources](docs/other-words.md)). |
 | **Backup in parts** | Joins the parts of a SLIP39 (Trezor) or Seed XOR (Coldcard) backup, or splits your words into such parts. |
-| **Keystore file or MetaMask data** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. It also opens MetaMask's stored data (its browser storage file, such as a `.log` file, or the text that starts with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys inside it. |
+| **Keystore file, MetaMask or Phantom data** | Tries your password guesses if you are not sure. Opens the password-locked JSON file (version 3) of Ethereum wallets such as Geth and MyEtherWallet, and shows its address and private key. It also opens MetaMask's stored data (its browser storage file, such as a `.log` file, or the text that starts with `iv` and `data`) with the MetaMask password, and shows the recovery phrase and private keys inside it. The stored data of the Phantom extension opens the same way; this was tested with data built in that format, not yet with a real Phantom wallet. |
 | **Guessing-time estimate** | A rough, deliberately low estimate of how long guessing would take, shown under a chosen password, passphrase, BIP38 password, and under dice or coins typed by hand. |
 | **Printable backup sheet** | A sheet to print for keeping the words on paper: filled with the words, or blank with only the numbers to write by hand. The passphrase is never printed. |
 | **Expert tools** | BIP38 lock and unlock, also of keys made without knowing the password (6Pf, 6Pn), BIP85 child secrets (words, WIF, xprv, hex, password), WIF and hex conversion, XRP secrets (Xaman numbers, family seed), three split cards, other languages, custom PBKDF2 rounds. |
@@ -172,7 +172,8 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/recover.ts` | Long searches: several words, word order, passwords from pieces, damaged keys |
 | `src/search.ts` | Recognizing an address and searching paths |
 | `src/tools.ts` | BIP38 and BIP85 |
-| `src/keystore.ts` | Keystore files and MetaMask stored data |
+| `src/keystore.ts` | Keystore files, stored data of MetaMask and Phantom |
+| `src/storage.ts` | Reads the storage files of Chrome in which that data stands |
 | `src/strength.js` | Rough guessing-time estimates |
 | `src/bep2.ts` | BEP2 recovery: signature, codes, checks and transaction data |
 | `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |

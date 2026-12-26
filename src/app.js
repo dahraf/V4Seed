@@ -46,16 +46,18 @@ $('input').addEventListener('input', (e) => {
 });
 $('vault-pick').addEventListener('click', () => $('vault-file').click());
 $('vault-file').addEventListener('change', async () => {
-  const file = $('vault-file').files[0];
+  const files = [...$('vault-file').files].sort((x, y) => x.lastModified - y.lastModified); // the newest last
   const mine = app.run;
-  // A keystore is small JSON; a MetaMask storage file can be many MB of binary, so read the bytes and keep only the vault found inside.
-  const text = file && file.size < 33_554_432 ? new TextDecoder('latin1').decode(await file.arrayBuffer()) : '';
+  // A keystore is small JSON; the storage files of a wallet can be many MB of binary, so read the bytes and keep only what is locked inside.
+  const small = files.reduce((sum, f) => sum + f.size, 0) < 33_554_432;
+  const text = small ? (await Promise.all(files.map((f) => f.arrayBuffer()))).map((b) => core.storageText(new Uint8Array(b))).join('\n') : '';
   $('vault-file').value = '';
-  if (!file || !usable() || app.practice || app.view !== 'keystore' || app.run !== mine) return;
-  const vaults = core.readKeystore(text) ? null : core.readMetaMask(text);
-  $('vault').value = vaults && vaults.length ? vaults[0].text : text;
+  if (!files.length || !usable() || app.practice || app.view !== 'keystore' || app.run !== mine) return;
+  const kind = core.vaultKind(text);
+  // Of MetaMask the newest data is enough. The parts of Phantom belong together, the oldest first again.
+  $('vault').value = kind === 'metamask' ? core.readMetaMask(text)[0].text : kind === 'phantom' ? core.readPhantom(text).reverse().map((x) => x.text).join('\n') : text;
   inputChanged();
-  error('vault', core.readKeystore($('vault').value) || (vaults && vaults.length) ? '' : t('vaultErr'));
+  error('vault', kind ? '' : t('vaultErr'));
 });
 $('phrase').addEventListener('blur', () => setTimeout(() => { if (app.typing && document.activeElement !== $('phrase')) { app.typing = false; drawWords(); } }, 200));
 $('practice').addEventListener('click', startPractice);

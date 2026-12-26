@@ -282,6 +282,43 @@ test('MetaMask vault data', async () => {
   expect(c.readMetaMask(file.repeat(3)).length).toBe(1);
   expect(c.readMetaMask(Array.from({ length: c.MAX_VAULTS + 5 }, (_, i) => file.replace(/"iv":"[^"]+"/, `"iv":"${btoa(String(i).padStart(16, '0')).slice(0, 22)}=="`)).join('\n')).length).toBe(c.MAX_VAULTS);
 }, 60000);
+test('Phantom vault data', async () => {
+  const { file, password, key, address } = c.SAMPLE_PHANTOM;
+  const answer = [{ phrase: c.SAMPLE.phrase }, { key, address }];
+  expect(await c.openPhantom(file, password)).toEqual(answer);
+  expect(c.vaultKind(file)).toBe('phantom');
+  // Found between other data, and only once.
+  expect(await c.openPhantom(`\x00junk ${'Ab1'.repeat(40)} ${file}${file}\x07tail`, password)).toEqual(answer);
+  await expect(c.openPhantom(file, 'nope')).rejects.toThrow('password');
+  for (const bad of ['', '{}', 'a'.repeat(1e5), file.replaceAll('"salt"', `"salt${'x'.repeat(30)}"`)]) await expect(c.openPhantom(bad, password)).rejects.toThrow('format');
+  const [main, ...rest] = JSON.parse(file).map((x) => JSON.stringify(x));
+  await expect(c.openPhantom(main, password)).rejects.toThrow('part');
+  await expect(c.openPhantom(rest.join('\n'), password)).rejects.toThrow('part');
+  // The two locked main keys that github.com/cyclone-github/phantom_pwn publishes; their password is "password".
+  const seen = [['pbkdf2', '5pLvA3bCjNGYBbSjjFY3mdPknwFfp3cz9dCBv6izyyrqEhYCBkKwo3zZUzBP44KtY3', 'NZT6kw5Cd5VeZu5yJGJcFcP24tnmg4xsR', 'A43vTZnm9c5CiQ6FLTdV9v'], ['scrypt', '37fJoKsB9vwnKEzPgc2AHtYVsPTTzrXdTGacbgWxLxbiS7Ri3P3iNnf8csaKwJ4wpk', '49aomus4HiKLyg7F66pSinR4tpuUuJDHX', 'M1PMFn4p4gdCxZDzf8qX71']];
+  for (const [kdf, encrypted, nonce, salt] of seen) {
+    const text = JSON.stringify({ encryptedKey: { digest: 'sha256', encrypted, iterations: 10000, kdf, nonce, salt }, version: 1 });
+    await expect(c.openPhantom(text, 'password')).rejects.toThrow('part');
+    await expect(c.openPhantom(text, 'Password')).rejects.toThrow('password');
+  }
+}, 60000);
+test('storage files of Chrome', () => {
+  const bytes = (...x) => Uint8Array.from(x.flatMap((y) => (typeof y === 'string' ? [...y].map((z) => z.charCodeAt(0)) : y)));
+  const text = (x) => String.fromCharCode(...x);
+  // Snappy: a piece as it is, a copy that repeats itself, a copy with a long distance.
+  expect(text(c.unsnappy(bytes(12, 0x08, 'abc', 0x15, 0x03)))).toBe('abcabcabcabc');
+  expect(text(c.unsnappy(bytes(7, 0x08, 'abc', 0x0e, 0x03, 0x00)))).toBe('abcabca');
+  for (const bad of [[], [5], [3, 0x08, 97], [12, 0x08, 97, 98, 99, 0x15, 0x04], [12, 0x08, 97, 98, 99, 0x15, 0x00], [255, 255, 255, 255, 127, 0], [200, 1, 0x00, 97]]) expect(() => c.unsnappy(bytes(bad))).toThrow('damaged');
+  // A value cut in two by a log file is whole again.
+  const cut = bytes([1, 2, 3, 4, 5, 0, 2], 'hello', [1, 2, 3, 4, 6, 0, 4], ' world');
+  expect(c.storageText(cut)).toContain('hello world');
+  expect(c.storageText(bytes('{"version":3}'))).toBe('{"version":3}');
+  // A table with one compressed block. The second value is cut by the compression in the raw file.
+  const pack = [12, 0x08, ...bytes('abc'), 0x15, 0x03];
+  const data = bytes(pack, [1, 0, 0, 0, 0]), index = bytes([0, 1, 2, 107, 0, pack.length, 0, 0, 0, 0, 1, 0, 0, 0]);
+  const foot = bytes([0, 0, data.length, index.length], Array(36).fill(0), [0x57, 0xfb, 0x80, 0x8b, 0x24, 0x75, 0x47, 0xdb]);
+  expect(c.storageText(bytes([...data], [...index], [0, 0, 0, 0, 0], [...foot]))).toContain('abcabcabcabc');
+});
 test('how long guessing would take', () => {
   // More events of the same kind, or more different symbols, never make the guess easier.
   const dice = (n) => Array.from({ length: n }, (_, i) => String((i % 6) + 1));
