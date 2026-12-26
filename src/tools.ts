@@ -12,19 +12,20 @@ import { base58Of } from './engine.js';
 import { entropyToPhrase } from './phrase.js';
 
 const check58 = createBase58check(sha256);
-const xor = (a, b) => a.map((x, i) => x ^ b[i]);
+type Progress = (done: number) => void;
+const xor = (a: Uint8Array, b: Uint8Array) => a.map((x, i) => x ^ b[i]);
 
 // The BIP38 salt is made from the key's P2PKH address, with the version byte and checksum of the network.
-function addressSalt(priv, compressed, net) {
+function addressSalt(priv: Uint8Array, compressed: boolean, net: Network | null) {
   const v = net?.v?.[0] ?? 0;
   const h = ripemd160(sha256(secp256k1.getPublicKey(priv, compressed)));
   return sha256(sha256(utf8ToBytes(base58Of(net).encode(concatBytes(v > 255 ? Uint8Array.of(v >> 8, v & 255) : Uint8Array.of(v), h))))).slice(0, 4);
 }
-const stretch = (password, salt, onProgress) =>
+const stretch = (password: string, salt: Uint8Array, onProgress?: Progress) =>
   scryptAsync(utf8ToBytes(password.normalize('NFC')), salt, { N: 16384, r: 8, p: 8, dkLen: 64, asyncTick: 20, onProgress });
-const aes = (key) => ecb(key, { disablePadding: true });
+const aes = (key: Uint8Array) => ecb(key, { disablePadding: true });
 
-export async function bip38Encrypt(priv, password, compressed = true, net = null, onProgress) {
+export async function bip38Encrypt(priv: Uint8Array, password: string, compressed = true, net: Network | null = null, onProgress?: Progress) {
   const salt = addressSalt(priv, compressed, net);
   const key = await stretch(password, salt, onProgress);
   const body = aes(key.slice(32)).encrypt(xor(priv, key.slice(0, 32)));
@@ -32,12 +33,12 @@ export async function bip38Encrypt(priv, password, compressed = true, net = null
 }
 
 // The "EC multiply" kind (6Pf, 6Pn), made by a printer who never knew the password. The steps and names are those of the BIP38 document.
-async function openMultiplied(raw, password, net, onProgress) {
+async function openMultiplied(raw: Uint8Array, password: string, net: Network | null, onProgress?: Progress) {
   const compressed = !!(raw[2] & 0x20);
   const lot = !!(raw[2] & 0x04);
   const [addressHash, ownerEntropy, part1, part2] = [raw.slice(3, 7), raw.slice(7, 15), raw.slice(15, 23), raw.slice(23)];
-  const twice = (b) => sha256(sha256(b));
-  let passFactor = await scryptAsync(utf8ToBytes(password.normalize('NFC')), lot ? ownerEntropy.slice(0, 4) : ownerEntropy, { N: 16384, r: 8, p: 8, dkLen: 32, asyncTick: 20, onProgress });
+  const twice = (b: Uint8Array) => sha256(sha256(b));
+  let passFactor: Uint8Array = await scryptAsync(utf8ToBytes(password.normalize('NFC')), lot ? ownerEntropy.slice(0, 4) : ownerEntropy, { N: 16384, r: 8, p: 8, dkLen: 32, asyncTick: 20, onProgress });
   if (lot) passFactor = twice(concatBytes(passFactor, ownerEntropy));
   if (!secp256k1.utils.isValidSecretKey(passFactor)) throw new Error('password');
   const key = await scryptAsync(secp256k1.getPublicKey(passFactor, true), concatBytes(addressHash, ownerEntropy), { N: 1024, r: 1, p: 1, dkLen: 64, asyncTick: 20 });
@@ -53,7 +54,7 @@ async function openMultiplied(raw, password, net, onProgress) {
 }
 
 // Returns { priv, compressed }. Throws Error('password') or Error('format').
-export async function bip38Decrypt(text, password, net = null, onProgress) {
+export async function bip38Decrypt(text: string, password: string, net: Network | null = null, onProgress?: Progress) {
   let raw;
   try { raw = check58.decode(text.trim()); } catch { throw new Error('format'); }
   if (raw.length === 39 && raw[0] === 1 && raw[1] === 0x43 && !(raw[2] & ~0x24)) return openMultiplied(raw, password, net, onProgress);
@@ -67,17 +68,17 @@ export async function bip38Decrypt(text, password, net = null, onProgress) {
 }
 
 // ---------- BIP85 ----------
-const LANGUAGE_CODES = { english: 0, japanese: 1, korean: 2, spanish: 3, simplified: 4, traditional: 5, french: 6, italian: 7, czech: 8, portuguese: 9 };
+const LANGUAGE_CODES: Record<string, number> = { english: 0, japanese: 1, korean: 2, spanish: 3, simplified: 4, traditional: 5, french: 6, italian: 7, czech: 8, portuguese: 9 };
 
-function bip85Entropy(root, path) {
+function bip85Entropy(root: HDKey, path: string) {
   const node = root.derive(path);
-  const out = hmac(sha512, utf8ToBytes('bip-entropy-from-k'), node.privateKey);
+  const out = hmac(sha512, utf8ToBytes('bip-entropy-from-k'), node.privateKey!);
   node.wipePrivateData();
   return out;
 }
 
 // app: 'phrase' | 'wif' | 'xprv' | 'hex' | 'password'
-export function bip85(root, app, index, { words = 12, lang = 'english', length = 32 } = {}) {
+export function bip85(root: HDKey, app: string, index: number, { words = 12, lang = 'english', length = 32 } = {}) {
   switch (app) {
     case 'phrase': return entropyToPhrase(bip85Entropy(root, `m/83696968'/39'/${LANGUAGE_CODES[lang]}'/${words}'/${index}'`).slice(0, (words * 4) / 3), lang);
     case 'wif': return check58.encode(concatBytes(Uint8Array.of(128), bip85Entropy(root, `m/83696968'/2'/${index}'`).slice(0, 32), Uint8Array.of(1)));

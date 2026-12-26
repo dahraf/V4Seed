@@ -9,17 +9,21 @@ import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { base64 } from '@scure/base';
 import { checkPhrase, normalizePhrase } from './phrase.js';
 
-const hex = (x) => { const s = String(x ?? '').replace(/^0x/i, ''); return /^([0-9a-f]{2})+$/i.test(s) ? hexToBytes(s.toLowerCase()) : null; };
-const whole = (n, max) => Number.isInteger(n) && n > 0 && n <= max;
+// The parts of a file. kdf: how the password becomes the key, scrypt or PBKDF2.
+interface Box { data: Uint8Array; iv: Uint8Array; mac: Uint8Array; salt: Uint8Array; length: number; kdf: { N: number, r: number, p: number, c?: undefined } | { c: number, N?: undefined }; address: Uint8Array | null }
+type Progress = (done: number) => void;
+
+const hex = (x: unknown) => { const s = String(x ?? '').replace(/^0x/i, ''); return /^([0-9a-f]{2})+$/i.test(s) ? hexToBytes(s.toLowerCase()) : null; };
+const whole = (n: any, max: number) => Number.isInteger(n) && n > 0 && n <= max;
 
 // The parts of the file, or null if it is not one this tool can open. The limits keep a hostile file from freezing the device.
-export function readKeystore(text) {
+export function readKeystore(text: string): Box | null {
   let file;
   try { file = JSON.parse(text); } catch { return null; }
   const box = file?.crypto ?? file?.Crypto;
   const p = box?.kdfparams;
   if (!p || typeof p !== 'object' || Number(file.version) !== 3) return null;
-  const parts = { data: hex(box.ciphertext), iv: hex(box.cipherparams?.iv), mac: hex(box.mac), salt: hex(p.salt), length: p.dklen };
+  const parts: { [K in keyof Box]?: Box[K] | null } = { data: hex(box.ciphertext), iv: hex(box.cipherparams?.iv), mac: hex(box.mac), salt: hex(p.salt), length: p.dklen };
   if (!parts.data || parts.data.length > 1024 || parts.iv?.length !== 16 || parts.mac?.length !== 32 || !parts.salt || parts.salt.length > 1024 || !whole(p.dklen, 128) || p.dklen < 32) return null;
   if (box.cipher !== 'aes-128-ctr') return null;
   if (box.kdf === 'scrypt') {
@@ -30,32 +34,32 @@ export function readKeystore(text) {
   const address = hex(file.address);
   // Only an Ethereum-like address can be compared here.
   parts.address = address?.length === 20 ? address : null;
-  return parts;
+  return parts as Box;
 }
 
 // The browser does this many times faster than the library, but refuses an empty password in some versions.
-async function stretch(word, box) {
+async function stretch(word: Uint8Array, box: { salt: Uint8Array, kdf: { c: number }, length: number }) {
   const subtle = word.length ? globalThis.crypto?.subtle : null;
   if (!subtle) return pbkdf2Async(sha256, word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20 });
-  const key = await subtle.importKey('raw', word, 'PBKDF2', false, ['deriveBits']);
-  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: box.salt, iterations: box.kdf.c }, key, box.length * 8));
+  const key = await subtle.importKey('raw', word as BufferSource, 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: box.salt as BufferSource, iterations: box.kdf.c }, key, box.length * 8));
 }
 
 // Returns { priv } or { phrase }, and `same`: whether the key makes the address in the file, or null if the file names none.
 // Throws Error('format') or Error('password').
-export async function openKeystore(text, password, onProgress) {
+export async function openKeystore(text: string, password: string, onProgress?: Progress): Promise<{ priv: Uint8Array, phrase?: undefined, same: boolean | null } | { phrase: string, priv?: undefined, same: null }> {
   const box = readKeystore(text);
   if (!box) throw new Error('format');
   const word = utf8ToBytes(password);
   const key = box.kdf.N
-    ? await scryptAsync(word, box.salt, { ...box.kdf, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress })
-    : await stretch(word, box);
+    ? await scryptAsync(word, box.salt, { ...box.kdf as { N: number, r: number, p: number }, dkLen: box.length, asyncTick: 20, maxmem: 2 ** 31, onProgress })
+    : await stretch(word, box as Box & { kdf: { c: number } });
   if (keccak_256(concatBytes(key.slice(16, 32), box.data)).some((b, i) => b !== box.mac[i])) throw new Error('password');
   const plain = ctr(key.slice(0, 16), box.iv).decrypt(box.data);
   key.fill(0);
   if (plain.length === 32 && secp256k1.utils.isValidSecretKey(plain)) {
     const own = keccak_256(secp256k1.getPublicKey(plain, false).slice(1)).slice(12);
-    return { priv: plain, same: box.address ? own.every((b, i) => b === box.address[i]) : null };
+    return { priv: plain, same: box.address ? own.every((b, i) => b === box.address![i]) : null };
   }
   const words = normalizePhrase(new TextDecoder().decode(plain).replace(/\0+$/, ''));
   plain.fill(0);
@@ -71,13 +75,14 @@ export async function openKeystore(text, password, onProgress) {
 const OLD_ROUNDS = 10000; // before the number was written into the data
 const LATER_ROUNDS = [600000, 900000];
 export const MAX_VAULTS = 20;
-export function readMetaMask(text) {
-  const found = new Map();
+export interface Vault { data: Uint8Array; iv: Uint8Array; salt: Uint8Array; rounds: number[]; text: string }
+export function readMetaMask(text: string): Vault[] {
+  const found = new Map<string, Vault>();
   const part = /^[^A-Za-z0-9+/]{1,10}([A-Za-z0-9+/]{22}==)/;
   // The iv is a word of exactly 22 characters after its name. The data stands before it, the salt after it.
   for (const m of text.matchAll(/iv/g)) {
     const near = text.slice(m.index + 2, m.index + 42);
-    let iv = null;
+    let iv: string | null = null;
     for (let i = 0; i < 5 && !iv; i++) iv = part.exec(near.slice(i))?.[1] ?? null;
     if (!iv) continue;
     let end = m.index;
@@ -99,12 +104,13 @@ export function readMetaMask(text) {
   return [...found.values()].reverse().slice(0, MAX_VAULTS);
 }
 
+type Opened = { phrase: string, keys?: undefined, other?: undefined } | { keys: string[], phrase?: undefined, other?: undefined } | { other: string, phrase?: undefined, keys?: undefined };
 // Returns [{ phrase } | { keys: [hex] } | { other: name }]. Throws Error('format') or Error('password').
-export async function openMetaMask(text, password, onProgress) {
+export async function openMetaMask(text: string, password: string, onProgress?: Progress): Promise<Opened[]> {
   const vaults = readMetaMask(text);
   if (!vaults.length) throw new Error('format');
   const word = utf8ToBytes(password);
-  const tries = vaults.flatMap((v) => v.rounds.map((c) => [v, c]));
+  const tries = vaults.flatMap((v) => v.rounds.map((c): [Vault, number] => [v, c]));
   for (const [i, [vault, c]] of tries.entries()) {
     onProgress?.(i / tries.length);
     const key = await stretch(word, { salt: vault.salt, kdf: { c }, length: 32 });
@@ -117,7 +123,7 @@ export async function openMetaMask(text, password, onProgress) {
     return rings.map((ring) => {
       const words = ring?.data?.mnemonic;
       if (words) return { phrase: normalizePhrase(typeof words === 'string' ? words : new TextDecoder().decode(Uint8Array.from(Object.values(words)))) };
-      if (ring?.type === 'Simple Key Pair' && Array.isArray(ring.data)) return { keys: ring.data.map(hex).filter((k) => k?.length === 32 && secp256k1.utils.isValidSecretKey(k)).map((k) => bytesToHex(k)) };
+      if (ring?.type === 'Simple Key Pair' && Array.isArray(ring.data)) return { keys: ring.data.map(hex).filter((k: Uint8Array | null) => k?.length === 32 && secp256k1.utils.isValidSecretKey(k)).map((k: Uint8Array) => bytesToHex(k)) };
       return { other: String(ring?.type ?? '?').slice(0, 60) };
     });
   }

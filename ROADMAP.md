@@ -67,15 +67,18 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 
 ## Steadier code, same results
-Work inside the code, in this order, all five done but not yet published. A visitor notices nothing, except that long searches get faster.
+Work inside the code, in this order, all six done but not yet published. A visitor notices nothing, except that long searches get faster.
 1. Automatic browser tests of the main tasks: find, repair words, create words.
 2. Type checking of the JavaScript as it is, without a change in behaviour.
 3. The core in TypeScript: `engine`, `phrase`, `recover`, `search`, `chains`.
 4. `src/app.js` (about 1,700 lines) in smaller files, one task per file.
 5. Faster long searches. Done without Web Workers and without a change of the CSP: the browser makes seeds ahead while the page makes addresses, and makes the first Cardano key itself. Web Workers need `worker-src blob:` in the CSP. Measured on four cores they gave nothing more for Bitcoin, Ethereum and Solana; for a damaged private key they could still help. The owner decides first.
+6. The other sensitive files in TypeScript too: `core`, `tools`, `keystore`, `bep2`, `shares`.
 
-Rules for all five:
-- No Rust, and `vendor/` stays untouched.
+Rust is an open question, not a rule. Measured on 26 December 2026 with a trial outside this repository (Bitcoin, Chrome, four cores): Rust for the addresses alone made a long search 5 to 8% faster, because the browser's own seeds are the limit. Everything in Rust in four Web Workers was about 1.7 times as fast, but needs `worker-src` and `'wasm-unsafe-eval'` in the CSP and puts code in the page that is hard to read.
+
+Rules for all six:
+- `vendor/` stays untouched.
 - The result stays one offline HTML file, and no address or key it makes may change.
 - Tests use public sample phrases only.
 - One step at a time, each in its own branch and pull request, with all tests run before and after.

@@ -171,17 +171,17 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/phrase.ts` | Phrases, languages, entropy, split cards, repair |
 | `src/recover.ts` | Long searches: several words, word order, passwords from pieces, damaged keys |
 | `src/search.ts` | Recognizing an address and searching paths |
-| `src/tools.js` | BIP38 and BIP85 |
-| `src/keystore.js` | Keystore files and MetaMask stored data |
+| `src/tools.ts` | BIP38 and BIP85 |
+| `src/keystore.ts` | Keystore files and MetaMask stored data |
 | `src/strength.js` | Rough guessing-time estimates |
-| `src/bep2.js` | BEP2 recovery: signature, codes, checks and transaction data |
+| `src/bep2.ts` | BEP2 recovery: signature, codes, checks and transaction data |
 | `src/bep2-page.*` | The online BEP2 page. Not in `v4seed.html` |
 | `src/check.js`, `src/check-page.*` | The online address check. Not in `v4seed.html` |
 | `src/donate.js`, `src/donate-page.*` | The donation addresses and their page. Not in `v4seed.html` |
 | `src/install-page.*`, `src/sw.js` | The install page and the part that keeps the tool on a device. Not in `v4seed.html` |
 | `src/help-text.js`, `src/help.html` | The help pages, one per problem |
 | `src/online-frame.js` | Menu, header and footer of the two online pages |
-| `src/core.js` | Input checks, CSV, QR, self-test |
+| `src/core.ts` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/app/`, `src/text.js` | The page, with one file per task, and its texts |
 | `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
 | `src/home.*`, `src/scene.js`, `src/mosaic.js`, `src/story.js` | The home page of the website, its 3D picture and the sample data in it, written by `art/story.js`. Not in `v4seed.html` |
