@@ -4,6 +4,9 @@ import { breathe, el, span, value } from './elements.js';
 import { app, num, t } from './state.js';
 import { finish, progress } from './work.js';
 
+const BATCH = 32;
+// The browser makes seeds on all processor cores while this page makes the addresses of an earlier batch, so neither waits for the other.
+const AHEAD = 2;
 const ASK_FROM = 20 * 60000; // a longer search starts only after the visitor has seen how long it takes
 
 // Tries phrases or passphrases until one gives the typed address. The browser makes many seeds side by side.
@@ -27,16 +30,25 @@ export async function longSearch(mine, { tries, total, share, places, rounds, ab
   document.addEventListener('visibilitychange', seen);
   awake();
   const end = () => { document.removeEventListener('visibilitychange', seen); screenLock?.release(); if (app.run === mine) app.whenStopped = null; };
-  const test = async (batch) => {
-    const made = await Promise.all(batch.map((x) => core.fastSeed(x.phrase, x.pass, rounds)));
+  const cardano = [...new Set(places.filter((p) => p.net.type === 'ada').map((p) => p.net.master))];
+  const treeOf = async (x) => {
+    const seed = await core.fastSeed(x.phrase, x.pass, rounds);
+    const tree = core.treeFromSeed(seed, needWords ? { entropy: core.checkPhrase(x.phrase).entropy, pass: x.pass } : {});
+    seed.fill(0);
+    for (const master of cardano) await core.keepCardanoKey(tree, master);
+    return tree;
+  };
+  const waiting = []; // batches whose trees are being made, in order
+  const send = (batch) => { const trees = Promise.all(batch.map(treeOf)); trees.catch(() => {}); waiting.push({ batch, trees }); }; // whoever takes the batch sees the error
+  const drop = () => { for (const { trees } of waiting.splice(0)) trees.then((all) => all.forEach(core.wipeTree), () => {}); };
+  const test = async ({ batch, trees }) => {
+    const made = await trees;
     let hit = null;
-    for (const [i, seed] of made.entries()) {
+    for (const [i, tree] of made.entries()) {
       if (!hit && app.run === mine) {
-        const tree = core.treeFromSeed(seed, needWords ? { entropy: core.checkPhrase(batch[i].phrase).entropy, pass: batch[i].pass } : {});
         for (const p of places) { const row = core.rowAt(tree, p.net, p.form, p.path); if (row.address === p.address) { hit = { row, net: p.net, fix: batch[i] }; break; } }
-        core.wipeTree(tree);
       }
-      seed.fill(0);
+      core.wipeTree(tree);
       if (Date.now() - last > 40) { await breathe(); last = Date.now(); }
     }
     if (app.run !== mine) return null;
@@ -52,18 +64,26 @@ export async function longSearch(mine, { tries, total, share, places, rounds, ab
     return hit;
   };
   const enough = () => app.run !== mine || !!app.output;
-  let batch = [];
-  for (const x of tries) {
-    if (x) batch.push(x);
-    else if (Date.now() - last > 40) { await breathe(); last = Date.now(); if (enough()) return null; }
-    if (batch.length < 32) continue;
-    const hit = await test(batch);
-    if (hit || enough()) { end(); return hit; }
-    batch = [];
-  }
-  const hit = batch.length ? await test(batch) : null;
-  end();
-  if (hit || enough()) return hit;
+  const ahead = rounds > 20000 ? 0 : AHEAD; // with so many rounds the addresses take no time beside the seeds
+  try {
+    let batch = [];
+    for (const x of tries) {
+      if (x) batch.push(x);
+      else if (Date.now() - last > 40) { await breathe(); last = Date.now(); if (enough()) return null; }
+      if (batch.length < BATCH) continue;
+      send(batch);
+      batch = [];
+      if (waiting.length <= ahead) continue;
+      const hit = await test(waiting.shift());
+      if (hit || enough()) return hit;
+    }
+    if (batch.length) send(batch);
+    while (waiting.length) {
+      const hit = await test(waiting.shift());
+      if (hit || enough()) return hit;
+    }
+    if (enough()) return null;
+  } finally { end(); drop(); }
   const n = tried;
   finish({ draw: () => [el('h2', {}, t('notFixed')), el('p', {}, t('notLongText', num(n), where))] });
   return null;

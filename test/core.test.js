@@ -721,6 +721,18 @@ test('the search finds each of them, with every kind of master key', () => {
     expect([id, match?.path]).toEqual([id, path]);
   }
 }, 60000);
+test('the first Cardano key made by the browser equals the one made here', async () => {
+  const ada = net('ADA Cardano');
+  for (const phrase of [v.ABANDON, c.entropyToPhrase(new Uint8Array(32).fill(7))]) for (const master of [undefined, 'trezor', 'ledger']) for (const pass of ['', 'TREZOR']) {
+    const tree = () => c.treeFromSeed(c.phraseToSeed(phrase, pass), { entropy: c.checkPhrase(phrase).entropy, pass });
+    const [slow, fast] = [tree(), tree()];
+    await c.keepCardanoKey(fast, master);
+    expect(!!fast.kept?.size).toBe(master !== 'ledger');
+    const path = "m/1852'/1815'/0'/0/3";
+    expect(c.rowAt(fast, c.withMaster(ada, master), 'base', path)).toEqual(c.rowAt(slow, c.withMaster(ada, master), 'base', path));
+  }
+});
+
 test('Cardano and Polkadot need the words, not only the seed', () => {
   const bare = c.treeFromSeed(c.phraseToSeed(v.TRUST_PHRASE));
   for (const id of ['ADA Cardano', 'DOT Polkadot', 'KSM Kusama']) { expect(c.needsWords(net(id))).toBe(true); expect(() => c.rowAt(bare, net(id), c.formsOf(net(id))[0], c.fillPath(c.pathTemplate(net(id), c.formsOf(net(id))[0])))).toThrow(); }

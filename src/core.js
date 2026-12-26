@@ -16,6 +16,7 @@ export * from './keystore.js';
 export * from './wallets.js';
 export * from './shares.js';
 export * from './recover.js';
+export { keepCardanoKey } from './chains.js';
 export * from './strength.js';
 
 // Public test phrase from Trust Wallet's own open-source test suite. NEVER fund it.
