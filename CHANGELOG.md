@@ -3,6 +3,8 @@
 ## Not published yet
 
 - The online address check also asks about Tron (with USDT), Solana, Polygon and Base. PublicNode answers for them. The page may reach four more of its hosts.
+- For Bitcoin and Tron the address check lists the latest transactions, and a press on an address follows it. Transactions of Tron come from TronGrid. Transfers of nothing and false USDT are left out, since they are used as bait.
+- Every result links to the explorer of its network.
 
 ## 0.15 - 26 December 2026
 

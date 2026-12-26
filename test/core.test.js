@@ -13,7 +13,7 @@ import sources from './sources.json';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
-import { HOSTS, MAX_ADDRESSES, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
+import { HOSTS, MAX_ADDRESSES, MAX_PAST, SERVICES, hasPast, pastQuestions, question, readAddresses, readAnswer, readPast, units } from '../src/check.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
@@ -685,6 +685,34 @@ test('online check: Tron and Solana', () => {
   expect(readAnswer(sol, reply({ value: 0 }, [], { value: [null, null] }))).toEqual({ amounts: [], sent: undefined, used: false });
   for (const bad of [answer(null), answer(held(1, '1'), null), answer(null, {}), answer(null, held(1, '-1')), reply({}, [], { value: [null, null] }), reply({ value: 0 }, null, { value: [null, null] })]) expect(() => readAnswer(sol, bad)).toThrow();
   expect(() => readAnswer(tron, [{ id: 0, result: '0x0' }, { id: 1, error: { code: -32005 } }])).toThrow();
+});
+test('online check: latest transactions', () => {
+  const find = (n) => SERVICES.find((s) => s.name === n);
+  const [btc, tron] = [find('Bitcoin'), find('Tron')];
+  expect(SERVICES.filter(hasPast).map((s) => s.name)).toEqual(['Bitcoin', 'Tron']);
+  const [me, other, third] = ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', 'bc1qa', 'bc1qb'];
+  const hash = (n) => String(n).padStart(64, '0');
+  const out = (scriptpubkey_address, value) => ({ scriptpubkey_address, value });
+  const tx = (n, vin, vout, status = { confirmed: true, block_time: 100 + n }) => ({ txid: hash(n), vin: vin.map((prevout) => ({ prevout })), vout, status });
+  const list = [tx(3, [out(me, 900)], [out(other, 500), out(me, 300)], { confirmed: false }), tx(2, [out(other, 5), out(other, 5), out(third, 1)], [out(me, 9), out(other, 1)]), tx(1, [null], [out(me, 5000000000)])];
+  expect(readPast(btc, me, [list])).toEqual([
+    { id: hash(3), time: undefined, came: false, amount: '0.000006', symbol: 'BTC', others: [other] },
+    { id: hash(2), time: 102000, came: true, amount: '0.00000009', symbol: 'BTC', others: [other, third] },
+    { id: hash(1), time: 101000, came: true, amount: '50', symbol: 'BTC', others: [] }]);
+  for (const bad of [[], [null], [{}], [[{}]], [[tx(1, [out(me, -1)], [])]], [[{ ...tx(1, [], []), txid: 'x' }]]]) expect(() => readPast(btc, me, bad)).toThrow();
+
+  const [usdt, zero] = ['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb']; // the contract of USDT, and the address made of zeros
+  const [usdtHex, zeroHex] = ['41a614f803b6fd780986a42c78ec9c7f77e6ded13c', '41' + '0'.repeat(40)];
+  expect(pastQuestions(tron, zero).every((u) => HOSTS.includes(new URL(u).origin) && u.includes(zero))).toBe(true);
+  const trx = (n, owner_address, to_address, amount, type = 'TransferContract', contractRet = 'SUCCESS') => ({ txID: hash(n), block_timestamp: n, ret: [{ contractRet }], raw_data: { contract: [{ type, parameter: { value: { owner_address, to_address, amount } } }] } });
+  const token = (n, from, to, value, address = usdt) => ({ transaction_id: hash(n), block_timestamp: n, type: 'Transfer', from, to, value, token_info: { address } });
+  const past = readPast(tron, zero, [{ data: [trx(5, usdtHex, zeroHex, 1500000), trx(4, usdtHex, zeroHex, 1, 'TransferAssetContract'), trx(3, usdtHex, zeroHex, 1, undefined, 'REVERT')] }, { data: [token(6, zero, usdt, '2000000'), token(7, usdt, zero, '0'), token(8, usdt, zero, '9', other)] }]);
+  expect(past).toEqual([
+    { id: hash(6), time: 6, came: false, amount: '2', symbol: 'USDT', others: [usdt] },
+    { id: hash(5), time: 5, came: true, amount: '1.5', symbol: 'TRX', others: [usdt] }]);
+  const many = Array.from({ length: 30 }, (_, i) => trx(i, usdtHex, zeroHex, 1));
+  expect(readPast(tron, zero, [{ data: many }, { data: [] }]).length).toBe(MAX_PAST);
+  for (const bad of [[], [{ data: [] }], [{ Error: 'limit' }, { data: [] }], [{ data: [trx(1, 'x', zeroHex, 1)] }, { data: [] }], [{ data: [] }, { data: [token(1, zero, usdt, '-1')] }]]) expect(() => readPast(tron, zero, bad)).toThrow();
 });
 test('no network code in the tool, and no other hosts on the online check', () => {
   const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');

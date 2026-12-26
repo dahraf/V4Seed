@@ -1,9 +1,9 @@
 // Looking up addresses online: which service knows an address, what to ask it and how to read the answer.
 // Pure functions. Only src/check-page.js uses the network, and nothing here is part of v4seed.html.
-import { base58 } from '@scure/base';
+import { base58, createBase58check } from '@scure/base';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { recognize } from './search.js';
 import { looksSecret } from './bep2.js';
 
@@ -23,7 +23,12 @@ export const SERVICES = [
   { ...rpc('Solana', 'SOL Solana', 'https://solana-rpc.publicnode.com', 'SOL', [['USDT', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 6], ['USDC', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 6]]), kind: 'sol' },
 ];
 const KINDS = Object.entries({ btc: 'BTC Bitcoin', evm: 'ETH Ethereum', tron: 'TRX Tron', sol: 'SOL Solana' });
-export const HOSTS = [...new Set(SERVICES.map((s) => s.url))];
+// Where a visitor can look further. Links only: the page itself never asks them.
+const SITES = { Ethereum: 'https://etherscan.io/address/', 'BNB Smart Chain': 'https://bscscan.com/address/', 'Arbitrum One': 'https://arbiscan.io/address/', Polygon: 'https://polygonscan.com/address/', Base: 'https://basescan.org/address/', Tron: 'https://tronscan.org/#/address/', Solana: 'https://solscan.io/account/', Bitcoin: 'https://mempool.space/address/' };
+export const siteOf = (service, address) => SITES[service.name] + encodeURIComponent(address);
+export const txSite = (service, id) => (service.kind === 'btc' ? 'https://mempool.space/tx/' : 'https://tronscan.org/#/transaction/') + encodeURIComponent(id);
+const TRON_PAST = 'https://api.trongrid.io'; // the only service here that lists the past of a Tron address without an account
+export const HOSTS = [...new Set([...SERVICES.map((s) => s.url), TRON_PAST])];
 
 // A Solana private key: 64 bytes in base58, or a list of their numbers as Solana's own command writes it.
 const solanaKey = (text) => /(?:^|\s)[1-9A-HJ-NP-Za-km-z]{85,90}(?:\s|$)/.test(text) || /(?:\d{1,3}\s*,\s*){31}\d/.test(text);
@@ -99,6 +104,46 @@ export function readAnswer(service, answer) {
   const held = [[service.coin, at(0), service.kind === 'tron' ? 6 : 18], ...service.tokens.map(([symbol, , digits], i) => [symbol, at(i + 1), digits])];
   const sent = service.kind === 'tron' ? undefined : at(service.tokens.length + 1);
   return list(held, sent, !!sent);
+}
+
+// ---------- the latest transactions of an address, on Bitcoin and Tron ----------
+export const MAX_PAST = 20;
+export const hasPast = (service) => service.kind === 'btc' || service.kind === 'tron';
+const USDT_TRON = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+// The addresses to ask, one after the other. On Tron only the real USDT is asked for, so false tokens of the same name stay out.
+export function pastQuestions(service, address) {
+  const a = encodeURIComponent(address);
+  if (service.kind === 'btc') return [`${service.url}/api/address/${a}/txs`];
+  return [`${TRON_PAST}/v1/accounts/${a}/transactions?limit=50`, `${TRON_PAST}/v1/accounts/${a}/transactions/trc20?limit=${MAX_PAST}&contract_address=${USDT_TRON}`];
+}
+const tronText = (hex) => { if (!/^41[0-9a-f]{40}$/i.test(hex ?? '')) throw new Error('answer'); return createBase58check(sha256).encode(hexToBytes(hex)); };
+const id64 = (x) => { if (!/^[0-9a-f]{64}$/i.test(x ?? '')) throw new Error('answer'); return x; };
+const digits = (x) => { if (!/^\d{1,78}$/.test(x ?? '')) throw new Error('answer'); return BigInt(x); };
+
+// [{ id, time, came, amount, symbol, others }], newest first. `amount`: by how much the balance changed. `time`: milliseconds, or undefined while unconfirmed.
+// `others`: the addresses on the other side. Throws if an answer is broken.
+export function readPast(service, address, answers) {
+  if (service.kind === 'btc') {
+    if (!Array.isArray(answers[0])) throw new Error('answer');
+    return answers[0].slice(0, MAX_PAST).map((x) => {
+      if (!Array.isArray(x?.vin) || !Array.isArray(x.vout)) throw new Error('answer');
+      const from = x.vin.map((v) => v?.prevout).filter(Boolean); // new coins of a miner come from nowhere
+      const sum = (list) => list.filter((o) => o.scriptpubkey_address === address).reduce((n, o) => n + count(o.value), 0n);
+      const change = sum(x.vout) - sum(from);
+      const others = (change > 0n ? from : x.vout).map((o) => o.scriptpubkey_address).filter((o) => typeof o === 'string' && o !== address);
+      return { id: id64(x.txid), time: x.status?.confirmed ? Number(count(x.status.block_time)) * 1000 : undefined, came: change > 0n, amount: units(change < 0n ? -change : change, 8), symbol: 'BTC', others: [...new Set(others)] };
+    });
+  }
+  const [main, tokens] = answers;
+  if (!Array.isArray(main?.data) || !Array.isArray(tokens?.data)) throw new Error('answer');
+  const item = (id, time, from, to, n, symbol) => ({ id: id64(id), time: Number(count(time)), came: to === address && from !== address, amount: units(n, 6), symbol, others: [to === address ? from : to].filter((o) => o !== address), n });
+  return [
+    ...main.data.filter((x) => x?.raw_data?.contract?.[0]?.type === 'TransferContract' && x.ret?.[0]?.contractRet === 'SUCCESS').map((x) => {
+      const v = x.raw_data.contract[0].parameter?.value;
+      return item(x.txID, x.block_timestamp, tronText(v?.owner_address), tronText(v?.to_address), count(v?.amount), 'TRX');
+    }),
+    ...tokens.data.filter((x) => x?.type === 'Transfer' && x.token_info?.address === USDT_TRON).map((x) => item(x.transaction_id, x.block_timestamp, x.from, x.to, digits(x.value), 'USDT')),
+  ].filter((x) => x.n).sort((a, b) => b.time - a.time).slice(0, MAX_PAST).map(({ n, ...x }) => x); // transfers of nothing are bait
 }
 
 // 1500000n with 6 decimals is "1.5". Nothing is rounded.
