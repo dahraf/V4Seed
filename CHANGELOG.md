@@ -1,5 +1,10 @@
 # Changelog
 
+## Not published yet
+
+- The side menu on computers has room: wider, with larger lines and signs, and it uses the height of the window. In a low window it scrolls and shows the chosen task.
+- Corrected: signs beside the wallet choices were squeezed in some languages, and in Russian on phones the word "Change" touched the name of the network.
+
 ## 0.13 - 26 December 2026
 
 - Corrected: if the self-test at the start fails, the page again says that the device gave a wrong answer and must not be used. It said "Damaged key". The fields stayed locked in both cases.

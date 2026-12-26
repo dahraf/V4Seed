@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HeNkKUabus1xDflghwucCMLj86enU8/TmvQfJC2WIwU='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rmY1iSx8UyVYtobZjcdvjyZTIumGktBrCP89XIPoO8I='; style-src 'sha256-0wS4ine27sUS0PWcAnvvG+urXW0JCMSkA08tQd29S4E='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -134,11 +134,11 @@ legend .i{margin-inline-start:.35rem;vertical-align:middle}
 .tabs .info{grid-column:1/-1;margin:0}
 .coin{flex:none;display:block;width:2.25rem;height:2.25rem;border-radius:50%;overflow:hidden}
 .coin.letter{display:grid;place-items:center;background:var(--tint);color:var(--ink);font-weight:800}
-#network{display:flex;align-items:center;gap:.9rem;width:100%;margin-top:.4rem;padding:.6rem .9rem;border:1px solid var(--edge);background:var(--bg);color:inherit;text-align:start;line-height:1.5}
-#network span:not(.coin){flex:1;min-width:0}
+#network{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem;width:100%;margin-top:.4rem;padding:.6rem .9rem;border:1px solid var(--edge);background:var(--bg);color:inherit;text-align:start;line-height:1.5}
+#network span:not(.coin){flex:1 1 7rem;min-width:min-content}
 #network b{display:block}
 #network small{color:var(--soft);font-weight:400;font-size:.875rem}
-#network i{font-style:normal;color:var(--act)}
+#network i{margin-inline-start:auto;font-style:normal;color:var(--act)}
 [role=radiogroup]{display:grid;gap:.4rem;margin-top:.4rem}
 .choice{display:flex;align-items:start;gap:.7rem;margin:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.65rem;cursor:pointer;line-height:1.55}
 .choice input{margin-top:.2rem}
@@ -306,7 +306,7 @@ pre{margin:.25rem 0 0;padding:.75rem 1rem;background:var(--tint);border-radius:.
   @keyframes rise{from{transform:translateY(1rem);opacity:0}}
 }
 @media (min-width:76rem){
-  #frame{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:0 2.25rem;padding:0 2rem 0 0}
+  #frame{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:0 2.25rem;padding:0 2rem 0 0}
   html[dir=rtl] #frame{padding:0 0 0 2rem}
   #main{width:100%;max-width:100rem;margin:0 auto;padding:1.75rem 0 3rem}
   body.home #main{max-width:100rem;margin:0 auto}
@@ -416,7 +416,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 .warn>.sign:first-child{position:absolute;inset-inline-start:1rem;top:1.05rem;margin:0;color:var(--warn)}
 .ways .warn{padding-inline-start:2.6rem}
 .ways .warn>.sign:first-child{top:.2rem;inset-inline-start:.75rem}
-.choice .signs{display:flex;gap:.35rem;margin-inline-start:auto;font-size:1.25rem;color:var(--soft)}
+.choice .signs{display:flex;flex:none;gap:.35rem;margin-inline-start:auto;font-size:1.25rem;color:var(--soft)}
 .choice .signs .sign{margin:0;vertical-align:0}
 #title .line,#title svg{width:1em;height:1em;vertical-align:-.12em;margin-inline-end:.35em}
 /* The three steps of a BEP2 token, on both pages */
@@ -476,23 +476,23 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 html[lang=fa] ol{list-style-type:persian}
 html .facts,html .route,html .track{list-style:none!important}
 @media (min-width:44rem){#foot ul{display:flex;flex-wrap:wrap;gap:0 1.75rem}}
-/* The side menu fits into the window of a laptop. If it does not, its lower edge shows that there is more. */
+/* The side menu shares out the height of the window: up to 3rem for each of its 20 lines. A lower window scrolls it, and its lower edge shows that there is more. */
 @media (min-width:76rem){
-  #nav{padding:.6rem .85rem 0}
-  #nav h2{padding:.3rem .6rem .15rem;font-size:.8438rem}
-  #nav :is(button,a){min-height:2.15rem;padding:.1rem .6rem;gap:.65rem;font-size:.9063rem;line-height:1.3}
-  #nav .cube{width:1.65rem;height:1.65rem;margin-bottom:.18rem;border-radius:.4rem;box-shadow:0 .18rem 0 color-mix(in srgb,var(--g) 58%,#000)}
-  #nav .cube svg{width:1.05rem;height:1.05rem}
-  #nav .set+.set{margin-top:.3rem;padding-top:.25rem}
-  #nav [data-g=gStart] ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.1rem}
-  #nav [data-g=gStart] :is(button,a){gap:.5rem;padding-inline:.45rem;font-size:.875rem;white-space:nowrap}
-  #nav::after{content:"";position:sticky;bottom:0;display:block;height:1.6rem;margin:0 -.85rem;background:linear-gradient(transparent,var(--frame));pointer-events:none}
+  #nav{--row:clamp(2.4rem,calc((100vh - 25.5rem)/20),3rem);padding:1rem 1rem 0}
+  #nav h2{padding:.15rem .7rem .4rem;font-size:.875rem}
+  #nav :is(button,a){min-height:var(--row);padding:.2rem .7rem;font-size:.9375rem;line-height:1.35}
+  #nav .cube{width:1.85rem;height:1.85rem;margin-bottom:.18rem;border-radius:.45rem;box-shadow:0 .18rem 0 color-mix(in srgb,var(--g) 58%,#000)}
+  #nav .cube svg{width:1.15rem;height:1.15rem}
+  #nav .set+.set{margin-top:.65rem;padding-top:.75rem}
+  #nav::after{content:"";position:sticky;bottom:0;display:block;height:1.6rem;margin:0 -1rem;background:linear-gradient(transparent,var(--frame));pointer-events:none}
 }
-@media (min-width:76rem) and (max-height:56rem){
-  #nav :is(button,a){min-height:1.9rem;padding-block:0}
-  #nav .cube{width:1.5rem;height:1.5rem;margin-bottom:.12rem}
-  #nav .set+.set{margin-top:.15rem;padding-top:.15rem}
-  #nav h2{padding-block:.15rem .05rem}
+@media (min-width:76rem) and (max-height:72rem){
+  #nav{padding-top:.75rem}
+  #nav h2{padding-bottom:.2rem}
+  #nav .set+.set{margin-top:.45rem;padding-top:.55rem}
+  #nav [data-g=gStart] ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #nav [data-g=gStart] :is(button,a){gap:.55rem;padding-inline:.7rem .1rem;font-size:.875rem}
+  #nav [data-g=gStart] li:last-child{grid-column:1/-1}
 }
 /* Going offline in three blocks. Green once the internet is off. */
 #net:has(#net-steps:not([hidden])){padding:1rem 1.25rem 1.1rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field);color:var(--ink);font-weight:400}
@@ -47018,6 +47018,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       badge.replaceChildren(done[n.dataset.step] ? svg(32, CHECK, true) : num2(at + 1));
     }
   }
+  function showPlace() {
+    const line = $("nav").querySelector("[aria-current]");
+    if (!line)
+      return;
+    const [a, b] = [line, $("nav")].map((x) => x.getBoundingClientRect());
+    if (a.bottom > b.bottom - 32)
+      $("nav").scrollTop += a.bottom - b.bottom + 32;
+    else if (a.top < b.top + 16)
+      $("nav").scrollTop -= b.top + 16 - a.top;
+  }
   function go(next) {
     if (next === app.view)
       return;
@@ -47030,6 +47040,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     app.notice = "";
     app.view = next;
     render();
+    showPlace();
     $("main").focus({ preventScroll: true });
     scrollTo(0, 0);
   }
@@ -48106,6 +48117,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       if (j !== "check" && wanted.includes(j))
         app.view = j;
   render();
+  showPlace();
   for (const w of wanted)
     if (Object.hasOwn(LANGUAGES, w))
       $("word-lang").value = w;
