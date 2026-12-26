@@ -87,12 +87,14 @@ html[lang=fa] .steps li::before{content:counter(s,persian)}
 .proof .result{color:var(--ok);font-weight:700}
 .result b{font-size:1.25rem;font-weight:900}
 @media (min-width:48rem){.proof{display:grid;grid-template-columns:1fr 1fr}}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem 1.5rem;margin:.75rem 0 1rem}
+.also{margin:1.75rem 0 0;padding-top:1.25rem;border-top:1px solid var(--line)}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem 1.5rem;margin:1rem 0 1.5rem}
 .more li{display:flex;align-items:center;gap:.85rem;line-height:1.5}
 .more b,.more div>span{display:block}
 .more div>span{color:var(--soft);font-size:.9375rem}
 .links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
-.links a{display:inline-flex;align-items:center;min-height:2.9rem;padding:.2rem 1.2rem;border-radius:2rem;background:var(--tint);color:var(--act);font-weight:700;transition:background .15s}.links a:hover{background:color-mix(in srgb,var(--mark) 22%,var(--field))}
+/* The second kind of button: a clear edge, filled when pointed at. */
+.links a{display:inline-flex;align-items:center;min-height:3rem;padding:.2rem 1.3rem;border:1.5px solid var(--act);border-radius:.5rem;background:var(--field);color:var(--act);font-weight:700;transition:background .15s,color .15s}@media (hover:hover){.links a:hover{background:var(--act);color:var(--on-act)}}.links a:active{background:var(--act);color:var(--on-act)}
 pre{margin:.3rem 0 0;padding:.75rem 1rem;border-radius:.5rem;background:var(--tint);white-space:pre-wrap;font-size:.9375rem;line-height:1.6}
 
 footer{padding:2.25rem 0 1.5rem;background:#091335;color:#c3d0fa;font-size:.9375rem}
@@ -158,11 +160,6 @@ header .go:hover{filter:none;background:#dbe5ff;text-decoration:none!important}
 .boxes>div{padding:1.1rem 1.25rem;border:1px solid var(--line);border-top:.3rem solid var(--ok);border-radius:.9rem;background:var(--field)}
 .boxes>div+div{border-top-color:var(--bad)}
 .boxes h3{margin:0 0 .3rem}
-.about details{margin-top:1rem;border-top:1px solid var(--line)}
-.about summary{display:flex;align-items:center;justify-content:space-between;min-height:3.5rem;font-weight:700;cursor:pointer;list-style:none}
-.about summary::-webkit-details-marker{display:none}
-.about summary::after{content:"";width:.65rem;height:.65rem;border:solid var(--mark);border-width:0 .16rem .16rem 0;transform:translateY(-.15rem) rotate(45deg);transition:transform .2s}
-.about [open]>summary::after{transform:translateY(.15rem) rotate(225deg)}
 @media (min-width:44rem){footer ul{display:flex;flex-wrap:wrap;gap:0 2rem}footer li a{width:auto}}
 .reach{display:grid;gap:1rem;margin:1.25rem 0;padding:0;list-style:none}
 @media (min-width:48rem){.reach{grid-template-columns:repeat(3,1fr)}}

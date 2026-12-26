@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rmY1iSx8UyVYtobZjcdvjyZTIumGktBrCP89XIPoO8I='; style-src 'sha256-0wS4ine27sUS0PWcAnvvG+urXW0JCMSkA08tQd29S4E='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qiQZ4hfLGeMSkRW/7+Sos3uSPmhfR69cEF8vhj7nfag='; style-src 'sha256-B+lkbOBHCVOHHaLgTUnkHtmTST5FrkRDfopyF32shqs='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -53,13 +53,13 @@ body.home #back{display:none}
 button,.main{font:inherit;font-weight:600;min-height:3rem;padding:.6rem 1rem;border-radius:.4rem;cursor:pointer}
 .main{display:block;width:100%;margin-top:1.5rem;border:0;background:var(--act);color:var(--on-act);font-weight:700;text-align:center;text-decoration:none}
 button:disabled{opacity:.5;cursor:default}
-.second{border:1px solid var(--edge);background:none;color:var(--act)}
+.second{border:1.5px solid var(--act);background:none;color:var(--act)}
 a.second{display:block;padding:.75rem 1.25rem;border-radius:.4rem;text-align:center;text-decoration:none;font-weight:700}
 .quiet{white-space:nowrap}
 .quiet,.link{border:0;background:none;color:var(--act);padding:.4rem .6rem;min-height:2.75rem}
 .quiet[aria-pressed=true]{background:var(--tint)}
-.link{border-radius:2rem;padding:.2rem 1rem;background:var(--tint);color:var(--act);font-weight:600;text-decoration:none;transition:background-color .15s}
-@media (hover:hover){.link:hover{background:color-mix(in srgb,var(--mark) 22%,var(--field))}}
+.link{border:1.5px solid var(--act);border-radius:.4rem;padding:.2rem 1rem;background:var(--field);color:var(--act);font-weight:600;text-decoration:none;transition:background-color .15s,color .15s}
+@media (hover:hover){.link:hover{background:var(--act);color:var(--on-act)}}
 .danger{display:block;width:100%;margin-top:1rem;border:1px solid var(--bad);background:none;color:var(--bad)}
 
 body.home #main{max-width:68rem;margin:0 auto}
@@ -110,6 +110,9 @@ label,legend,.label{display:block;font-weight:600;margin-top:1.4rem;padding:0}
 .hint{color:var(--soft);font-size:.9375rem;margin:.1rem 0 .5rem}
 input,textarea,select{width:100%;padding:.7rem .75rem;border:1px solid var(--edge);border-radius:.65rem;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1rem;line-height:1.6;resize:vertical}
 input,select{min-height:3rem}
+/* Our own arrow: the browser's one sticks to the edge. */
+select{appearance:none;padding-inline-end:2.5rem;background-repeat:no-repeat;background-size:.4rem .4rem;background-position:calc(100% - 1.25rem) 50%,calc(100% - .85rem) 50%}
+html[dir=rtl] select{background-position:1.25rem 50%,.85rem 50%}
 input[dir=ltr],textarea[dir=ltr],.data{font-family:ui-monospace,"Roboto Mono",Consolas,monospace}
 input:disabled,textarea:disabled,select:disabled{background:var(--tint);opacity:.7}
 textarea.secret{unicode-bidi:plaintext}
@@ -403,7 +406,8 @@ html[dir=ltr] #back svg{transform:scaleX(-1)}
 #view-trust .proofs li{margin:0;padding:.8rem 1rem;border-radius:.6rem;background:var(--bg)}
 .proofs p{margin:.1rem 0 .2rem;font-size:.9375rem;line-height:1.7}.proofs span{color:var(--ok);font-weight:700}
 #view-trust pre{max-height:24rem;overflow:auto}
-input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
+input:enabled,textarea:enabled,select:enabled,#network{background-color:var(--well)}
+select{background-image:linear-gradient(45deg,#0000 50%,var(--act) 50%),linear-gradient(-45deg,#0000 50%,var(--act) 50%)}
 /* What protects, what does not */
 .marks{list-style:none;margin:0;padding:0}
 .marks li{display:flex;gap:.6rem}
@@ -438,7 +442,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 #foot .sign,#foot .cube{margin-inline-end:.6rem}
 #foot .cube{background:none;box-shadow:none}
 #foot .cube .sign{margin:0}
-#foot .link{background:none}
+#foot .link{border:0;background:none}
 @media (hover:hover){#foot :is(a,.link):hover{color:var(--mark)}}
 @media (max-width:43.99rem){#heading .acts{width:100%;gap:.5rem}#heading .acts button{flex:1 1 auto;padding-inline:.6rem;font-size:.9375rem}}
 @media (min-width:60rem){#output{padding:1.5rem}}
@@ -473,7 +477,7 @@ input:enabled,textarea:enabled,select:enabled,#network{background:var(--well)}
 .treat p{flex:1 1 15rem;margin:0}.treat b{display:block}
 #notice .treat a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.4rem 1.2rem;border-radius:.5rem;background:var(--act);color:var(--on-act);font-weight:700;text-decoration:none}
 /* Persian numbers in Persian lists. */
-html[lang=fa] ol{list-style-type:persian}
+html[lang=fa] ol:not([class]){list-style-type:persian}
 html .facts,html .route,html .track{list-style:none!important}
 @media (min-width:44rem){#foot ul{display:flex;flex-wrap:wrap;gap:0 1.75rem}}
 /* The side menu shares out the height of the window: up to 3rem for each of its 20 lines. A lower window scrolls it, and its lower edge shows that there is more. */
@@ -509,7 +513,7 @@ html .facts,html .route,html .track{list-style:none!important}
 #net-steps b,#net-steps small{display:block}
 #net-steps small{font-size:.9063rem;color:var(--soft)}
 #net-steps li:not(.now) b{font-weight:600}
-@media (min-width:44rem){#net-steps{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:44rem){#net-steps{grid-template-columns:repeat(3,1fr)}#main #net-steps>li::after,#net #net-steps>li::after{content:none!important}}
 
 /* The menu of languages. The headers are dark on every page, so its colours are fixed. build.js gives these lines to the other pages too. */
 .langs{position:relative;flex:none;margin:0;padding:0;border:0}
@@ -525,7 +529,7 @@ html .facts,html .route,html .track{list-style:none!important}
 .langs :is(a,button):is(:hover,:active,:focus-visible){background:#ffffff38}
 .draft{max-width:44rem;margin:.9rem 0;font-size:.9375rem;line-height:1.6}
 .draft svg{display:inline-block;width:1.2rem;height:1.2rem;margin-inline-end:.4rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.draft :is(a,button){display:inline;min-height:0;padding:.1rem .6rem;border-radius:1rem;background:#8fb0ff38;color:inherit;font-size:inherit;font-weight:600;text-decoration:none}
+.draft :is(a,button){display:inline;min-height:0;padding:.1rem .6rem;border-radius:.4rem;background:#8fb0ff38;box-shadow:inset 0 0 0 1px currentColor;color:inherit;font-size:inherit;font-weight:600;text-decoration:none}
 .langs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .langs summary{min-width:2.75rem;justify-content:center}
 .theme{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
@@ -545,6 +549,17 @@ html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
 #view-trust .head .cube .sign{color:var(--h)}.note ol:last-child{margin-bottom:0!important}.proofs+.hint{margin-top:.9rem}
 /* Narrow phones: the menu button keeps its sign, its word stays for screen readers. */
 @media (max-width:26rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center;margin-inline-end:0}#top #menu svg{margin:0}}
+/* A list of addresses: each one with its copy button beside it. */
+.panel dl.addresses{display:block}
+.addresses dt,.panel .addresses dt{margin:0;padding:.7rem 0 0;border-top:1px solid var(--line)}
+.addresses dd,.panel .addresses dd{display:flex;flex-wrap:wrap;align-items:center;gap:0 .75rem;padding:0 0 .6rem;border:0}
+.addresses .data{flex:1 1 0;min-width:0}
+.addresses .acts,.panel .addresses .acts{margin:0;flex:none}
+.addresses .hint{flex:1 0 100%;margin:0}
+.addresses .hint:empty{display:none}
+#net-box #form-box>:first-child{margin-top:1.4rem}
+#input>form>fieldset:first-child,#input>.for-bip38>fieldset{margin-top:.25rem}
+button.second.act+.err+*,#vault-pick{margin-bottom:.5rem}
 </style>
 </head>
 <body>
@@ -41468,7 +41483,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tNotList: ["البرامج الضارة، أو لوحة مفاتيح خبيثة، أو تسجيل الشاشة، أو تطبيق يقرأ الحافظة.", "نسخة معدّلة من هذا الملف. خذه من المستودع الأصلي فقط وقارن البصمة.", "موقع مخترق، إن فتحت الصفحة منه. يمكن لنسخة مزيفة أن تسرق سرّك، وفورًا إن كنت متصلًا. الملف الذي فحصته ليس فيه هذا الخطر.", "بقايا في الذاكرة. لا يستطيع JavaScript ضمان محو السر.", "فحص انقطاع الإنترنت يعتمد على ما يقوله المتصفح. تأكد من وضع الطيران بنفسك."],
     proof: "كيف اختُبرت",
     proofList: [["Trust Wallet Core", "المحرك مفتوح المصدر لمحفظة Trust Wallet", "14,168", "عنوان متطابق", "أعطينا الاثنين كلمات عشوائية جديدة. كانت العناوين على 77 شبكة متطابقة."], ["Wycheproof", "اختبارات لضعف التشفير", "1,926", "اختبار بلا خطأ", "يجرّب هجمات وأخطاء معروفة على مكتبات التشفير في هذه الأداة."], ["Chromium", "اختبار اختراق في المتصفح", "16 من 16", "طريقًا مسدودًا", "حاولنا إخراج بيانات من الصفحة. أوقف المتصفح كل المحاولات."], ["GitHub CodeQL", "فحص أمني آلي للكود", "0", "تنبيه مفتوح", "يُفحص كل تغيير من جديد، وأي تنبيه يوقف الفحص."]],
-    proofBy: "أجرى هذه الاختبارات صانع الأداة في 24 ديسمبر 2026، لا خبير مستقل. ولم يتغير الكود الذي ينشئ المفاتيح والعناوين منذ ذلك الحين. أصحاب هذه الأسماء لم يصادقوا على V4Seed.",
+    proofBy: "أجرى هذه الاختبارات صانع الأداة في 24 ديسمبر 2026، لا خبير مستقل. تغيّر الكود منذ ذلك الحين، لذلك قارنّاه في 26 ديسمبر بالنسخة المختبرة: أنشأ المفاتيح والعناوين نفسها على 78 شبكة. أصحاب هذه الأسماء لم يصادقوا على V4Seed.",
     tAudit: "فُحص الكود الذي ينشئ المفاتيح والعناوين بأدوات أمنية آلية واختبارات اختراق، ولم تُكتشف مشكلة خطيرة. أجرى هذه الفحوص صانع الأداة، لا خبير مستقل. ولم تشمل الأجزاء الأحدث (Cardano وAlgorand وPolkadot وKusama وTON والشبكات الـ 25 التي بعدها، وكلمات Electrum وAezeed وMonero، والنسخ المجزّأة). جرّب النموذج أولًا، ثم مبلغًا صغيرًا.",
     tCheck: "افحص الملف بنفسك",
     tCheckText: "يجب أن تساوي بصمة الملف المنزّل السطر الموجود في SHA256SUMS في المستودع.",
@@ -42123,7 +42138,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tNotList: ["Vírus, um teclado malicioso, gravação de tela ou um app que lê a área de transferência.", "Uma cópia modificada deste arquivo. Baixe só do repositório original e compare o hash.", "Um site invadido, se você abriu a página por ele. Uma cópia falsa poderia roubar seu segredo, na hora se você estiver online. Um arquivo conferido não tem esse risco.", "Restos na memória. O JavaScript não pode garantir que um segredo foi apagado.", "A detecção de offline depende do que o navegador informa. Confira você mesmo o modo avião."],
     proof: "Como foi testado",
     proofList: [["Trust Wallet Core", "O motor de código aberto da Trust Wallet", "14.168", "endereços iguais", "Demos palavras aleatórias novas aos dois. Os endereços em 77 redes foram os mesmos."], ["Wycheproof", "Testes de criptografia fraca", "1.926", "testes, nenhum erro", "Ele testa ataques e erros conhecidos nas bibliotecas de criptografia desta ferramenta."], ["Chromium", "Teste de invasão no navegador", "16 de 16", "saídas bloqueadas", "Tentamos mandar dados para fora da página. O navegador impediu todas as tentativas."], ["GitHub CodeQL", "Análise automática de segurança do código", "0", "alertas abertos", "Cada mudança é analisada de novo, e qualquer alerta reprova a verificação."]],
-    proofBy: "Quem fez estes testes, em 24 de dezembro de 2026, foi o criador, não um especialista independente. O código que gera chaves e endereços não mudou desde então. Os donos destes nomes não endossam o V4Seed.",
+    proofBy: "Quem fez estes testes, em 24 de dezembro de 2026, foi o criador, não um especialista independente. O código mudou desde então, por isso em 26 de dezembro o comparamos com a versão testada: ele gerou as mesmas chaves e endereços em 78 redes. Os donos destes nomes não endossam o V4Seed.",
     tAudit: "O código que gera chaves e endereços foi verificado com ferramentas automáticas de segurança e testes de invasão, e nenhum problema grave foi encontrado. Quem fez isso foi o criador, não um especialista independente. As partes mais novas (Cardano, Algorand, Polkadot, Kusama, TON, as 25 redes depois delas, palavras da Electrum, Aezeed e Monero, e backups em partes) não foram incluídas. Teste primeiro o exemplo, depois um valor pequeno.",
     tCheck: "Confira o arquivo você mesmo",
     tCheckText: "O hash do arquivo baixado precisa ser igual à linha em SHA256SUMS no repositório.",
@@ -42778,7 +42793,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tNotList: ["Virus, un teclado malicioso, una grabación de pantalla o una app que lee el portapapeles.", "Una copia modificada de este archivo. Descárgalo solo del repositorio original y compara el hash.", "Un sitio hackeado, si abriste la página desde él. Una copia falsa podría robar tu secreto, al instante si estás en línea. Un archivo comprobado no tiene ese riesgo.", "Restos en la memoria. JavaScript no puede garantizar que un secreto se haya borrado.", "La detección de la conexión depende de lo que dice el navegador. Comprueba tú el modo avión."],
     proof: "Cómo se ha probado",
     proofList: [["Trust Wallet Core", "El motor de código abierto de Trust Wallet", "14.168", "direcciones iguales", "Dimos a los dos palabras nuevas al azar. Las direcciones en 77 redes fueron las mismas."], ["Wycheproof", "Pruebas de criptografía débil", "1.926", "pruebas, ningún error", "Prueba las bibliotecas criptográficas de esta herramienta contra ataques y errores conocidos."], ["Chromium", "Prueba de fuga en el navegador", "16 de 16", "salidas bloqueadas", "Intentamos sacar datos de la página. El navegador paró todos los intentos."], ["GitHub CodeQL", "Análisis automático de seguridad del código", "0", "alertas abiertas", "Cada cambio se analiza de nuevo, y cualquier alerta hace fallar la comprobación."]],
-    proofBy: "Estas pruebas las hizo el creador el 24 de diciembre de 2026, no un experto independiente. El código que crea claves y direcciones no ha cambiado desde entonces. Los dueños de estos nombres no respaldan V4Seed.",
+    proofBy: "Estas pruebas las hizo el creador el 24 de diciembre de 2026, no un experto independiente. El código ha cambiado desde entonces, así que el 26 de diciembre lo comparamos con la versión probada: creó las mismas claves y direcciones en 78 redes. Los dueños de estos nombres no respaldan V4Seed.",
     tAudit: "El código que crea claves y direcciones se comprobó con herramientas automáticas de seguridad y pruebas de intrusión, y no se encontró ningún problema grave. Lo hizo el creador, no un experto independiente. Las partes más nuevas (Cardano, Algorand, Polkadot, Kusama, TON, las 25 redes posteriores, las palabras de Electrum, Aezeed y Monero, y las copias en partes) no entraron en esa comprobación. Prueba primero el ejemplo y luego una cantidad pequeña.",
     tCheck: "Comprueba tú el archivo",
     tCheckText: "El hash del archivo descargado debe ser igual a la línea de SHA256SUMS del repositorio.",
@@ -43433,7 +43448,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tNotList: ["Virüsler, zararlı klavye, ekran kaydı veya panoyu okuyan bir uygulama.", "Bu dosyanın değiştirilmiş bir kopyası. Onu yalnızca asıl depodan alın ve hash değerini karşılaştırın.", "Sayfayı oradan açtıysanız hacklenmiş bir site. Sahte bir kopya gizli bilginizi çalabilir, çevrimiçiyseniz hemen. Kontrol edilmiş dosyada bu risk yoktur.", "Bellekteki kalıntılar. JavaScript bir gizli bilginin silindiğini garanti edemez.", "Çevrimdışı algılama tarayıcının bildirdiğine dayanır. Uçak modunu kendiniz kontrol edin."],
     proof: "Nasıl test edildi",
     proofList: [["Trust Wallet Core", "Trust Wallet'ın açık kaynak motoru", "14.168", "aynı adres", "İkisine de yeni rastgele kelimeler verdik. 77 ağdaki adresler aynı çıktı."], ["Wycheproof", "Zayıf kriptografi testleri", "1.926", "test, sıfır hata", "Bu aracın kriptografi kitaplıklarını bilinen saldırılara ve hatalara karşı sınar."], ["Chromium", "Tarayıcıda sızma testi", "16 / 16", "çıkış engellendi", "Sayfadan dışarı veri göndermeyi denedik. Tarayıcı her denemeyi durdurdu."], ["GitHub CodeQL", "Otomatik kod güvenliği analizi", "0", "açık uyarı", "Her değişiklik yeniden analiz edilir ve herhangi bir uyarı kontrolü geçersiz kılar."]],
-    proofBy: "Bu testleri 24 Aralık 2026'da bağımsız bir uzman değil, geliştiricinin kendisi yaptı. Anahtar ve adres üreten kod o zamandan beri değişmedi. Bu adların sahipleri V4Seed'i onaylamış değildir.",
+    proofBy: "Bu testleri 24 Aralık 2026'da bağımsız bir uzman değil, geliştiricinin kendisi yaptı. Kod o zamandan beri değişti, bu yüzden 26 Aralık'ta test edilen sürümle karşılaştırdık: 78 ağda aynı anahtarları ve adresleri üretti. Bu adların sahipleri V4Seed'i onaylamış değildir.",
     tAudit: "Anahtar ve adres üreten kod otomatik güvenlik araçları ve sızma testleriyle kontrol edildi, ciddi bir sorun bulunmadı. Kontrolü bağımsız bir uzman değil, geliştirici yaptı. Daha yeni bölümler (Cardano, Algorand, Polkadot, Kusama, TON, onlardan sonraki 25 ağ, Electrum, Aezeed ve Monero kelimeleri ve parçalı yedekler) buna dahil değildi. Önce örneği, sonra küçük bir tutarı deneyin.",
     tCheck: "Dosyayı kendiniz kontrol edin",
     tCheckText: "İndirilen dosyanın hash değeri, depodaki SHA256SUMS satırıyla aynı olmalı.",
@@ -44088,7 +44103,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tNotList: ["Вирусы, вредоносная клавиатура, запись экрана или программа, читающая буфер обмена.", "Изменённая копия этого файла. Берите его только из исходного репозитория и сравнивайте хеш.", "Взломанный сайт, если вы открыли страницу с него. Поддельная копия может украсть секрет, а если вы онлайн, то сразу. У проверенного файла такого риска нет.", "Остатки в памяти. JavaScript не может гарантировать, что секрет стёрт полностью.", "Определение офлайна опирается на слова браузера. Проверьте авиарежим сами."],
     proof: "Как это проверяли",
     proofList: [["Trust Wallet Core", "Открытое ядро Trust Wallet", "14 168", "одинаковых адресов", "Мы дали обоим новые случайные слова. Адреса в 77 сетях совпали."], ["Wycheproof", "Тесты на слабую криптографию", "1 926", "тестов без ошибок", "Он проверяет криптографические библиотеки этого инструмента на известные атаки и ошибки."], ["Chromium", "Тест на утечку в браузере", "16 из 16", "выходов закрыто", "Мы пытались отправить данные со страницы. Браузер остановил каждую попытку."], ["GitHub CodeQL", "Автоматический анализ безопасности кода", "0", "открытых предупреждений", "Каждое изменение анализируется заново, и любое предупреждение проваливает проверку."]],
-    proofBy: "Эти тесты 24 декабря 2026 года провёл сам создатель, а не независимый эксперт. Код, который создаёт ключи и адреса, с тех пор не менялся. Владельцы этих названий не одобряли V4Seed.",
+    proofBy: "Эти тесты 24 декабря 2026 года провёл сам создатель, а не независимый эксперт. С тех пор код изменился, поэтому 26 декабря мы сравнили его с проверенной версией: в 78 сетях он создал те же ключи и адреса. Владельцы этих названий не одобряли V4Seed.",
     tAudit: "Код, который создаёт ключи и адреса, проверен автоматическими средствами безопасности и тестами на взлом, серьёзных проблем не найдено. Проверял создатель, а не независимый эксперт. Более новые части (Cardano, Algorand, Polkadot, Kusama, TON, 25 сетей после них, слова Electrum, Aezeed и Monero, а также копии по частям) в ту проверку не вошли. Сначала попробуйте пример, потом небольшую сумму.",
     tCheck: "Проверьте файл сами",
     tCheckText: "Хеш скачанного файла должен совпадать со строкой в SHA256SUMS в репозитории.",
@@ -44833,7 +44848,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       ["Chromium", "Penetration test in the browser", "16 of 16", "ways blocked", "We tried to send data out of the page. The browser stopped every attempt."],
       ["GitHub CodeQL", "Automatic security scan of the code", "0", "open alerts", "Every change is scanned again, and any alert stops the check."]
     ]],
-    proofBy: ["این آزمون‌ها رو سازنده در ۲۴ دسامبر ۲۰۲۶ انجام داده، نه یه متخصص مستقل. کد ساخت کلید و آدرس از اون موقع عوض نشده. صاحبان این نام‌ها V4Seed رو تأیید نکردن.", "The maker ran these tests on 24 December 2026, not an independent expert. The code that makes keys and addresses has not changed since. The owners of these names have not endorsed V4Seed."],
+    proofBy: ["این آزمون‌ها رو سازنده در ۲۴ دسامبر ۲۰۲۶ انجام داده، نه یه متخصص مستقل. کد از اون موقع عوض شده. برای همین در ۲۶ دسامبر با نسخه آزمون‌شده مقایسه‌اش کردیم: برای ۷۸ شبکه همون کلیدها و آدرس‌ها رو ساخت. صاحبان این نام‌ها V4Seed رو تأیید نکردن.", "The maker ran these tests on 24 December 2026, not an independent expert. The code has changed since, so on 26 December we compared it with the tested version: it made the same keys and addresses on 78 networks. The owners of these names have not endorsed V4Seed."],
     tAudit: ["هسته ساخت کلید و آدرس با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی رو سازنده انجام داده، نه یه متخصص مستقل. بخش‌های تازه‌تر توی اون بررسی نبودن: شبکه‌های Cardano و Algorand و Polkadot و Kusama و TON و ۲۵ شبکه بعد از اون‌ها، کلمه‌های Electrum و Aezeed و Monero، و پشتیبان چندتکه. اول با نمونه و بعد با مبلغ کم امتحان کن.", "The code that makes keys and addresses was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. The newer parts (Cardano, Algorand, Polkadot, Kusama, TON, the 25 networks after them, Electrum, Aezeed and Monero words, and backups in parts) were not included. Try the sample first, then a small amount."],
     tCheck: ["فایل رو خودت بررسی کن", "Check the file yourself"],
     tCheckText: ["هش فایل دانلودشده باید با خط داخل SHA256SUMS توی مخزن یکی باشه.", "The hash of the downloaded file must equal the line in SHA256SUMS in the repository."],
@@ -45529,7 +45544,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     const seedHex = src.seed ? [...src.seed].map((b) => b.toString(16).padStart(2, "0")).join("") : "";
     src.seed?.fill(0);
     const phrase = src.phrase;
-    const xName = (x, i) => `${i === 0 ? t("dRoot") : extended.length > 2 && i === 1 ? t("xAccount") : t("xBase")}, ${x.path}`;
+    const xName = (x, i, key) => list([i === 0 ? t("dRoot") : extended.length > 2 && i === 1 ? t("xAccount") : t("xBase"), x.path, key.slice(0, 4)]);
     let asking = false;
     const draw = () => {
       const note = el("p", { className: "hint" });
@@ -45598,7 +45613,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
           } }, el("label", { htmlFor: "seal-word" }, t("password")), el("p", { className: "hint" }, t("lockHint")), el("input", { id: "seal-word", className: "secret", type: "password", dir: "auto", autocomplete: "off", value: password, oninput: (e) => {
             password = e.target.value;
           } }), el("p", { className: "err", role: "alert" }, sealNote), el("button", { className: "main" }, t("sealRun", num2(open6p))))
-        ] : [])) : null, extended.length ? fold("key", "xTitle", el("p", {}, info("xkey")[1]), el("p", { className: "warn" }, t("xHint")), el("dl", {}, ...extended.flatMap((x, i) => [...value(`${xName(x, i)}, ${x.xpub.slice(0, 4)}`, x.xpub, { secret: true }), ...x.xprv ? value(`${xName(x, i)}, ${x.xprv.slice(0, 4)}`, x.xprv, { secret: true }) : []]))) : null, technical),
+        ] : [])) : null, extended.length ? fold("key", "xTitle", el("p", {}, info("xkey")[1]), el("p", { className: "warn" }, t("xHint")), el("dl", {}, ...extended.flatMap((x, i) => [...value(xName(x, i, x.xpub), x.xpub, { secret: true }), ...x.xprv ? value(xName(x, i, x.xprv), x.xprv, { secret: true }) : []]))) : null, technical),
         folds("foldBackup", ...backup)
       ].filter(Boolean);
     };
@@ -47351,7 +47366,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
 `), note) }, t("assetsCopy", num2(online.length))), link(online1(), t("assetsOpen"), { className: "second" })), note, el("p", { className: "hint" }, t("assetsPrivacy"))] : [],
         ...groups.flatMap((list) => [
           el("div", { className: "title" }, logo(list[0].nets[0]), el("h3", {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[at(app.lang)].comma} `))),
-          el("dl", {}, ...list.flatMap((x) => value([formsOf(x.nets[0]).length > 1 ? t("forms")[x.form] : "", x.note ? t("wallets")[x.note] : "", x.path].filter(Boolean).join(`${LANGS[at(app.lang)].comma} `), x.address, { qr: false })))
+          el("dl", { className: "addresses" }, ...list.flatMap((x) => value([formsOf(x.nets[0]).length > 1 ? t("forms")[x.form] : "", x.note ? t("wallets")[x.note] : "", x.path].filter(Boolean).join(`${LANGS[at(app.lang)].comma} `), x.address, { qr: false })))
         ]),
         el("p", { className: "note" }, t("assetsNext"))
       ];
@@ -47517,7 +47532,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     finish({ draw: () => [
       el("h2", {}, t("keyFixed")),
       el("p", { className: same === undefined ? "warn" : "note" }, t(same === undefined ? "keyOther" : same ? "keySame" : "keySum")),
-      el("dl", {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain2(`${t("address")}, ${x.net.name}`, x.address)), ...value(key.compressed ? "WIF" : `WIF (${t("uncompressed")})`, hit.text, { secret: true })),
+      el("dl", {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain2(list([t("address"), x.net.name]), x.address)), ...value(key.compressed ? "WIF" : `WIF (${t("uncompressed")})`, hit.text, { secret: true })),
       el("p", { className: "warn" }, t("keyWarn"))
     ] });
   });
@@ -47993,7 +48008,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
     if (!key)
       return error("key", t("keyErr"));
     const row = key.compressed ? keyRow(net, $("form").value, key.priv) : null;
-    show(() => row?.address ? value(`${t("address")}, ${net.name}`, row.address) : [], () => row ? value(t("pub"), row.publicKey) : [], () => value(wifName(key.compressed), writeWif(key.priv, key.compressed, wifVersion(net), net), { secret: true }), () => value("hex", hex2(key.priv), { secret: true }));
+    show(() => row?.address ? value(list([t("address"), net.name]), row.address) : [], () => row ? value(t("pub"), row.publicKey) : [], () => value(wifName(key.compressed), writeWif(key.priv, key.compressed, wifVersion(net), net), { secret: true }), () => value("hex", hex2(key.priv), { secret: true }));
   }
   var runTool = job((mine) => ({ bip85: makeChild, lock: lockKey, unlock: unlockKey, keystore: openVault, bep2: signTransfer }[parts().at(-1)] ?? showKey)(mine));
 

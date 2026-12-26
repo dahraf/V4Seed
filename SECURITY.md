@@ -35,6 +35,8 @@ These checks were made on 0.7. Version 0.7.1 changes only texts and the website.
 
 Also in 0.9, by the owner's decision, the website copy can also be used online once the visitor accepts a warning. This is less safe than working offline: a hacked website, a bad browser extension or a bad keyboard could steal the words at once. The content policy of the tool still blocks its own requests. The downloaded file has no such choice. The new online address check was tested by its maker only.
 
+The files that make keys and addresses have changed since 0.7: more networks and kinds of words in 0.9, and in 0.13 the move to TypeScript and faster long searches. On 26 December 2026 the maker therefore compared the current code with the code of 0.7.1, whose key and address code is that of the tested 0.7: 184 new random phrases, some with a passphrase, on every network and address form of the old version. On the 78 networks that had published vectors then, all 19,136 rows had the same address, public key and private key. The only differences are 16 address forms on other networks, all corrected on purpose in 0.9 (see the changelog). The cryptography libraries in `vendor/` that Wycheproof tested are the same files. The other checks in the table were not repeated.
+
 The parts added last in 0.9 (long word searches, passwords from pieces, damaged keys, the address overview, Keystore files, MetaMask stored data, the guessing-time estimate, the printable backup sheet, BIP38 of the EC-multiply kind, the install page and the help pages) were checked on 24 December 2026, again by the maker with an AI assistant that also wrote them:
 
 | Check | Result |

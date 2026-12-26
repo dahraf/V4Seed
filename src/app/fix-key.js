@@ -3,7 +3,7 @@ import * as core from '../core.js';
 import { rank } from './address.js';
 import { breathe, el, error, pause, plain, span, value } from './elements.js';
 import { go, render } from './page.js';
-import { $, app, num, t } from './state.js';
+import { $, app, list, num, t } from './state.js';
 import { finish, job, progress } from './work.js';
 
 export const fixKey = job(async (mine) => {
@@ -43,7 +43,7 @@ export const fixKey = job(async (mine) => {
   const same = fits.length && key.compressed ? rows.find((x) => x.address === x.wanted) : null;
   finish({ draw: () => [
     el('h2', {}, t('keyFixed')), el('p', { className: same === undefined ? 'warn' : 'note' }, t(same === undefined ? 'keyOther' : same ? 'keySame' : 'keySum')),
-    el('dl', {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain(`${t('address')}, ${x.net.name}`, x.address)), ...value(key.compressed ? 'WIF' : `WIF (${t('uncompressed')})`, hit.text, { secret: true })),
+    el('dl', {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain(list([t('address'), x.net.name]), x.address)), ...value(key.compressed ? 'WIF' : `WIF (${t('uncompressed')})`, hit.text, { secret: true })),
     el('p', { className: 'warn' }, t('keyWarn')),
   ] });
 });

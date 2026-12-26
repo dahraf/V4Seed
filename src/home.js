@@ -140,7 +140,13 @@ function frame(now) {
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pins[Math.min(5, i)].say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
   const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
-  if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
+  if (phone.matches) {
+    // A text that scrolls away moves up over the picture. The picture ends above it, and the labels in the picture go.
+    const texts = pins.filter((p) => p.i && +p.say.style.opacity > .02).map((p) => p.say.getBoundingClientRect().top - 6 + (1 - +p.say.style.opacity) * vh * .3);
+    $('scene').style.setProperty('--cut', Math.min(lerp(a.cut ?? vh, b.cut ?? vh, k), ...texts) + 'px');
+    const gone = at ? -pins[at].say.parentElement.getBoundingClientRect().top : 0;
+    if (gone > 0) $('tags').style.opacity = Math.min(+$('tags').style.opacity, clamp(1 - gone / 60));
+  }
   const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k), wide: !phone.matches };
   $('scene').classList.toggle('top', phone.matches && q > .9 && !end);
   document.body.style.setProperty('--gx', phone.matches ? '50%' : ltr ? '70%' : '30%');

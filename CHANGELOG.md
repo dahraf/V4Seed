@@ -3,7 +3,14 @@
 ## Not published yet
 
 - The side menu on computers has room: wider, with larger lines and signs, and it uses the height of the window. In a low window it scrolls and shows the chosen task.
+- The page about V4Seed shows all checks at once instead of folding half of them away.
+- The second kind of button ("Full test report", "Code on GitHub" and others) has a clear edge on every page. It was hard to see, above all in the dark theme.
+- Corrected: the pages said that the code that makes keys and addresses had not changed since the tests of 24 December 2026. It had. They now say so, and that the current code was compared with the tested version.
 - Corrected: signs beside the wallet choices were squeezed in some languages, and in Russian on phones the word "Change" touched the name of the network.
+- "Which addresses do my words have?" shows each address with its copy button beside it, so the list is shorter.
+- Corrected: in Persian, stray numbers stood on the line between the steps of a derivation path.
+- Corrected: on phones, the text of the home page ran over the picture while scrolling.
+- Menus to choose from have their own arrow, which no longer sticks to the edge. Loose lines under "Three steps for safe work" are gone, and spacing in some forms is even.
 
 ## 0.13 - 26 December 2026
 

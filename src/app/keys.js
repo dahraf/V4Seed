@@ -7,7 +7,7 @@ import { network } from './networks.js';
 import { mayHarden } from './options.js';
 import { go, render } from './page.js';
 import { kindsNow, openSource } from './source.js';
-import { $, app, num, t, usable } from './state.js';
+import { $, app, list, num, t, usable } from './state.js';
 import { drawOutput, finish, job, progress } from './work.js';
 
 let columns = { pathCol: false, pub: false };
@@ -125,7 +125,7 @@ export const makeTable = job(async (mine) => {
   const seedHex = src.seed ? [...src.seed].map((b) => b.toString(16).padStart(2, '0')).join('') : '';
   src.seed?.fill(0);
   const phrase = src.phrase;
-  const xName = (x, i) => `${i === 0 ? t('dRoot') : extended.length > 2 && i === 1 ? t('xAccount') : t('xBase')}, ${x.path}`;
+  const xName = (x, i, key) => list([i === 0 ? t('dRoot') : extended.length > 2 && i === 1 ? t('xAccount') : t('xBase'), x.path, key.slice(0, 4)]);
 
   let asking = false; // the box for private keys is ticked, the warning is not answered yet
   const draw = () => {
@@ -173,7 +173,7 @@ export const makeTable = job(async (mine) => {
               el('input', { id: 'seal-word', className: 'secret', type: 'password', dir: 'auto', autocomplete: 'off', value: password, oninput: (e) => { password = e.target.value; } }),
               el('p', { className: 'err', role: 'alert' }, sealNote), el('button', { className: 'main' }, t('sealRun', num(open6p))))] : []))) : null,
       extended.length ? fold('key', 'xTitle', el('p', {}, info('xkey')[1]), el('p', { className: 'warn' }, t('xHint')),
-        el('dl', {}, ...extended.flatMap((x, i) => [...value(`${xName(x, i)}, ${x.xpub.slice(0, 4)}`, x.xpub, { secret: true }), ...(x.xprv ? value(`${xName(x, i)}, ${x.xprv.slice(0, 4)}`, x.xprv, { secret: true }) : [])]))) : null,
+        el('dl', {}, ...extended.flatMap((x, i) => [...value(xName(x, i, x.xpub), x.xpub, { secret: true }), ...(x.xprv ? value(xName(x, i, x.xprv), x.xprv, { secret: true }) : [])]))) : null,
       technical),
       folds('foldBackup', ...backup),
     ].filter(Boolean);

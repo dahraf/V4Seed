@@ -53,7 +53,7 @@ export const showAssets = job(async (mine) => {
       ...(online.length ? [el('div', { className: 'acts' }, el('button', { type: 'button', className: 'main', onclick: () => copy(online.join('\n'), note) }, t('assetsCopy', num(online.length))), link(online1(), t('assetsOpen'), { className: 'second' })), note, el('p', { className: 'hint' }, t('assetsPrivacy'))] : []),
       ...groups.flatMap((list) => [
         el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[langAt(app.lang)].comma} `))),
-        el('dl', {}, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(`${LANGS[langAt(app.lang)].comma} `), x.address, { qr: false }))),
+        el('dl', { className: 'addresses' }, ...list.flatMap((x) => value([core.formsOf(x.nets[0]).length > 1 ? t('forms')[x.form] : '', x.note ? t('wallets')[x.note] : '', x.path].filter(Boolean).join(`${LANGS[langAt(app.lang)].comma} `), x.address, { qr: false }))),
       ]),
       el('p', { className: 'note' }, t('assetsNext')),
     ];

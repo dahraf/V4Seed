@@ -198,3 +198,9 @@ browser('side menu: every language fits, and the chosen task is in view', async 
     page = null;
   }
 }, LIMIT);
+
+// Persian numbers belong to plain lists only, not to the line of a derivation path or the words.
+browser('derivation path: no stray numbers in Persian', async () => {
+  await open('keys', { lang: 'fa', online: true });
+  expect(await read("(() => { const n = document.createElement('ol'); n.className = 'path'; document.querySelector('#place-parts').append(n); return getComputedStyle(n).listStyleType; })()")).toBe('none');
+}, LIMIT);

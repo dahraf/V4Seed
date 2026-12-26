@@ -1,6 +1,6 @@
 /* The home page only. Gold: the recovery words. Green: open or found. Red: a private key. Every branch: the colour of its coin. */
-:root{--lapis:#12307f;--deep:#091335;--ink:#0d1c4d;--soft:#47557f;--sky:#8fb0ff;--mint:#7ff0bd;--field:#fff;--alt:#eceff8;--card:#fff;--rule:#d5dcee;--chip:#e6ebfa;--chip-on:#d3ddfa;--press:#12307f;--on-press:#fff;--ask:#2450d8;--good:#0a7548;color-scheme:light}
-[data-theme=dark] #cover,[data-theme=dark] header.light{--ink:#eef2ff;--soft:#b9c6ec;--field:#0b1437;--alt:#111e4d;--card:#16235a;--rule:#2c3c74;--chip:#1c2c66;--chip-on:#2a3d83;--press:#b7caff;--on-press:#0b1437;--ask:#8fb0ff;--good:#3fd394;color-scheme:dark}
+:root{--lapis:#12307f;--deep:#091335;--ink:#0d1c4d;--soft:#47557f;--sky:#8fb0ff;--mint:#7ff0bd;--field:#fff;--alt:#eceff8;--card:#fff;--rule:#d5dcee;--chip:#e6ebfa;--press:#12307f;--on-press:#fff;--ask:#2450d8;--good:#0a7548;color-scheme:light}
+[data-theme=dark] #cover,[data-theme=dark] header.light{--ink:#eef2ff;--soft:#b9c6ec;--field:#0b1437;--alt:#111e4d;--card:#16235a;--rule:#2c3c74;--chip:#1c2c66;--press:#b7caff;--on-press:#0b1437;--ask:#8fb0ff;--good:#3fd394;color-scheme:dark}
 *,:before,:after{box-sizing:border-box}
 html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:80px;background:var(--deep)}
 body{margin:0;font:400 17px/1.85 Vazirmatn,Tahoma,sans-serif;color:#fff;overflow-x:clip;background:none}
@@ -163,7 +163,7 @@ h2 span{font-weight:900;font-size:1.06em;line-height:1.3;opacity:0;transform:tra
 .small{font-size:15.5px;color:var(--soft)}
 .file{margin:0;justify-self:center;width:min(380px,100%);background:var(--lapis);color:#fff;padding:26px;display:grid;gap:16px;clip-path:polygon(0 0,calc(100% - 54px) 0,100% 54px,100% 100%,0 100%)}.file b{font-size:24px}.file canvas{width:100%;aspect-ratio:1;display:block}.file figcaption{color:var(--hint);font-weight:600;line-height:1.5}.file code{display:block;font:500 12.5px/1.5 Vazirmatn,"Segoe UI",Roboto,Tahoma,sans-serif;overflow-wrap:anywhere;color:#fff}
 .two.top{align-items:start}
-.links{display:flex;flex-wrap:wrap;gap:10px}.links a{display:flex;align-items:center;gap:9px;min-height:46px;padding:2px 18px;border-radius:23px;background:var(--chip);color:var(--press);font-weight:700;text-decoration:none;transition:background .15s}.links a:hover{background:var(--chip-on)}.links .sign{width:24px;height:24px}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{display:flex;align-items:center;gap:9px;min-height:46px;padding:2px 18px;border:1.5px solid var(--press);border-radius:8px;background:var(--card);color:var(--press);font-weight:700;text-decoration:none;transition:background .15s,color .15s}@media(hover:hover){.links a:hover{background:var(--press);color:var(--on-press)}}.links a:active{background:var(--press);color:var(--on-press)}.links .sign{width:24px;height:24px}
 /* The questions. On a wide page the open answer stands beside the list, on a phone below its question. */
 .ask-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:28px}
 #faq{position:relative;border-radius:18px;background:var(--alt);padding:10px 10px 14px}
