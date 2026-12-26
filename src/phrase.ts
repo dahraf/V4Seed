@@ -258,3 +258,18 @@ export async function fastSeed(phrase: string, passphrase = '', rounds = 2048): 
   const key = await subtle.importKey('raw', utf8ToBytes(normalizePhrase(phrase)), 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: salt(passphrase), iterations: rounds }, key, 512));
 }
+
+// ---------- SeedQR ----------
+
+// SeedSigner's code of words: the place of each English word in the list, counted from 0, in four digits. Null for words of another language.
+export function seedQr(phrase: string): string | null {
+  const check = checkPhrase(phrase, 'english');
+  return check.ok ? check.indexes!.map((n) => String(n).padStart(4, '0')).join('') : null;
+}
+// The words in such a code, or null.
+export function readSeedQr(text: string): string | null {
+  const digits = text.replace(/\s/g, '');
+  if (!/^(\d{12}){4,8}$/.test(digits)) return null;
+  const phrase = digits.match(/.{4}/g)!.map((n) => english[Number(n)]).join(' ');
+  return checkPhrase(phrase, 'english').ok ? phrase : null;
+}

@@ -12,6 +12,9 @@ Read on 24 December 2026. The cryptography is in `vendor/` (versions in `vendor/
 | Algorand, 25 words | One key; the last word is a check | [js-algorand-sdk](https://github.com/algorand/js-algorand-sdk) |
 | Aezeed (LND), 24 words | Words of the BIP39 list, but locked with AEZ and a password. Version 0 only. Opens Bitcoin's paths `m/49'`, `m/84'` and `m/86'` with coin 0 | [aezeed](https://github.com/bitcoinjs/aezeed) and its copies of LND's examples; the cipher is [aez](https://github.com/bitcoinjs/aez) |
 | Monero, 25 words; MyMonero, 13 words | Own list of 1626 words; the last word is a check. Only the first address (starts with 4), not subaddresses | [monero-python](https://github.com/monero-ecosystem/monero-python/tree/3f3a4cdc2a92a088172266d1916fbf2f59c23f2d) and its tests |
+| Polyseed (Monero), 16 words | The lists of BIP39 in ten languages, three of them in another order; the first word is a check. May be locked with a password, which cannot be checked. Also holds the month the wallet was made. A passphrase that a wallet adds on its own (seed offset) is not covered | [polyseed](https://github.com/tevador/polyseed) for the format; examples and keys from [polyseed_dart](https://github.com/cake-tech/polyseed_dart) 0.0.8 and the crate polyseed-mirror 0.1.0 |
+
+A SeedQR of [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md) is not another kind of words: four digits for each English BIP39 word, counted from 0. Its digits can be pasted in the field for the words, and the details of a phrase show them. The binary kind, CompactSeedQR, is not read.
 
 ## Secrets of XRP that are not words
 

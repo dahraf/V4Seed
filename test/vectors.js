@@ -292,6 +292,30 @@ export const AEZEED = [
   ['able tree stool crush transfer cloud cross three profit outside hen citizen plate ride require leg siren drum success suggest drink require fiscal upgrade', '!very_safe_55345_password*', '81b637d86359e6960de795e41e0b4cfd'],
   ['abandon spare anxiety dry resemble hub false behind bachelor van express chunk belt flat flash junior moon fatal success suggest drink share document thrive', 'LsD58g1jZH3dKsSpdaVa6J9Lxd', '81b637d86359e6960de795e41e0b4cfd'],
 ];
+// Polyseed. Crate polyseed-mirror 0.1.0 (Monero's Rust libraries), src/tests.rs: [words, the 19 secret bytes, birthday in seconds]
+export const POLYSEED = [
+  ['raven tail swear infant grief assist regular lamp duck valid someone little harsh puppy airport language', 'dd76e7359a0ded37cd0ff0f3c829a5ae016733', 1638446400],
+  ['eje fin parte célebre tabú pestaña lienzo puma prisión hora regalo lengua existir lápiz lote sonoro', '5a2b02df7db21fcbe6ec6df137d54c7b20fd2b', 3118651200],
+  ['valable arracher décaler jeudi amusant dresser mener épaissir risible prouesse réserve ampleur ajuster muter caméra enchère', '11cfd870324b26657342c37360c424a14a050b', 1679314966],
+  ['caduco midollo copione meninge isotopo illogico riflesso tartaruga fermento olandese normale tristezza episodio voragine forbito achille', '7ecc57c9b4652d4e31428f62bec91cfd555006', 1679316358],
+  ['caverna custear azedo adeus senador apertada sedoso omitir sujeito aurora videira molho cartaz gesso dentista tapar', '45473063711376cae38f1b3eba18c874124e1d', 1679316657],
+  ['usmrtit nora dotaz komunita zavalit funkce mzda sotva akce vesta kabel herna stodola uvolnit ustrnout email', '7ac8a4efd62d9c3c4c02e350d32326df37821c', 1679316898],
+  ['전망 선풍기 국제 무궁화 설사 기름 이론적 해안 절망 예선 지우개 보관 절망 말기 시각 귀신', '684663fda420298f42ed94b2c512ed38ddf12b', 1679317073],
+  ['うちあわせ ちつじょ つごう しはい けんこう とおる てみやげ はんとし たんとう といれ おさない おさえる むかう ぬぐう なふだ せまる', '94e6665518a6286c6e3ba508a2279eb62b771f', 1679318722],
+  ['亂 挖 斤 柄 代 圈 枝 轄 魯 論 函 開 勘 番 榮 壁', 'b1594f585987ab0fd5a31da1f0d377dae5283f', 1679426433],
+  ['啊 百 族 府 票 划 伪 仓 叶 虾 借 溜 晨 左 等 鬼', '21cdd366f337b89b8d1bc1df9fe73047c22b03', 1679426817],
+  ['impo sort usua cabi venu nobl oliv clim cont barr marc auto prod vaca torn fati', 'dbfce25fe09b68a340e01c62417eeef43ad518', 1701511650],
+];
+// polyseed_dart 0.0.8 of Cake Wallet, test/polyseed_test.dart: [words, key, the same wallet in Monero's 25 words]
+export const POLYSEED_KEY = ['unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp', 'cbbd142d38347773d44aa830f5f01442aa6d0d3bb48571884479531248e6fa1c',
+  'avidly chlorine gave yeti ramped certain hybrid comb governing amply hinder pamphlet offend geometry narrate unopened robot epoxy annoyed glide ingested ascend were austere unopened'];
+// SeedSigner, docs/seed_qr/README.md: [digits, words]
+export const SEEDQR = [
+  ['011513251154012711900771041507421289190620080870026613431420201617920614089619290300152408010643', 'attack pizza motion avocado network gather crop fresh patrol unusual wild holiday candy pony ranch winter theme error hybrid van cereal salon goddess expire'],
+  ['073318950739065415961602009907670428187212261116', 'forum undo fragile fade shy sign arrest garment culture tube off merit'],
+  ['080301540200062600251559007008931730078802752004', 'good battle boil exact add seed angle hurry success glad carbon whisper'],
+  ['008607501025021714880023171503630517020917211425', 'approve fruit lens brass ring actual stool coin doll boss strong rate'],
+];
 // monero-ecosystem/monero-python, commit 3f3a4cdc2a92a088172266d1916fbf2f59c23f2d, tests/test_seed.py: [words, spend key, address]
 export const MONERO = [
   ['adjust mugged vaults atlas nasty mews damp toenail suddenly toxic possible framed succeed fuzzy return demonstrate nucleus album noises peculiar virtual rowboat inorganic jester fuzzy',

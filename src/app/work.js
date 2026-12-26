@@ -104,7 +104,11 @@ function liveTable() {
   soon = setTimeout(() => { if (app.view === 'keys' && !app.busy && !app.output) makeTable(null, true); }, 600);
 }
 
-export function phraseChanged() {
+/** @param {{ inputType?: string, data?: string | null }} [e] */
+export function phraseChanged(e) {
+  // A scanned SeedQR arrives as digits. While digits come one by one, a part of a long code could pass as a short one, so that waits until the field is left.
+  const scanned = !(e?.inputType === 'insertText' && e.data?.length === 1) && core.readSeedQr($('phrase').value);
+  if (scanned) $('phrase').value = scanned;
   app.typing = true;
   error('phrase', '');
   inputChanged();

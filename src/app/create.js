@@ -42,6 +42,7 @@ export function phraseDetails(phrase, seed, root) {
     fold('hash', 'details', el('p', {}, info('checksum')[1]), el('dl', {},
       ...value(t('dEntropy'), hex, { secret: true }), ...value(t('dBinary'), bits, { secret: true, qr: false }), ...value(t('dChecksum'), check.checksum, { secret: true, qr: false }),
       ...value(t('dIndexes'), check.indexes.join(', '), { secret: true, qr: false }),
+      ...(core.seedQr(phrase) ? value('SeedQR', core.seedQr(phrase), { secret: true }) : []),
       ...(seed ? value(t('dSeed'), seed, { secret: true }) : []), ...(root ? value(t('dRoot'), root, { secret: true }) : []))),
     fold('chat', 'translate', el('p', { className: 'hint' }, t('translateWarn')), pick, out),
     fold('shares', 'split', el('p', { className: 'warn' }, t('splitText', t('splitTime', core.cardYears(check.count)))), el('dl', {}, ...cards.flatMap((c, i) => value(t('card', num(i + 1)), c, { secret: true, words: true })))),

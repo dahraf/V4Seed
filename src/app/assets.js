@@ -3,7 +3,7 @@ import * as core from '../core.js';
 import { at as langAt, LANGS } from '../lang.js';
 import { FRONT, rank } from './address.js';
 import { copy, el, error, link, logo, pause, value } from './elements.js';
-import { openSource } from './source.js';
+import { bornNotes, openSource } from './source.js';
 import { $, app, num, online, t } from './state.js';
 import { finish, job, progress } from './work.js';
 
@@ -50,6 +50,7 @@ export const showAssets = job(async (mine) => {
     const groups = [...new Set(rows.map((x) => x.nets[0].id))].map((id) => rows.filter((x) => x.nets[0].id === id));
     return [
       el('h2', {}, t('assetsTitle')), el('p', {}, t('assetsHow')),
+      ...bornNotes(src),
       ...(online.length ? [el('div', { className: 'acts' }, el('button', { type: 'button', className: 'main', onclick: () => copy(online.join('\n'), note) }, t('assetsCopy', num(online.length))), link(online1(), t('assetsOpen'), { className: 'second' })), note, el('p', { className: 'hint' }, t('assetsPrivacy'))] : []),
       ...groups.flatMap((list) => [
         el('div', { className: 'title' }, logo(list[0].nets[0]), el('h3', {}, [...new Set(list.flatMap((x) => x.nets.map((n) => n.name)))].join(`${LANGS[langAt(app.lang)].comma} `))),

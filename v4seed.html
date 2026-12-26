@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qS54f62eDz1ocAq5oqW2sZXaZhHr+XRkvnsXtUB+IcE='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vWc3CpZQGXzmdAZdeYyCIpwZcJxxW6kMnAM4xZ/FA8o='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -37398,6 +37398,17 @@ zvyk`.split(`
     const key = await subtle.importKey("raw", utf8ToBytes(normalizePhrase(phrase)), "PBKDF2", false, ["deriveBits"]);
     return new Uint8Array(await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: salt(passphrase), iterations: rounds }, key, 512));
   }
+  function seedQr(phrase) {
+    const check = checkPhrase(phrase, "english");
+    return check.ok ? check.indexes.map((n) => String(n).padStart(4, "0")).join("") : null;
+  }
+  function readSeedQr(text) {
+    const digits = text.replace(/\s/g, "");
+    if (!/^(\d{12}){4,8}$/.test(digits))
+      return null;
+    const phrase = digits.match(/.{4}/g).map((n) => wordlist[Number(n)]).join(" ");
+    return checkPhrase(phrase, "english").ok ? phrase : null;
+  }
   // src/search.ts
   init_sha2();
   init_utils();
@@ -37456,6 +37467,87 @@ zvyk`.split(`
     return secret ? { secret } : { bad: 0 };
   }
   var readParts = (text) => text.split(/\r?\n/).map((l) => l.replace(/^\s*(?:\d+\s*[.):-]|[#•*-])\s*/, "").trim()).filter(Boolean);
+
+  // src/polyseed.ts
+  init_pbkdf2();
+  init_sha2();
+  init_utils();
+  var WORDS = 16;
+  var LOCKED = 16;
+  var ROUNDS = 1e4;
+  var LATIN = ["english", "spanish", "french", "italian", "czech", "portuguese"];
+  var plain = (word) => word.normalize("NFKD").replace(/\p{M}/gu, "");
+  var SORTED = ["spanish", "czech", "japanese"];
+  var lists = Object.entries(LANGUAGES).map(([id, { words }]) => {
+    const latin = LATIN.includes(id);
+    const all = words.map((w) => latin ? plain(w) : w.normalize("NFKD"));
+    if (SORTED.includes(id))
+      all.sort();
+    const at = new Map(all.map((w, i) => [w, i]));
+    return (word) => {
+      if (!latin)
+        return at.get(word) ?? -1;
+      const w = plain(word);
+      return at.get(w) ?? (w.length > 3 ? all.findIndex((x) => x.startsWith(w)) : -1);
+    };
+  });
+  var check = (list) => list.reduceRight((sum, n) => {
+    const twice = sum << 1;
+    return (twice > 2047 ? twice ^ 2053 : twice) ^ n;
+  }, 0);
+  function unpack(list) {
+    let bits = "", extra = 0;
+    for (const n of list.slice(1)) {
+      bits += (n >> 1).toString(2).padStart(10, "0");
+      extra = extra * 2 + (n & 1);
+    }
+    const secret = Uint8Array.from({ length: 19 }, (_, i) => parseInt(bits.slice(i * 8, i * 8 + 8), 2));
+    return { secret, birthday: extra & 1023, features: extra >> 10, locked: !!(extra >> 10 & LOCKED) };
+  }
+  function readPolyseed(phrase) {
+    const words = phrase.split(" ");
+    if (words.length !== WORDS)
+      return null;
+    const found = new Map;
+    for (const find of lists) {
+      const list = words.map(find);
+      if (list.includes(-1) || check(list))
+        continue;
+      const seed = unpack(list);
+      if (seed.features & ~LOCKED)
+        continue;
+      found.set(list.join(), seed);
+    }
+    return found.size === 1 ? [...found.values()][0] : null;
+  }
+  function openPolyseed(phrase, password) {
+    const seed = readPolyseed(phrase);
+    if (!seed || seed.locked !== !!password)
+      return null;
+    const secret = seed.secret.slice();
+    if (seed.locked) {
+      const mask = pbkdf2(sha256, utf8ToBytes(password.normalize("NFKD")), concatBytes(utf8ToBytes("POLYSEED mask"), Uint8Array.of(0, 255, 255)), { c: ROUNDS, dkLen: 32 });
+      secret.forEach((b, i) => {
+        secret[i] = b ^ mask[i];
+      });
+      secret[18] &= 63;
+    }
+    const salt = new Uint8Array(32);
+    salt.set(utf8ToBytes("POLYSEED key"));
+    salt.set([0, 255, 255, 255], 12);
+    new DataView(salt.buffer).setUint32(20, seed.birthday, true);
+    new DataView(salt.buffer).setUint32(24, seed.features & ~LOCKED, true);
+    const start = new Uint8Array(32);
+    start.set(secret);
+    const key = pbkdf2(sha256, start, salt, { c: ROUNDS, dkLen: 32 });
+    secret.fill(0);
+    start.fill(0);
+    return key;
+  }
+  var polyseedBorn = (phrase) => {
+    const seed = readPolyseed(phrase);
+    return seed && 1635768000 + seed.birthday * 2629746;
+  };
 
   // src/electrum-words.js
   var OLD_WORDS = `like just love know never want time out there make look eye down only think heart back then into about
@@ -37577,6 +37669,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
       kinds.push("aezeed");
     if (readMoneroWords(words))
       kinds.push("monero");
+    if (list.length === 16 && readPolyseed(words))
+      kinds.push("polyseed");
     if (isShare(words))
       kinds.push("slip39");
     return kinds;
@@ -37585,7 +37679,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   function kindFits(kind, net, form) {
     if (kind === "bip39")
       return net.type !== "xmr";
-    if (kind === "monero")
+    if (kind === "monero" || kind === "polyseed")
       return net.type === "xmr";
     if (kind === "aezeed")
       return net.id === "BTC Bitcoin" && ["segwit", "wrapped", "taproot"].includes(form);
@@ -37635,6 +37729,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     }
     if (kind === "monero")
       return { kind, only: readMoneroWords(words) };
+    if (kind === "polyseed") {
+      const start = openPolyseed(words, pass);
+      return start && { kind, only: start };
+    }
     if (kind === "algorand")
       return { kind, only: readAlgorandWords(words) };
     throw new Error("kind");
@@ -40444,8 +40542,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
   // src/recover.ts
   init_sha2();
   init_utils();
-  var plain = {};
-  var listOf = (lang) => plain[lang] ??= LANGUAGES[lang].words.map((w) => w.normalize("NFKD"));
+  var plain2 = {};
+  var listOf = (lang) => plain2[lang] ??= LANGUAGES[lang].words.map((w) => w.normalize("NFKD"));
   var product = (list) => list.reduce((a, b) => a * b, 1);
   function choicesFor(word, lang) {
     const list = listOf(lang);
@@ -42123,13 +42221,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: (a, b) => `يكفي أي ${a} من ${b} أجزاء. احفظ كل جزء في مكان مختلف.`,
     splitSlipWarn: "اجمع هذه الأجزاء بهذه الأداة لتستعيد كلماتك. إذا كُتبت في Trezor فستفتح محفظة مختلفة.",
     splitTest: "قبل أن تحذف أي شيء، اجمع الأجزاء هنا مرة وتأكد من رجوع كلماتك.",
-    kindNames: { electrum: "كلمات Electrum", electrumSegwit: "كلمات Electrum (SegWit)", electrumOld: "كلمات Electrum القديمة", electrum2fa: "كلمات Electrum مع 2FA", ton: "24 كلمة TON", algorand: "25 كلمة Algorand", aezeed: "24 كلمة Aezeed (محفظة Lightning)", monero: "كلمات Monero", slip39: "جزء SLIP39 واحد" },
+    kindNames: { electrum: "كلمات Electrum", electrumSegwit: "كلمات Electrum (SegWit)", electrumOld: "كلمات Electrum القديمة", electrum2fa: "كلمات Electrum مع 2FA", ton: "24 كلمة TON", algorand: "25 كلمة Algorand", aezeed: "24 كلمة Aezeed (محفظة Lightning)", monero: "كلمات Monero", polyseed: "16 كلمة Polyseed (Monero)", slip39: "جزء SLIP39 واحد" },
     kindGood: (n) => `${n}. صالحة.`,
     kindWrong: (n) => `هذه: ${n}. لا تناسب هذه الشبكة أو نوع العنوان أو هذه المهمة. اختر الشبكة التي تخصها.`,
     kind2fa: "كلمات Electrum مع 2FA تحتاج أيضًا إلى خدمة TrustedCoin ولا تُفتح هنا. ويمكن لبرنامج Electrum نفسه أن يستعيدها بلا 2FA.",
     kindShare: "هذا جزء واحد من نسخة SLIP39. افتح «نسخة احتياطية مجزّأة» وأدخل كل الأجزاء.",
     aezeedPass: "كلمة السر هذه لا تفتح كلمات Aezeed. أدخل التي وضعتها عند إنشاء المحفظة، أو اترك الحقل فارغًا إن لم تضع شيئًا.",
-    moneroOnly: "لدى Monero كلمات خاصة به: 25، أو 13 في MyMonero. هذه الكلمات ليست له.",
+    polyLocked: "كلمات Polyseed هذه مقفلة بكلمة سر. اكتبها في حقل عبارة المرور.",
+    polyPlain: "كلمات Polyseed هذه بلا كلمة سر، فاترك حقل عبارة المرور فارغًا. إن أضافت محفظتك عبارة مرور خاصة بها (seed offset) فلا يمكن فتحها هنا.",
+    polyBorn: (day) => `أُنشئت هذه المحفظة نحو ${day} أو بعده. عند استعادتها أعطِ هذا التاريخ بداية للبحث (restore height).`,
+    polyWrong: "كلمة السر الخاطئة لا تُظهر خطأ، بل عنوانًا آخر فقط. قارن العنوان بعنوانك.",
+    moneroOnly: "لدى Monero كلمات خاصة به: 25، أو 16 (Polyseed)، أو 13 في MyMonero. هذه الكلمات ليست له.",
     repairBip39: "الإصلاح يعمل مع كلمات BIP39 فقط، وMonero لا يستخدمها.",
     sameAs: (n) => `نفس عنوان ${n}`,
     needWords: "هذه الشبكة تبدأ من الكلمات نفسها. اكتب الكلمات بدل البذرة أو المفتاح الموسّع.",
@@ -42811,13 +42913,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: (a, b) => `Quaisquer ${a} das ${b} partes bastam. Guarde cada parte em um lugar diferente.`,
     splitSlipWarn: "Junte estas partes com esta ferramenta para ter suas palavras de volta. Digitadas em uma Trezor, elas abrem outra carteira.",
     splitTest: "Antes de apagar qualquer coisa, junte as partes aqui uma vez e veja se suas palavras voltam.",
-    kindNames: { electrum: "Palavras da Electrum", electrumSegwit: "Palavras da Electrum (SegWit)", electrumOld: "Palavras antigas da Electrum", electrum2fa: "Palavras da Electrum com 2FA", ton: "24 palavras da TON", algorand: "25 palavras da Algorand", aezeed: "24 palavras Aezeed (carteira Lightning)", monero: "Palavras da Monero", slip39: "Uma parte SLIP39" },
+    kindNames: { electrum: "Palavras da Electrum", electrumSegwit: "Palavras da Electrum (SegWit)", electrumOld: "Palavras antigas da Electrum", electrum2fa: "Palavras da Electrum com 2FA", ton: "24 palavras da TON", algorand: "25 palavras da Algorand", aezeed: "24 palavras Aezeed (carteira Lightning)", monero: "Palavras da Monero", polyseed: "16 palavras Polyseed (Monero)", slip39: "Uma parte SLIP39" },
     kindGood: (n) => `${n}. São válidas.`,
     kindWrong: (n) => `Estas são: ${n}. Não servem para esta rede, este tipo de endereço ou esta tarefa. Escolha a rede delas.`,
     kind2fa: "Palavras da Electrum com 2FA também dependem do serviço TrustedCoin e não abrem aqui. A própria Electrum consegue restaurá-las sem 2FA.",
     kindShare: 'Esta é uma parte de um backup SLIP39. Abra "Backup em partes" e digite todas as partes.',
     aezeedPass: "Esta senha não abre estas palavras Aezeed. Digite a que você definiu ao criar a carteira, ou deixe o campo vazio se não definiu nenhuma.",
-    moneroOnly: "A Monero tem palavras próprias: 25, ou 13 na MyMonero. Estas palavras não são dela.",
+    polyLocked: "Estas palavras Polyseed estão bloqueadas com uma senha. Digite-a no campo da passphrase.",
+    polyPlain: "Estas palavras Polyseed não têm senha, então deixe o campo da passphrase vazio. Se a sua carteira adicionou uma passphrase própria (seed offset), ela não abre aqui.",
+    polyBorn: (day) => `Esta carteira foi criada por volta de ${day} ou depois. Ao restaurar, informe esta data como início (restore height).`,
+    polyWrong: "Uma senha errada não mostra erro, só outro endereço. Compare o endereço com o seu.",
+    moneroOnly: "A Monero tem palavras próprias: 25, 16 (Polyseed) ou 13 na MyMonero. Estas palavras não são dela.",
     repairBip39: "O conserto funciona só com palavras BIP39, e a Monero não as usa.",
     sameAs: (n) => `Mesmo endereço que ${n}`,
     needWords: "Esta rede parte das próprias palavras. Digite as palavras em vez de uma seed ou chave estendida.",
@@ -43499,13 +43605,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: (a, b) => `Bastan ${a} partes cualesquiera de las ${b}. Guarda cada parte en un lugar distinto.`,
     splitSlipWarn: "Une estas partes con esta misma herramienta para recuperar tus palabras. Si las escribes en un Trezor, abren otro monedero.",
     splitTest: "Antes de borrar nada, une aquí las partes una vez y comprueba que vuelven tus palabras.",
-    kindNames: { electrum: "Palabras de Electrum", electrumSegwit: "Palabras de Electrum (SegWit)", electrumOld: "Palabras antiguas de Electrum", electrum2fa: "Palabras de Electrum con 2FA", ton: "24 palabras de TON", algorand: "25 palabras de Algorand", aezeed: "24 palabras Aezeed (monedero Lightning)", monero: "Palabras de Monero", slip39: "Una parte SLIP39" },
+    kindNames: { electrum: "Palabras de Electrum", electrumSegwit: "Palabras de Electrum (SegWit)", electrumOld: "Palabras antiguas de Electrum", electrum2fa: "Palabras de Electrum con 2FA", ton: "24 palabras de TON", algorand: "25 palabras de Algorand", aezeed: "24 palabras Aezeed (monedero Lightning)", monero: "Palabras de Monero", polyseed: "16 palabras Polyseed (Monero)", slip39: "Una parte SLIP39" },
     kindGood: (n) => `${n}. Son válidas.`,
     kindWrong: (n) => `Estas son: ${n}. No encajan con esta red, este tipo de dirección o esta tarea. Elige su propia red.`,
     kind2fa: "Las palabras de Electrum con 2FA dependen además del servicio TrustedCoin y no se abren aquí. El propio Electrum puede restaurarlas sin 2FA.",
     kindShare: "Esta es una parte de una copia SLIP39. Abre «Copia de seguridad en partes» y escribe todas las partes.",
     aezeedPass: "Esta contraseña no abre estas palabras Aezeed. Escribe la que pusiste al crear el monedero, o deja el campo vacío si no pusiste ninguna.",
-    moneroOnly: "Monero tiene sus propias palabras: 25, o 13 en MyMonero. Estas no son suyas.",
+    polyLocked: "Estas palabras Polyseed están cifradas con una contraseña. Escríbela en el campo de la passphrase.",
+    polyPlain: "Estas palabras Polyseed no tienen contraseña, así que deja vacío el campo de la passphrase. Si tu monedero añadió una passphrase propia (seed offset), aquí no se puede abrir.",
+    polyBorn: (day) => `Este monedero se creó hacia ${day} o después. Al restaurarlo, da esta fecha como inicio (restore height).`,
+    polyWrong: "Una contraseña incorrecta no da error, solo otra dirección. Compárala con la tuya.",
+    moneroOnly: "Monero tiene sus propias palabras: 25, 16 (Polyseed) o 13 en MyMonero. Estas no son suyas.",
     repairBip39: "La reparación solo funciona con palabras BIP39, y Monero no las usa.",
     sameAs: (n) => `La misma dirección que ${n}`,
     needWords: "Esta red parte de las propias palabras. Escribe las palabras en vez de una seed o una clave extendida.",
@@ -44187,13 +44297,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: (a, b) => `${b} parçadan herhangi ${a} tanesi yeterli. Her parçayı ayrı bir yerde saklayın.`,
     splitSlipWarn: "Kelimelerinizi geri almak için bu parçaları bu araçla birleştirin. Trezor'a girilirse başka bir cüzdan açılır.",
     splitTest: "Bir şeyi silmeden önce parçaları burada bir kez birleştirin ve kelimelerinizin geri geldiğini görün.",
-    kindNames: { electrum: "Electrum kelimeleri", electrumSegwit: "Electrum kelimeleri (SegWit)", electrumOld: "Eski Electrum kelimeleri", electrum2fa: "2FA'lı Electrum kelimeleri", ton: "24 TON kelimesi", algorand: "25 Algorand kelimesi", aezeed: "24 Aezeed kelimesi (Lightning cüzdanı)", monero: "Monero kelimeleri", slip39: "Bir SLIP39 parçası" },
+    kindNames: { electrum: "Electrum kelimeleri", electrumSegwit: "Electrum kelimeleri (SegWit)", electrumOld: "Eski Electrum kelimeleri", electrum2fa: "2FA'lı Electrum kelimeleri", ton: "24 TON kelimesi", algorand: "25 Algorand kelimesi", aezeed: "24 Aezeed kelimesi (Lightning cüzdanı)", monero: "Monero kelimeleri", polyseed: "16 Polyseed kelimesi (Monero)", slip39: "Bir SLIP39 parçası" },
     kindGood: (n) => `${n}. Geçerli.`,
     kindWrong: (n) => `Bunlar başka türden: ${n}. Bu ağa, bu adres türüne veya bu işe uymuyor. Kendi ağını seçin.`,
     kind2fa: "2FA'lı Electrum kelimeleri TrustedCoin hizmetine de bağlıdır ve burada açılmaz. Electrum'un kendisi onları 2FA olmadan geri yükleyebilir.",
     kindShare: "Bu, bir SLIP39 yedeğinin bir parçası. Parçalı yedek'i açın ve bütün parçaları girin.",
     aezeedPass: "Bu parola bu Aezeed kelimelerini açmıyor. Cüzdanı oluştururken belirlediğinizi girin veya belirlemediyseniz alanı boş bırakın.",
-    moneroOnly: "Monero'nun kendi kelimeleri vardır: 25 tane, MyMonero'da 13. Bu kelimeler ona ait değil.",
+    polyLocked: "Bu Polyseed kelimeleri bir parolayla kilitli. Parolayı passphrase alanına yazın.",
+    polyPlain: "Bu Polyseed kelimelerinin parolası yok, passphrase alanını boş bırakın. Cüzdanınız kendi passphrase'ini eklediyse (seed offset) burada açılamaz.",
+    polyBorn: (day) => `Bu cüzdan yaklaşık ${day} tarihinde veya sonrasında oluşturuldu. Geri yüklerken başlangıç (restore height) olarak bu tarihi verin.`,
+    polyWrong: "Yanlış parola hata göstermez, yalnızca başka bir adres çıkar. Adresi kendinizinkiyle karşılaştırın.",
+    moneroOnly: "Monero'nun kendi kelimeleri vardır: 25 tane, 16 (Polyseed) veya MyMonero'da 13. Bu kelimeler ona ait değil.",
     repairBip39: "Onarım yalnızca BIP39 kelimeleriyle çalışır, Monero ise bunları kullanmaz.",
     sameAs: (n) => `${n} ile aynı adres`,
     needWords: "Bu ağ doğrudan kelimelerden başlar. Seed veya genişletilmiş anahtar yerine kelimeleri girin.",
@@ -44875,13 +44989,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: (a, b) => `Достаточно любых частей в количестве ${a} из ${b}. Храните каждую часть в отдельном месте.`,
     splitSlipWarn: "Чтобы вернуть свои слова, соединяйте эти части в этом же инструменте. Если ввести их в Trezor, откроется другой кошелёк.",
     splitTest: "Прежде чем что-либо стирать, один раз соедините части здесь и убедитесь, что ваши слова возвращаются.",
-    kindNames: { electrum: "Слова Electrum", electrumSegwit: "Слова Electrum (SegWit)", electrumOld: "Старые слова Electrum", electrum2fa: "Слова Electrum с 2FA", ton: "24 слова TON", algorand: "25 слов Algorand", aezeed: "24 слова Aezeed (кошелёк Lightning)", monero: "Слова Monero", slip39: "Часть копии SLIP39" },
+    kindNames: { electrum: "Слова Electrum", electrumSegwit: "Слова Electrum (SegWit)", electrumOld: "Старые слова Electrum", electrum2fa: "Слова Electrum с 2FA", ton: "24 слова TON", algorand: "25 слов Algorand", aezeed: "24 слова Aezeed (кошелёк Lightning)", monero: "Слова Monero", polyseed: "16 слов Polyseed (Monero)", slip39: "Часть копии SLIP39" },
     kindGood: (n) => `${n}. Они верны.`,
     kindWrong: (n) => `Это другой вид слов: ${n}. Для этой сети, этого типа адреса или этой задачи они не подходят. Выберите их собственную сеть.`,
     kind2fa: "Слова Electrum с 2FA зависят ещё и от сервиса TrustedCoin и здесь не открываются. Сама Electrum умеет восстановить их без 2FA.",
     kindShare: "Это одна часть копии SLIP39. Откройте «Резервная копия по частям» и введите все части.",
     aezeedPass: "Этот пароль не открывает эти слова Aezeed. Введите тот, который задали при создании кошелька, или оставьте поле пустым, если пароля не было.",
-    moneroOnly: "У Monero свои слова: 25, а в MyMonero 13. Эти слова не от неё.",
+    polyLocked: "Эти слова Polyseed закрыты паролем. Введите его в поле passphrase.",
+    polyPlain: "У этих слов Polyseed нет пароля, оставьте поле passphrase пустым. Если кошелёк добавил собственную passphrase (seed offset), здесь его не открыть.",
+    polyBorn: (day) => `Этот кошелёк создан примерно ${day} или позже. При восстановлении укажите эту дату как начало (restore height).`,
+    polyWrong: "Неверный пароль не вызовет ошибки, просто получится другой адрес. Сравните адрес со своим.",
+    moneroOnly: "У Monero свои слова: 25, 16 (Polyseed) или 13 в MyMonero. Эти слова не от неё.",
     repairBip39: "Исправление работает только со словами BIP39, а Monero их не использует.",
     sameAs: (n) => `Тот же адрес, что и в ${n}`,
     needWords: "Эта сеть строится прямо из слов. Введите слова, а не seed или расширенный ключ.",
@@ -45572,13 +45690,17 @@ thigh throne total unseen weapon weary`.split(/\s/);
     splitSlipText: [(a, b) => `هر ${a} تکه از ${b} تکه کافیه. هر تکه رو جای جدا نگه دار.`, (a, b) => `Any ${a} of the ${b} parts are enough. Keep each part in a place of its own.`],
     splitSlipWarn: ["این تکه‌ها رو با همین ابزار وصل کن تا کلمه‌هات برگرده. اگه اون‌ها رو توی Trezor وارد کنی، کیف پول دیگه‌ای باز می‌شه.", "Join these parts with this tool to get your words back. Typed into a Trezor, they open a different wallet."],
     splitTest: ["قبل از پاک کردن هر چیزی، تکه‌ها رو یه بار اینجا وصل کن و مطمئن شو کلمه‌هات برمی‌گرده.", "Before you delete anything, join the parts here once and make sure your words come back."],
-    kindNames: [{ electrum: "کلمه‌های Electrum", electrumSegwit: "کلمه‌های Electrum (SegWit)", electrumOld: "کلمه‌های قدیمی Electrum", electrum2fa: "کلمه‌های Electrum با 2FA", ton: "۲۴ کلمه TON", algorand: "۲۵ کلمه Algorand", aezeed: "۲۴ کلمه Aezeed (کیف پول Lightning)", monero: "کلمه‌های Monero", slip39: "یه تکه SLIP39" }, { electrum: "Electrum words", electrumSegwit: "Electrum words (SegWit)", electrumOld: "Old Electrum words", electrum2fa: "Electrum words with 2FA", ton: "24 TON words", algorand: "25 Algorand words", aezeed: "24 Aezeed words (Lightning wallet)", monero: "Monero words", slip39: "One SLIP39 part" }],
+    kindNames: [{ electrum: "کلمه‌های Electrum", electrumSegwit: "کلمه‌های Electrum (SegWit)", electrumOld: "کلمه‌های قدیمی Electrum", electrum2fa: "کلمه‌های Electrum با 2FA", ton: "۲۴ کلمه TON", algorand: "۲۵ کلمه Algorand", aezeed: "۲۴ کلمه Aezeed (کیف پول Lightning)", monero: "کلمه‌های Monero", polyseed: "۱۶ کلمه Polyseed (Monero)", slip39: "یه تکه SLIP39" }, { electrum: "Electrum words", electrumSegwit: "Electrum words (SegWit)", electrumOld: "Old Electrum words", electrum2fa: "Electrum words with 2FA", ton: "24 TON words", algorand: "25 Algorand words", aezeed: "24 Aezeed words (Lightning wallet)", monero: "Monero words", polyseed: "16 Polyseed words (Monero)", slip39: "One SLIP39 part" }],
     kindGood: [(n) => `${n}. درست هستن.`, (n) => `${n}. They are valid.`],
     kindWrong: [(n) => `این‌ها ${n} هستن و برای این شبکه، این نوع آدرس یا این کار مناسب نیستن. شبکه خودشون رو انتخاب کن.`, (n) => `These are: ${n}. They do not fit this network, this kind of address or this task. Choose the network they belong to.`],
     kind2fa: ["کلمه‌های Electrum با 2FA به کلید سرور TrustedCoin هم نیاز دارن و اینجا باز نمی‌شن. توی خود Electrum گزینه بازیابی بدون 2FA رو بزن.", "Electrum words with 2FA also involve the TrustedCoin service and cannot be opened here. Electrum itself can restore them without 2FA."],
     kindShare: ["این یه تکه از پشتیبان SLIP39ه. «پشتیبان چندتکه» رو باز کن و همه تکه‌ها رو وارد کن.", 'This is one part of a SLIP39 backup. Open "Backup in parts" and enter all parts.'],
     aezeedPass: ["این کلمه‌های Aezeed با این رمز باز نمی‌شن. رمزی رو بنویس که موقع ساخت کیف پول گذاشتی. اگه رمزی نذاشتی، این کادر رو خالی کن.", "This password does not open these Aezeed words. Enter the one you set when you made the wallet, or leave the field empty if you set none."],
-    moneroOnly: ["Monero کلمه‌های مخصوص خودش رو داره: ۲۵ کلمه، یا ۱۳ کلمه توی MyMonero. این کلمه‌ها برای اون نیستن.", "Monero has words of its own: 25, or 13 in MyMonero. These words are not for it."],
+    polyLocked: ["این کلمه‌های Polyseed رمز دارن. رمزش رو توی کادر Passphrase بنویس.", "These Polyseed words are locked with a password. Type it in the passphrase field."],
+    polyPlain: ["این کلمه‌های Polyseed رمز ندارن، پس کادر Passphrase رو خالی کن. اگه کیف پولت یه رمز جدا روی کلمه‌ها گذاشته (Seed offset)، اینجا باز نمی‌شه.", "These Polyseed words have no password, so leave the passphrase field empty. If your wallet added a passphrase of its own (seed offset), it cannot be opened here."],
+    polyBorn: [(day) => `این کیف پول از حدود ${day} به بعد ساخته شده. موقع بازیابی، همین تاریخ رو برای شروع جستجو (Restore height) بده.`, (day) => `This wallet was made around ${day} or later. When you restore it, give this date as the start (restore height).`],
+    polyWrong: ["اگه رمز اشتباه باشه، هیچ خطایی دیده نمی‌شه و فقط یه آدرس دیگه میاد. آدرس رو با آدرس خودت مقایسه کن.", "A wrong password shows no error, only another address. Compare the address with your own."],
+    moneroOnly: ["Monero کلمه‌های مخصوص خودش رو داره: ۲۵ کلمه، ۱۶ کلمه Polyseed، یا ۱۳ کلمه توی MyMonero. این کلمه‌ها برای اون نیستن.", "Monero has words of its own: 25, 16 (Polyseed), or 13 in MyMonero. These words are not for it."],
     repairBip39: ["تعمیر فقط برای کلمه‌های BIP39 کار می‌کنه و Monero از اون‌ها استفاده نمی‌کنه.", "Repair works for BIP39 words only, and Monero does not use them."],
     sameAs: [(n) => `همون آدرس ${n}`, (n) => `Same address as ${n}`],
     needWords: ["این شبکه از روی خود کلمه‌ها ساخته می‌شه. به جای Seed یا Extended Key، کلمه‌ها رو بنویس.", "This network starts from the words themselves. Type the words instead of a seed or an extended key."],
@@ -46576,7 +46698,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     pick.addEventListener("change", translate);
     translate();
     return [
-      fold("hash", "details", el("p", {}, info("checksum")[1]), el("dl", {}, ...value(t("dEntropy"), hex, { secret: true }), ...value(t("dBinary"), bits, { secret: true, qr: false }), ...value(t("dChecksum"), check.checksum, { secret: true, qr: false }), ...value(t("dIndexes"), check.indexes.join(", "), { secret: true, qr: false }), ...seed ? value(t("dSeed"), seed, { secret: true }) : [], ...root ? value(t("dRoot"), root, { secret: true }) : [])),
+      fold("hash", "details", el("p", {}, info("checksum")[1]), el("dl", {}, ...value(t("dEntropy"), hex, { secret: true }), ...value(t("dBinary"), bits, { secret: true, qr: false }), ...value(t("dChecksum"), check.checksum, { secret: true, qr: false }), ...value(t("dIndexes"), check.indexes.join(", "), { secret: true, qr: false }), ...seedQr(phrase) ? value("SeedQR", seedQr(phrase), { secret: true }) : [], ...seed ? value(t("dSeed"), seed, { secret: true }) : [], ...root ? value(t("dRoot"), root, { secret: true }) : [])),
       fold("chat", "translate", el("p", { className: "hint" }, t("translateWarn")), pick, out),
       fold("shares", "split", el("p", { className: "warn" }, t("splitText", t("splitTime", cardYears(check.count)))), el("dl", {}, ...cards.flatMap((c, i) => value(t("card", num2(i + 1)), c, { secret: true, words: true })))),
       fold("print", "backupSheet", el("p", { className: "hint" }, t("backupSheetText")), el("p", { className: "warn" }, t("sheetPrinterWarn")), el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), true) }, sign2("print"), t("sheetFilled")), el("button", { type: "button", className: "second", onclick: () => printSheet(phrase.split(/\s+/).filter(Boolean), false) }, sign2("print"), t("sheetBlank"))))
@@ -46641,7 +46763,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   function openRow(row, net) {
     $("row-title").textContent = row.path;
     $("row-title").dir = "ltr";
-    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain2(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !app.practice && canSeal(net) && readKey(row.privateKey, net) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
+    $("row-body").replaceChildren(el("dl", {}, ...row.address ? value(t("address"), row.address) : plain3(t("address"), t("noAddress")), ...value(t("pub"), row.publicKey), ...row.privateKey ? value(t("priv"), row.privateKey, { secret: true }) : []), row.privateKey && !app.practice && canSeal(net) && readKey(row.privateKey, net) ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
       const text = row.privateKey;
       go("bip38");
       $("key").value = text;
@@ -46793,6 +46915,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       return [
         el("div", { className: "title" }, logo(net), el("h2", {}, `${net.name}: ${t(main === "pub" ? "pub" : "tableTitle")}`)),
         el("p", { className: "hint" }, main === "pub" ? t("noAddress") : t("tapRow")),
+        ...bornNotes(src),
         el("div", { className: "columns", role: "group", "aria-label": t("columns") }, el("span", {}, sign2("columns"), t("columns")), tick("pathCol", columns.pathCol, (v) => {
           columns.pathCol = v;
         }), main === "pub" ? null : tick("pub", columns.pub, (v) => {
@@ -46972,7 +47095,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
         makeTable(null, true);
     }, 600);
   }
-  function phraseChanged() {
+  function phraseChanged(e) {
+    const scanned = !(e?.inputType === "insertText" && e.data?.length === 1) && readSeedQr($("phrase").value);
+    if (scanned)
+      $("phrase").value = scanned;
     app.typing = true;
     error("phrase", "");
     inputChanged();
@@ -47096,6 +47222,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
       return el("li", {}, t("fixWord", num2(w.i + 1)), near.length ? el("div", { className: "chips" }, ...near.map((x) => chip(x, () => replaceWord(w, x)))) : t("noWord"));
     }));
   }
+  var bornNotes = ({ born, locked }) => [
+    locked ? el("p", { className: "warn" }, t("polyWrong")) : null,
+    born ? el("p", { className: "hint" }, t("polyBorn", `⁦${new Date(born * 1000).toISOString().slice(0, 10)}⁩`)) : null
+  ].filter(Boolean);
   async function openSource(mine, net, fits = (kind) => kind === "bip39") {
     const kind = app.view === "repair" ? "phrase" : $("src-kind").value;
     if (kind === "xkey") {
@@ -47140,14 +47270,14 @@ thigh throne total unseen weapon weary`.split(/\s/);
         const tree = await openWords(open[0], phrase, $("pass").value);
         if (!tree) {
           if (app.run === mine)
-            error("pass", t("aezeedPass"));
+            error("pass", t(open[0] !== "polyseed" ? "aezeedPass" : readPolyseed(phrase).locked ? "polyLocked" : "polyPlain"));
           return null;
         }
         if (app.run !== mine) {
           wipeTree(tree);
           return null;
         }
-        return { tree, phrase: "", depth: 0, kind: open[0] };
+        return { tree, phrase: "", depth: 0, kind: open[0], ...open[0] === "polyseed" && { born: polyseedBorn(phrase), locked: readPolyseed(phrase).locked } };
       }
       if (!check.ok && others.length) {
         error("phrase", others[0] === "electrum2fa" ? t("kind2fa") : others[0] === "slip39" ? t("kindShare") : t("kindWrong", t("kindNames")[others[0]]));
@@ -47240,7 +47370,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       el("h2", {}, t("bep2Done")),
       el("p", {}, t("bep2DoneText")),
       el("dl", {}, ...value(t("answer"), writeSigned({ from: from[0].address, symbol, amount, to, ...signed }))),
-      el("dl", {}, ...plain2(t("token"), symbol), ...plain2(t("amount"), showBep2Amount(amount)), ...value(t("to"), to), ...value(t("pub"), signed.publicKey), ...value(t("signature"), signed.signature)),
+      el("dl", {}, ...plain3(t("token"), symbol), ...plain3(t("amount"), showBep2Amount(amount)), ...value(t("to"), to), ...value(t("pub"), signed.publicKey), ...value(t("signature"), signed.signature)),
       el("details", {}, el("summary", {}, t("signedText")), el("p", { className: "data" }, signed.message)),
       el("h3", {}, t("bep2Next")),
       el("ol", {}, ...t("bep2Steps").map((s) => el("li", {}, s))),
@@ -49415,7 +49545,7 @@ THE SOFTWARE.`]];
     } }, svg(32, on ? EYE_OFF : EYE, true), t(on ? "privacyOff" : "privacy"));
   }
   var link = (href, text, props = {}) => el("a", { href, target: "_blank", rel: "noopener noreferrer", ...props }, ...[text].flat());
-  var plain2 = (name, text) => [el("dt", {}, name), el("dd", {}, el("span", { className: "data" }, text))];
+  var plain3 = (name, text) => [el("dt", {}, name), el("dd", {}, el("span", { className: "data" }, text))];
   function plate(words, wrong = []) {
     return el("ol", { className: "plate blur" }, ...words.map((w, i) => el("li", { className: wrong.includes(i + 1) ? "wrong" : "" }, el("span", {}, String(i + 1)), w)));
   }
@@ -49588,6 +49718,7 @@ THE SOFTWARE.`]];
       return [
         el("h2", {}, t("assetsTitle")),
         el("p", {}, t("assetsHow")),
+        ...bornNotes(src),
         ...online.length ? [el("div", { className: "acts" }, el("button", { type: "button", className: "main", onclick: () => copy(online.join(`
 `), note) }, t("assetsCopy", num2(online.length))), link(online1(), t("assetsOpen"), { className: "second" })), note, el("p", { className: "hint" }, t("assetsPrivacy"))] : [],
         ...groups.flatMap((list) => [
@@ -49607,7 +49738,7 @@ THE SOFTWARE.`]];
       el("p", {}, t("foundText")),
       ...before,
       el("div", { className: "title" }, logo(net), el("b", {}, net.name)),
-      el("dl", {}, ...plain2(t("address"), row.address), ...plain2(t("pathCol"), row.path), ...wallet ? [el("dt", {}, t("walletStyle")), el("dd", {}, t("wallets")[wallet] ?? t("places")[wallet])] : []),
+      el("dl", {}, ...plain3(t("address"), row.address), ...plain3(t("pathCol"), row.path), ...wallet ? [el("dt", {}, t("walletStyle")), el("dd", {}, t("wallets")[wallet] ?? t("places")[wallet])] : []),
       pathParts(row.path, true),
       el("dl", {}, ...value(t("priv"), row.privateKey, { secret: true })),
       /^(eth|rsk)/.test(net.type) ? el("p", { className: "note" }, t("foundEvm")) : null,
@@ -49689,7 +49820,7 @@ THE SOFTWARE.`]];
     finish({ draw: () => [
       el("h2", {}, t("none")),
       el("p", {}, t("noneText", num2(total))),
-      el("dl", {}, ...shown.flatMap(([n, a]) => plain2(n, a))),
+      el("dl", {}, ...shown.flatMap(([n, a]) => plain3(n, a))),
       el("div", { className: "acts" }, app.picked || preset ? el("button", { type: "button", className: "second", onclick: () => {
         app.picked = "";
         $("how").value = "auto";
@@ -49749,7 +49880,7 @@ THE SOFTWARE.`]];
         } }, t("tUnlock"))
       ].filter(Boolean) });
     if (hit.kind === "hex")
-      return finish({ draw: () => [el("h2", {}, t("keyFixed")), el("p", {}, t("keySame")), el("dl", {}, ...plain2(t("address"), hit.row.address), ...value(t("priv"), hit.text, { secret: true })), el("p", { className: "warn" }, t("keyWarn"))] });
+      return finish({ draw: () => [el("h2", {}, t("keyFixed")), el("p", {}, t("keySame")), el("dl", {}, ...plain3(t("address"), hit.row.address), ...value(t("priv"), hit.text, { secret: true })), el("p", { className: "warn" }, t("keyWarn"))] });
     const key = readKey(hit.text);
     const nets = fits.length ? fits : NETWORKS.filter((n) => n.v?.[2] === hit.version && formsOf(n).includes("legacy")).sort((x, y) => rank(x) - rank(y)).slice(0, 1).flatMap((net) => ["segwit", "legacy"].filter((f) => formsOf(net).includes(f)).map((form) => ({ net, form })));
     const rows = key.compressed ? nets.map((x) => ({ net: x.net, wanted: x.address, ...keyRow(x.net, x.form, key.priv) })) : [];
@@ -49758,7 +49889,7 @@ THE SOFTWARE.`]];
     finish({ draw: () => [
       el("h2", {}, t("keyFixed")),
       el("p", { className: same === undefined ? "warn" : "note" }, t(same === undefined ? "keyOther" : same ? "keySame" : "keySum")),
-      el("dl", {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain2(list([t("address"), x.net.name]), x.address)), ...value(key.compressed ? "WIF" : `WIF (${t("uncompressed")})`, hit.text, { secret: true })),
+      el("dl", {}, ...(same ? [same] : fits.length ? [] : rows).flatMap((x) => plain3(list([t("address"), x.net.name]), x.address)), ...value(key.compressed ? "WIF" : `WIF (${t("uncompressed")})`, hit.text, { secret: true })),
       el("p", { className: "warn" }, t("keyWarn"))
     ] });
   });
@@ -50032,7 +50163,7 @@ THE SOFTWARE.`]];
           }
           go("keys");
         } }, sign2("keys"), t("useThese"))),
-        el("dl", {}, ...plain2(t("network"), hit.net.name), ...plain2(t("address"), hit.row.address), ...plain2(t("pathCol"), hit.row.path), ...value(t("priv"), hit.row.privateKey, { secret: true })),
+        el("dl", {}, ...plain3(t("network"), hit.net.name), ...plain3(t("address"), hit.row.address), ...plain3(t("pathCol"), hit.row.path), ...value(t("priv"), hit.row.privateKey, { secret: true })),
         el("p", { className: "warn" }, t("keyWarn"))
       ].filter(Boolean) });
     };
@@ -50285,6 +50416,10 @@ THE SOFTWARE.`]];
   $("form-shares").addEventListener("submit", runShares);
   $("request-box").addEventListener("submit", runTool);
   $("phrase").addEventListener("input", phraseChanged);
+  $("phrase").addEventListener("change", () => {
+    if (readSeedQr($("phrase").value))
+      phraseChanged();
+  });
   $("input").addEventListener("input", (e) => {
     if (e.target.id === "phrase")
       return;

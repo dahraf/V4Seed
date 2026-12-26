@@ -36,6 +36,7 @@ $('form-tool').addEventListener('submit', runTool);
 $('form-shares').addEventListener('submit', runShares);
 $('request-box').addEventListener('submit', runTool);
 $('phrase').addEventListener('input', phraseChanged);
+$('phrase').addEventListener('change', () => { if (core.readSeedQr($('phrase').value)) phraseChanged(); });
 $('input').addEventListener('input', (e) => {
   if (e.target.id === 'phrase') return;
   if ($(e.target.id + '-err')) $(e.target.id + '-err').textContent = '';

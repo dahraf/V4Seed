@@ -2,6 +2,8 @@
 
 ## Not published yet
 
+- Monero's 16 words (Polyseed) of wallets such as Feather and Cake Wallet are recognized and opened, also with a password, and the page says from which month the wallet can be.
+- SeedQR: the digits of a scanned code turn into words, and the details of a phrase show its SeedQR.
 - Three new networks: Stacks, Kaspa and Hedera (keys only, because the network gives out the account number). "Find" also looks for Ethereum-like addresses on Hedera's path.
 - The Keystore task also opens the stored data of the Phantom extension with its password and shows the words and keys inside. Several files can be chosen together, and the compressed storage files of Chrome (.ldb) are now read in full, also for MetaMask.
 - "Convert a key" also reads the secrets of XRP: the eight groups of numbers of Xaman and the family seed that starts with s. It shows both accounts they open and names a group that is wrong. The online address check clears such secrets.

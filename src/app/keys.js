@@ -6,7 +6,7 @@ import { copy, el, error, fold, folds, info, logo, pause, plain, value } from '.
 import { network } from './networks.js';
 import { mayHarden } from './options.js';
 import { go, render } from './page.js';
-import { kindsNow, openSource } from './source.js';
+import { bornNotes, kindsNow, openSource } from './source.js';
 import { $, app, list, num, t, usable } from './state.js';
 import { drawOutput, finish, job, progress } from './work.js';
 
@@ -144,6 +144,7 @@ export const makeTable = job(async (mine) => {
     const [technical, ...backup] = phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : [];
     return [
       el('div', { className: 'title' }, logo(net), el('h2', {}, `${net.name}: ${t(main === 'pub' ? 'pub' : 'tableTitle')}`)), el('p', { className: 'hint' }, main === 'pub' ? t('noAddress') : t('tapRow')),
+      ...bornNotes(src),
       el('div', { className: 'columns', role: 'group', 'aria-label': t('columns') }, el('span', {}, sign('columns'), t('columns')), tick('pathCol', columns.pathCol, (v) => { columns.pathCol = v; }), main === 'pub' ? null : tick('pub', columns.pub, (v) => { columns.pub = v; }), rows[0].privateKey ? tick('priv', app.showKeys || asking, (v) => { asking = v; if (!v) app.showKeys = false; }) : null),
       app.showKeys || asking ? el('div', { className: 'warn', role: 'status' }, el('p', {}, t('withKeysWarn')), app.showKeys ? null : el('button', { type: 'button', className: 'second', onclick: () => { app.showKeys = true; asking = false; drawOutput(); $('tick-priv').focus(); } }, sign('key'), t('withKeys'))) : null,
       el('table', { className: wide ? 'wide' : '' },
