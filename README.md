@@ -27,7 +27,7 @@
 
 | | Today | Check it yourself |
 | --- | --- | --- |
-| **Who makes it** | [dahraf](https://github.com/dahraf) on GitHub, under the name V4. The same maker answers on [Telegram](https://t.me/Dahraf_m). | The owner of this repository |
+| **Who makes it** | [dahraf](https://github.com/dahraf) on GitHub, under the name V4. It stands for "we for", like the slogan: we know the way. The same maker answers on [Telegram](https://t.me/Dahraf_m). | The owner of this repository |
 | **Age** | On GitHub since 23 December 2026. It is new and has not been in use for long. | [Commits](https://github.com/dahraf/V4Seed/commits/main), [changelog](CHANGELOG.md) |
 | **How it is written** | An AI assistant, directed by the maker, wrote most of the code and helped to test it. | The authors in the [commits](https://github.com/dahraf/V4Seed/commits/main) |
 | **Independent review** | None yet. All tests so far were run by the maker. | [Security report](SECURITY.md), with what it does not cover |
