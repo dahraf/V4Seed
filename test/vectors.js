@@ -309,6 +309,14 @@ export const POLYSEED = [
 // polyseed_dart 0.0.8 of Cake Wallet, test/polyseed_test.dart: [words, key, the same wallet in Monero's 25 words]
 export const POLYSEED_KEY = ['unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp', 'cbbd142d38347773d44aa830f5f01442aa6d0d3bb48571884479531248e6fa1c',
   'avidly chlorine gave yeti ramped certain hybrid comb governing amply hinder pamphlet offend geometry narrate unopened robot epoxy annoyed glide ingested ascend were austere unopened'];
+// Multisig: [text, first address]. BIP67 (bare public keys in P2SH), then BIP129, the first of these with its published checksum.
+export const MULTISIG = [
+  ['sh(sortedmulti(2,02ff12471208c14bd580709cb2358d98975247d8765f92bc25eab3b2763ed605f8,02fe6f0a5a297eb38c391581c4413e084773ea23954d93f7753db7dc0adc188b2f))', '39bgKC7RFbpoCRbtD5KEdkYKtNyhpsNa3Z'],
+  ['sh(sortedmulti(2,02632b12f4ac5b1d1b72b2a3b508c19172de44f6f46bcee50ba33f3f9291e47ed0,027735a29bae7780a9755fae7a1c4374c656ac6a69ea9f3697fda61bb99a4f3e77,02e2cc6bd5f45edd43bebe7cb9b675f0ce9ed3efe613b177588290ad188d11b404))', '3CKHTjBKxCARLzwABMu9yD85kvtm7WnMfH'],
+  ['sh(sortedmulti(2,022df8750480ad5b26950b25c7ba79d3e37d75f640f8e5d9bcd5b150a0f85014da,03e3818b65bcc73a7d64064106a859cc1a5a728c4345ff0b641209fba0d90de6e9,021f2f6e1e50cb6a953935c3601284925decd3fd21bc445712576873fb8c6ebc18))', '3Q4sF6tv9wsdqu2NtARzNCpQgwifm2rAba'],
+  ["wsh(sortedmulti(1,[59865f44/48'/0'/0'/2']026d15412460ba0d881c21837bb999233896085a9ed4e5445bd637c10e579768ba,[b7044ca6/48'/0'/0'/2']030baf0497ab406ff50cb48b4013abac8a0338758d2fd54cd934927afa57cc2062))#rzx9dffd", 'bc1quqy523xu3l8che3s8vja8n33qtg0uyugr9l5z092s3wa50p8t7rqy6zumf'],
+  ["wsh(sortedmulti(2,[b7868815/48'/0'/0'/2']xpub6FA5rfxJc94K1kNtxRby1hoHwi7YDyTWwx1KUR3FwskaF6HzCbZMz3zQwGnCqdiFeMTPV3YneTGS2YQPiuNYsSvtggWWMQpEJD4jXU7ZzEh/**,[eedff89a/48'/0'/0'/2']xpub6EhJvMneoLWAf8cuyLBLQiKiwh89RAmqXEqYeFuaCEHdHwxSRfzLrUxKXEBap7nZSHAYP7Jfq6gZmucotNzpMQ9Sb1nTqerqW8hrtmx6Y6o/**))", 'bc1qhs4u273g4azq7kqqpe6vh5wfhasfmrq7nheyzsnq77humd7rwtkqagvakf'],
+];
 // SeedSigner, docs/seed_qr/README.md: [digits, words]
 export const SEEDQR = [
   ['011513251154012711900771041507421289190620080870026613431420201617920614089619290300152408010643', 'attack pizza motion avocado network gather crop fresh patrol unusual wild holiday candy pony ranch winter theme error hybrid van cereal salon goddess expire'],

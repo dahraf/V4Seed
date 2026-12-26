@@ -32,4 +32,4 @@ Electrum, Cardano, Algorand, Polkadot, Kusama and TON have rules of their own: s
 
 ## Not covered
 
-Aezeed words (LND), wallets with keys shared between phone and server, and multisignature wallets.
+Wallets with keys shared between phone and server. Multisignature wallets have a task of their own, see `multisig.md`.

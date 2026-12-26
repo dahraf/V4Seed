@@ -2,6 +2,7 @@
 
 ## Not published yet
 
+- New task: a Bitcoin wallet with several signers (multisig). From its descriptor, exported file or the public keys it shows the addresses, says whether an address belongs to it, and gives the text to keep with every backup. Public keys only.
 - Monero's 16 words (Polyseed) of wallets such as Feather and Cake Wallet are recognized and opened, also with a password, and the page says from which month the wallet can be.
 - SeedQR: the digits of a scanned code turn into words, and the details of a phrase show its SeedQR.
 - Three new networks: Stacks, Kaspa and Hedera (keys only, because the network gives out the account number). "Find" also looks for Ethereum-like addresses on Hedera's path.

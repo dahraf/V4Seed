@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vWc3CpZQGXzmdAZdeYyCIpwZcJxxW6kMnAM4xZ/FA8o='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-swS6NUS4EpGZ3INYxGYGxdZ33RNr3aIsLRFJXjZ7Dcc='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -753,6 +753,22 @@ button.second.act+.err+*,#vault-pick{margin-bottom:.5rem}
         <input id="broken-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="broken-address-hint broken-address-err">
         <p class="err" id="broken-address-err" role="alert"></p>
         <button type="submit" class="main act" data-t="goFixkey"></button>
+      </form>
+
+      <form id="form-multisig" class="for-multisig" autocomplete="off" novalidate>
+        <label for="cosigners" data-t="cosigners" data-i="multisig"></label>
+        <p class="hint" id="cosigners-hint" data-t="cosignersHint"></p>
+        <textarea id="cosigners" class="secret" dir="ltr" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="cosigners-hint cosigners-err"></textarea>
+        <p class="err" id="cosigners-err" role="alert"></p>
+        <div class="pair" id="cosig-parts" hidden>
+          <div><label for="cosig-need" data-t="cosigNeed"></label><select id="cosig-need"></select></div>
+          <div><label for="cosig-form" data-t="form"></label><select id="cosig-form"></select></div>
+        </div>
+        <label for="cosigner-address" data-t="cosigFind"></label>
+        <p class="hint" id="cosigner-address-hint" data-t="cosigFindHint"></p>
+        <input id="cosigner-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="cosigner-address-hint cosigner-address-err">
+        <p class="err" id="cosigner-address-err" role="alert"></p>
+        <button type="submit" class="main act" data-t="goMultisig" data-sign="multisig"></button>
       </form>
 
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
@@ -18477,22 +18493,25 @@ account-id`), principal, new Uint8Array(32)));
   var OWN = ["ada", "dot", "algo", "ton", "xmr"];
   var needsSeed = (net) => isEd25519(net) || needsWords(net) || (net.type in P256);
   var withMaster = (net, master) => master ? { ...net, master } : net;
+  function hashAddress(net, v, hash) {
+    const b = concatBytes(version(v), hash);
+    return base58.encode(withSum(b, net.type === "grs" ? groestl2(b) : sha256(sha256(b))));
+  }
+  function scriptAddress(net, form, script) {
+    if (form === "script")
+      return segwit(net.hrp, 0, sha256(script));
+    return hashAddress(net, net.v[1], hash1602(form === "wrappedScript" ? concatBytes(bytes2(0, 32), sha256(script)) : script));
+  }
   function bitcoinAddress(net, form, pub) {
-    const sum = net.type === "grs" ? groestl2 : (b) => sha256(sha256(b));
-    const b58 = (v, hash) => {
-      const b = concatBytes(version(v), hash);
-      return base58.encode(withSum(b, sum(b)));
-    };
-    const oneOfOne = () => sha256(concatBytes(bytes2(81, 33), pub, bytes2(81, 174)));
+    const b58 = (v, hash) => hashAddress(net, v, hash);
     switch (form) {
       case "wrapped":
         return b58(net.wrapped ?? net.v[1], hash1602(concatBytes(bytes2(0, 20), hash1602(pub))));
       case "segwit":
         return segwit(net.hrp, 0, hash1602(pub));
       case "script":
-        return segwit(net.hrp, 0, oneOfOne());
       case "wrappedScript":
-        return b58(net.v[1], hash1602(concatBytes(bytes2(0, 32), oneOfOne())));
+        return scriptAddress(net, form, concatBytes(bytes2(81, 33), pub, bytes2(81, 174)));
       case "taproot": {
         const { taggedHash, lift_x, pointToBytes } = schnorr.utils;
         const x = pub.slice(1);
@@ -40475,6 +40494,200 @@ thigh throne total unseen weapon weary`.split(/\s/);
     return pieces.length ? raw + `
 ` + pieces.map(text).join("") : raw;
   }
+  // src/multisig.ts
+  init_utils();
+  var NETS = ["BTC Bitcoin", "BTC Bitcoin Testnet"];
+  var FORMATS = { p2sh: "legacy", p2wsh: "script", "p2wsh-p2sh": "wrappedScript", "p2sh-p2wsh": "wrappedScript" };
+  var HARD = 2147483648;
+  var INPUT = "0123456789()[],'/*abcdefgh@:$%{}IJKLMNOPQRSTUVWXYZ&+-.;<=>?!^_|~ijklmnopqrstuvwxyzABCDEFGH`#\"\\ ";
+  var OUTPUT = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  var GENERATOR = [0xf5dee51989n, 0xa9fdca3312n, 0x1bab10e32dn, 0x3706b1677an, 0x644d626ffdn];
+  function descriptorSum(text) {
+    let sum = 1n;
+    const add = (n) => {
+      const top2 = sum >> 35n;
+      sum = (sum & 0x7ffffffffn) << 5n ^ BigInt(n);
+      GENERATOR.forEach((g, i) => {
+        if (top2 >> BigInt(i) & 1n)
+          sum ^= g;
+      });
+    };
+    let group = [];
+    for (const c of text) {
+      const at = INPUT.indexOf(c);
+      if (at < 0)
+        return null;
+      add(at & 31);
+      group.push(at >> 5);
+      if (group.length === 3) {
+        add(group[0] * 9 + group[1] * 3 + group[2]);
+        group = [];
+      }
+    }
+    if (group.length)
+      add(group.reduce((n, x) => n * 3 + x, 0));
+    for (let i = 0;i < 8; i++)
+      add(0);
+    sum ^= 1n;
+    return Array.from({ length: 8 }, (_, i) => OUTPUT[Number(sum >> BigInt(5 * (7 - i)) & 31n)]).join("");
+  }
+
+  class Refused extends Error {
+    why;
+    constructor(why) {
+      super(why);
+      this.why = why;
+    }
+  }
+  var refuse = (why) => {
+    throw new Refused(why);
+  };
+  var step = (text) => {
+    const n = Number(text);
+    return n < HARD ? n : refuse("format");
+  };
+  var originOf = (print2 = "", path = "") => print2 ? [print2.toLowerCase(), ...path.replace(/^m?\/?/, "").replace(/[hH]/g, "'").split("/").filter(Boolean)].join("/") : "";
+  function readSigner(text, nets, loose) {
+    const [, print2, path, key, tail] = text.match(/^(?:\[([0-9a-fA-F]{8})((?:\/\d+['hH]?)*)\])?([0-9A-Za-z]+)(\/.*)?$/) ?? refuse("format");
+    const origin = originOf(print2, path);
+    if (/^0[23][0-9a-fA-F]{64}$/.test(key) && !tail) {
+      const pub = hexToBytes(key);
+      try {
+        secp256k1.Point.fromBytes(pub);
+      } catch {
+        refuse("format");
+      }
+      return { signer: { pub, origin, steps: [], ends: null }, form: "legacy", nets };
+    }
+    if (/^([5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}|[0-9a-fA-F]{64})$/.test(key))
+      refuse("private");
+    const reads = (net) => net.id === NETS[0] === /^[xyzYZ]/.test(key) && !!parseExtendedKey(key, net);
+    const fits = nets.filter(reads);
+    if (!fits.length)
+      refuse(NETS.some((id) => reads(findNetwork(id))) ? "net" : "format");
+    const { node, form } = parseExtendedKey(key, fits[0]);
+    if (node.privateKey) {
+      node.wipePrivateData();
+      refuse("private");
+    }
+    if (/\d['hH]|\*['hH]/.test(tail ?? ""))
+      refuse("hard");
+    const [, fixed, end, a, b] = (tail ?? (loose ? "/**" : "")).match(/^((?:\/\d+)*)(\/\*\*|\/<(\d+);(\d+)>\/\*|\/\*)?$/) ?? refuse("format");
+    const steps = fixed.split("/").filter(Boolean).map(step);
+    const ends = !end ? null : end === "/**" ? [[0], [1]] : end === "/*" ? [[]] : [[step(a)], [step(b)]];
+    return { signer: { node, origin, steps, ends }, form, nets: fits };
+  }
+  function build(parts, need, form, { sorted = true, bare = false } = {}) {
+    let nets = NETS.map((id) => findNetwork(id));
+    const forms = new Set;
+    const signers = parts.map((text) => {
+      const read = readSigner(text, nets, bare);
+      nets = read.nets;
+      forms.add(read.form);
+      return read.signer;
+    });
+    const own = forms.size === 1 ? [...forms][0] : "";
+    const plan = { need, sorted, form: form && !(bare && ["script", "wrappedScript"].includes(own)) ? form : own, net: nets[0], signers, bare, chains: Math.max(1, ...signers.map((s) => s.ends?.length ?? 0)) };
+    if (signers.length < 2 || signers.length > (plan.form === "legacy" ? 15 : 20) || !(need >= 1 && need <= signers.length))
+      refuse("need");
+    const keys = signers.map((s) => bytesToHex(s.pub ?? s.node.publicKey) + s.steps.join("/") + JSON.stringify(s.ends));
+    if (new Set(keys).size < keys.length)
+      refuse("same");
+    return plan;
+  }
+  function readDescriptor(text) {
+    const [, body, sum] = text.replace(/\s+/g, "").match(/^([^#]+)(?:#(.*))?$/) ?? refuse("format");
+    if (sum !== undefined && sum !== descriptorSum(body))
+      refuse("checksum");
+    const [, outer, kind, inner, tail] = body.match(/^((?:sh\(|wsh\(|sh\(wsh\())(multi|sortedmulti)\(([^()]+)\)(\)+)$/) ?? refuse("format");
+    if (tail.length !== (outer.match(/\(/g) ?? []).length)
+      refuse("format");
+    const [need, ...keys] = inner.split(",");
+    if (!/^\d{1,2}$/.test(need))
+      refuse("format");
+    return build(keys, Number(need), { "sh(": "legacy", "wsh(": "script" }[outer] ?? "wrappedScript", { sorted: kind === "sortedmulti" });
+  }
+  function readFile(text) {
+    let need = 0, total = 0, form = "legacy", path = "";
+    const keys = [];
+    for (const line of text.split(/[\r\n]+/).map((x) => x.trim())) {
+      if (!line || line.startsWith("#"))
+        continue;
+      const [, name, value] = line.match(/^([^:]+):\s*(.*)$/) ?? refuse("format");
+      const field = name.trim().toLowerCase();
+      if (field === "policy") {
+        const m = value.match(/^(\d+)\s*(?:of|\/)\s*(\d+)$/i) ?? refuse("format");
+        need = Number(m[1]);
+        total = Number(m[2]);
+      } else if (field === "format")
+        form = FORMATS[value.toLowerCase()] ?? refuse("format");
+      else if (field === "derivation")
+        path = value;
+      else if (/^[0-9a-f]{8}$/.test(field))
+        keys.push(`[${originOf(field, path)}]${value}/**`);
+      else if (field !== "name")
+        refuse("format");
+    }
+    if (keys.length !== total)
+      refuse("need");
+    return build(keys, need, form);
+  }
+  function readMultisig(text, need = 2, form = "script") {
+    let source = text.trim();
+    try {
+      if (source.startsWith("{")) {
+        try {
+          source = String(JSON.parse(source).descriptor ?? "");
+        } catch {
+          refuse("format");
+        }
+      }
+      if (!source || source.length > 20000)
+        refuse("format");
+      if (/^\s*policy\s*:/im.test(source))
+        return readFile(source);
+      if (source.includes("("))
+        return readDescriptor(source);
+      return build(source.split(/[\s,;]+/).filter(Boolean), need, form, { bare: true });
+    } catch (e) {
+      if (e instanceof Refused)
+        return { error: e.why };
+      throw e;
+    }
+  }
+  var number2 = (n) => n <= 16 ? Uint8Array.of(80 + n) : Uint8Array.of(1, n);
+  function multisigScript(need, keys) {
+    return concatBytes(number2(need), ...keys.flatMap((k) => [Uint8Array.of(k.length), k]), number2(keys.length), Uint8Array.of(174));
+  }
+  var isRanged = (plan) => plan.signers.some((s) => s.ends);
+  function multisigAddresses(plan) {
+    const parents = plan.signers.map((s) => s.node ? (s.ends ?? [[]]).map((end) => [...s.steps, ...end].reduce((node, n) => node.deriveChild(n), s.node)) : []);
+    return (chain, index) => {
+      const keys = plan.signers.map((s, i) => {
+        if (s.pub)
+          return s.pub;
+        const parent = parents[i][chain] ?? parents[i][0];
+        return (s.ends ? parent.deriveChild(index) : parent).publicKey;
+      });
+      if (plan.sorted)
+        keys.sort((a, b) => bytesToHex(a) < bytesToHex(b) ? -1 : 1);
+      return scriptAddress(plan.net, plan.form, multisigScript(plan.need, keys));
+    };
+  }
+  function multisigDescriptor(plan) {
+    const keys = plan.signers.map((s) => {
+      const key = s.pub ? bytesToHex(s.pub) : extendedKeys(s.node, plan.net, "legacy").xpub;
+      const end = !s.ends ? "" : s.ends.length > 1 ? `/<${s.ends[0][0]};${s.ends[1][0]}>/*` : "/*";
+      return `${s.origin ? `[${s.origin}]` : ""}${key}${s.steps.map((n) => `/${n}`).join("")}${end}`;
+    });
+    const multi = `${plan.sorted ? "sortedmulti" : "multi"}(${plan.need},${keys.join(",")})`;
+    const body = { legacy: `sh(${multi})`, script: `wsh(${multi})` }[plan.form] ?? `sh(wsh(${multi}))`;
+    return `${body}#${descriptorSum(body)}`;
+  }
+  var SAMPLE_MULTISIG = Object.freeze({
+    text: "wsh(sortedmulti(2,[1cf0bf7e/48'/0'/0'/2']xpub6FL8FhxNNUVnG64YurPd16AfGyvFLhh7S2uSsDqR3Qfcm6o9jtcMYwh6DvmcBF9qozxNQmTCVvWtxLpKTnhVLN3Pgnu2D3pAoXYFgVyd8Yz/**,[4fc1dd4a/48'/0'/0'/2']xpub6EebMbEps7ZcV3FYEnddRsvrFWDrt2tiPmCeM7pPXQEmphvq9ZfJ1LWFUDjf3vxCeBuPrfyGrMazWUsYsetrnHatQZVLJH7LsgCjtMqdzgj/**))",
+    address: "bc1qrgc6p3kylfztu06ysl752gwwuekhvtfh9vr7zg43jvu60mutamcsv948ej"
+  });
   // src/xrp.ts
   init_sha2();
   init_utils();
@@ -40515,7 +40728,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     return `${String(n).padStart(5, "0")}${n * (i * 2 + 1) % 9}`;
   });
   var xrpSeed = (raw, ed) => encode(ed ? SEED_ED : SEED, raw);
-  var number2 = (n) => {
+  var number3 = (n) => {
     const out = new Uint8Array(4);
     new DataView(out.buffer).setUint32(0, n);
     return out;
@@ -40524,7 +40737,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   var { Fn: Fn4, BASE: BASE2 } = secp256k1.Point;
   function scalar(...parts) {
     for (let i = 0;; i++) {
-      const raw = half(...parts, number2(i));
+      const raw = half(...parts, number3(i));
       if (secp256k1.utils.isValidSecretKey(raw))
         return Fn4.fromBytes(raw);
     }
@@ -40536,7 +40749,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     if (edOnly)
       return [ed];
     const root = scalar(raw);
-    const key = Fn4.toBytes(Fn4.add(root, scalar(BASE2.multiply(root).toBytes(true), number2(0))));
+    const key = Fn4.toBytes(Fn4.add(root, scalar(BASE2.multiply(root).toBytes(true), number3(0))));
     return [row("secp256k1", secp256k1.getPublicKey(key), key), ed];
   }
   // src/recover.ts
@@ -41036,7 +41249,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   // src/icons.js
   var ALL = "M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z";
   var HOUSE = "M4 15 16 5l12 10M8 12v15h16V12M13 27v-7h6v7";
-  var GROUPS = [["gFix", ["check", "find", "assets", "repair", "fixkey"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "keystore", "bip85", "key"]], ["gLearn", ["trust", "terms"]]];
+  var GROUPS = [["gFix", ["check", "find", "assets", "repair", "fixkey"]], ["gMake", ["create", "keys"]], ["gOld", ["bep2"]], ["gExpert", ["shares", "bip38", "keystore", "bip85", "multisig", "key"]], ["gLearn", ["trust", "terms"]]];
   var CHECK = "M6 17l7 7L26 9";
   var UNLOCKED = "M8 15V10a8 8 0 0 1 15-4M5 15h22v13H5zM16 20v4";
   var CLOSED = "M8 15V10a8 8 0 0 1 16 0v5M5 15h22v13H5zM16 20v4";
@@ -41060,6 +41273,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     key: "M20 4a8 8 0 1 0 .01 0M14.500 17.500 5 27v2h5v-4h4M22 10h.01",
     bep2: "M4 11h22l-6-6M28 21H6l6 6",
     assets: "M16 4c6 0 11 2 11 4s-5 4-11 4S5 10 5 8s5-4 11-4M5 8v8c0 2 5 4 11 4s11-2 11-4V8M5 16v8c0 2 5 4 11 4s11-2 11-4v-8",
+    multisig: "M8 5a4 4 0 1 0 .01 0M24 5a4 4 0 1 0 .01 0M16 19a4 4 0 1 0 .01 0M8 13v3h16v-3M16 16v3",
     fixkey: "M20 4a8 8 0 1 0 .01 0M14.500 17.500 11 21M8 24l-3 3v2h5v-4M22 10h.01M4 16h4M6 14v4",
     terms: "M16 8C13 5 8 5 4 6v19c4-1 9-1 12 2 3-3 8-3 12-2V6c-4-1-9-1-12 2zM16 8v19"
   };
@@ -42248,6 +42462,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: (kind) => `كان هناك أيضًا جزء لا مفتاح فيه: ${kind}.`,
     vaultOther: "كلمة السر صحيحة، لكن العنوان المكتوب في الملف لا يعود إلى هذا المفتاح.",
     vaultNext: "يمكنك استيراد هذا المفتاح الخاص في محفظة مثل MetaMask أو Trust Wallet. المفتاح نفسه يعمل على كل الشبكات الشبيهة بـ Ethereum.",
+    multisig: "محفظة متعددة التوقيعات",
+    multisigText: "اعرض عناوين محفظة Bitcoin تحتاج إلى عدة توقيعات، أو تحقق من أن عنوانًا يخصها. بالمفاتيح العامة فقط.",
     key: "تحويل مفتاح (WIF وhex)",
     keyText: "عندما تطلب محفظة مفتاحك الخاص بصيغة أخرى.",
     check: "فحص عنوان عبر الإنترنت",
@@ -42308,7 +42524,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     yourKey: "المفتاح الخاص لهذا العنوان",
     steps: { purpose: "المعيار", coin: "العملة", account: "الحساب", change: "استلام أو باقي", index: "رقم العنوان", step: "خطوة", root: "بلا مسار" },
     guide: "كيف تفعل ذلك",
-    guides: { find: ["الصق العنوان الذي عليه الأموال. يظهر شعار شبكته تحته.", "اكتب كلمات تلك المحفظة بالترتيب.", "إن لم تعرف أي محفظة أنشأته، فاترك «لا أعرف».", "اضغط «اعثر على المفتاح». إذا كان العنوان من هذه الكلمات ظهر مساره ومفتاحه هنا."], repair: ["الصق عنوانًا واحدًا من المحفظة نفسها. بدونه لا يمكن تمييز الجواب الصحيح من غيره.", "حدد المشكلة: كلمات ناقصة أو ترتيبها أو عبارة المرور.", "اكتب الكلمات، وضع ? مكان كل كلمة لا تعرفها.", "اضغط «ابدأ الإصلاح». إن كان سيطول رأيت الوقت أولًا."], assets: ["اكتب الكلمات واضغط «أظهر العناوين».", "انسخ العناوين وامسح الصفحة.", "اتصل بالإنترنت والصقها في صفحة «فحص عنوان عبر الإنترنت»."], fixkey: ["اكتب المفتاح، وضع ? مكان كل حرف غير مقروء.", "إن كان لديك عنوان هذا المفتاح فاكتبه أيضًا.", "اضغط «أصلح المفتاح»."], keys: ["اكتب الكلمات.", "اختر الشبكة ونوع العنوان.", "إن لم تكن متأكدًا فأبقِ المسار القياسي.", "اضغط «أنشئ جدول العناوين»، ثم المس عنوانًا لترى QR أو مفتاحه."], create: ["أبقِ «المتصفح»، إلا إذا كنت ترمي النرد أو العملات بنفسك.", "اختر 12 أو 24 كلمة وأبقِ English.", "اضغط «أنشئ الكلمات» واكتبها على ورق.", "اضغط «افحص ورقتي» لتتأكد أنك كتبتها صحيحة."], bip38: ["اختر القفل أو الفتح.", "اختر شبكة المفتاح. الفتح يحتاج إلى الشبكة نفسها.", "اكتب المفتاح وكلمة السر. لا يمكن استعادة كلمة سر منسية."], bip85: ["اكتب عبارة الاسترداد الرئيسية.", "اختر ما تريد إنشاءه. لمحفظة جديدة أبقِ «عبارة الاسترداد».", "سجّل الفهرس، حتى تستطيع إنشاء السر نفسه من جديد."], keystore: ["اختر ملف JSON أو ملفات تخزين MetaMask أو Phantom، أو الصق نصها.", "اكتب كلمة السر التي اختيرت عند إنشاء المحفظة أو الملف. لا يُفتح بدونها.", "اضغط «افتح الملف». قد يستغرق حتى دقيقة. إن كانت بيانات MetaMask أو Phantom ظهرت العبارة والمفاتيح التي فيها."], shares: ["اختر نوع النسخة.", "اكتب كل جزء في سطر مستقل.", "اضغط «اجمع» وقارن النتيجة بعنوان من محفظتك."], key: ["اختر الشبكة.", "اكتب المفتاح الخاص بصيغة WIF أو hex.", "اضغط «حوّل» لترى عنوانه وصيغته الأخرى."], bep2: ["الصق رمز الطلب من الصفحة المتصلة.", "قارن الوجهة بمحفظتك.", "اكتب كلمات المحفظة القديمة واضغط «وقّع بلا إنترنت».", "انسخ رمز الجواب وعُد به إلى الصفحة المتصلة."] },
+    guides: { find: ["الصق العنوان الذي عليه الأموال. يظهر شعار شبكته تحته.", "اكتب كلمات تلك المحفظة بالترتيب.", "إن لم تعرف أي محفظة أنشأته، فاترك «لا أعرف».", "اضغط «اعثر على المفتاح». إذا كان العنوان من هذه الكلمات ظهر مساره ومفتاحه هنا."], repair: ["الصق عنوانًا واحدًا من المحفظة نفسها. بدونه لا يمكن تمييز الجواب الصحيح من غيره.", "حدد المشكلة: كلمات ناقصة أو ترتيبها أو عبارة المرور.", "اكتب الكلمات، وضع ? مكان كل كلمة لا تعرفها.", "اضغط «ابدأ الإصلاح». إن كان سيطول رأيت الوقت أولًا."], assets: ["اكتب الكلمات واضغط «أظهر العناوين».", "انسخ العناوين وامسح الصفحة.", "اتصل بالإنترنت والصقها في صفحة «فحص عنوان عبر الإنترنت»."], fixkey: ["اكتب المفتاح، وضع ? مكان كل حرف غير مقروء.", "إن كان لديك عنوان هذا المفتاح فاكتبه أيضًا.", "اضغط «أصلح المفتاح»."], keys: ["اكتب الكلمات.", "اختر الشبكة ونوع العنوان.", "إن لم تكن متأكدًا فأبقِ المسار القياسي.", "اضغط «أنشئ جدول العناوين»، ثم المس عنوانًا لترى QR أو مفتاحه."], create: ["أبقِ «المتصفح»، إلا إذا كنت ترمي النرد أو العملات بنفسك.", "اختر 12 أو 24 كلمة وأبقِ English.", "اضغط «أنشئ الكلمات» واكتبها على ورق.", "اضغط «افحص ورقتي» لتتأكد أنك كتبتها صحيحة."], bip38: ["اختر القفل أو الفتح.", "اختر شبكة المفتاح. الفتح يحتاج إلى الشبكة نفسها.", "اكتب المفتاح وكلمة السر. لا يمكن استعادة كلمة سر منسية."], bip85: ["اكتب عبارة الاسترداد الرئيسية.", "اختر ما تريد إنشاءه. لمحفظة جديدة أبقِ «عبارة الاسترداد».", "سجّل الفهرس، حتى تستطيع إنشاء السر نفسه من جديد."], keystore: ["اختر ملف JSON أو ملفات تخزين MetaMask أو Phantom، أو الصق نصها.", "اكتب كلمة السر التي اختيرت عند إنشاء المحفظة أو الملف. لا يُفتح بدونها.", "اضغط «افتح الملف». قد يستغرق حتى دقيقة. إن كانت بيانات MetaMask أو Phantom ظهرت العبارة والمفاتيح التي فيها."], shares: ["اختر نوع النسخة.", "اكتب كل جزء في سطر مستقل.", "اضغط «اجمع» وقارن النتيجة بعنوان من محفظتك."], multisig: ["الصق الـ descriptor أو الملف الذي صدّرته محفظتك أو xpub لكل موقّع.", "للتحقق من عنوان، اكتبه أيضًا.", "اضغط «اعرض العناوين»."], key: ["اختر الشبكة.", "اكتب المفتاح الخاص بصيغة WIF أو hex.", "اضغط «حوّل» لترى عنوانه وصيغته الأخرى."], bep2: ["الصق رمز الطلب من الصفحة المتصلة.", "قارن الوجهة بمحفظتك.", "اكتب كلمات المحفظة القديمة واضغط «وقّع بلا إنترنت».", "انسخ رمز الجواب وعُد به إلى الصفحة المتصلة."] },
     path: "مسار اشتقاق مخصص",
     pathErr: "يكون المسار مثل m/44'/60'/0'/0/0.",
     deep: "بحث عميق (فهارس وحسابات أكثر، وأبطأ)",
@@ -42378,6 +42594,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: "عنوان هذا المفتاح",
     brokenAddressHint: "لازم لمفتاح hex. واختياري لغيره، حيث يؤكد الجواب.",
     brokenNeeds: "مفتاح hex بلا مجموع اختباري. من دون عنوان لا يمكن تمييز الجواب الصحيح من غيره.",
+    goMultisig: "اعرض العناوين",
+    cosigners: "المفاتيح العامة للموقّعين",
+    cosignersHint: "الـ descriptor، أو الملف النصي من Coldcard أو BlueWallet، أو xpub لكل موقّع في سطر. لا تكتب هنا كلمات ولا مفاتيح خاصة.",
+    cosigNeed: "التوقيعات المطلوبة",
+    cosigFind: "عنوان للتحقق منه (اختياري)",
+    cosigFindHint: "تُجرَّب أول 1000 عنوان من كل نوع.",
+    msErrors: { format: "تعذّرت قراءة هذا النص. المدعوم هو sortedmulti وmulti على Bitcoin فقط.", checksum: "الأحرف الأخيرة من الـ descriptor (checksum) لا تطابق بقيته. انسخه كاملًا من جديد.", private: "يوجد هنا مفتاح خاص. احذفه واستعمل المفاتيح العامة (xpub) فقط.", hard: "بعد xpub خطوة عليها ' ولا يمكن حسابها من مفتاح عام.", same: "مفتاح مكتوب مرتين.", need: "عدد المفاتيح لا يناسب التوقيعات المطلوبة. يلزم مفتاحان على الأقل.", net: "بعض المفاتيح لشبكة Bitcoin وبعضها لشبكتها التجريبية." },
+    msTitle: (m, n) => `${m} من ${n} توقيعات`,
+    msFound: (x) => `هذا العنوان يخص هذه المحفظة: ${x}.`,
+    msNotFound: (n) => `هذا العنوان ليس بين أول ${n} من كل نوع.`,
+    msBackup: "نسخة احتياطية من المحفظة نفسها",
+    msBackupText: (m) => `للاستعادة لا تكفي كلمات ${m} من الموقّعين، بل يلزم هذا النص أيضًا. احفظه مع كل نسخة احتياطية. لا يمكن الإنفاق به، لكنه يكشف كل العناوين والرصيد.`,
+    msSigners: "الموقّعون",
+    msSigner: (n) => `الموقّع ${n}`,
+    msUnknown: "المسار غير مذكور",
     goFixkey: "أصلح المفتاح",
     busyKey: (a, b, m) => `جُرّب ${a} من ${b} احتمال.${m ? ` بقي نحو ${m} على الأكثر.` : ""}`,
     brokenNone: "لم يُعثر على مفتاح صالح. ربما أكثر من حرفين خاطئان. ضع ? مكان الأحرف التي تشك فيها. ولا يمكن إصلاح مفاتيح Groestlcoin هنا.",
@@ -42645,6 +42876,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: ["BIP38", "طريقة لقفل مفتاح خاص واحد بكلمة سر. تبدأ النتيجة بـ 6P ولا فائدة منها بدون كلمة السر.", "مناسبة لمفتاح محفوظ على ورق. احفظ كلمة السر في مكان آخر."],
     childKind: ["BIP85", "يصنع أسرارًا مستقلة من عبارة استرداد رئيسية واحدة. من يرى سرًا فرعيًا لا يستطيع الوصول إلى الرئيسي.", "استخدم فهرسًا مختلفًا لكل غرض وسجّله. الفهرس نفسه يعطي السر نفسه دائمًا."],
     keystore: ["Keystore وبيانات MetaMask وPhantom", "ملف يحمل مفتاحًا خاصًا مقفلًا بكلمة سر. تصنعه محافظ مثل Geth وMyEtherWallet، ويبدأ اسمه عادةً بـ UTC. وتحفظ MetaMask وPhantom عبارتك ومفاتيحك بالطريقة نفسها، مقفلة بكلمة سر في تخزين المتصفح.", "كلمة السر هي التي اختيرت عند إنشاء الملف، أو كلمة سر إضافة المحفظة، لا كلمة سر هاتفك."],
+    multisig: ["محفظة متعددة التوقيعات", "لا يتحرك مالها إلا بتوقيع عدة مفاتيح، مثل 2 من 3. لذلك لا يضيع المال بسرقة مفتاح واحد أو فقدانه.", "احفظ الـ descriptor أيضًا. من دون المفاتيح العامة لكل الموقّعين لا يمكن إنشاء العناوين."],
     shares: ["نسخة احتياطية مجزّأة", "تُقسّم الكلمات إلى أجزاء، حتى لا يكشف جزء مسروق كل شيء.", "SLIP39 لمحفظة Trezor وSeed XOR لمحفظة Coldcard. اختر النوع الذي صُنعت به أجزاؤك."],
     checksum: ["المجموع الاختباري (Checksum)", "جزء من الكلمة الأخيرة يبيّن هل الكلمات الأخرى صحيحة. لذلك ليست كل 12 كلمة صالحة.", "إن لم تتوافق الكلمات فراجع الترتيب والإملاء، أو افتح «إصلاح الكلمات»."]
   };
@@ -42940,6 +43172,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: (kind) => `Havia também uma parte sem chave: ${kind}.`,
     vaultOther: "A senha está certa, mas o endereço que está no arquivo não pertence a esta chave.",
     vaultNext: "Você pode importar esta chave privada em uma carteira como MetaMask ou Trust Wallet. A mesma chave vale em todas as redes do tipo Ethereum.",
+    multisig: "Carteira multiassinatura",
+    multisigText: "Veja os endereços de uma carteira de Bitcoin que precisa de várias assinaturas, ou confira se um endereço é dela. Só com chaves públicas.",
     key: "Converter uma chave",
     keyText: "Para quando uma carteira pede sua chave privada em outro formato.",
     check: "Ver um endereço online",
@@ -43000,7 +43234,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     yourKey: "Chave privada deste endereço",
     steps: { purpose: "Padrão", coin: "Moeda", account: "Conta", change: "Receber ou troco", index: "Número do endereço", step: "Passo", root: "Sem caminho" },
     guide: "Como fazer",
-    guides: { find: ["Cole o endereço onde estão os fundos. O logotipo da rede aparece embaixo.", "Digite as palavras dessa carteira em ordem.", "Se não sabe qual carteira o criou, deixe “Não sei”.", "Toque em Encontrar a chave. Se o endereço for destas palavras, o caminho e a chave aparecem aqui."], repair: ["Cole um endereço da mesma carteira. Sem ele, não dá para distinguir a resposta certa das outras.", "Diga qual é o problema: palavras faltando, a ordem ou a passphrase.", "Digite as palavras, com ? no lugar de cada uma que você não sabe.", "Toque em Começar o conserto. Se for demorar, você vê o tempo antes."], assets: ["Digite as palavras e toque em Mostrar os endereços.", "Copie os endereços e limpe a página.", "Fique online e cole-os na página Ver um endereço online."], fixkey: ["Digite a chave, com ? no lugar de cada caractere ilegível.", "Se você tem o endereço desta chave, digite-o também.", "Toque em Consertar a chave."], keys: ["Digite as palavras.", "Escolha a rede e o tipo de endereço.", "Se não tem certeza, mantenha o caminho padrão.", "Toque em Criar a tabela de endereços e depois em um endereço para ver o QR ou a chave."], create: ["Mantenha Navegador, a não ser que você mesmo jogue dados ou moedas.", "Escolha 12 ou 24 palavras e mantenha English.", "Toque em Criar as palavras e escreva-as no papel.", "Toque em Conferir meu papel para ter certeza de que escreveu certo."], bip38: ["Escolha Bloquear ou Abrir.", "Escolha a rede da chave. Para abrir, use a mesma.", "Digite a chave e a senha. Uma senha esquecida não pode ser recuperada."], bip85: ["Digite sua frase de recuperação principal.", "Escolha o que criar. Para uma carteira nova, mantenha Frase de recuperação.", "Anote o índice, para poder criar o mesmo segredo de novo."], keystore: ["Escolha o arquivo JSON ou os arquivos da MetaMask ou Phantom, ou cole o texto.", "Digite a senha escolhida quando a carteira ou o arquivo foi criado. Sem ela não abre.", "Toque em Abrir o arquivo. Pode levar até um minuto. Se forem dados da MetaMask ou Phantom, a frase e as chaves de dentro aparecem."], shares: ["Escolha o tipo de backup.", "Escreva cada parte em uma linha.", "Toque em Juntar e compare o resultado com um endereço da sua carteira."], key: ["Escolha a rede.", "Digite a chave privada em WIF ou hex.", "Toque em Converter para ver o endereço e o outro formato."], bep2: ["Cole o código de pedido da página online.", "Compare o destino com a sua própria carteira.", "Digite as palavras da carteira antiga e toque em Assinar offline.", "Copie o código de resposta e leve-o de volta à página online."] },
+    guides: { find: ["Cole o endereço onde estão os fundos. O logotipo da rede aparece embaixo.", "Digite as palavras dessa carteira em ordem.", "Se não sabe qual carteira o criou, deixe “Não sei”.", "Toque em Encontrar a chave. Se o endereço for destas palavras, o caminho e a chave aparecem aqui."], repair: ["Cole um endereço da mesma carteira. Sem ele, não dá para distinguir a resposta certa das outras.", "Diga qual é o problema: palavras faltando, a ordem ou a passphrase.", "Digite as palavras, com ? no lugar de cada uma que você não sabe.", "Toque em Começar o conserto. Se for demorar, você vê o tempo antes."], assets: ["Digite as palavras e toque em Mostrar os endereços.", "Copie os endereços e limpe a página.", "Fique online e cole-os na página Ver um endereço online."], fixkey: ["Digite a chave, com ? no lugar de cada caractere ilegível.", "Se você tem o endereço desta chave, digite-o também.", "Toque em Consertar a chave."], keys: ["Digite as palavras.", "Escolha a rede e o tipo de endereço.", "Se não tem certeza, mantenha o caminho padrão.", "Toque em Criar a tabela de endereços e depois em um endereço para ver o QR ou a chave."], create: ["Mantenha Navegador, a não ser que você mesmo jogue dados ou moedas.", "Escolha 12 ou 24 palavras e mantenha English.", "Toque em Criar as palavras e escreva-as no papel.", "Toque em Conferir meu papel para ter certeza de que escreveu certo."], bip38: ["Escolha Bloquear ou Abrir.", "Escolha a rede da chave. Para abrir, use a mesma.", "Digite a chave e a senha. Uma senha esquecida não pode ser recuperada."], bip85: ["Digite sua frase de recuperação principal.", "Escolha o que criar. Para uma carteira nova, mantenha Frase de recuperação.", "Anote o índice, para poder criar o mesmo segredo de novo."], keystore: ["Escolha o arquivo JSON ou os arquivos da MetaMask ou Phantom, ou cole o texto.", "Digite a senha escolhida quando a carteira ou o arquivo foi criado. Sem ela não abre.", "Toque em Abrir o arquivo. Pode levar até um minuto. Se forem dados da MetaMask ou Phantom, a frase e as chaves de dentro aparecem."], shares: ["Escolha o tipo de backup.", "Escreva cada parte em uma linha.", "Toque em Juntar e compare o resultado com um endereço da sua carteira."], multisig: ["Cole o descriptor, o arquivo que a carteira exportou ou a xpub de cada signatário.", "Para conferir um endereço, digite-o também.", "Toque em Mostrar os endereços."], key: ["Escolha a rede.", "Digite a chave privada em WIF ou hex.", "Toque em Converter para ver o endereço e o outro formato."], bep2: ["Cole o código de pedido da página online.", "Compare o destino com a sua própria carteira.", "Digite as palavras da carteira antiga e toque em Assinar offline.", "Copie o código de resposta e leve-o de volta à página online."] },
     path: "Caminho de derivação personalizado",
     pathErr: "Um caminho tem esta forma: m/44'/60'/0'/0/0.",
     deep: "Busca profunda (mais índices e contas, mais lenta)",
@@ -43070,6 +43304,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: "Endereço desta chave",
     brokenAddressHint: "Necessário para uma chave hex. Opcional para as outras, onde confirma a resposta.",
     brokenNeeds: "Uma chave hex não tem checksum. Sem um endereço, não dá para distinguir a resposta certa das outras.",
+    goMultisig: "Mostrar os endereços",
+    cosigners: "Chaves públicas dos signatários",
+    cosignersHint: "Um descriptor, o arquivo de texto da Coldcard ou BlueWallet, ou a xpub de cada signatário em uma linha. Aqui não entram palavras nem chaves privadas.",
+    cosigNeed: "Assinaturas necessárias",
+    cosigFind: "Endereço para conferir (opcional)",
+    cosigFindHint: "São testados os primeiros 1000 endereços de cada tipo.",
+    msErrors: { format: "Não foi possível ler este texto. Só sortedmulti e multi no Bitcoin são aceitos.", checksum: "Os últimos caracteres do descriptor (o checksum) não combinam com o resto. Copie tudo de novo.", private: "Há uma chave privada aqui. Remova-a e use só chaves públicas (xpub).", hard: "Depois de uma xpub há um passo com ', que não pode ser calculado com uma chave pública.", same: "Uma chave foi escrita duas vezes.", need: "O número de chaves não combina com as assinaturas necessárias. São precisas ao menos duas chaves.", net: "Algumas chaves são do Bitcoin e outras da rede de testes." },
+    msTitle: (m, n) => `${m} de ${n} assinaturas`,
+    msFound: (x) => `Este endereço é desta carteira: ${x}.`,
+    msNotFound: (n) => `Este endereço não está entre os primeiros ${n} de cada tipo.`,
+    msBackup: "Backup da própria carteira",
+    msBackupText: (m) => `Para restaurar, as palavras de ${m} signatários não bastam: este texto também é necessário. Guarde-o com cada backup. Ninguém gasta com ele, mas ele mostra todos os endereços e o saldo.`,
+    msSigners: "Signatários",
+    msSigner: (n) => `Signatário ${n}`,
+    msUnknown: "Caminho não informado",
     goFixkey: "Consertar a chave",
     busyKey: (a, b, m) => `${a} de ${b} possibilidades testadas.${m ? ` Faltam no máximo cerca de ${m}.` : ""}`,
     brokenNone: "Nenhuma chave válida foi encontrada. Pode haver mais de dois caracteres errados. Coloque ? nos que você não tem certeza. Chaves da Groestlcoin não podem ser consertadas aqui.",
@@ -43337,6 +43586,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: ["BIP38", "Uma forma de bloquear uma chave privada com senha. O resultado começa com 6P e não serve para nada sem a senha.", "Boa para uma chave guardada em papel. Guarde a senha em outro lugar."],
     childKind: ["BIP85", "Cria segredos independentes a partir de uma frase de recuperação principal. Quem vê um derivado não consegue chegar à principal.", "Use um índice separado para cada finalidade e anote. O mesmo índice sempre dá o mesmo segredo."],
     keystore: ["Keystore e dados da MetaMask e Phantom", "Um arquivo com uma chave privada bloqueada por senha. Carteiras como Geth e MyEtherWallet o criam, e o nome costuma começar com UTC. A MetaMask e a Phantom guardam sua frase e suas chaves do mesmo jeito, bloqueadas por senha, no armazenamento do navegador.", "A senha é a escolhida quando o arquivo foi criado, ou a da extensão da carteira, não a do seu celular."],
+    multisig: ["Carteira multiassinatura", "O dinheiro só se move com as assinaturas de várias chaves, por exemplo 2 de 3. Assim, uma chave roubada ou perdida não faz perder o dinheiro.", "Guarde também o descriptor. Sem as chaves públicas de todos os signatários não dá para criar os endereços."],
     shares: ["Backup em partes", "As palavras são divididas em partes, para que uma parte roubada não entregue tudo.", "SLIP39 é da Trezor e Seed XOR da Coldcard. Escolha o tipo com que suas partes foram feitas."],
     checksum: ["Checksum", "Parte da última palavra que mostra se as outras estão certas. Por isso nem todo conjunto de 12 palavras é válido.", "Se as palavras não combinam, confira a ordem e a grafia, ou abra Consertar as palavras."]
   };
@@ -43632,6 +43882,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: (kind) => `Había además una parte sin clave: ${kind}.`,
     vaultOther: "La contraseña es correcta, pero la dirección escrita en el archivo no pertenece a esta clave.",
     vaultNext: "Puedes importar esta clave privada en un monedero como MetaMask o Trust Wallet. La misma clave vale en todas las redes similares a Ethereum.",
+    multisig: "Monedero multifirma",
+    multisigText: "Mira las direcciones de un monedero de Bitcoin que necesita varias firmas, o comprueba si una dirección es suya. Solo con claves públicas.",
     key: "Convertir una clave",
     keyText: "Para cuando un monedero pide tu clave privada en otro formato.",
     check: "Consultar una dirección en línea",
@@ -43692,7 +43944,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     yourKey: "Clave privada de esta dirección",
     steps: { purpose: "Estándar", coin: "Moneda", account: "Cuenta", change: "Recibir o cambio", index: "Número de la dirección", step: "Paso", root: "Sin ruta" },
     guide: "¿Cómo se hace?",
-    guides: { find: ["Pega la dirección donde están los fondos. Debajo aparece el logotipo de su red.", "Escribe en orden las palabras de ese monedero.", "Si no sabes qué monedero la creó, deja «No lo sé».", "Toca «Encontrar la clave». Si la dirección es de estas palabras, aquí aparecen la ruta y la clave."], repair: ["Pega una dirección del mismo monedero. Sin ella no se puede distinguir la respuesta correcta de las demás.", "Di cuál es el problema: palabras que faltan, el orden o la passphrase.", "Escribe las palabras, con ? en lugar de cada una que no sepas.", "Toca «Empezar la reparación». Si va a tardar, antes verás cuánto."], assets: ["Escribe las palabras y toca «Mostrar las direcciones».", "Copia las direcciones y borra la página.", "Conéctate y pégalas en la página «Consultar una dirección en línea»."], fixkey: ["Escribe la clave, con ? en lugar de cada carácter ilegible.", "Si tienes la dirección de esta clave, escríbela también.", "Toca «Reparar la clave»."], keys: ["Escribe las palabras.", "Elige la red y el tipo de dirección.", "Si no lo tienes claro, deja la ruta estándar.", "Toca «Crear la tabla de direcciones» y luego una dirección para ver su QR o su clave."], create: ["Deja «Navegador», salvo que tires tú dados o monedas.", "Elige 12 o 24 palabras y deja English.", "Toca «Crear las palabras» y escríbelas en papel.", "Toca «Comprobar mi papel» para asegurarte de que las escribiste bien."], bip38: ["Elige «Cifrar» o «Abrir».", "Elige la red de la clave. Para abrirla, usa la misma.", "Escribe la clave y la contraseña. Una contraseña olvidada no se puede recuperar."], bip85: ["Escribe tu frase de recuperación principal.", "Elige qué crear. Para un monedero nuevo deja «Frase de recuperación».", "Anota el índice para poder crear el mismo secreto otra vez."], keystore: ["Elige el archivo JSON o los de MetaMask o Phantom, o pega su texto.", "Escribe la contraseña que se eligió al crear el monedero o el archivo. Sin ella no se abre.", "Toca «Abrir el archivo». Puede tardar hasta un minuto. Si son datos de MetaMask o Phantom, aparecen la frase y las claves que contienen."], shares: ["Elige el tipo de copia.", "Escribe cada parte en una línea.", "Toca «Unir» y compara el resultado con una dirección de tu monedero."], key: ["Elige la red.", "Escribe la clave privada en WIF o hex.", "Toca «Convertir» para ver la dirección y el otro formato."], bep2: ["Pega el código de solicitud de la página en línea.", "Compara el destino con tu propio monedero.", "Escribe las palabras del monedero antiguo y toca «Firmar sin conexión».", "Copia el código de respuesta y llévalo de vuelta a la página en línea."] },
+    guides: { find: ["Pega la dirección donde están los fondos. Debajo aparece el logotipo de su red.", "Escribe en orden las palabras de ese monedero.", "Si no sabes qué monedero la creó, deja «No lo sé».", "Toca «Encontrar la clave». Si la dirección es de estas palabras, aquí aparecen la ruta y la clave."], repair: ["Pega una dirección del mismo monedero. Sin ella no se puede distinguir la respuesta correcta de las demás.", "Di cuál es el problema: palabras que faltan, el orden o la passphrase.", "Escribe las palabras, con ? en lugar de cada una que no sepas.", "Toca «Empezar la reparación». Si va a tardar, antes verás cuánto."], assets: ["Escribe las palabras y toca «Mostrar las direcciones».", "Copia las direcciones y borra la página.", "Conéctate y pégalas en la página «Consultar una dirección en línea»."], fixkey: ["Escribe la clave, con ? en lugar de cada carácter ilegible.", "Si tienes la dirección de esta clave, escríbela también.", "Toca «Reparar la clave»."], keys: ["Escribe las palabras.", "Elige la red y el tipo de dirección.", "Si no lo tienes claro, deja la ruta estándar.", "Toca «Crear la tabla de direcciones» y luego una dirección para ver su QR o su clave."], create: ["Deja «Navegador», salvo que tires tú dados o monedas.", "Elige 12 o 24 palabras y deja English.", "Toca «Crear las palabras» y escríbelas en papel.", "Toca «Comprobar mi papel» para asegurarte de que las escribiste bien."], bip38: ["Elige «Cifrar» o «Abrir».", "Elige la red de la clave. Para abrirla, usa la misma.", "Escribe la clave y la contraseña. Una contraseña olvidada no se puede recuperar."], bip85: ["Escribe tu frase de recuperación principal.", "Elige qué crear. Para un monedero nuevo deja «Frase de recuperación».", "Anota el índice para poder crear el mismo secreto otra vez."], keystore: ["Elige el archivo JSON o los de MetaMask o Phantom, o pega su texto.", "Escribe la contraseña que se eligió al crear el monedero o el archivo. Sin ella no se abre.", "Toca «Abrir el archivo». Puede tardar hasta un minuto. Si son datos de MetaMask o Phantom, aparecen la frase y las claves que contienen."], shares: ["Elige el tipo de copia.", "Escribe cada parte en una línea.", "Toca «Unir» y compara el resultado con una dirección de tu monedero."], multisig: ["Pega el descriptor, el archivo que exportó tu monedero o la xpub de cada firmante.", "Para comprobar una dirección, escríbela también.", "Toca «Mostrar las direcciones»."], key: ["Elige la red.", "Escribe la clave privada en WIF o hex.", "Toca «Convertir» para ver la dirección y el otro formato."], bep2: ["Pega el código de solicitud de la página en línea.", "Compara el destino con tu propio monedero.", "Escribe las palabras del monedero antiguo y toca «Firmar sin conexión».", "Copia el código de respuesta y llévalo de vuelta a la página en línea."] },
     path: "Ruta de derivación propia",
     pathErr: "Una ruta tiene esta forma: m/44'/60'/0'/0/0.",
     deep: "Búsqueda profunda (más índices y cuentas, más lenta)",
@@ -43762,6 +44014,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: "Dirección de esta clave",
     brokenAddressHint: "Necesaria para una clave hex. Opcional para las demás, donde confirma la respuesta.",
     brokenNeeds: "Una clave hex no tiene checksum. Sin una dirección no se puede distinguir la respuesta correcta de las demás.",
+    goMultisig: "Mostrar las direcciones",
+    cosigners: "Claves públicas de los firmantes",
+    cosignersHint: "Un descriptor, el archivo de texto de Coldcard o BlueWallet, o la xpub de cada firmante en su propia línea. Aquí no van palabras ni claves privadas.",
+    cosigNeed: "Firmas necesarias",
+    cosigFind: "Dirección que comprobar (opcional)",
+    cosigFindHint: "Se prueban las primeras 1000 direcciones de cada tipo.",
+    msErrors: { format: "No se pudo leer este texto. Solo se admiten sortedmulti y multi en Bitcoin.", checksum: "Los últimos caracteres del descriptor (su checksum) no encajan con el resto. Cópialo entero otra vez.", private: "Aquí hay una clave privada. Quítala y usa solo claves públicas (xpub).", hard: "Tras una xpub hay un paso con ' que no se puede calcular con una clave pública.", same: "Una clave está escrita dos veces.", need: "El número de claves no encaja con las firmas necesarias. Hacen falta al menos dos claves.", net: "Unas claves son de Bitcoin y otras de su red de pruebas." },
+    msTitle: (m, n) => `${m} de ${n} firmas`,
+    msFound: (x) => `Esta dirección es de este monedero: ${x}.`,
+    msNotFound: (n) => `Esta dirección no está entre las primeras ${n} de cada tipo.`,
+    msBackup: "Copia del propio monedero",
+    msBackupText: (m) => `Para restaurar no bastan las palabras de ${m} firmantes: también hace falta este texto. Guárdalo con cada copia. Con él nadie puede gastar, pero muestra todas las direcciones y el saldo.`,
+    msSigners: "Firmantes",
+    msSigner: (n) => `Firmante ${n}`,
+    msUnknown: "Ruta no indicada",
     goFixkey: "Reparar la clave",
     busyKey: (a, b, m) => `${a} de ${b} posibilidades probadas.${m ? ` Quedan como mucho unos ${m}.` : ""}`,
     brokenNone: "No se encontró ninguna clave válida. Puede haber más de dos caracteres mal. Pon ? en los que no tengas claros. Las claves de Groestlcoin no se pueden reparar aquí.",
@@ -44029,6 +44296,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: ["BIP38", "Una forma de cifrar una clave privada con contraseña. El resultado empieza por 6P y no sirve de nada sin su contraseña.", "Va bien para una clave guardada en papel. Guarda la contraseña en otro sitio."],
     childKind: ["BIP85", "Crea secretos independientes a partir de una frase de recuperación principal. Quien ve uno derivado no puede llegar a la principal.", "Usa un índice distinto para cada fin y anótalo. El mismo índice da siempre el mismo secreto."],
     keystore: ["Keystore y datos de MetaMask y Phantom", "Un archivo con una clave privada cifrada con contraseña. Lo crean monederos como Geth y MyEtherWallet, y su nombre suele empezar por UTC. MetaMask y Phantom guardan tu frase y tus claves igual, cifradas con contraseña, en el almacenamiento del navegador.", "La contraseña es la que se eligió al crear el archivo, o la de la extensión del monedero, no la de tu teléfono."],
+    multisig: ["Monedero multifirma", "Sus fondos solo se mueven con las firmas de varias claves, por ejemplo 2 de 3. Así, una clave robada o perdida no hace perder el dinero.", "Guarda también el descriptor. Sin las claves públicas de todos los firmantes no se pueden crear las direcciones."],
     shares: ["Copia en partes", "Las palabras se dividen en partes para que una sola parte robada no lo entregue todo.", "SLIP39 es de Trezor y Seed XOR de Coldcard. Elige el tipo con el que se hicieron tus partes."],
     checksum: ["Checksum", "Parte de la última palabra que indica si las demás son correctas. Por eso no vale cualquier grupo de 12 palabras.", "Si las palabras no encajan, revisa el orden y la escritura, o abre «Reparar las palabras»."]
   };
@@ -44324,6 +44592,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: (kind) => `Anahtarı olmayan bir bölüm daha vardı: ${kind}.`,
     vaultOther: "Parola doğru, ama dosyada yazan adres bu anahtara ait değil.",
     vaultNext: "Bu özel anahtarı MetaMask veya Trust Wallet gibi bir cüzdana aktarabilirsiniz. Aynı anahtar Ethereum benzeri bütün ağlarda geçerlidir.",
+    multisig: "Çok imzalı cüzdan",
+    multisigText: "Birden çok imza gerektiren bir Bitcoin cüzdanının adreslerini görün veya bir adresin ona ait olup olmadığına bakın. Yalnızca açık anahtarlarla.",
     key: "Anahtar dönüştür",
     keyText: "Bir cüzdan özel anahtarınızı başka bir biçimde istediğinde.",
     check: "Adresi çevrimiçi kontrol et",
@@ -44384,7 +44654,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     yourKey: "Bu adresin özel anahtarı",
     steps: { purpose: "Standart", coin: "Coin", account: "Hesap", change: "Alma veya para üstü", index: "Adres numarası", step: "Adım", root: "Yol yok" },
     guide: "Nasıl yapılır?",
-    guides: { find: ["Varlıkların bulunduğu adresi yapıştırın. Altında ağın logosu görünür.", "O cüzdanın kelimelerini sırayla yazın.", "Hangi cüzdanın oluşturduğunu bilmiyorsanız “Bilmiyorum” kalsın.", "Anahtarı bul'a dokunun. Adres bu kelimelerden geliyorsa yol ve anahtar burada görünür."], repair: ["Aynı cüzdandan bir adres yapıştırın. O olmadan doğru cevap diğerlerinden ayırt edilemez.", "Sorunu seçin: eksik kelimeler, sıra veya passphrase.", "Kelimeleri yazın, bilmediğiniz her birinin yerine ? koyun.", "Onarımı başlat'a dokunun. Uzun sürecekse önce süreyi görürsünüz."], assets: ["Kelimeleri yazıp Adresleri göster'e dokunun.", "Adresleri kopyalayın ve sayfayı temizleyin.", "Çevrimiçi olup onları Adresi çevrimiçi kontrol et sayfasına yapıştırın."], fixkey: ["Anahtarı yazın, okunmayan her karakterin yerine ? koyun.", "Bu anahtarın adresi varsa onu da girin.", "Anahtarı onar'a dokunun."], keys: ["Kelimeleri yazın.", "Ağı ve adres türünü seçin.", "Emin değilseniz standart yol kalsın.", "Adres tablosunu oluştur'a, sonra QR'ını veya anahtarını görmek için bir adrese dokunun."], create: ["Kendiniz zar veya para atmıyorsanız Tarayıcı kalsın.", "12 veya 24 kelime seçin, English kalsın.", "Kelimeleri oluştur'a dokunun ve onları kâğıda yazın.", "Doğru yazdığınızdan emin olmak için Kâğıdımı kontrol et'e dokunun."], bip38: ["Kilitle veya Aç'ı seçin.", "Anahtarın ağını seçin. Açarken aynı ağı kullanın.", "Anahtarı ve parolayı girin. Unutulan parola geri getirilemez."], bip85: ["Ana kurtarma ifadenizi yazın.", "Ne oluşturulacağını seçin. Yeni bir cüzdan için Kurtarma ifadesi kalsın.", "Aynı bilgiyi yeniden oluşturabilmek için indeksi not edin."], keystore: ["JSON dosyasını, MetaMask veya Phantom dosyalarını seçin ya da metinlerini yapıştırın.", "Cüzdan veya dosya oluşturulurken seçilen parolayı girin. O olmadan açılmaz.", "Dosyayı aç'a dokunun. Bir dakika kadar sürebilir. MetaMask veya Phantom verisiyse içindeki ifade ve anahtarlar görünür."], shares: ["Yedek türünü seçin.", "Her parçayı ayrı bir satıra yazın.", "Birleştir'e dokunun ve sonucu cüzdanınızdaki bir adresle karşılaştırın."], key: ["Ağı seçin.", "Özel anahtarı WIF veya hex olarak girin.", "Adresi ve diğer biçimi görmek için Dönüştür'e dokunun."], bep2: ["Çevrimiçi sayfadaki istek kodunu yapıştırın.", "Hedefi kendi cüzdanınızla karşılaştırın.", "Eski cüzdanın kelimelerini yazıp Çevrimdışı imzala'ya dokunun.", "Yanıt kodunu kopyalayıp çevrimiçi sayfaya geri götürün."] },
+    guides: { find: ["Varlıkların bulunduğu adresi yapıştırın. Altında ağın logosu görünür.", "O cüzdanın kelimelerini sırayla yazın.", "Hangi cüzdanın oluşturduğunu bilmiyorsanız “Bilmiyorum” kalsın.", "Anahtarı bul'a dokunun. Adres bu kelimelerden geliyorsa yol ve anahtar burada görünür."], repair: ["Aynı cüzdandan bir adres yapıştırın. O olmadan doğru cevap diğerlerinden ayırt edilemez.", "Sorunu seçin: eksik kelimeler, sıra veya passphrase.", "Kelimeleri yazın, bilmediğiniz her birinin yerine ? koyun.", "Onarımı başlat'a dokunun. Uzun sürecekse önce süreyi görürsünüz."], assets: ["Kelimeleri yazıp Adresleri göster'e dokunun.", "Adresleri kopyalayın ve sayfayı temizleyin.", "Çevrimiçi olup onları Adresi çevrimiçi kontrol et sayfasına yapıştırın."], fixkey: ["Anahtarı yazın, okunmayan her karakterin yerine ? koyun.", "Bu anahtarın adresi varsa onu da girin.", "Anahtarı onar'a dokunun."], keys: ["Kelimeleri yazın.", "Ağı ve adres türünü seçin.", "Emin değilseniz standart yol kalsın.", "Adres tablosunu oluştur'a, sonra QR'ını veya anahtarını görmek için bir adrese dokunun."], create: ["Kendiniz zar veya para atmıyorsanız Tarayıcı kalsın.", "12 veya 24 kelime seçin, English kalsın.", "Kelimeleri oluştur'a dokunun ve onları kâğıda yazın.", "Doğru yazdığınızdan emin olmak için Kâğıdımı kontrol et'e dokunun."], bip38: ["Kilitle veya Aç'ı seçin.", "Anahtarın ağını seçin. Açarken aynı ağı kullanın.", "Anahtarı ve parolayı girin. Unutulan parola geri getirilemez."], bip85: ["Ana kurtarma ifadenizi yazın.", "Ne oluşturulacağını seçin. Yeni bir cüzdan için Kurtarma ifadesi kalsın.", "Aynı bilgiyi yeniden oluşturabilmek için indeksi not edin."], keystore: ["JSON dosyasını, MetaMask veya Phantom dosyalarını seçin ya da metinlerini yapıştırın.", "Cüzdan veya dosya oluşturulurken seçilen parolayı girin. O olmadan açılmaz.", "Dosyayı aç'a dokunun. Bir dakika kadar sürebilir. MetaMask veya Phantom verisiyse içindeki ifade ve anahtarlar görünür."], shares: ["Yedek türünü seçin.", "Her parçayı ayrı bir satıra yazın.", "Birleştir'e dokunun ve sonucu cüzdanınızdaki bir adresle karşılaştırın."], multisig: ["Descriptor'ı, cüzdanınızın dışa aktardığı dosyayı veya her imzacının xpub'ını yapıştırın.", "Bir adresi kontrol etmek için onu da yazın.", "Adresleri göster'e dokunun."], key: ["Ağı seçin.", "Özel anahtarı WIF veya hex olarak girin.", "Adresi ve diğer biçimi görmek için Dönüştür'e dokunun."], bep2: ["Çevrimiçi sayfadaki istek kodunu yapıştırın.", "Hedefi kendi cüzdanınızla karşılaştırın.", "Eski cüzdanın kelimelerini yazıp Çevrimdışı imzala'ya dokunun.", "Yanıt kodunu kopyalayıp çevrimiçi sayfaya geri götürün."] },
     path: "Özel türetme yolu",
     pathErr: "Bir yol şöyle görünür: m/44'/60'/0'/0/0.",
     deep: "Derin arama (daha çok indeks ve hesap, daha yavaş)",
@@ -44454,6 +44724,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: "Bu anahtarın adresi",
     brokenAddressHint: "Hex anahtar için gerekli. Diğerleri için isteğe bağlı, cevabı doğrular.",
     brokenNeeds: "Hex anahtarın sağlama toplamı yoktur. Adres olmadan doğru cevap diğerlerinden ayırt edilemez.",
+    goMultisig: "Adresleri göster",
+    cosigners: "İmzacıların açık anahtarları",
+    cosignersHint: "Bir descriptor, Coldcard veya BlueWallet'ın metin dosyası ya da her satıra bir imzacının xpub'ı. Buraya kelime veya özel anahtar yazmayın.",
+    cosigNeed: "Gereken imza",
+    cosigFind: "Kontrol edilecek adres (isteğe bağlı)",
+    cosigFindHint: "Her türün ilk 1000 adresi denenir.",
+    msErrors: { format: "Bu metin okunamadı. Yalnızca Bitcoin'de sortedmulti ve multi desteklenir.", checksum: "Descriptor'ın son karakterleri (checksum) geri kalanıyla uyuşmuyor. Tamamını yeniden kopyalayın.", private: "Burada bir özel anahtar var. Onu silin, yalnızca açık anahtar (xpub) kullanın.", hard: "Bir xpub'dan sonra ' olan bir adım var; açık anahtarla hesaplanamaz.", same: "Bir anahtar iki kez yazılmış.", need: "Anahtar sayısı gereken imza sayısına uymuyor. En az iki anahtar gerekir.", net: "Bazı anahtarlar Bitcoin'e, bazıları test ağına ait." },
+    msTitle: (m, n) => `${n} imzadan ${m} tanesi`,
+    msFound: (x) => `Bu adres bu cüzdana ait: ${x}.`,
+    msNotFound: (n) => `Bu adres her türün ilk ${n} adresi arasında değil.`,
+    msBackup: "Cüzdanın kendi yedeği",
+    msBackupText: (m) => `Geri yüklemek için ${m} imzacının kelimeleri yetmez, bu metin de gerekir. Her yedekle birlikte saklayın. Onunla kimse harcama yapamaz ama bütün adresleri ve bakiyeyi gösterir.`,
+    msSigners: "İmzacılar",
+    msSigner: (n) => `İmzacı ${n}`,
+    msUnknown: "Yol belirtilmemiş",
     goFixkey: "Anahtarı onar",
     busyKey: (a, b, m) => `${b} olasılıktan ${a} tanesi denendi.${m ? ` En fazla yaklaşık ${m} kaldı.` : ""}`,
     brokenNone: "Geçerli bir anahtar bulunamadı. İkiden fazla karakter yanlış olabilir. Emin olmadıklarınıza ? koyun. Groestlcoin anahtarları burada onarılamaz.",
@@ -44721,6 +45006,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: ["BIP38", "Özel anahtarı parolayla kilitlemenin bir yolu. Sonuç 6P ile başlar ve parolasız işe yaramaz.", "Kâğıtta saklanan anahtar için iyidir. Parolayı başka bir yerde saklayın."],
     childKind: ["BIP85", "Tek bir ana kurtarma ifadesinden bağımsız gizli bilgiler üretir. Türetileni gören, ana ifadeye ulaşamaz.", "Her amaç için ayrı bir indeks kullanıp not edin. Aynı indeks her zaman aynı bilgiyi verir."],
     keystore: ["Keystore, MetaMask ve Phantom verisi", "İçinde parolayla kilitli bir özel anahtar olan dosya. Geth ve MyEtherWallet gibi cüzdanlar oluşturur, adı genellikle UTC ile başlar. MetaMask ve Phantom da ifadenizi ve anahtarlarınızı aynı şekilde, parolayla kilitli olarak tarayıcının deposunda tutar.", "Parola, dosya oluşturulurken seçilen veya cüzdan eklentisinin parolasıdır; telefonunuzunki değil."],
+    multisig: ["Çok imzalı cüzdan", "Parası yalnızca birkaç anahtarın imzasıyla hareket eder, örneğin 3'ten 2. Böylece çalınan veya kaybolan tek bir anahtar parayı kaybettirmez.", "Descriptor'ı da yedekleyin. Bütün imzacıların açık anahtarları olmadan adresler oluşturulamaz."],
     shares: ["Parçalı yedek", "Çalınan tek bir parça her şeyi ele vermesin diye kelimeler parçalara bölünür.", "SLIP39 Trezor'dan, Seed XOR Coldcard'dan gelir. Parçalarınızın yapıldığı türü seçin."],
     checksum: ["Sağlama toplamı (Checksum)", "Son kelimenin, diğerlerinin doğru olup olmadığını gösteren bölümü. Bu yüzden her 12 kelime geçerli olmaz.", "Kelimeler uymuyorsa sırayı ve yazımı kontrol edin veya Kelimeleri onar'ı açın."]
   };
@@ -45016,6 +45302,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: (kind) => `Там была ещё часть без ключа: ${kind}.`,
     vaultOther: "Пароль верный, но адрес, записанный в файле, не принадлежит этому ключу.",
     vaultNext: "Этот приватный ключ можно импортировать в кошелёк вроде MetaMask или Trust Wallet. Один и тот же ключ действует во всех сетях, подобных Ethereum.",
+    multisig: "Кошелёк с мультиподписью",
+    multisigText: "Посмотрите адреса кошелька Bitcoin, которому нужно несколько подписей, или проверьте, его ли это адрес. Только по публичным ключам.",
     key: "Преобразовать ключ",
     keyText: "Если кошелёк просит приватный ключ в другом формате.",
     check: "Проверить адрес онлайн",
@@ -45076,7 +45364,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     yourKey: "Приватный ключ этого адреса",
     steps: { purpose: "Стандарт", coin: "Монета", account: "Аккаунт", change: "Приём или сдача", index: "Номер адреса", step: "Шаг", root: "Без пути" },
     guide: "Как это сделать?",
-    guides: { find: ["Вставьте адрес, на котором лежат средства. Под ним появится логотип сети.", "Введите слова этого кошелька по порядку.", "Если не знаете, какой кошелёк его создал, оставьте «Не знаю».", "Нажмите «Найти ключ». Если адрес получен из этих слов, здесь появятся путь и ключ."], repair: ["Вставьте адрес из того же кошелька. Без него верный ответ не отличить от остальных.", "Укажите, в чём дело: пропали слова, порядок или passphrase.", "Введите слова и поставьте ? вместо каждого неизвестного.", "Нажмите «Начать исправление». Если работа долгая, вы сначала увидите её время."], assets: ["Введите слова и нажмите «Показать адреса».", "Скопируйте адреса и сотрите всё со страницы.", "Выйдите в сеть и вставьте их на странице «Проверить адрес онлайн»."], fixkey: ["Введите ключ и поставьте ? вместо каждого нечитаемого символа.", "Если есть адрес этого ключа, введите и его.", "Нажмите «Исправить ключ»."], keys: ["Введите слова.", "Выберите сеть и тип адреса.", "Если не уверены, оставьте стандартный путь.", "Нажмите «Создать таблицу адресов», а потом на адрес, чтобы увидеть его QR или ключ."], create: ["Оставьте «Браузер», если не бросаете кубики или монеты сами.", "Выберите 12 или 24 слова и оставьте English.", "Нажмите «Создать слова» и запишите их на бумаге.", "Нажмите «Проверить мою запись», чтобы убедиться, что всё записано верно."], bip38: ["Выберите «Закрыть» или «Открыть».", "Выберите сеть ключа. Открывать нужно с той же сетью.", "Введите ключ и пароль. Забытый пароль восстановить нельзя."], bip85: ["Введите свою основную фразу восстановления.", "Выберите, что создать. Для нового кошелька оставьте «Фраза восстановления».", "Запишите индекс, чтобы потом получить тот же секрет."], keystore: ["Выберите файл JSON или файлы MetaMask либо Phantom или вставьте их текст.", "Введите пароль, заданный при создании кошелька или файла. Без него файл не откроется.", "Нажмите «Открыть файл». Это может занять до минуты. Если это данные MetaMask или Phantom, появятся фраза и ключи из них."], shares: ["Выберите вид резервной копии.", "Пишите каждую часть на отдельной строке.", "Нажмите «Соединить» и сравните результат с адресом из своего кошелька."], key: ["Выберите сеть.", "Введите приватный ключ в WIF или hex.", "Нажмите «Преобразовать», чтобы увидеть адрес и второй формат."], bep2: ["Вставьте код запроса с онлайн-страницы.", "Сравните адрес назначения со своим кошельком.", "Введите слова старого кошелька и нажмите «Подписать офлайн».", "Скопируйте код ответа и вернитесь с ним на онлайн-страницу."] },
+    guides: { find: ["Вставьте адрес, на котором лежат средства. Под ним появится логотип сети.", "Введите слова этого кошелька по порядку.", "Если не знаете, какой кошелёк его создал, оставьте «Не знаю».", "Нажмите «Найти ключ». Если адрес получен из этих слов, здесь появятся путь и ключ."], repair: ["Вставьте адрес из того же кошелька. Без него верный ответ не отличить от остальных.", "Укажите, в чём дело: пропали слова, порядок или passphrase.", "Введите слова и поставьте ? вместо каждого неизвестного.", "Нажмите «Начать исправление». Если работа долгая, вы сначала увидите её время."], assets: ["Введите слова и нажмите «Показать адреса».", "Скопируйте адреса и сотрите всё со страницы.", "Выйдите в сеть и вставьте их на странице «Проверить адрес онлайн»."], fixkey: ["Введите ключ и поставьте ? вместо каждого нечитаемого символа.", "Если есть адрес этого ключа, введите и его.", "Нажмите «Исправить ключ»."], keys: ["Введите слова.", "Выберите сеть и тип адреса.", "Если не уверены, оставьте стандартный путь.", "Нажмите «Создать таблицу адресов», а потом на адрес, чтобы увидеть его QR или ключ."], create: ["Оставьте «Браузер», если не бросаете кубики или монеты сами.", "Выберите 12 или 24 слова и оставьте English.", "Нажмите «Создать слова» и запишите их на бумаге.", "Нажмите «Проверить мою запись», чтобы убедиться, что всё записано верно."], bip38: ["Выберите «Закрыть» или «Открыть».", "Выберите сеть ключа. Открывать нужно с той же сетью.", "Введите ключ и пароль. Забытый пароль восстановить нельзя."], bip85: ["Введите свою основную фразу восстановления.", "Выберите, что создать. Для нового кошелька оставьте «Фраза восстановления».", "Запишите индекс, чтобы потом получить тот же секрет."], keystore: ["Выберите файл JSON или файлы MetaMask либо Phantom или вставьте их текст.", "Введите пароль, заданный при создании кошелька или файла. Без него файл не откроется.", "Нажмите «Открыть файл». Это может занять до минуты. Если это данные MetaMask или Phantom, появятся фраза и ключи из них."], shares: ["Выберите вид резервной копии.", "Пишите каждую часть на отдельной строке.", "Нажмите «Соединить» и сравните результат с адресом из своего кошелька."], multisig: ["Вставьте descriptor, файл из кошелька или xpub каждого участника.", "Чтобы проверить адрес, введите и его.", "Нажмите «Показать адреса»."], key: ["Выберите сеть.", "Введите приватный ключ в WIF или hex.", "Нажмите «Преобразовать», чтобы увидеть адрес и второй формат."], bep2: ["Вставьте код запроса с онлайн-страницы.", "Сравните адрес назначения со своим кошельком.", "Введите слова старого кошелька и нажмите «Подписать офлайн».", "Скопируйте код ответа и вернитесь с ним на онлайн-страницу."] },
     path: "Свой путь деривации",
     pathErr: "Путь выглядит так: m/44'/60'/0'/0/0.",
     deep: "Глубокий поиск (больше индексов и аккаунтов, медленнее)",
@@ -45146,6 +45434,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: "Адрес этого ключа",
     brokenAddressHint: "Для ключа hex обязателен. Для остальных необязателен, но подтверждает ответ.",
     brokenNeeds: "У ключа hex нет контрольной суммы. Без адреса верный ответ не отличить от остальных.",
+    goMultisig: "Показать адреса",
+    cosigners: "Публичные ключи участников",
+    cosignersHint: "Descriptor, текстовый файл Coldcard или BlueWallet либо xpub каждого участника на своей строке. Слова и приватные ключи сюда не вводите.",
+    cosigNeed: "Сколько нужно подписей",
+    cosigFind: "Адрес для проверки (необязательно)",
+    cosigFindHint: "Проверяются первые 1000 адресов каждого вида.",
+    msErrors: { format: "Не удалось прочитать этот текст. Поддерживаются только sortedmulti и multi в Bitcoin.", checksum: "Последние символы descriptor (checksum) не подходят к остальным. Скопируйте его целиком ещё раз.", private: "Здесь есть приватный ключ. Удалите его и используйте только публичные ключи (xpub).", hard: "После xpub стоит шаг с ', его нельзя вычислить по публичному ключу.", same: "Один ключ записан дважды.", need: "Число ключей не подходит к числу подписей. Нужно не меньше двух ключей.", net: "Часть ключей от Bitcoin, а часть от его тестовой сети." },
+    msTitle: (m, n) => `Подписи: ${m} из ${n}`,
+    msFound: (x) => `Этот адрес принадлежит кошельку: ${x}.`,
+    msNotFound: (n) => `Этого адреса нет среди первых ${n} каждого вида.`,
+    msBackup: "Копия самого кошелька",
+    msBackupText: (m) => `Для восстановления мало слов участников (нужно: ${m}), нужен и этот текст. Храните его с каждой копией. Потратить с ним ничего нельзя, но он показывает все адреса и баланс.`,
+    msSigners: "Участники",
+    msSigner: (n) => `Участник ${n}`,
+    msUnknown: "Путь не указан",
     goFixkey: "Исправить ключ",
     busyKey: (a, b, m) => `Проверено вариантов: ${a} из ${b}.${m ? ` Осталось не больше чем примерно ${m}.` : ""}`,
     brokenNone: "Верный ключ не найден. Возможно, неверных символов больше двух. Поставьте ? там, где не уверены. Ключи Groestlcoin здесь исправить нельзя.",
@@ -45413,6 +45716,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: ["BIP38", "Способ закрыть приватный ключ паролем. Результат начинается с 6P и без пароля бесполезен.", "Удобно для ключа на бумаге. Пароль храните в другом месте."],
     childKind: ["BIP85", "Создаёт независимые секреты из одной основной фразы восстановления. По производному секрету до основной фразы не добраться.", "Берите отдельный индекс для каждой цели и записывайте его. Один и тот же индекс всегда даёт один и тот же секрет."],
     keystore: ["Keystore, данные MetaMask и Phantom", "Файл, в котором приватный ключ закрыт паролем. Его создают кошельки вроде Geth и MyEtherWallet, имя обычно начинается с UTC. MetaMask и Phantom так же хранят вашу фразу и ключи под паролем в хранилище браузера.", "Пароль тот, что задали при создании файла, или пароль от расширения кошелька, а не код вашего телефона."],
+    multisig: ["Кошелёк с мультиподписью", "Деньги двигаются только с подписями нескольких ключей, например 2 из 3. Поэтому один украденный или потерянный ключ не лишает денег.", "Сохраните и descriptor. Без публичных ключей всех участников адреса не создать."],
     shares: ["Резервная копия по частям", "Слова делят на части, чтобы одна украденная часть не выдала всё.", "SLIP39 придумали в Trezor, Seed XOR в Coldcard. Выберите тот вид, которым сделаны ваши части."],
     checksum: ["Контрольная сумма (Checksum)", "Часть последнего слова, по которой видно, верны ли остальные. Поэтому не любые 12 слов подходят.", "Если слова не сходятся, проверьте порядок и написание или откройте «Исправить слова»."]
   };
@@ -45717,6 +46021,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     vaultSkip: [(kind) => `یه بخش دیگه هم بود که کلید نداره: ${kind}.`, (kind) => `There was also a part with no key in it: ${kind}.`],
     vaultOther: ["رمز درسته، ولی آدرس توی فایل با این کلید یکی نیست.", "The password is right, but the address in the file does not belong to this key."],
     vaultNext: ["این Private Key رو می‌تونی توی کیف پولی مثل MetaMask یا Trust Wallet وارد کنی. همین کلید روی همه شبکه‌های شبیه Ethereum کار می‌کنه.", "You can import this private key into a wallet such as MetaMask or Trust Wallet. The same key works on every Ethereum-like network."],
+    multisig: ["کیف پول چندامضایی (Multisig)", "Multisig wallet"],
+    multisigText: ["آدرس‌های کیف پول Bitcoin رو که با چند امضا باز می‌شه ببین، یا بفهم یه آدرس مال اونه یا نه. فقط با کلید عمومی.", "See the addresses of a Bitcoin wallet that needs several signatures, or check whether an address belongs to it. With public keys only."],
     key: ["تبدیل کلید (WIF و hex)", "Convert a key (WIF, hex)"],
     keyText: ["وقتی کیف پول، Private Key رو به شکل دیگه‌ای می‌خواد.", "For when a wallet asks for your private key in another form."],
     check: ["بررسی آنلاین آدرس", "Check an address online"],
@@ -45786,6 +46092,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       create: ["«مرورگر» رو نگه دار، مگر اینکه خودت تاس یا سکه می‌ندازی.", "۱۲ یا ۲۴ کلمه انتخاب کن و زبان رو English بذار.", "«ساختن کلمه‌ها» رو بزن و اون‌ها رو روی کاغذ بنویس.", "«آزمون نسخه کاغذی» رو بزن تا مطمئن بشی درست نوشتی."],
       bip38: ["«قفل کردن» یا «باز کردن» رو انتخاب کن.", "شبکه کلید رو انتخاب کن. برای باز کردن هم باید همون باشه.", "کلید و رمز رو بنویس. رمز فراموش‌شده راه برگشت نداره."],
       bip85: ["Recovery Phrase اصلی رو بنویس.", "بگو چی بسازه. برای کیف پول تازه، Recovery Phrase رو نگه دار.", "شماره Index رو یادداشت کن تا بعداً همون راز دوباره ساخته بشه."],
+      multisig: ["متن Descriptor، فایل خروجی کیف پول یا xpub همه امضاکننده‌ها رو بچسبون.", "اگه می‌خوای یه آدرس رو بسنجی، اون رو هم بنویس.", "«نشون دادن آدرس‌ها» رو بزن."],
       keystore: ["فایل JSON یا فایل‌های ذخیره‌سازی MetaMask یا Phantom رو انتخاب کن یا متنشون رو بچسبون.", "رمزی رو که موقع ساختن کیف پول یا فایل گذاشتی بنویس. بدون اون باز نمی‌شه.", "«باز کردن فایل» رو بزن. ممکنه تا یه دقیقه طول بکشه. اگه دیتای MetaMask یا Phantom باشه، عبارت و کلیدهای داخلش نشون داده می‌شه."],
       shares: ["نوع پشتیبان رو انتخاب کن.", "هر تکه رو توی یه خط بنویس.", "«وصل کردن» رو بزن و نتیجه رو با یه آدرس کیف پول بسنج."],
       key: ["شبکه رو انتخاب کن.", "Private Key رو به شکل WIF یا hex بنویس.", "«تبدیل» رو بزن تا آدرس و شکل دیگه کلید بیاد."],
@@ -45799,6 +46106,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
       create: ["Keep Browser, unless you throw dice or coins yourself.", "Choose 12 or 24 words and keep English.", "Press Create the words and write them on paper.", "Press Check my paper copy to be sure you wrote them correctly."],
       bip38: ["Choose Lock or Open.", "Choose the network of the key. Opening it needs the same one.", "Type the key and the password. A forgotten password cannot be recovered."],
       bip85: ["Type your main recovery phrase.", "Choose what to make. For a new wallet keep Recovery phrase.", "Write down the index, so that the same secret can be made again."],
+      multisig: ["Paste the descriptor, the file your wallet exported, or the xpub of every signer.", "To check an address, type it too.", "Press Show the addresses."],
       keystore: ["Choose the JSON file or the storage files of MetaMask or Phantom, or paste their text.", "Type the password chosen when the wallet or file was made. It cannot be opened without it.", "Press Open the file. It can take up to a minute. If it is MetaMask or Phantom data, the phrase and keys inside are shown."],
       shares: ["Choose the kind of backup.", "Write each part on its own line.", "Press Join and compare the result with an address of your wallet."],
       key: ["Choose the network.", "Type the private key as WIF or hex.", "Press Convert for its address and other form."],
@@ -45877,6 +46185,21 @@ thigh throne total unseen weapon weary`.split(/\s/);
     brokenAddress: ["آدرس این کلید", "Address of this key"],
     brokenAddressHint: ["برای کلید hex لازمه. برای بقیه اختیاریه و جواب رو مطمئن‌تر می‌کنه.", "Needed for a hex key. Optional for the others, where it confirms the answer."],
     brokenNeeds: ["کلید hex کد کنترلی نداره. بدون آدرس معلوم نمی‌شه کدوم جواب درسته.", "A hex key has no checksum. Without an address the right answer cannot be told from the others."],
+    goMultisig: ["نشون دادن آدرس‌ها", "Show the addresses"],
+    cosigners: ["کلیدهای عمومی امضاکننده‌ها", "Public keys of the signers"],
+    cosignersHint: ["متن Descriptor، فایل متنی Coldcard یا BlueWallet، یا xpub هر امضاکننده توی یه خط. کلمه یا Private Key اینجا ننویس.", "A descriptor, the text file of Coldcard or BlueWallet, or the xpub of each signer on its own line. No words or private keys here."],
+    cosigNeed: ["چند امضا لازمه؟", "Signatures needed"],
+    cosigFind: ["آدرسی که می‌خوای بسنجی (اختیاری)", "Address to check (optional)"],
+    cosigFindHint: ["۱۰۰۰ آدرس اول هر دسته بررسی می‌شه.", "The first 1000 addresses of each kind are tried."],
+    msErrors: [{ format: "این متن خونده نشد. فقط sortedmulti و multi روی Bitcoin پشتیبانی می‌شه.", checksum: "چند حرف آخر Descriptor (checksum) با بقیه جور نیست. دوباره کاملش رو کپی کن.", private: "اینجا Private Key هست. اون رو پاک کن و فقط کلید عمومی (xpub) بذار.", hard: "بعد از xpub مرحله‌ای با ' هست که با کلید عمومی حساب نمی‌شه.", same: "یه کلید دو بار نوشته شده.", need: "تعداد کلیدها با تعداد امضا جور نیست. دست‌کم دو کلید لازمه.", net: "بعضی کلیدها مال Bitcoin هستن و بعضی مال شبکه آزمایشی." }, { format: "This text could not be read. Only sortedmulti and multi on Bitcoin are supported.", checksum: "The last characters of the descriptor (its checksum) do not fit the rest. Copy all of it again.", private: "There is a private key here. Remove it and use only public keys (xpub).", hard: "A step with ' follows an xpub. It cannot be calculated from a public key.", same: "One key is written twice.", need: "The number of keys does not fit the signatures needed. At least two keys are needed.", net: "Some keys belong to Bitcoin and some to its test network." }],
+    msTitle: [(m, n) => `${m} امضا از ${n}`, (m, n) => `${m} of ${n} signatures`],
+    msFound: [(x) => `این آدرس مال همین کیف پوله: ${x}.`, (x) => `This address belongs to this wallet: ${x}.`],
+    msNotFound: [(n) => `این آدرس توی ${n} آدرس اول هر دسته پیدا نشد.`, (n) => `This address is not among the first ${n} of each kind.`],
+    msBackup: ["پشتیبان خود کیف پول", "Backup of the wallet itself"],
+    msBackupText: [(m) => `برای بازیابی، کلمه‌های ${m} امضاکننده کافی نیست و این متن هم لازمه. اون رو کنار هر پشتیبان نگه دار. با این متن نمی‌شه پول رو برداشت، ولی همه آدرس‌ها و موجودی دیده می‌شه.`, (m) => `To restore, the words of ${m} signers are not enough: this text is needed too. Keep it with every backup. Nobody can spend with it, but it shows all addresses and the balance.`],
+    msSigners: ["امضاکننده‌ها", "Signers"],
+    msSigner: [(n) => `امضاکننده ${n}`, (n) => `Signer ${n}`],
+    msUnknown: ["مسیرش نوشته نشده", "Path not given"],
     goFixkey: ["تعمیر کلید", "Repair the key"],
     busyKey: [(a, b, m) => `${a} حالت از ${b} بررسی شد.${m ? ` حداکثر حدود ${m} مانده است.` : ""}`, (a, b, m) => `Tried ${a} of ${b} possibilities.${m ? ` About ${m} left at most.` : ""}`],
     brokenNone: ["کلید درستی پیدا نشد. شاید بیش از دو حرف غلطه. جای حرف‌هایی که مطمئن نیستی ? بذار. کلیدهای Groestlcoin اینجا تعمیر نمی‌شن.", "No valid key was found. More than two characters may be wrong. Put ? for those you are not sure about. Groestlcoin keys cannot be repaired here."],
@@ -46219,6 +46542,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     password: [["BIP38", "روشی برای قفل کردن یه Private Key با رمز. نتیجه با 6P شروع می‌شه و بدون رمز بی‌فایده‌ست.", "برای نگه‌داری کلید روی کاغذ خوبه. رمز رو جدا از کاغذ نگه دار."], ["BIP38", "A way to lock one private key with a password. The result starts with 6P and is useless without the password.", "Good for a key kept on paper. Keep the password somewhere else."]],
     childKind: [["BIP85", "از یه Recovery Phrase اصلی، رازهای مستقل می‌سازه. کسی که راز فرزند رو ببینه، به اصلی نمی‌رسه.", "برای هر کار یه Index جدا انتخاب و یادداشت کن. با همون Index همیشه همون راز برمی‌گرده."], ["BIP85", "Makes independent secrets from one main recovery phrase. Someone who sees a child cannot work back to the main one.", "Use a separate index for each purpose and note it. The same index always gives the same secret."]],
     keystore: [["Keystore و دیتای MetaMask و Phantom", "فایلی که Private Key رو با یه رمز قفل‌شده نگه می‌داره. کیف پول‌هایی مثل Geth و MyEtherWallet اون رو می‌سازن و نامش معمولاً با UTC شروع می‌شه. MetaMask و Phantom هم Recovery Phrase و کلیدها رو به همین شکل، قفل‌شده با رمز، توی حافظه مرورگر نگه می‌دارن.", "رمز باید همون رمز زمان ساختن فایل یا همون رمز افزونه کیف پول باشه، نه رمز ورود به گوشی."], ["Keystore, MetaMask and Phantom data", "A file that holds a private key locked with a password. Wallets such as Geth and MyEtherWallet make it, and its name usually starts with UTC. MetaMask and Phantom keep your recovery phrase and keys the same way, locked with a password, in the browser storage.", "The password is the one chosen when the file was made, or your MetaMask password, not the one of your phone."]],
+    multisig: [["کیف پول چندامضایی", "پولش فقط با امضای چند کلید جابه‌جا می‌شه، مثلاً ۲ کلید از ۳ تا. پس دزدیدن یا گم شدن یه کلید، پول رو از بین نمی‌بره.", "از Descriptor هم پشتیبان بگیر. بدون کلید عمومی همه امضاکننده‌ها، آدرس‌ها ساخته نمی‌شن."], ["Multisig wallet", "Its money moves only with the signatures of several keys, such as 2 of 3. So one stolen or lost key does not lose the money.", "Back up the descriptor too. Without the public keys of all signers the addresses cannot be made."]],
     shares: [["پشتیبان چندتکه", "کلمه‌ها به چند تکه تقسیم می‌شن تا دزدیدن یا گم شدن یه تکه، همه چیز رو از بین نبره.", "SLIP39 برای Trezor و Seed XOR برای Coldcard است. نوعی رو انتخاب کن که تکه‌ها با اون ساخته شدن."], ["Backup in parts", "The words are split into parts, so that one stolen part does not give everything away.", "SLIP39 is for Trezor and Seed XOR for Coldcard. Choose the kind your parts were made with."]],
     checksum: [["Checksum", "بخشی از کلمه آخر که درستی بقیه رو نشون می‌ده. برای همین هر ۱۲ کلمه‌ای درست نیست.", "اگه ابزار گفت کلمه‌ها با هم جور نیستن، ترتیب و املا رو ببین یا «تعمیر کلمه‌ها» رو باز کن."], ["Checksum", "Part of the last word that shows whether the others are right. That is why not every set of 12 words is valid.", "If the words do not fit together, check order and spelling, or open Repair the words."]]
   }, INFO, INFO2, INFO3, INFO4, INFO5);
@@ -46471,7 +46795,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   var $ = (id) => document.getElementById(id);
   var hosted = /^https?:$/.test(location.protocol);
   var exposed = self !== top || hosted && !isSecureContext;
-  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass", "tries", "broken"];
+  var SECRETS = ["phrase", "pass", "seed", "xkey", "guesses", "entropy", "key", "sealed", "vault", "password", "share-in", "share-pass", "tries", "broken", "cosigners"];
   var IDLE = 10 * 60 * 1000;
   var REPO = "https://github.com/dahraf/V4Seed";
   var online = (page = "bep2") => `${hosted ? "" : "https://dahraf.github.io/V4Seed/"}${page}.html#${[app.lang, app.theme].filter(Boolean).join()}`;
@@ -46633,6 +46957,14 @@ thigh throne total unseen weapon weary`.split(/\s/);
     $("chain-box").hidden = !preset.template.includes("C");
     $("hardened-box").hidden = !mayHarden(net, preset);
     $("ltub-box").hidden = net.id !== "LTC Litecoin";
+    options($("cosig-form"), [["script", "P2WSH"], ["wrappedScript", "P2SH-P2WSH"], ["legacy", "P2SH"]]);
+    const keys = $("cosigners").value.trim();
+    $("cosig-parts").hidden = !keys || /\(|^\s*policy\s*:|^\{/im.test(keys);
+    options($("cosig-need"), Array.from({ length: Math.max(2, Math.min(20, keys.split(/[\s,;]+/).length)) }, (_, i) => [i + 1, num2(i + 1)]));
+    if (!$("cosig-need").dataset.set) {
+      $("cosig-need").value = "2";
+      $("cosig-need").dataset.set = "yes";
+    }
     const method = document.querySelector("[name=method]:checked").value;
     $("by-entropy").hidden = method !== "entropy";
     $("length-label").textContent = t(method === "entropy" ? "entWords" : "length");
@@ -47045,7 +47377,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     app.unseen = false;
     app.typing = false;
     app.picked = "";
-    for (const id of [...SECRETS, "target", "path", "base", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address"])
+    for (const id of [...SECRETS, "target", "path", "base", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address", "cosigner-address"])
       $(id).value = "";
     for (const [id, v] of [["rounds", "2048"], ["account", "0"], ["start", "0"], ["rows", "10"], ["child-index", "0"], ["src-kind", "phrase"]])
       $(id).value = v;
@@ -49352,7 +49684,7 @@ THE SOFTWARE.`]];
     for (const n of document.querySelectorAll(".not-repair"))
       n.hidden = app.view === "repair";
     $("practice").hidden = app.practice || !app.healthy;
-    $("wipe").disabled = !app.practice && !holdsSecret() && !["target", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address"].some((id) => $(id).value);
+    $("wipe").disabled = !app.practice && !holdsSecret() && !["target", "request", "old-address", "token", "amount", "to", "fixed", "resume", "broken-address", "cosigner-address"].some((id) => $(id).value);
     if (app.view === "bep2")
       drawRoute();
     const open = usable();
@@ -49368,9 +49700,9 @@ THE SOFTWARE.`]];
     drawSteps();
     drawOutput();
   }
-  var TERM_SIGNS = { target: "home", phrase: "terms", pass: "lock", srcKind: "pen", seed: "hash", xkey: "key", rounds: "again", path: "path", guesses: "help", method: "shuffle", length: "columns", lang: "check", network: "bep2", form: "license", account: "wallet", change: "order", start: "meter", hardened: "trust", priv: "fixkey", pub: "unlock", password: "bip38", childKind: "bip85", keystore: "keystore", shares: "shares", checksum: "yes" };
+  var TERM_SIGNS = { target: "home", phrase: "terms", pass: "lock", srcKind: "pen", seed: "hash", xkey: "key", rounds: "again", path: "path", guesses: "help", method: "shuffle", length: "columns", lang: "check", network: "bep2", form: "license", account: "wallet", change: "order", start: "meter", hardened: "trust", priv: "fixkey", pub: "unlock", password: "bip38", childKind: "bip85", keystore: "keystore", shares: "shares", multisig: "multisig", checksum: "yes" };
   var colour = (node, k) => {
-    node.dataset.g = ["phrase", "pass", "seed", "rounds", "guesses", "method", "length", "lang", "checksum", "srcKind"].includes(k) ? "gFix" : ["priv", "pub", "xkey", "hardened", "password", "childKind", "keystore", "shares"].includes(k) ? "gExpert" : "gMake";
+    node.dataset.g = ["phrase", "pass", "seed", "rounds", "guesses", "method", "length", "lang", "checksum", "srcKind"].includes(k) ? "gFix" : ["priv", "pub", "xkey", "hardened", "password", "childKind", "keystore", "shares", "multisig"].includes(k) ? "gExpert" : "gMake";
     return node;
   };
   var STEPS = { find: ["target", "source", "how"], assets: ["source"], repair: ["target", "source", "how"], keys: ["source", "network", "place"], bip85: ["source", "child"] };
@@ -49894,6 +50226,71 @@ THE SOFTWARE.`]];
     ] });
   });
 
+  // src/app/multisig.js
+  var FEW = 3;
+  var DEEP = 1000;
+  var whole2 = (text) => `⁨${text}⁩`;
+  var readPlan = () => readMultisig($("cosigners").value, Number($("cosig-need").value), $("cosig-form").value);
+  var showMultisig = job(async (mine) => {
+    const plan = readPlan();
+    if ("error" in plan)
+      return error("cosigners", t("msErrors")[plan.error]);
+    const wanted = $("cosigner-address").value.trim();
+    if (wanted && !recognize(wanted).some((x) => x.net === plan.net))
+      return error("cosigner-address", t("targetErr"));
+    const at = multisigAddresses(plan);
+    const ranged = isRanged(plan);
+    const chains = Array.from({ length: plan.chains }, (_, i) => i);
+    const same = (address) => address === wanted || /^(bc|tb)1/i.test(wanted) && address === wanted.toLowerCase();
+    let hit = null;
+    if (wanted) {
+      const total = (ranged ? DEEP : 1) * chains.length;
+      let last = Date.now();
+      progress("…", 0, total);
+      await pause();
+      search:
+        for (let i = 0;i < (ranged ? DEEP : 1); i++)
+          for (const chain of chains) {
+            if (same(at(chain, i))) {
+              hit = { chain, index: i };
+              break search;
+            }
+            if (Date.now() - last < 40)
+              continue;
+            progress(t("busyKey", num2(i * chains.length + chain + 1), num2(total), ""), i * chains.length + chain + 1, total);
+            await pause();
+            last = Date.now();
+            if (app.run !== mine)
+              return;
+          }
+    }
+    const text = multisigDescriptor(plan);
+    const rows = chains.map((chain) => Array.from({ length: ranged ? FEW : 1 }, (_, i) => at(chain, i)));
+    const side = (chain) => plan.chains > 1 ? t(chain ? "chChange" : "chReceive") : t("address");
+    finish({ draw: () => {
+      const note = el("p", { className: "hint" });
+      note.setAttribute("aria-live", "polite");
+      return [
+        el("div", { className: "title" }, logo(plan.net), el("h2", {}, t("msTitle", num2(plan.need), num2(plan.signers.length)))),
+        el("p", { className: "hint" }, list([plan.net.name, { legacy: "P2SH", script: "P2WSH", wrappedScript: "P2SH-P2WSH" }[plan.form]])),
+        wanted ? el("p", { className: hit ? "ok" : "warn", role: "status" }, hit ? t("msFound", whole2(list([side(hit.chain), ...ranged ? [`Index ${hit.index}`] : []]))) : t("msNotFound", num2(ranged ? DEEP : 1))) : null,
+        ...rows.flatMap((some, chain) => [el("h3", {}, side(chain)), el("dl", { className: "addresses" }, ...some.flatMap((address, i) => value(ranged ? `Index ${i}` : t("address"), address)))]),
+        ranged ? el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => {
+          for (const [chain, some] of rows.entries())
+            for (let i = 0;i < 10; i++)
+              some.push(at(chain, some.length));
+          drawOutput();
+        } }, t("moreRows"))) : null,
+        el("h3", {}, t("msBackup")),
+        el("p", {}, t("msBackupText", num2(plan.need))),
+        el("p", { dir: "ltr" }, el("code", { className: "data" }, text)),
+        el("div", { className: "acts" }, el("button", { type: "button", className: "second", onclick: () => copy(text, note) }, t("copy"))),
+        note,
+        folds("foldKeys", fold("key", "msSigners", el("dl", { className: "addresses" }, ...plan.signers.flatMap((s, i) => plain3(t("msSigner", num2(i + 1)), s.origin ? s.origin.replace("/", ": m/") : t("msUnknown"))))))
+      ].filter(Boolean);
+    } });
+  });
+
   // src/app/practice.js
   function startPractice() {
     wipe();
@@ -49932,6 +50329,8 @@ THE SOFTWARE.`]];
     $("vault").value = SAMPLE_KEYSTORE.file;
     for (const [id, v] of [["old-address", SAMPLE.bnb], ["token", "BNB"], ["amount", "1.5"], ["to", SAMPLE.ethereum]])
       $(id).value = v;
+    $("cosigners").value = SAMPLE_MULTISIG.text;
+    $("cosigner-address").value = SAMPLE_MULTISIG.address;
     $("by-hand").open = true;
     render();
   }
@@ -50410,6 +50809,7 @@ THE SOFTWARE.`]];
   $("form-repair").addEventListener("submit", repair);
   $("form-assets").addEventListener("submit", showAssets);
   $("form-fixkey").addEventListener("submit", fixKey2);
+  $("form-multisig").addEventListener("submit", showMultisig);
   $("form-create").addEventListener("submit", create);
   $("form-keys").addEventListener("submit", makeTable);
   $("form-tool").addEventListener("submit", runTool);
