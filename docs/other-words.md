@@ -13,6 +13,14 @@ Read on 24 December 2026. The cryptography is in `vendor/` (versions in `vendor/
 | Aezeed (LND), 24 words | Words of the BIP39 list, but locked with AEZ and a password. Version 0 only. Opens Bitcoin's paths `m/49'`, `m/84'` and `m/86'` with coin 0 | [aezeed](https://github.com/bitcoinjs/aezeed) and its copies of LND's examples; the cipher is [aez](https://github.com/bitcoinjs/aez) |
 | Monero, 25 words; MyMonero, 13 words | Own list of 1626 words; the last word is a check. Only the first address (starts with 4), not subaddresses | [monero-python](https://github.com/monero-ecosystem/monero-python/tree/3f3a4cdc2a92a088172266d1916fbf2f59c23f2d) and its tests |
 
+## Secrets of XRP that are not words
+
+"Convert a key" reads the eight groups of numbers of Xaman ([XLS-12](https://xls.xrpl.org/xls/XLS-0012-secret-numbers.html)) and the family seed that starts with `s`. Both are 16 bytes. They open two accounts, one on secp256k1 and one on ed25519, and programs differ: older ones take the first, version 4 of [@xrplf/secret-numbers](https://www.npmjs.com/package/@xrplf/secret-numbers) the second. So both are shown. A seed that starts with `sEd` names ed25519. Compared with ripple-keypairs 4.0.0 on 200 random secrets, no difference.
+
+The sixth digit of a group does not notice every mistake: in the fifth group it is always 0. An account whose master key was replaced ("regular key") cannot be recognised here.
+
+## Checks by chance
+
 These checks are short, so a phrase can by chance be valid in two ways. The search then tries each way.
 
 ## Networks

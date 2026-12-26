@@ -13,6 +13,7 @@ export * from './search.js';
 export * from './tools.js';
 export * from './bep2.js';
 export * from './keystore.js';
+export * from './xrp.js';
 export * from './wallets.js';
 export * from './shares.js';
 export * from './recover.js';
