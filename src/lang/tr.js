@@ -541,7 +541,6 @@ export const HOME = {
   lead: "Kurtarma kelimeleriniz var ama cüzdan boş mu? V4Seed aynı kelimelerden başlar ve adresinize giden yolu bulur.",
   more: "Ayrıca kelimeleri onarır, yeni cüzdan oluşturur ve BEP2 tokenlarını taşır.",
   compare: "Yüklemek mi, indirmek mi? Farkı görün",
-  down: "Nasıl çalıştığını görmek için kaydırın",
   jump: "Sorununuz ne? Buradan seçin",
   sampleNote: "Bu kelimeler ve adresler herkese açık bir örnektir.",
   pickNet: "Bir ağ seçin",

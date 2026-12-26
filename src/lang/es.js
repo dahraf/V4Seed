@@ -541,7 +541,6 @@ export const HOME = {
   lead: "¿Tienes las palabras de recuperación pero el monedero está vacío? V4Seed parte de esas mismas palabras y encuentra el camino hasta tu dirección.",
   more: "También repara palabras, crea monederos nuevos y mueve tokens BEP2.",
   compare: "¿Instalar o descargar? Mira la diferencia",
-  down: "Desplázate para ver cómo funciona",
   jump: "¿Cuál es tu problema? Elígelo aquí",
   sampleNote: "Estas palabras y direcciones son un ejemplo público.",
   pickNet: "Elige una red",

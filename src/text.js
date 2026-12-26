@@ -490,7 +490,6 @@ export const HOME = /* @__PURE__ */ withMore({
   lead: ['کلمه‌های بازیابی رو داری ولی کیف پولت خالیه؟ V4Seed از همون کلمه‌ها شروع می‌کنه و راه رسیدن به آدرست رو پیدا می‌کنه.', 'You have your recovery words, but the wallet is empty? V4Seed starts from the same words and finds the way to your address.'],
   more: ['تعمیر کلمه‌ها، ساخت کیف پول تازه و انتقال BEP2 هم با ماست.', 'It also repairs words, makes new wallets and moves BEP2 tokens.'],
   compare: ["نصب یا دانلود؟ فرقشون رو ببین", "Install or download? See the difference"],
-  down: ['اسکرول کن، ببین چطور کار می‌کنه', 'Scroll to see how it works'],
   jump: ['مشکلت چیه؟ از اینجا انتخاب کن', 'What is your problem? Choose it here'],
   sampleNote: ['این کلمه‌ها و آدرس‌ها نمونه عمومی‌ان.', 'These words and addresses are a public sample.'],
   pickNet: ['یه شبکه رو انتخاب کن', 'Choose a network'],

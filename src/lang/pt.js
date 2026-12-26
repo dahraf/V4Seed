@@ -541,7 +541,6 @@ export const HOME = {
   lead: "Você tem as palavras de recuperação, mas a carteira está vazia? O V4Seed parte das mesmas palavras e acha o caminho até o seu endereço.",
   more: "Ele também conserta palavras, cria carteiras novas e move tokens BEP2.",
   compare: "Instalar ou baixar? Veja a diferença",
-  down: "Role para ver como funciona",
   jump: "Qual é o seu problema? Escolha aqui",
   sampleNote: "Estas palavras e endereços são um exemplo público.",
   pickNet: "Escolha uma rede",
