@@ -27,9 +27,9 @@
 
 | | Today | Check it yourself |
 | --- | --- | --- |
-| **Who makes it** | [dahraf](https://github.com/dahraf) on GitHub, under the name V4. It stands for "we for", like the slogan: we know the way. The same maker answers on [Telegram](https://t.me/Dahraf_m). | The owner of this repository |
+| **Who makes it** | One person, [dahraf](https://github.com/dahraf) on GitHub, with the help of Claude. The name V4 stands for "we for", like the slogan: we know the way. It is an ideal, not a team. The same person answers on [Telegram](https://t.me/Dahraf_m). | The owner of this repository |
 | **Age** | On GitHub since 23 December 2026. It is new and has not been in use for long. | [Commits](https://github.com/dahraf/V4Seed/commits/main), [changelog](CHANGELOG.md) |
-| **How it is written** | An AI assistant, directed by the maker, wrote most of the code and helped to test it. | The authors in the [commits](https://github.com/dahraf/V4Seed/commits/main) |
+| **How it is written** | Claude, the AI of Anthropic, wrote most of the code, directed by the maker, and helped to test it. This is not an approval by Anthropic or an independent review. | The authors in the [commits](https://github.com/dahraf/V4Seed/commits/main) |
 | **Independent review** | None yet. All tests so far were run by the maker. | [Security report](SECURITY.md), with what it does not cover |
 | **Network access of the tool** | None. The policy inside `v4seed.html` makes the browser refuse requests. The BEP2 page and the address check are separate online pages and never ask for words or keys. | The `Content-Security-Policy` line at the top of [`v4seed.html`](v4seed.html), or the network panel of your browser |
 | **Where the file comes from** | GitHub builds it again from this repository and compares it with the committed file before publishing. | [Build and test](#build-and-test) |
