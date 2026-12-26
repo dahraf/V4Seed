@@ -10,6 +10,6 @@
     "types": [],
     "allowImportingTsExtensions": true
   },
-  "include": ["src/*.js", "src/*.ts"],
+  "include": ["src/*.js", "src/app/*.js", "src/*.ts"],
   "exclude": ["src/sw.js"]
 }

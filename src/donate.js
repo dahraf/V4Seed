@@ -1,7 +1,7 @@
 // The owner's public donation addresses, given on purpose. The only addresses of a person allowed in this repository; see CLAUDE.md.
 // `network`: its name in wallets. `net`: its id in networks.js, which the tests use to check the address; TON has none there.
 // `logo`: a key for logoFile() in logos.js. `coins`: what this address accepts, each with its logo; without one it gets its first letter.
-// The same list stands in README.md and README.fa.md. When it is empty, the website has no donation page. The tool links to that page, so remove its line in app.js too.
+// The same list stands in README.md and README.fa.md. When it is empty, the website has no donation page. The tool links to that page, so remove its lines in app/page.js too.
 const usdt = ['USDT', 'cc/usdt'];
 export const DONATIONS = [
   { network: 'Tron (TRC20)', net: 'TRX Tron', logo: 'cc/trx', coins: [usdt, ['TRX', 'cc/trx']], address: 'TRpF6YcwF7i93BRbk5QyNhbBEPn9wuRhWT' },

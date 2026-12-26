@@ -156,3 +156,12 @@ browser('create: words from own entropy equal the published vector', async () =>
   await answer('form-create');
   expect(await words()).toBe('ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic');
 }, LIMIT);
+
+// Every task has a file of its own in src/app/. Each one runs once here, on the public sample that the practice button fills in.
+for (const [task, form, title] of [['find', 'form-find', 'found'], ['assets', 'form-assets', 'assetsTitle'], ['repair', 'form-repair', 'fixed'], ['fixkey', 'form-fixkey', 'keyFixed'], ['create', 'form-create', 'made'],
+  ['keys', 'form-keys', 'tableTitle'], ['bep2', 'form-tool', 'bep2Done'], ['shares', 'form-shares', 'joined'], ['bip38', 'form-tool', 'result'], ['keystore', 'form-tool', 'result'], ['bip85', 'form-tool', 'result'], ['key', 'form-tool', 'result']])
+  browser(`practice: ${task} gives an answer`, async () => {
+    await open(task);
+    await press('#practice');
+    expect(await answer(form)).toContain(TEXT[title][LANGS.findIndex((l) => l.id === 'en')]);
+  }, LIMIT);
