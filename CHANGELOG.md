@@ -10,7 +10,10 @@
 - "Convert a key" also reads the secrets of XRP: the eight groups of numbers of Xaman and the family seed that starts with s. It shows both accounts they open and names a group that is wrong. The online address check clears such secrets.
 - The penetration test runs with every change: 18 ways to send data out and five ways to run foreign code, on the tool and the website. Other security checks were repeated on the current version, see SECURITY.md.
 - The online address check also asks about Tron (with USDT), Solana, Polygon and Base. PublicNode answers for them. The page may reach four more of its hosts.
-- For Bitcoin and Tron the address check lists the latest transactions, and a press on an address follows it. Transactions of Tron come from TronGrid. Transfers of nothing and false USDT are left out, since they are used as bait.
+- The address check draws where the money of an address came from and where it went, and a press on an address follows it. Bitcoin, Litecoin, Tron and Solana need no key; Ethereum, Polygon, Arbitrum and 18 more networks need the visitor's own free Etherscan API key, which is kept in the open page only.
+- It says whether an address was frozen by Tether or Circle or is on the sanctions list of Chainalysis, marks such addresses on the map, and asks GoPlus Security on request.
+- Litecoin balances.
+- Transfers of nothing and false USDT are left out, since they are used as bait.
 - Every result links to the explorer of its network.
 - The address check finds old tokens that their project replaced (MATIC, MKR, GNT, RNDR and LEND), tells how the exchange works and links to that project's own page.
 - New help page: wallets that made words which can be guessed (Coldcard, Trust Wallet, Bexo and others), and what to do.

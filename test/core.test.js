@@ -13,7 +13,8 @@ import sources from './sources.json';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
-import { HOSTS, MAX_ADDRESSES, MAX_PAST, OLD, SERVICES, hasPast, pastQuestions, question, readAddresses, readAnswer, readPast, units } from '../src/check.js';
+import { HOSTS, MAX_ADDRESSES, OLD, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
+import { TRACE_HOSTS, WAYS, isApiKey, listsOf, readDangers, readFlags, readPast, sides, waysOf } from '../src/trace.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
@@ -789,37 +790,93 @@ test('online check: old tokens', () => {
   const answer = calls.map((q) => ({ id: q.id, result: q.params[0].to === OLD.Ethereum[1].contract ? '0xde0b6b3a7640000' : '0x0' }));
   expect(readAnswer(eth, answer)).toEqual({ amounts: [{ symbol: 'MKR', amount: '1' }], sent: 0n, used: true, old: [OLD.Ethereum[1]] });
 });
-test('online check: latest transactions', () => {
-  const find = (n) => SERVICES.find((s) => s.name === n);
-  const [btc, tron] = [find('Bitcoin'), find('Tron')];
-  expect(SERVICES.filter(hasPast).map((s) => s.name)).toEqual(['Bitcoin', 'Tron']);
+const way = (id) => WAYS.find((w) => w.id === id);
+const answers = (...list) => { const asked = []; return Object.assign(async (url, body) => { asked.push([url, body]); return list.shift(); }, { asked }); };
+const hash = (n) => String(n).padStart(64, '0');
+test('tracing: Bitcoin and Litecoin', async () => {
   const [me, other, third] = ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', 'bc1qa', 'bc1qb'];
-  const hash = (n) => String(n).padStart(64, '0');
   const out = (scriptpubkey_address, value) => ({ scriptpubkey_address, value });
   const tx = (n, vin, vout, status = { confirmed: true, block_time: 100 + n }) => ({ txid: hash(n), vin: vin.map((prevout) => ({ prevout })), vout, status });
-  const list = [tx(3, [out(me, 900)], [out(other, 500), out(me, 300)], { confirmed: false }), tx(2, [out(other, 5), out(other, 5), out(third, 1)], [out(me, 9), out(other, 1)]), tx(1, [null], [out(me, 5000000000)])];
-  expect(readPast(btc, me, [list])).toEqual([
-    { id: hash(3), time: undefined, came: false, amount: '0.000006', symbol: 'BTC', others: [other] },
-    { id: hash(2), time: 102000, came: true, amount: '0.00000009', symbol: 'BTC', others: [other, third] },
-    { id: hash(1), time: 101000, came: true, amount: '50', symbol: 'BTC', others: [] }]);
-  for (const bad of [[], [null], [{}], [[{}]], [[tx(1, [out(me, -1)], [])]], [[{ ...tx(1, [], []), txid: 'x' }]]]) expect(() => readPast(btc, me, bad)).toThrow();
-
-  const [usdt, zero] = ['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb']; // the contract of USDT, and the address made of zeros
-  const [usdtHex, zeroHex] = ['41a614f803b6fd780986a42c78ec9c7f77e6ded13c', '41' + '0'.repeat(40)];
-  expect(pastQuestions(tron, zero).every((u) => HOSTS.includes(new URL(u).origin) && u.includes(zero))).toBe(true);
-  const trx = (n, owner_address, to_address, amount, type = 'TransferContract', contractRet = 'SUCCESS') => ({ txID: hash(n), block_timestamp: n, ret: [{ contractRet }], raw_data: { contract: [{ type, parameter: { value: { owner_address, to_address, amount } } }] } });
-  const token = (n, from, to, value, address = usdt) => ({ transaction_id: hash(n), block_timestamp: n, type: 'Transfer', from, to, value, token_info: { address } });
-  const past = readPast(tron, zero, [{ data: [trx(5, usdtHex, zeroHex, 1500000), trx(4, usdtHex, zeroHex, 1, 'TransferAssetContract'), trx(3, usdtHex, zeroHex, 1, undefined, 'REVERT')] }, { data: [token(6, zero, usdt, '2000000'), token(7, usdt, zero, '0'), token(8, usdt, zero, '9', other)] }]);
-  expect(past).toEqual([
-    { id: hash(6), time: 6, came: false, amount: '2', symbol: 'USDT', others: [usdt] },
-    { id: hash(5), time: 5, came: true, amount: '1.5', symbol: 'TRX', others: [usdt] }]);
-  const many = Array.from({ length: 30 }, (_, i) => trx(i, usdtHex, zeroHex, 1));
-  expect(readPast(tron, zero, [{ data: many }, { data: [] }]).length).toBe(MAX_PAST);
-  for (const bad of [[], [{ data: [] }], [{ Error: 'limit' }, { data: [] }], [{ data: [trx(1, 'x', zeroHex, 1)] }, { data: [] }], [{ data: [] }, { data: [token(1, zero, usdt, '-1')] }]]) expect(() => readPast(tron, zero, bad)).toThrow();
+  const list = [tx(3, [out(me, 900)], [out(other, 500), out(me, 300)], { confirmed: false }), tx(2, [out(other, 10), out(third, 2)], [out(me, 9), out(other, 1)]), tx(1, [null], [out(me, 5000000000)])];
+  const get = answers(list);
+  const { moves, next } = await readPast(get, way('btc'), way('btc').assets[0], me);
+  expect(get.asked).toEqual([[`https://mempool.space/api/address/${me}/txs`, undefined]]);
+  expect(next).toBeUndefined();
+  // Sent: 600 less, fee included. Received: each payer by its part, and rounding loses nothing. A miner's new coins come from nowhere.
+  expect(moves).toEqual([
+    { id: hash(3), time: undefined, came: false, amount: 600n, others: [[other, 600n]] },
+    { id: hash(2), time: 102000, came: true, amount: 9n, others: [[other, 8n], [third, 1n]] },
+    { id: hash(1), time: 101000, came: true, amount: 5000000000n, others: [] },
+  ]);
+  expect(sides(moves)).toEqual({ came: [{ address: other, amount: 8n, count: 1 }, { address: third, amount: 1n, count: 1 }], went: [{ address: other, amount: 600n, count: 1 }] });
+  const many = Array.from({ length: 25 }, (_, i) => tx(i + 1, [out(other, 5)], [out(me, 5)]));
+  expect((await readPast(answers(many), way('ltc'), way('ltc').assets[0], me)).next).toBe(hash(25));
+  const older = answers([]);
+  await readPast(older, way('ltc'), way('ltc').assets[0], me, { from: hash(25) });
+  expect(older.asked[0][0]).toBe(`https://litecoinspace.org/api/address/${me}/txs/chain/${hash(25)}`);
+  for (const bad of [null, {}, [{}], [tx(1, [out(me, -1)], [])], [{ ...tx(1, [], []), txid: 'x' }]]) await expect(readPast(answers(bad), way('btc'), way('btc').assets[0], me)).rejects.toThrow('answer');
+});
+test('tracing: Tron', async () => {
+  const [zero, usdt] = ['T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb', 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'], [zeroHex, usdtHex] = ['41' + '0'.repeat(40), '41a614f803b6fd780986a42c78ec9c7f77e6ded13c'];
+  const [token, main] = way('tron').assets;
+  const moved = (n, from, to, value, address = usdt) => ({ type: 'Transfer', transaction_id: hash(n), block_timestamp: n, from, to, value, token_info: { address } });
+  const get = answers({ data: [moved(4, usdt, zero, '2000000'), moved(3, zero, usdt, '1'), moved(2, usdt, zero, '0'), moved(1, usdt, zero, '9', 'Tfake')], meta: { fingerprint: 'more' } });
+  const got = await readPast(get, way('tron'), token, zero);
+  expect(got).toEqual({ moves: [{ id: hash(4), time: 4, came: true, amount: 2000000n, others: [[usdt, 2000000n]] }, { id: hash(3), time: 3, came: false, amount: 1n, others: [[usdt, 1n]] }], next: 'more' }); // transfers of nothing and false tokens are bait
+  expect(get.asked[0][0]).toBe(`https://api.trongrid.io/v1/accounts/${zero}/transactions/trc20?contract_address=${usdt}&limit=100`);
+  const trx = (n, from, to, amount, type = 'TransferContract', contractRet = 'SUCCESS') => ({ txID: hash(n), block_timestamp: n, ret: [{ contractRet }], raw_data: { contract: [{ type, parameter: { value: { owner_address: from, to_address: to, amount } } }] } });
+  expect((await readPast(answers({ data: [trx(5, usdtHex, zeroHex, 1500000), trx(4, usdtHex, zeroHex, 1, 'TransferAssetContract'), trx(3, usdtHex, zeroHex, 1, undefined, 'REVERT')] }), way('tron'), main, zero)).moves).toEqual([{ id: hash(5), time: 5, came: true, amount: 1500000n, others: [[usdt, 1500000n]] }]);
+  for (const bad of [{ Error: 'limit' }, { data: [moved(1, zero, usdt, '-1')] }]) await expect(readPast(answers(bad), way('tron'), token, zero)).rejects.toThrow('answer');
+  await expect(readPast(answers({ data: [trx(1, 'x', zeroHex, 1)] }), way('tron'), main, zero)).rejects.toThrow('answer');
+});
+test('tracing: Solana', async () => {
+  const [usdc, sol] = [way('sol').assets[1], way('sol').assets[2]], other = 'So11111111111111111111111111111111111111112';
+  const held = (owner, amount, mint = usdc.token) => ({ owner, mint, uiTokenAmount: { amount } });
+  const tx = (meta) => ({ result: { blockTime: 7, meta: { err: null, fee: 5, ...meta }, transaction: { message: { accountKeys: [{ pubkey: BURN }, { pubkey: other }] } } } });
+  const signs = { result: [{ signature: 'a' }, { signature: 'b' }] };
+  const token = answers(signs, tx({ preTokenBalances: [held(BURN, '9'), held(other, '1')], postTokenBalances: [held(BURN, '2'), held(other, '8')] }), tx({ err: {} }));
+  expect(await readPast(token, way('sol'), usdc, BURN)).toEqual({ moves: [{ id: 'a', time: 7000, came: false, amount: 7n, others: [[other, 7n]] }], next: undefined });
+  expect(token.asked[0][1].params[0]).toBe('HJBFa89kpAX47JnpEP3u1TpxxQkLomY5M8XttaYx7N1Y'); // the account of this token
+  // The first account pays the fee, which is no payment to anyone.
+  const main = answers(signs, tx({ preBalances: [100, 0], postBalances: [45, 50] }), tx({ preBalances: [100, 0], postBalances: [95, 0] }));
+  expect((await readPast(main, way('sol'), sol, BURN)).moves).toEqual([{ id: 'a', time: 7000, came: false, amount: 50n, others: [[other, 50n]] }]);
+  for (const bad of [[{ error: {} }], [signs, { error: {} }, tx({ err: {} })], [signs, { result: {} }, tx({ err: {} })]]) await expect(readPast(answers(...bad), way('sol'), sol, BURN)).rejects.toThrow('answer');
+});
+test('tracing: networks of Etherscan, with the key of the visitor', async () => {
+  const [eth, usdt] = way('evm1').assets, me = c.SAMPLE.ethereum, other = '0x' + '1'.repeat(40);
+  const tx = (n, from, to, value, more = {}) => ({ hash: `0x${hash(n)}`, timeStamp: '5', from, to, value, isError: '0', ...more });
+  const get = answers({ status: '1', result: [tx(3, me.toLowerCase(), other, '7'), tx(2, other, me.toLowerCase(), '0'), tx(1, other, me.toLowerCase(), '1', { isError: '1' })] });
+  expect(await readPast(get, way('evm1'), eth, me, { key: 'K' })).toEqual({ moves: [{ id: `0x${hash(3)}`, time: 5000, came: false, amount: 7n, others: [[other, 7n]] }], next: undefined });
+  expect(get.asked[0][0]).toBe(`https://api.etherscan.io/v2/api?chainid=1&module=account&action=txlist&address=${me}&page=1&offset=100&sort=desc&apikey=K`);
+  // Only the real contract counts, and nothing found is an empty list, not an error.
+  expect((await readPast(answers({ result: [tx(1, other, me.toLowerCase(), '9', { contractAddress: other }), tx(2, other, me.toLowerCase(), '4', { contractAddress: usdt.token.toLowerCase() })] }), way('evm1'), usdt, me, { key: 'K' })).moves.map((x) => x.amount)).toEqual([4n]);
+  expect((await readPast(answers({ status: '0', message: 'No transactions found', result: [] }), way('evm1'), eth, me)).moves).toEqual([]);
+  await expect(readPast(answers({ status: '0', result: 'Missing/Invalid API Key' }), way('evm1'), eth, me)).rejects.toThrow('key');
+  await expect(readPast(answers({ status: '0', result: 'Max calls per sec rate limit reached (3/sec)' }), way('evm1'), eth, me)).rejects.toThrow('answer');
+  // No form of a private key passes as a key of Etherscan.
+  expect(isApiKey('A1'.repeat(17))).toBe(true);
+  for (const k of ['1'.repeat(64), `0x${'1'.repeat(64)}`, '5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ', '2'.repeat(88), 'abandon ability able', '']) expect(isApiKey(k)).toBe(false);
+  expect(new Set(waysOf('evm').map((w) => w.chain)).size).toBe(waysOf('evm').length);
+});
+test('tracing: public lists that name an address', async () => {
+  const [yes, no] = ['0x' + '0'.repeat(63) + '1', '0x' + '0'.repeat(64)], [me, other] = [c.SAMPLE.ethereum, '0x' + '1'.repeat(40)];
+  const reply = (...list) => list.map((result, id) => ({ id, result })).reverse();
+  const get = answers(reply(yes, no, yes, no, no, no));
+  expect([...await readFlags(get, 'evm', [me, other])]).toEqual([[me, ['usdt', 'sanctions']], [other, []]]);
+  expect(get.asked[0][1][0].params[0].data).toBe('0xe47d6060' + me.slice(2).toLowerCase().padStart(64, '0'));
+  // Silence is never "not listed".
+  for (const bad of [null, [], reply(yes, no), reply('0x', no, no), reply(yes, no, '0x2')]) await expect(readFlags(answers(bad), 'evm', [me])).rejects.toThrow('answer');
+  const account = (state) => ({ data: { parsed: { info: { state } } } });
+  expect([...await readFlags(answers({ result: { value: [null, account('frozen')] } }), 'sol', [BURN])]).toEqual([[BURN, ['usdc']]]);
+  await expect(readFlags(answers({ error: {} }), 'sol', [BURN])).rejects.toThrow('answer');
+  const none = answers();
+  expect([listsOf('btc'), [...await readFlags(none, 'btc', ['x'])], none.asked]).toEqual([[], [['x', []]], []]);
+  expect(await readDangers(answers({ code: 1, result: { sanctioned: '1', cybercrime: '1', financial_crime: '0', data_source: 'SlowMist' } }), way('evm1'), me)).toEqual({ dangers: [0, 4], sources: 'SlowMist' });
+  for (const bad of [null, { code: 2 }, { code: 1, result: {} }, { code: 1, result: { sanctioned: 'x' } }]) await expect(readDangers(answers(bad), way('tron'), 'T')).rejects.toThrow('answer');
 });
 test('no network code in the tool, and no other hosts on the online check', () => {
   const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');
-  for (const s of [...HOSTS, 'mainnet-token-recover-api', 'fetch(', 'XMLHttpRequest', 'WebSocket(']) expect([s, page.includes(s)]).toEqual([s, false]);
+  for (const s of [...HOSTS, ...TRACE_HOSTS, 'mainnet-token-recover-api', 'fetch(', 'XMLHttpRequest', 'WebSocket(']) expect([s, page.includes(s)]).toEqual([s, false]);
   const script = readFileSync(new URL('../src/check-page.js', import.meta.url), 'utf8');
   expect(script.match(/https?:/g)).toBe(null);
 });
@@ -828,7 +885,7 @@ test('the tool holds no address of the online check, and only the check page may
   const { HOSTS } = await import('../src/check.js');
   const page = await Bun.file(new URL('../v4seed.html', import.meta.url)).text();
   expect(HOSTS.length).toBeGreaterThan(0);
-  for (const host of HOSTS) expect(page).not.toContain(host);
+  for (const host of [...HOSTS, ...TRACE_HOSTS]) expect(page).not.toContain(host);
   expect(page).toContain("connect-src 'none'");
 });
 

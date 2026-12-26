@@ -3,6 +3,8 @@ import { CROSS, ICONS, MENU, MOON, SIGNS, SUN } from './icons.js';
 import { IN_MENU, LANGS, at } from './lang.js';
 import BRANDS from 'brands'; // the logos named in BRAND_LOGOS, put in by build.js
 
+// A part of a drawing: svg, path…
+export const shape = (name) => document.createElementNS('http://www.w3.org/2000/svg', name);
 const parsed = new Map();
 let copies = 0;
 // A copy of a picture. Every copy gets its own ids, so that gradients do not mix.
@@ -22,9 +24,7 @@ export function pictureOf(key, text, className) {
 // A line drawing of icons.js or a real logo, by its name.
 export function sign(name) {
   if (BRANDS[name]) return pictureOf(`brand ${name}`, BRANDS[name], 'sign brand');
-  const ns = 'http://www.w3.org/2000/svg';
-  const s = document.createElementNS(ns, 'svg');
-  const p = document.createElementNS(ns, 'path');
+  const s = shape('svg'), p = shape('path');
   p.setAttribute('d', SIGNS[name] ?? ICONS[name]);
   s.append(p);
   for (const [k, v] of [['viewBox', '0 0 32 32'], ['class', 'sign'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);

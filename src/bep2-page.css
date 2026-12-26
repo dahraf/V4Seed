@@ -94,14 +94,68 @@ html[lang=fa] .move:not([lang=fa]),html[lang=en] .move:not([lang=en]),html[lang=
 
 #form>label:first-child{margin-top:0}
 
-/* the latest transactions of an address, and the path a visitor followed */
-.past,.trail{list-style:none;margin:.5rem 0;padding:0}
-#results ol.past>li{padding:.75rem 0;border-top:1px solid var(--line)}
-button.past{padding-inline:0}
-.others{display:flex;flex-wrap:wrap;align-items:center;gap:0 .5rem}
-.others button,.trail button{display:inline-block!important;overflow-wrap:anywhere}
-.trail{display:flex;flex-wrap:wrap}
-.trail li{display:flex;align-items:center;margin:0}
-.trail li+li::before{content:"·";padding-inline:.25rem;color:var(--soft)}
-.trail button:disabled{color:var(--ink);font-weight:700;opacity:1}
 .old{margin:.75rem 0;padding:.75rem 1rem;border-radius:.5rem;background:var(--tint)}.old p{margin:.25rem 0}.old a{overflow-wrap:anywhere}
+
+/* the online address check: which lists name an address, and the map of its money */
+.risk{display:grid;gap:1.25rem 2rem}
+@media (min-width:56rem){.risk{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.verdict{display:flex;align-items:flex-start;gap:1rem}
+.verdict>.sign{flex:none;box-sizing:border-box;width:3.25rem;height:3.25rem;margin:0;padding:.65rem;border-radius:.9rem;background:var(--tint);color:var(--act)}
+.verdict.bad>.sign{background:#b3202c;color:#fff}
+#results .verdict h2{font-size:1.5rem;font-weight:800;line-height:1.4}#results .verdict.bad h2{color:var(--bad)}
+.verdict p{margin:.25rem 0 0}
+.risk ul,.moves ul{list-style:none;margin:0;padding:0}
+.risk li{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:0 .6rem;align-items:center;margin:0;padding:.6rem 0}
+.risk li+li{border-top:1px solid var(--line)}.risk li:first-child{padding-top:0}
+.risk li>.sign{width:1.3rem;height:1.3rem;margin:0;color:var(--soft)}
+.risk .hit>.sign,.risk .hit>b+b{color:var(--bad)}
+.risk li>b+b{font-size:.9375rem}.risk li .hint{grid-column:2/-1;margin:0}
+.risk li button{min-height:2.75rem;margin:0;padding:.2rem .9rem;font-size:.9375rem}
+.picks{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
+.picks label{margin:0}.picks select{width:auto;max-width:100%;margin:0}
+.chip{min-height:2.75rem;padding:.2rem 1.1rem;border:1.5px solid var(--act);border-radius:2rem;background:var(--field);color:var(--act);font-weight:600}
+.chip[aria-pressed=true]{background:var(--act);color:var(--on-act)}
+.key ol{margin:.5rem 0;padding-inline-start:1.5rem}
+.adr{unicode-bidi:isolate;font:600 .9375rem/1.6 ui-monospace,"Roboto Mono",Consolas,monospace;overflow-wrap:anywhere}
+#main .map{padding:1rem;border:0;background:#0d1a4a;color:#fff;container-type:inline-size}
+.map button{color:#fff}.map .state-line{padding:2.5rem 1rem;text-align:center;color:#c3d0fa}
+.map .trail{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}
+.map .trail li{display:flex;align-items:center;margin:0}
+.map .trail li+li::before{content:"";width:.45rem;height:.45rem;margin:0 .5rem;padding:0;border:solid #8fb0ff;border-width:2px 2px 0 0;transform:rotate(45deg)}
+html[dir=rtl] .map .trail li+li::before{transform:rotate(-135deg)}
+.map .trail button{min-height:2.75rem;padding:0 .2rem;border:0;background:none;text-decoration:underline;text-underline-offset:.3em}
+.map .trail button:disabled{opacity:1;color:#c3d0fa}.map .trail [aria-current]{text-decoration:none;color:#fff!important}
+.flow{position:relative}
+.lines{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.side{position:relative;padding-inline-start:1rem;border-inline-start:3px solid #5f86ee}
+.side.came{padding-bottom:1.25rem}.side.went{padding-top:1.25rem}
+.side h3{margin:0 0 .6rem;font-size:1rem;font-weight:500;color:#c3d0fa}.side h3 b{margin-inline-end:.35rem;color:#fff;font-weight:800}
+.node{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .75rem;width:100%;min-height:3.75rem;margin:0 0 .55rem;padding:.5rem .8rem;border:1px solid #ffffff38;border-radius:.7rem;background:#1b2c69;color:#fff;text-align:start;transition:background .15s}
+.node:disabled{opacity:1}.node .adr{text-align:start;font-size:.875rem}html[dir=rtl] .node .adr{text-align:right}
+.node strong{font-size:1rem;font-weight:800}.node small{font-size:.875rem;font-weight:500;color:#c3d0fa;line-height:1.6}.node strong,.node small:last-of-type{text-align:end}
+.node i{grid-column:1/-1;height:.3rem;margin-top:.35rem;border-radius:1rem;background:#8fb0ff}
+.node.bad{border-color:#ff8c8c;background:#7a1626}.node.bad small{color:#ffd6d6}.node.bad i{background:#ff9c9c}
+@media (hover:hover){.node:not(:disabled):hover{background:#2a3f8c}.node.bad:not(:disabled):hover{background:#97213a}}
+.rest{margin:.25rem 0;color:#c3d0fa;font-size:.9375rem}
+.me{padding:1.1rem 1rem;border-radius:1rem;background:#fff;color:#0d1c4d;text-align:center}
+.me>*{display:block}.me strong{font-size:1.25rem;font-weight:800}.me small{font-size:.875rem;color:#47557f;line-height:1.6}
+.me.bad{box-shadow:0 0 0 .25rem #ff6b6b}
+.me em{width:fit-content;margin:0 auto .4rem;padding:.1rem .8rem;border-radius:2rem;background:#b3202c;color:#fff;font-style:normal;font-weight:700;font-size:.875rem}
+#main .map .light{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:2.75rem;margin:1rem auto 0;padding:.2rem 1.2rem;border:1.5px solid #8fb0ff;border-radius:.5rem;background:#1b2c69;color:#fff;font-weight:600}
+@container (min-width:52rem){
+.flow{display:grid;grid-template-columns:minmax(0,18rem) minmax(3.5rem,1fr) minmax(0,14rem) minmax(3.5rem,1fr) minmax(0,18rem);align-items:center}
+.side.came{grid-column:1}.middle{position:relative;grid-column:3}.side.went{grid-column:5}
+.side,.side.came,.side.went{padding:0;border:0}.node i{display:none}.lines{display:block}}
+.way{fill:none;stroke:#6f97ff;stroke-opacity:.45}.way.bad{stroke:#ff6b6b;stroke-opacity:.75}
+.dots{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:1.5;stroke-dasharray:2 14;stroke-linecap:round;animation:along 1.6s linear infinite}
+@keyframes along{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.dots{animation:none}}
+.moves li{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:0 .8rem;align-items:center;margin:0;padding:.65rem 0}
+.moves li+li{border-top:1px solid var(--line)}
+.moves li>.sign{box-sizing:border-box;width:2.2rem;height:2.2rem;margin:0;padding:.5rem;border-radius:.6rem;background:var(--tint);color:var(--act)}
+.moves li:has(.in)>.sign{transform:rotate(180deg)}
+.moves li strong{text-align:end;overflow-wrap:anywhere}.move-text>span{display:block}
+.moves mark{display:inline-block;margin-inline-start:.5rem;padding:0 .6rem;border-radius:2rem;background:#b3202c;color:#fff;font-size:.8125rem;font-weight:700}
+.move-text .adr{white-space:nowrap}
+/* Several networks of one address stand side by side. */
+@media (min-width:44rem){#results .tokens:has(li+li){display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0 2rem}#results .tokens:has(li+li)>li{border-top:1px solid var(--line)}}

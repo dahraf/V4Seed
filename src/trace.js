@@ -1,0 +1,196 @@
+// Following money online: what to ask about the past of an address, how to read it, and which public lists name an address.
+// Pure functions: `get` comes from src/check-page.js, the only file that uses the network. Nothing here is part of v4seed.html.
+import { base58, createBase58check } from '@scure/base';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
+import { SERVICES, tokenAccount } from './check.js';
+
+export const ETHERSCAN = 'https://api.etherscan.io';
+export const GOPLUS = 'https://api.gopluslabs.io';
+const TRON_PAST = 'https://api.trongrid.io'; // the only service here that lists the past of a Tron address without an account
+export const TRACE_HOSTS = [TRON_PAST, ETHERSCAN, GOPLUS];
+
+// The networks whose past Etherscan gives with a free key: [number, name, main coin, explorer]. From its own list (api.etherscan.io/v2/chainlist),
+// the coins from viem 2.40.0, both read on 26 December 2026. BNB, Base, OP and Avalanche need a paid plan there. Stable is left out: its coin is in no source.
+export const CHAINS = /** @type {[number, string, string, string][]} */ ([
+  [1, 'Ethereum', 'ETH', 'https://etherscan.io'], [137, 'Polygon', 'POL', 'https://polygonscan.com'], [42161, 'Arbitrum One', 'ETH', 'https://arbiscan.io'],
+  [2741, 'Abstract', 'ETH', 'https://abscan.org'], [80094, 'Berachain', 'BERA', 'https://berascan.com'], [199, 'BitTorrent Chain', 'BTT', 'https://bttcscan.com'],
+  [42220, 'Celo', 'CELO', 'https://celoscan.io'], [252, 'Fraxtal', 'FRAX', 'https://fraxscan.com'], [747474, 'Katana', 'ETH', 'https://katanascan.com'],
+  [59144, 'Linea', 'ETH', 'https://lineascan.build'], [5000, 'Mantle', 'MNT', 'https://mantlescan.xyz'], [4326, 'MegaETH', 'ETH', 'https://mega.etherscan.io'],
+  [4352, 'Memecore', 'M', 'https://memecorescan.io'], [143, 'Monad', 'MON', 'https://monadscan.com'], [9745, 'Plasma', 'XPL', 'https://plasmascan.to'],
+  [1329, 'Sei', 'SEI', 'https://seiscan.io'], [146, 'Sonic', 'S', 'https://sonicscan.org'], [167000, 'Taiko', 'ETH', 'https://taikoscan.io'],
+  [130, 'Unichain', 'ETH', 'https://uniscan.xyz'], [480, 'World', 'ETH', 'https://worldscan.org'], [50, 'XDC', 'XDC', 'https://xdcscan.com'],
+]);
+const named = (name) => SERVICES.find((s) => s.name === name);
+const TRON = named('Tron'), SOLANA = named('Solana'), MAIN = named('Ethereum');
+const USDT_TRON = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+
+// A way to follow money: { id, name, kind, chain?, url?, assets: [{ symbol, digits, token? }], tx }. `token`: its contract, none for the main coin.
+const plain = (service, tx) => ({ id: service.kind, name: service.name, kind: service.kind, url: service.url, assets: [{ symbol: service.coin, digits: 8 }], tx });
+export const WAYS = [
+  plain(named('Bitcoin'), 'https://mempool.space/tx/'),
+  plain(named('Litecoin'), 'https://litecoinspace.org/tx/'),
+  { id: 'tron', name: 'Tron', kind: 'tron', assets: [{ symbol: 'USDT', digits: 6, token: USDT_TRON }, { symbol: 'TRX', digits: 6 }], tx: 'https://tronscan.org/#/transaction/' },
+  { id: 'sol', name: 'Solana', kind: 'sol', url: SOLANA.url, assets: [...SOLANA.tokens.map(([symbol, token, digits]) => ({ symbol, digits, token })), { symbol: 'SOL', digits: 9 }], tx: 'https://solscan.io/tx/' },
+  ...CHAINS.map(([chain, name, coin, site]) => ({ id: `evm${chain}`, name, kind: 'evm', chain, assets: [{ symbol: coin, digits: 18 }, ...(named(name)?.tokens ?? []).filter(([symbol]) => /^USD[TC]/.test(symbol)).map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: `${site}/tx/` })),
+];
+export const waysOf = (kind) => WAYS.filter((w) => w.kind === kind);
+
+// A key of Etherscan: 34 letters and digits. A private key never has this form, so one pasted by mistake is refused and sent nowhere.
+// Pages that open only when they are pressed.
+export const LINKS = { goplus: 'https://gopluslabs.io', publicAml: 'https://publicaml.org', etherscan: 'https://etherscan.io', apiKey: 'https://etherscan.io/myapikey' };
+export const isApiKey = (text) => /^[A-Za-z0-9]{34}$/.test(text);
+
+const wrong = () => { throw new Error('answer'); };
+const count = (n) => (Number.isSafeInteger(n) && n >= 0 ? BigInt(n) : wrong());
+const digits = (x) => (/^\d{1,78}$/.test(x ?? '') ? BigInt(x) : wrong());
+const id64 = (x) => (/^(0x)?[0-9a-f]{64}$/i.test(x ?? '') ? x : wrong());
+const tronText = (hex) => (/^41[0-9a-f]{40}$/i.test(hex ?? '') ? createBase58check(sha256).encode(hexToBytes(hex)) : wrong());
+const sum = (list) => list.reduce((a, b) => a + b, 0n);
+const abs = (n) => (n < 0n ? -n : n);
+const e = encodeURIComponent;
+
+// Splits an amount among addresses by their part in it. Nothing gets lost: the largest takes what rounding leaves.
+function split(amount, parts) {
+  const all = sum(parts.map(([, n]) => n));
+  if (!all) return [];
+  const list = parts.map(([a, n]) => /** @type {[string, bigint]} */ (/** @type {unknown} */ ([a, amount * n / all]))).sort((a, b) => (a[1] < b[1] ? 1 : -1));
+  list[0][1] += amount - sum(list.map(([, n]) => n));
+  return list.filter(([, n]) => n);
+}
+const add = (map, key, n) => map.set(key, (map.get(key) ?? 0n) + n);
+
+// One entry of the past: { id, time, came, amount, others: [[address, part]] }. `time` in milliseconds, undefined while not confirmed.
+// Bitcoin and Litecoin: many addresses can pay together, so each gets the part it paid.
+function readCoins(address, x) {
+  if (!Array.isArray(x?.vin) || !Array.isArray(x.vout)) wrong();
+  const paid = new Map(), got = new Map();
+  for (const o of x.vin.map((v) => v?.prevout).filter(Boolean)) if (typeof o.scriptpubkey_address === 'string') add(paid, o.scriptpubkey_address, count(o.value)); // new coins of a miner come from nowhere
+  for (const o of x.vout) if (typeof o?.scriptpubkey_address === 'string') add(got, o.scriptpubkey_address, count(o.value));
+  const change = (got.get(address) ?? 0n) - (paid.get(address) ?? 0n);
+  // What returns to a paying address is change and no payment.
+  const others = change > 0n ? [...paid].filter(([a]) => a !== address) : [...got].filter(([a]) => !paid.has(a));
+  return { id: id64(x.txid), time: x.status?.confirmed ? Number(count(x.status.block_time)) * 1000 : undefined, came: change > 0n, amount: abs(change), others: split(abs(change), others) };
+}
+const between = (address, id, time, from, to, amount) => {
+  if (typeof from !== 'string' || typeof to !== 'string') wrong();
+  return { id: id64(id), time, came: to === address, amount, others: from === to ? [] : [/** @type {[string, bigint]} */ ([to === address ? from : to, amount])] };
+};
+// Solana: what every owner had before and after. Those who moved the other way are the other side.
+function readSolana(address, asset, id, x) {
+  if (x === null) return null; // too old for this service
+  if (!x?.meta || !Array.isArray(x.transaction?.message?.accountKeys)) wrong();
+  if (x.meta.err) return null;
+  const moved = new Map();
+  if (asset.token) {
+    for (const [list, sign] of [[x.meta.preTokenBalances, -1n], [x.meta.postTokenBalances, 1n]]) for (const b of list ?? []) if (b.mint === asset.token && b.owner) add(moved, b.owner, sign * digits(b.uiTokenAmount?.amount));
+  } else {
+    x.transaction.message.accountKeys.forEach((k, i) => add(moved, k.pubkey, count(x.meta.postBalances?.[i]) - count(x.meta.preBalances?.[i]) + (i ? 0n : count(x.meta.fee)))); // the first one pays the fee
+  }
+  const change = moved.get(address) ?? 0n;
+  if (!change) return null;
+  const others = [...moved].filter(([a, n]) => a !== address && (n > 0n) === (change < 0n) && n).map(([a, n]) => /** @type {[string, bigint]} */ ([a, abs(n)]));
+  return { id, time: x.blockTime ? x.blockTime * 1000 : undefined, came: change > 0n, amount: abs(change), others: split(abs(change), others) };
+}
+
+// The next part of the past, newest first: { moves, next }. `next` is given back as `from` for older ones, undefined at the end.
+// `get(url, body?)` answers with JSON or throws. `key`: the visitor's own key, for Etherscan only. Throws 'key' if it is refused, 'answer' if an answer is broken.
+export async function readPast(get, way, asset, address, { from = undefined, key = '' } = {}) {
+  let list = [], next;
+  if (way.kind === 'btc' || way.kind === 'ltc') {
+    const got = await get(`${way.url}/api/address/${e(address)}/txs${from ? `/chain/${e(from)}` : ''}`);
+    if (!Array.isArray(got)) wrong();
+    list = got.map((x) => readCoins(address, x));
+    const sure = got.filter((x) => x.status?.confirmed);
+    if (sure.length >= 25) next = sure.at(-1).txid; // it gives 25 confirmed ones at a time
+  } else if (way.kind === 'tron') {
+    const got = await get(`${TRON_PAST}/v1/accounts/${e(address)}/transactions${asset.token ? `/trc20?contract_address=${asset.token}&` : '?'}limit=100${from ? `&fingerprint=${e(from)}` : ''}`);
+    if (!Array.isArray(got?.data)) wrong();
+    list = asset.token
+      ? got.data.filter((x) => x?.type === 'Transfer' && x.token_info?.address === asset.token).map((x) => between(address, x.transaction_id, Number(count(x.block_timestamp)), x.from, x.to, digits(x.value)))
+      : got.data.filter((x) => x?.raw_data?.contract?.[0]?.type === 'TransferContract' && x.ret?.[0]?.contractRet === 'SUCCESS').map((x) => {
+        const v = x.raw_data.contract[0].parameter?.value;
+        return between(address, x.txID, Number(count(x.block_timestamp)), tronText(v?.owner_address), tronText(v?.to_address), count(v?.amount));
+      });
+    next = got.meta?.fingerprint;
+  } else if (way.kind === 'sol') {
+    // Tokens lie in an account of their own, and a payment may name only that one.
+    const signs = await get(way.url, { jsonrpc: '2.0', id: 1, method: 'getSignaturesForAddress', params: [asset.token ? tokenAccount(address, asset.token) : address, { limit: 20, ...(from ? { before: from } : {}) }] });
+    if (!Array.isArray(signs?.result)) wrong();
+    const ids = signs.result.map((x) => x.signature);
+    // PublicNode takes one transaction per question, so four at a time.
+    for (let i = 0; i < ids.length; i += 4) {
+      list.push(...await Promise.all(ids.slice(i, i + 4).map(async (id) => {
+        const x = await get(way.url, { jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [id, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }] });
+        return x && 'result' in x ? readSolana(address, asset, id, x.result) : wrong();
+      })));
+    }
+    if (ids.length === 20) next = ids.at(-1);
+  } else {
+    const page = from ?? 1;
+    const got = await get(`${ETHERSCAN}/v2/api?chainid=${way.chain}&module=account&action=${asset.token ? `tokentx&contractaddress=${asset.token}` : 'txlist'}&address=${e(address)}&page=${page}&offset=100&sort=desc&apikey=${e(key)}`);
+    if (!Array.isArray(got?.result)) { if (/api key/i.test(String(got?.result))) throw new Error('key'); wrong(); }
+    const me = address.toLowerCase();
+    list = got.result.filter((x) => (asset.token ? x.contractAddress?.toLowerCase() === asset.token.toLowerCase() : x.isError === '0' && x.to)).map((x) => between(me, x.hash, Number(digits(x.timeStamp)) * 1000, x.from?.toLowerCase(), x.to?.toLowerCase(), digits(x.value)));
+    if (got.result.length === 100 && page < 100) next = page + 1;
+  }
+  return { moves: list.filter((x) => x?.amount), next }; // transfers of nothing are bait
+}
+
+// Both sides of an address, the largest first: { came, went }, each [{ address, amount, count }].
+export function sides(moves) {
+  const side = (came) => {
+    const all = new Map();
+    for (const m of moves) if (m.came === came) for (const [address, amount] of m.others) {
+      const x = all.get(address) ?? { address, amount: 0n, count: 0 };
+      x.amount += amount;
+      x.count++;
+      all.set(address, x);
+    }
+    return [...all.values()].sort((a, b) => (a.amount < b.amount ? 1 : a.amount > b.amount ? -1 : 0));
+  };
+  return { came: side(true), went: side(false) };
+}
+
+// ---------- public lists that name an address ----------
+// Asked at PublicNode, from the contracts themselves: did the issuer freeze it, is it in the sanctions contract of Chainalysis?
+const ORACLE = '0x40C57923924B5c5c5455c48D93317139ADDaC8fb';
+const call = (to, method, raw) => ['eth_call', [{ to, data: method + raw.padStart(64, '0') }, 'latest']];
+const FROZEN = { evm: { url: MAIN.url, calls: [['usdt', MAIN.tokens[0][1], '0xe47d6060'], ['usdc', MAIN.tokens[1][1], '0xfe575a87'], ['sanctions', ORACLE, '0xdf592f7d']] }, tron: { url: TRON.url, calls: [['usdt', TRON.tokens[0][1], '0xe47d6060']] } };
+// Which lists are asked for a kind of address.
+export const listsOf = (kind) => (kind === 'sol' ? ['usdt', 'usdc'] : FROZEN[kind]?.calls.map(([name]) => name) ?? []);
+
+// Map of address to the lists that name it. Every address asked about is in the map. Throws if an answer is missing, so that silence never looks like "not listed".
+export async function readFlags(get, kind, addresses) {
+  const flags = new Map(addresses.map((a) => [a, /** @type {string[]} */ ([])]));
+  if (!listsOf(kind).length || !addresses.length) return flags;
+  if (kind === 'sol') {
+    const asked = addresses.flatMap((a) => SOLANA.tokens.map(([symbol, token]) => ({ a, name: symbol.toLowerCase(), account: tokenAccount(a, token) })));
+    const got = (await get(SOLANA.url, { jsonrpc: '2.0', id: 1, method: 'getMultipleAccounts', params: [asked.map((x) => x.account), { encoding: 'jsonParsed' }] }))?.result?.value;
+    if (got?.length !== asked.length) wrong();
+    asked.forEach((x, i) => { if (got[i]?.data?.parsed?.info?.state === 'frozen') flags.get(x.a).push(x.name); });
+    return flags;
+  }
+  const { url, calls } = FROZEN[kind];
+  const asked = addresses.flatMap((a) => calls.map(([name, to, method]) => ({ a, name, body: call(to, method, kind === 'tron' ? bytesToHex(base58.decode(a).slice(1, 21)) : a.slice(2).toLowerCase()) })));
+  const got = await get(url, asked.map((x, id) => ({ jsonrpc: '2.0', id, method: x.body[0], params: x.body[1] })));
+  if (!Array.isArray(got)) wrong();
+  asked.forEach((x, id) => {
+    const answer = got.find((y) => y?.id === id)?.result;
+    if (!/^0x0{63}[01]$/.test(answer ?? '')) wrong();
+    if (answer.endsWith('1')) flags.get(x.a).push(x.name);
+  });
+  return flags;
+}
+
+// GoPlus names kinds of danger, only when the visitor asks. It does not know Bitcoin and Litecoin.
+// Its names, put together into the few that a visitor needs, in the order of CHECK_TEXT.dangers.
+const DANGERS = [['sanctioned'], ['stealing_attack'], ['phishing_activities'], ['money_laundering'], ['financial_crime', 'cybercrime', 'darkweb_transactions', 'malicious_mining_activities'], ['blackmail_activities'], ['mixer'], ['fake_kyc', 'honeypot_related_address', 'fake_token', 'fake_standard_interface'], ['blacklist_doubt', 'gas_abuse', 'reinit']];
+export const knowsGoPlus = (way) => ['evm', 'tron', 'sol'].includes(way.kind);
+// { dangers, sources }. `dangers`: places in DANGERS.
+export async function readDangers(get, way, address) {
+  const got = await get(`${GOPLUS}/api/v1/address_security/${e(address)}?chain_id=${way.kind === 'tron' ? 'tron' : way.kind === 'sol' ? 'solana' : 1}`);
+  const x = got?.result;
+  if (got?.code !== 1 || !x || DANGERS.flat().some((k) => !['0', '1', undefined].includes(x[k])) || !('sanctioned' in x)) wrong();
+  return { dangers: [...DANGERS.keys()].filter((i) => DANGERS[i].some((k) => x[k] === '1')), sources: typeof x.data_source === 'string' ? x.data_source.slice(0, 80) : '' };
+}

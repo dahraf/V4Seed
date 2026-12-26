@@ -85,6 +85,46 @@ browser('online pages: every button can be read, also those that appear later, i
   }, i % 3 ? undefined : { width: 1280, height: 800 });
 }, LIMIT);
 
+// Answers made up in the page, so that the test needs no network: one frozen address and one that dealt with it.
+function pretend() {
+  const [me, other] = ['T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb', 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'], id = (n) => String(n).padStart(64, '0');
+  const word = (n) => '0x' + n.toString(16).padStart(64, '0');
+  window.fetch = async (url, { body } = {}) => {
+    const asked = body && JSON.parse(body);
+    const answer = url.includes('trongrid') ? { data: Array.from({ length: 12 }, (_, i) => ({ type: 'Transfer', transaction_id: id(i), block_timestamp: 1766700000000 - i, from: i % 2 ? me : other, to: i % 2 ? other : me, value: String(10 ** i), token_info: { address: other } })), meta: { fingerprint: 'x' } }
+      : url.includes('gopluslabs') ? { code: 1, result: { sanctioned: '1', data_source: 'SlowMist' } }
+      : url.includes('etherscan') ? { status: '0', result: 'Missing/Invalid API Key' }
+      : asked.map((q) => ({ id: q.id, result: q.params[0].data?.startsWith('0xe47d6060') ? word(q.params[0].data.includes('a614f803') ? 1 : 0) : word(5) }));
+    return { ok: true, json: async () => answer };
+  };
+}
+browser('address check: a traced address can be read in every state and language', async () => {
+  for (const [i, { id }] of LANGS.entries()) await visit(`${home}check.html#${id},${themes[i % 2]}`, async ({ run, until, look }) => {
+    const check = async (address) => { await run(`(() => { const n = document.getElementById('addresses'); n.value = '${address}'; n.dispatchEvent(new Event('input')); document.getElementById('run').click(); })()`); };
+    await run(`(${pretend})()`);
+    await check('T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb');
+    await until("document.querySelector('.node.bad') && !document.querySelector('.node').disabled");
+    await look('next to a flagged address');
+    await run("document.getElementById('goplus').click()");
+    await until("document.querySelector('.verdict.bad') && !document.getElementById('goplus')");
+    await look('flagged by GoPlus');
+    await run("document.getElementById('all').click()");
+    await run("document.querySelector('.node.bad').click()");
+    await until("document.querySelector('.me.bad') && document.querySelectorAll('.trail li').length === 2");
+    await look('followed to the frozen address');
+    await check('0x' + '1'.repeat(40));
+    await until("document.getElementById('key-form') && !document.getElementById('run').disabled");
+    await look('asks for a key');
+    // A private key typed there is cleared at once, and a refused key is forgotten.
+    await run("(() => { const n = document.getElementById('key'); n.value = '1'.repeat(64); n.dispatchEvent(new Event('input')); })()");
+    expect(await run("[document.getElementById('key').value, !!document.getElementById('key-err').textContent]")).toEqual(['', true]);
+    await run("document.getElementById('key').value = 'A'.repeat(34)");
+    await run("document.querySelector('#key-form button').click()");
+    await until("document.getElementById('key-form') && document.getElementById('key-err').textContent");
+    await look('key refused');
+  }, i % 3 ? undefined : { width: 1280, height: 800 });
+}, LIMIT);
+
 browser('donation: the text beside each code has room', async () => {
   for (const width of [390, 1000, 1280, 1440]) await visit(`${home}donate.html#en,light`, async ({ run, look }) => {
     for (let n = await run("document.querySelectorAll('#networks input').length"); n--;) {
