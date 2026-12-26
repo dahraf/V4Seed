@@ -2,6 +2,7 @@
 
 ## Not published yet
 
+- New help page: wallets that made words which can be guessed (Coldcard, Trust Wallet, Bexo and others), and what to do.
 - Corrected: Solana addresses of the Exodus wallet were not found, not even with their path typed by hand, because Exodus makes these keys in its own way.
 
 ## 0.15 - 26 December 2026
