@@ -1,6 +1,6 @@
 # Changelog
 
-## Not published yet
+## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.
 - The tool's page about security shows the same tests as the website: with logos, the eleven other checks and links to the results. Both now name the newer parts that these tests did not include.

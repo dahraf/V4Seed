@@ -79,12 +79,18 @@ Rules for all six:
 - One step at a time, each in its own branch and pull request, with all tests run before and after.
 - Nothing is merged or published without the owner's approval.
 
-## 0.14 - current: clearer pages
+## 0.14 - clearer pages
 
 - Roomier side menu, visible second buttons, all checks shown at once, and the faults found in a review of every page and task.
 - All twelve tasks and the main pages were run in Firefox and in WebKit, the engine of Safari, at phone size. Real devices are still open.
 
-## 0.15 - more proof and real devices
+## 0.15 - current: the same in the tool and on the website
+
+- The page about security shows the same tests in both, and a test compares them.
+- A test looks at every page before and after its buttons are pressed.
+- The home page says that it goes on below.
+
+## 0.16 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
