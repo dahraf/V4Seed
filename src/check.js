@@ -47,6 +47,9 @@ export const HOSTS = [...new Set([...SERVICES.map((s) => s.url), TRON_PAST])];
 // A Solana private key: 64 bytes in base58, or a list of their numbers as Solana's own command writes it.
 const solanaKey = (text) => /(?:^|\s)[1-9A-HJ-NP-Za-km-z]{85,90}(?:\s|$)/.test(text) || /(?:\d{1,3}\s*,\s*){31}\d/.test(text);
 
+// A secret of XRP: the family seed, or at least six rows of Xaman's numbers.
+const xrpKey = (text) => /(?:^|\s)s[1-9A-HJ-NP-Za-km-z]{25,31}(?:\s|$)/.test(text) || /(?:(?:^|[\s,;-])(?:[A-H][.:)]?\s*)?\d{6}(?=[\s,;-]|$)){6}/i.test(text) || /(?:^|\s)\d{48}(?:\s|$)/.test(text);
+
 // The account that holds one kind of token for a Solana address: the first hash, counted down from 255, that is no point on the curve.
 const [TOKENS, HOLDERS] = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'].map((x) => base58.decode(x));
 const onCurve = (raw) => { try { ed25519.Point.fromBytes(raw); return true; } catch { return false; } };
@@ -62,7 +65,7 @@ export function tokenAccount(owner, token) {
 // Each item: { address, services, networks }. No services: a valid address of networks this page cannot ask about. No networks: not an address.
 export function readAddresses(text) {
   const lines = [...new Set(text.split(/[\s,;]+/).filter(Boolean))];
-  if (looksSecret(text) || solanaKey(text) || text.split('\n').some(looksSecret) || lines.some(looksSecret)) return { secret: true };
+  if (looksSecret(text) || solanaKey(text) || xrpKey(text) || text.split('\n').some(looksSecret) || lines.some(looksSecret)) return { secret: true };
   const list = lines.slice(0, MAX_ADDRESSES).map((line) => {
     const found = recognize(line);
     const [kind, mine] = KINDS.map(([k, id]) => /** @type {const} */ ([k, found.find((x) => x.net.id === id)])).find(([, x]) => x) ?? [];

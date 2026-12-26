@@ -645,6 +645,29 @@ test('meaning of each step of a path', () => {
   expect(c.explainPath("m/48'/0'/0'/2'/0/4").length).toBe(6);
 });
 
+// ---------- secrets of XRP ----------
+// The first is the published account of the genesis ledger. The others are the examples in the documents of @xrplf/secret-numbers,
+// with the answers of ripple-keypairs 4.0.0 and of that package 4.0.0.
+test('XRP: family seed and Xaman numbers', () => {
+  const both = (text) => c.xrpRows(c.readXrpSecret(text)).map((r) => [r.address, r.privateKey.toUpperCase()]);
+  expect(both('snoPBrXtMeMyMHUVTgbuqAfg1SUTb')).toEqual([['rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', '1ACAAEDECE405B2A958212629E16F2EB46B153EEE94CDD350FDEFF52795525B7'], ['rGWrZyQqhTp9Xu7G5Pkayo7bXjH4k4QYpf', '93D09224D09221B8845E7A9772E0D6259CD01029C557CD95978CC674E0192B25']]);
+  const numbers = '399150 474506 009147 088773 432160 282843 253738 605430';
+  const answer = [['rQKQsPeE3iTRyfUypLhuq74gZdcRdwWqDp', 'B6FE8507D977E46E988A8A94DB3B8B35E404B60F8B11AC5213FA8B5ABC8A8D19'], ['rHnnXF4oYodLonx7P7MV4WaqPUvBWzskEw', 'D2AF6288A903DED9860FC62E778600A985BDF804E40BD8266505553E3222C3DA']];
+  for (const text of [numbers, numbers.replaceAll(' ', ''), numbers.split(' ').map((x, i) => `${'ABCDEFGH'[i]}. ${x}`).join('\n'), numbers.split(' ').map((x, i) => `${'abcdefgh'[i]} ${x}`).join(' ')]) expect(both(text)).toEqual(answer);
+  expect(both('554872 394230 209376 323698 140250 387423 652803 258676').map(([a]) => a)).toEqual(['rHcEZm4eRiSaMoZaa3sw2HrCn1oGDCEJPA', 'rEfdPx1qMG7FmxikkSMX9TPYdJxYHFYn7t']);
+  const { raw } = c.readXrpSecret(numbers);
+  expect([c.xrpNumbers(raw).join(' '), c.xrpSeed(raw, true)]).toEqual([numbers, 'sEd77GiNwRkBYwqzZiTrmh21oovzSAC']);
+  expect(both(c.xrpSeed(raw, false))).toEqual(answer);
+  expect(both('sEd77GiNwRkBYwqzZiTrmh21oovzSAC')).toEqual([answer[1]]); // a seed that names its curve
+  // Most mistakes are noticed, not all: the check digit of the fifth row is always 0 (its place gives the factor 9).
+  expect(c.readXrpSecret(numbers.replace('399150', '399151'))).toEqual({ rows: [1] });
+  expect(c.readXrpSecret(numbers.replace('605430', '705430'))).toMatchObject({ rows: [8] });
+  expect(c.readXrpSecret('474506 399150 009147 088773 432160 282843 253738 605430')).toEqual({ rows: [1] });
+  expect('rows' in c.readXrpSecret(numbers.replace('432160', '432170'))).toBe(false);
+  for (const bad of ['', 'snoPBrXtMeMyMHUVTgbuqAfg1SUTc', 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', numbers.slice(0, -1), numbers + '1', 'ab'.repeat(32)]) expect([bad, c.readXrpSecret(bad)]).toEqual([bad, null]);
+  for (const secret of [numbers, `my numbers\n${numbers.replaceAll(' ', '\n')}`, 'snoPBrXtMeMyMHUVTgbuqAfg1SUTb', 'sEd77GiNwRkBYwqzZiTrmh21oovzSAC']) expect([secret, readAddresses(secret)]).toEqual([secret, { secret: true }]);
+});
+
 // ---------- the online address check ----------
 const BURN = '1nc1nerator11111111111111111111111111111111'; // where people on Solana destroy tokens. Nobody has its key
 test('online check: only public addresses get through', () => {

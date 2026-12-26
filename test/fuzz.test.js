@@ -21,7 +21,7 @@ function hostile() {
 }
 const nets = [null, c.findNetwork('GRS Groestlcoin'), c.findNetwork('BTC Bitcoin')];
 const readers = {
-  recognize: c.recognize, phraseKinds: c.phraseKinds, readKeystore: c.readKeystore, readMetaMask: c.readMetaMask, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, wordPlan: c.wordPlan, orderPlan: (s) => c.orderPlan(s, [rand(14)]), passwordPlan: (s) => c.passwordPlan(s, true), readDamaged: c.readDamaged, readResume: (s) => c.readResume(s, ['x']), languageOf: c.languageOf, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
+  recognize: c.recognize, phraseKinds: c.phraseKinds, readKeystore: c.readKeystore, readMetaMask: c.readMetaMask, readKey: (s) => c.readKey(s, nets[rand(3)]), checkPhrase: c.checkPhrase, wordPlan: c.wordPlan, orderPlan: (s) => c.orderPlan(s, [rand(14)]), passwordPlan: (s) => c.passwordPlan(s, true), readDamaged: c.readDamaged, readXrpSecret: c.readXrpSecret, readResume: (s) => c.readResume(s, ['x']), languageOf: c.languageOf, detectLanguage: c.detectLanguage, detectEntropy: c.detectEntropy,
   splitWords: c.splitWords, suggestWords: c.suggestWords, readEntropy: c.readEntropy, parseNumber: c.parseNumber, normalizePath: (s) => c.isValidPath(c.normalizePath(s)), readRequest: c.readRequest, readSigned: c.readSigned, looksSecret: c.looksSecret, readBep2Amount: c.readBep2Amount, parseExtendedKey: (s) => c.parseExtendedKey(s, c.NETWORKS[rand(c.NETWORKS.length)]), readParts: c.readParts,
 };
 for (const [name, read] of Object.entries(readers)) test(`hostile text: ${name}`, () => {

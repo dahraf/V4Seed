@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nRXvB/oIjEo1Y9aXDBp1TRmV3slMYe3PyTQg8uQ9aJc='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4xYrZGyv9JLnxiNUITlIXOnU/ShoSNnF8bocGzvpc68='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -840,6 +840,7 @@ button.second.act+.err+*,#vault-pick{margin-bottom:.5rem}
         <div class="for-lock for-key"><label for="key" data-t="keyIn" data-i="priv"></label>
           <textarea id="key" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="key-err"></textarea>
           <p class="err" id="key-err" role="alert"></p></div>
+        <div class="for-key"><p class="hint" id="xrp-hint" data-t="xrpHint"></p></div>
         <div class="for-unlock"><label for="sealed" data-t="locked6p"></label>
           <textarea id="sealed" class="secret" dir="ltr" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sealed-err"></textarea>
           <p class="err" id="sealed-err" role="alert"></p></div>
@@ -12517,6 +12518,7 @@ button.second.act+.err+*,#vault-pick{margin-bottom:.5rem}
   var radix58 = /* @__PURE__ */ radixBaseN(58, B58_GROUP);
   var genBase58 = (abc) => genBaseN(radix58, abc);
   var base58 = /* @__PURE__ */ freeze(() => genBase58("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"));
+  var base58xrp = /* @__PURE__ */ freeze(() => genBase58("rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz"));
   var XMR_BLOCK_LEN = [0, 2, 3, 5, 6, 7, 9, 10, 11];
   var base58xmr = /* @__PURE__ */ freeze(() => ({
     encode(data) {
@@ -39458,6 +39460,70 @@ thigh throne total unseen weapon weary`.split(/\s/);
     file: '{"data":"KonoqdY9cIxAzd2RP+BGxrlMYrMcgF0WgfsTrD4YjilJSIyEMwXaWT7xvtDRjZs/0KFZvhiiwgG7xffWH93NJGUAbwUNL4g081pAN7t4uHIwdYL1l3KYFiUts4Q+2An5o41U6TB3tqFkzmHJfNprmMXSM/P+e3Euytvg6gY3i3c3/UZ/AFF/3Gq/BO5Iub1dQfCJWF6HRFNqQ3vcXzEGoUw2CSiv+i8UC8QaJapN5AaX1FZ193a4agUYp96iHNsurIvWtpcc3xPX40MP4Nl4nXf8kIXb3SiE+UTRLOc3Kj2jMdbZUoVSGVqdUFpX5F1OqqOd6D0tzxkIrFD1RlwPIlFciNZBt2aCJ9TM13ydFvAwEzblOyneDJSoR+IeFlP6sSRnXJ1cdXqApBZW52gUr+Y24mLCjliJnEiGwjaMe9cTcq1U2CaQH17OY2LJY0KeyiBtq8KiCXvdp8eB9DAe2OVFuhdK9XBCq/e23iNi2j6ILXSvnejqcu3xXWOwg8kJ3tEpo9BSs/jt+WPEhpCRWegCREvWZlsRfP9A3DECbimZET8mcZy0Haj4X9crj2k7hHjFl9tYPJpwr9fL21VRljE1K1IYZLnlFumAb6BX662TkVZaIkNZEC/JMO+L7ndsJVXC4PrjiwaPcVWRoTM+MWqSeKwgby21HsieFz3bviafvVfbo0o74JD6dpRcn7lZrDQbxxsFDAHlEP5o/stVFnmHjx5kllI=","iv":"UvT0TFm3ccTHFDl4vrwwyQ==","keyMetadata":{"algorithm":"PBKDF2","params":{"iterations":900000}},"salt":"T+VS3rYgPIH/pvJSF82DvNKdNWA0PM3fShGkSKO9ttE="}',
     key: "cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5"
   });
+  // src/xrp.ts
+  init_sha2();
+  init_utils();
+  var [SEED, SEED_ED] = [Uint8Array.of(33), Uint8Array.of(1, 225, 75)];
+  var sum = (body) => sha256(sha256(body)).slice(0, 4);
+  var encode = (...parts) => {
+    const body = concatBytes(...parts);
+    return base58xrp.encode(concatBytes(body, sum(body)));
+  };
+  function readFamilySeed(text) {
+    if (!/^s[1-9A-HJ-NP-Za-km-z]{25,31}$/.test(text))
+      return null;
+    let raw;
+    try {
+      raw = base58xrp.decode(text);
+    } catch {
+      return null;
+    }
+    const body = raw.slice(0, -4);
+    if (bytesToHex(sum(body)) !== bytesToHex(raw.slice(-4)))
+      return null;
+    const head = [SEED, SEED_ED].find((h) => body.length === h.length + 16 && h.every((b, i) => body[i] === b));
+    return head ? { raw: body.slice(head.length), edOnly: head === SEED_ED } : null;
+  }
+  function readXrpSecret(text) {
+    const seed = readFamilySeed(text.trim());
+    if (seed)
+      return seed;
+    const plain = text.replace(/(^|[\s,;])[A-Ha-h][.:)]?(?=\s*\d)/g, "$1").replace(/[\s,;-]/g, "");
+    if (!/^\d{48}$/.test(plain))
+      return null;
+    const list = plain.match(/\d{6}/g).map((x) => [Number(x.slice(0, 5)), Number(x[5])]);
+    const rows = list.flatMap(([n, check], i) => n > 65535 || n * (i * 2 + 1) % 9 !== check ? [i + 1] : []);
+    return rows.length ? { rows } : { raw: Uint8Array.from(list.flatMap(([n]) => [n >> 8, n & 255])), edOnly: false };
+  }
+  var xrpNumbers = (raw) => Array.from({ length: 8 }, (_, i) => {
+    const n = raw[i * 2] * 256 + raw[i * 2 + 1];
+    return `${String(n).padStart(5, "0")}${n * (i * 2 + 1) % 9}`;
+  });
+  var xrpSeed = (raw, ed) => encode(ed ? SEED_ED : SEED, raw);
+  var number2 = (n) => {
+    const out = new Uint8Array(4);
+    new DataView(out.buffer).setUint32(0, n);
+    return out;
+  };
+  var half = (...parts) => sha512(concatBytes(...parts)).slice(0, 32);
+  var { Fn: Fn4, BASE: BASE2 } = secp256k1.Point;
+  function scalar(...parts) {
+    for (let i = 0;; i++) {
+      const raw = half(...parts, number2(i));
+      if (secp256k1.utils.isValidSecretKey(raw))
+        return Fn4.fromBytes(raw);
+    }
+  }
+  function xrpRows({ raw, edOnly }) {
+    const row = (kind, pub, priv) => ({ kind, address: encode(Uint8Array.of(0), ripemd160(sha256(pub))), publicKey: bytesToHex(pub), privateKey: bytesToHex(priv) });
+    const edKey = half(raw);
+    const ed = row("ed25519", concatBytes(Uint8Array.of(237), ed25519.getPublicKey(edKey)), edKey);
+    if (edOnly)
+      return [ed];
+    const root = scalar(raw);
+    const key = Fn4.toBytes(Fn4.add(root, scalar(BASE2.multiply(root).toBytes(true), number2(0))));
+    return [row("secp256k1", secp256k1.getPublicKey(key), key), ed];
+  }
   // src/recover.ts
   init_sha2();
   init_utils();
@@ -41447,6 +41513,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: "فتح مفتاح 6P",
     keyIn: "المفتاح الخاص (WIF أو hex)",
     keyErr: "هذا المفتاح غير صالح. استخدم WIF أو 64 خانة hex.",
+    xrpHint: "ولـXRP أيضًا: مجموعات أرقام Xaman الثماني، أو رمز يبدأ بـ s.",
+    xrpRowErr: (rows) => `المجموعة ${rows} خاطئة. راجع الأرقام وترتيبها.`,
+    xrpTwo: "هذا السر يفتح حسابين. حسابك هو العنوان الذي رأيته في محفظتك. إن لم يكن أيًّا منهما، فراجع السر ثانيةً، وربما أُعطي الحساب مفتاحًا آخر.",
+    xrpNumbers: "أرقام Xaman",
     locked6p: "المفتاح المقفل (6P…)",
     lockedErr: "يجب أن يبدأ هذا المفتاح بـ 6P وأن يكون كاملًا.",
     password: "كلمة السر",
@@ -42130,6 +42200,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: "Abrir uma chave 6P",
     keyIn: "Chave privada (WIF ou hex)",
     keyErr: "Esta chave não é válida. Use WIF ou 64 dígitos hex.",
+    xrpHint: "Também para XRP: os 8 grupos de números do Xaman, ou um código que começa com s.",
+    xrpRowErr: (rows) => `O grupo ${rows} está errado. Confira os números e a ordem.`,
+    xrpTwo: "Este segredo abre duas contas. A sua é o endereço que você via na carteira. Se não for nenhuma, confira o segredo de novo; a conta também pode ter recebido outra chave.",
+    xrpNumbers: "Números do Xaman",
     locked6p: "Chave bloqueada (6P…)",
     lockedErr: "Esta chave precisa começar com 6P e estar completa.",
     password: "Senha",
@@ -42813,6 +42887,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: "Abrir una clave 6P",
     keyIn: "Clave privada (WIF o hex)",
     keyErr: "Esta clave no es válida. Usa WIF o 64 dígitos hex.",
+    xrpHint: "También para XRP: los 8 grupos de números de Xaman, o un código que empieza por s.",
+    xrpRowErr: (rows) => `El grupo ${rows} está mal. Revisa los números y su orden.`,
+    xrpTwo: "Este secreto abre dos cuentas. La tuya es la dirección que veías en tu monedero. Si no es ninguna, revisa el secreto; también puede que la cuenta tenga otra clave.",
+    xrpNumbers: "Números de Xaman",
     locked6p: "Clave cifrada (6P…)",
     lockedErr: "Esta clave debe empezar por 6P y estar completa.",
     password: "Contraseña",
@@ -43496,6 +43574,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: "6P anahtarını aç",
     keyIn: "Özel anahtar (WIF veya hex)",
     keyErr: "Bu anahtar geçerli değil. WIF veya 64 hex basamak kullanın.",
+    xrpHint: "XRP için de: Xaman'ın 8 sayı grubu veya s ile başlayan kod.",
+    xrpRowErr: (rows) => `${rows}. grup yanlış. Sayıları ve sıralarını yeniden kontrol edin.`,
+    xrpTwo: "Bu gizli kod iki hesap açar. Sizinki, cüzdanınızda gördüğünüz adrestir. İkisi de değilse gizli kodu yeniden kontrol edin; hesaba da başka bir anahtar verilmiş olabilir.",
+    xrpNumbers: "Xaman sayıları",
     locked6p: "Şifreli anahtar (6P…)",
     lockedErr: "Bu anahtar 6P ile başlamalı ve tam olmalı.",
     password: "Parola",
@@ -44179,6 +44261,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: "Открыть ключ 6P",
     keyIn: "Приватный ключ (WIF или hex)",
     keyErr: "Этот ключ неверен. Нужен WIF или 64 цифры hex.",
+    xrpHint: "Подходит и для XRP: 8 групп чисел Xaman или код, который начинается с s.",
+    xrpRowErr: (rows) => `Группа ${rows} неверна. Проверьте числа и их порядок.`,
+    xrpTwo: "Этот секрет открывает два счёта. Ваш тот, адрес которого был в кошельке. Если это ни один из них, проверьте секрет ещё раз; счёту также могли назначить другой ключ.",
+    xrpNumbers: "Числа Xaman",
     locked6p: "Закрытый ключ (6P…)",
     lockedErr: "Ключ должен начинаться с 6P и быть полным.",
     password: "Пароль",
@@ -44904,6 +44990,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     tUnlock: ["باز کردن کلید 6P", "Open a 6P key"],
     keyIn: ["Private Key (WIF یا hex)", "Private key (WIF or hex)"],
     keyErr: ["این کلید درست نیست. WIF یا ۶۴ رقم hex بنویس.", "This key is not valid. Use WIF or 64 hex digits."],
+    xrpHint: ["XRP هم می‌شه: ۸ گروه عدد Xaman، یا کدی که با s شروع می‌شه.", "Also for XRP: the 8 groups of numbers of Xaman, or a code that starts with s."],
+    xrpRowErr: [(rows) => `گروه ${rows} درست نیست. عددها و ترتیبشون رو دوباره نگاه کن.`, (rows) => `Group ${rows} is wrong. Check the numbers and their order again.`],
+    xrpTwo: ["این رمز دوتا حساب داره. آدرسی که توی کیف پولت می‌دیدی درسته. اگه هیچ‌کدوم نبود، عددها رو دوباره نگاه کن. شاید هم حسابت کلید دیگه‌ای گرفته.", "This secret opens two accounts. Yours is the address you saw in your wallet. If it is neither, check the secret again; the account may also have been given another key."],
+    xrpNumbers: ["عددهای Xaman", "Xaman numbers"],
     locked6p: ["کلید قفل‌شده (6P…)", "Locked key (6P…)"],
     lockedErr: ["این کلید باید با 6P شروع بشه و کامل باشه.", "This key must start with 6P and be complete."],
     password: ["رمز (Password)", "Password"],
@@ -49213,7 +49303,16 @@ THE SOFTWARE.`]];
   }
 
   // src/app/tools.js
+  function showXrp(secret) {
+    if ("rows" in secret)
+      return error("key", t("xrpRowErr", list(secret.rows.map(num2))));
+    const rows = xrpRows(secret);
+    show(() => value(list([t("address"), "XRP", rows[0].kind]), rows[0].address), () => rows[1] ? value(list([t("address"), "XRP", rows[1].kind]), rows[1].address) : [], () => rows[1] ? [el("dd", { className: "hint" }, t("xrpTwo"))] : [], () => value("Family Seed", xrpSeed(secret.raw, secret.edOnly), { secret: true }), () => secret.edOnly ? [] : value(t("xrpNumbers"), xrpNumbers(secret.raw).join(" "), { secret: true }), () => rows.flatMap((r) => value(`hex, ${r.kind}`, r.privateKey, { secret: true })));
+  }
   function showKey() {
+    const xrp = readXrpSecret($("key").value);
+    if (xrp)
+      return showXrp(xrp);
     const net = network();
     const key = readKey($("key").value, net);
     if (!key)

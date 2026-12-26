@@ -343,6 +343,10 @@ export const TEXT = /* @__PURE__ */ withMore({
 
   tool: ['چی کار کنه؟', 'What to do'], tLock: ['قفل کردن', 'Lock'], tUnlock: ['باز کردن کلید 6P', 'Open a 6P key'],
   keyIn: ['Private Key (WIF یا hex)', 'Private key (WIF or hex)'], keyErr: ['این کلید درست نیست. WIF یا ۶۴ رقم hex بنویس.', 'This key is not valid. Use WIF or 64 hex digits.'],
+  xrpHint: ['XRP هم می‌شه: ۸ گروه عدد Xaman، یا کدی که با s شروع می‌شه.', 'Also for XRP: the 8 groups of numbers of Xaman, or a code that starts with s.'],
+  xrpRowErr: [(rows) => `گروه ${rows} درست نیست. عددها و ترتیبشون رو دوباره نگاه کن.`, (rows) => `Group ${rows} is wrong. Check the numbers and their order again.`],
+  xrpTwo: ['این رمز دوتا حساب داره. آدرسی که توی کیف پولت می‌دیدی درسته. اگه هیچ‌کدوم نبود، عددها رو دوباره نگاه کن. شاید هم حسابت کلید دیگه‌ای گرفته.', 'This secret opens two accounts. Yours is the address you saw in your wallet. If it is neither, check the secret again; the account may also have been given another key.'],
+  xrpNumbers: ['عددهای Xaman', 'Xaman numbers'],
   locked6p: ['کلید قفل‌شده (6P…)', 'Locked key (6P…)'], lockedErr: ['این کلید باید با 6P شروع بشه و کامل باشه.', 'This key must start with 6P and be complete.'],
   password: ['رمز (Password)', 'Password'], passwordErr: ['رمز رو بنویس.', 'Type the password.'], wrongPassword: ['رمز اشتباهه، یا نسخه شبکه فرق داره.', 'The password is wrong, or the network differs.'],
   lockHint: ['رمز بلند بذار. اگه اون رو فراموش کنی، راهی برای باز کردن کلید نیست.', 'Use a long password. If you forget it, there is no way to open the key.'],
