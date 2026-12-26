@@ -36,17 +36,17 @@ export const SAMPLE = Object.freeze({
 });
 
 // Whole number typed with Latin, Persian or Arabic digits; NaN if it is anything else.
-export function parseNumber(text) {
-  const s = text.trim().replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15);
+export function parseNumber(text: string) {
+  const s = text.trim().replace(/[۰-۹٠-٩]/g, (d) => (d.charCodeAt(0) & 15) as unknown as string);
   return /^\d{1,10}$/.test(s) ? Number(s) : NaN;
 }
 
 // Accepts curly quotes and the h/H notation for hardened steps.
-export function normalizePath(text) {
+export function normalizePath(text: string) {
   return text.trim().replace(/[’‘`´′]/g, "'").replace(/(\d)[hH](?=\/|$)/g, "$1'");
 }
 
-export function isValidPath(path) {
+export function isValidPath(path: string) {
   if (/^(\/{1,2}[\w.-]{1,31}){1,8}$/.test(path)) return true; // Polkadot: //0, //name, /soft
   return /^m(\/\d{1,10}'?){1,10}$/.test(path) &&
     path.split('/').slice(1).every((p) => parseInt(p, 10) < 0x80000000);
@@ -54,7 +54,7 @@ export function isValidPath(path) {
 
 // Paths for the address table: base/start, base/start+1, ... Returns null if the input is not valid.
 export const MAX_ROWS = 5000;
-export function tablePaths(base, start, count, hardened) {
+export function tablePaths(base: string, start: number, count: number, hardened: boolean) {
   if (base !== 'm' && !isValidPath(base)) return null;
   if (!Number.isInteger(start) || start < 0 || !Number.isInteger(count) || count < 1 || count > MAX_ROWS) return null;
   if (start + count > 0x80000000) return null;
@@ -62,20 +62,20 @@ export function tablePaths(base, start, count, hardened) {
 }
 
 // Keys go into the file only when the caller asks for them. Keys locked with BIP38 are written once there are any.
-export function toCsv(rows, network, withKeys = false) {
+export function toCsv(rows: (Omit<KeyTexts, 'privateKey'> & { path: string, privateKey?: string | null, sealed?: string })[], network: string, withKeys = false) {
   const sealed = rows.some((r) => r.sealed);
   const head = ['network', 'path', 'address', 'public key', ...(withKeys ? ['private key'] : []), ...(sealed ? ['bip38'] : [])];
   return [head, ...rows.map((r) => [network, r.path, r.address, r.publicKey, ...(withKeys ? [r.privateKey ?? ''] : []), ...(sealed ? [r.sealed ?? ''] : [])])]
     .map((cells) => cells.map((c) => (/[",\r\n]/.test(c) ? `"${c.replaceAll('"', '""')}"` : c)).join(',') + '\r\n').join('');
 }
 
-export function readHex(text, min, max) {
+export function readHex(text: string, min: number, max: number) {
   const s = text.trim().replace(/^0x/i, '');
   return /^([0-9a-f]{2})+$/i.test(s) && s.length >= min * 2 && s.length <= max * 2 ? hexToBytes(s.toLowerCase()) : null;
 }
 
 // A single key typed as WIF or 64 hex digits: { priv, compressed } or null.
-export function readKey(text, net = null) {
+export function readKey(text: string, net: Network | null = null) {
   const hex = readHex(text, 32, 32);
   let out = hex && { priv: hex, compressed: true };
   if (!out) {
@@ -86,12 +86,12 @@ export function readKey(text, net = null) {
   }
   return out && secp256k1.utils.isValidSecretKey(out.priv) ? out : null;
 }
-export function writeWif(priv, compressed, version = 128, net = null) {
+export function writeWif(priv: Uint8Array, compressed: boolean, version = 128, net: Network | null = null) {
   return base58Of(net).encode(Uint8Array.from([version & 255, ...priv, ...(compressed ? [1] : [])]));
 }
 
 // Rows of true (dark) and false squares.
-export const qr = (text) => encodeQR(text, 'raw', { ecc: 'medium' });
+export const qr = (text: string) => encodeQR(text, 'raw', { ecc: 'medium' });
 
 // Runs at start-up: the page refuses to work if this device computes a wrong answer.
 export function selfTest() {
@@ -101,7 +101,7 @@ export function selfTest() {
     ['ETH Ethereum', 'legacy', "m/44'/60'/0'/0/0", SAMPLE.ethereum],
     ['BTC Bitcoin', 'segwit', "m/84'/0'/0'/0/0", 'bc1quvuarfksewfeuevuc6tn0kfyptgjvwsvrprk9d'],
     ['SOL Solana', 'legacy', "m/44'/501'/0'", '2bUBiBNZyD29gP1oV6de7nxowMLoDBtopMMTGgMvjG5m'],
-  ].every(([id, form, path, address]) => rowAt(tree, findNetwork(id), form, path).address === address);
+  ].every(([id, form, path, address]) => rowAt(tree, findNetwork(id)!, form, path).address === address);
   wipeTree(tree);
   return good;
 }

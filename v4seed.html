@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0yqlQAPK7upP8rZPoa42i9zalMEPx6ri17MbNoreUA='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GEx2rbD70+n7O3S0EsbC3iZdjBbS+qitSiZcY2g48EI='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -7053,7 +7053,7 @@ html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
     exports = module.exports = Slip39;
   });
 
-  // src/core.js
+  // src/core.ts
   init_utils();
 
   // vendor/noble-curves/src/secp256k1.ts
@@ -37347,7 +37347,7 @@ zvyk`.split(`
   init_sha2();
   init_utils();
 
-  // src/shares.js
+  // src/shares.ts
   init_utils();
   var import_slip39 = __toESM(require_slip39());
   var import_slip39_helper = __toESM(require_slip39_helper());
@@ -39141,7 +39141,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     };
   });
 
-  // src/tools.js
+  // src/tools.ts
   init_hmac();
   init_sha2();
   init_utils();
@@ -39226,7 +39226,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     }
     throw new Error("unknown application");
   }
-  // src/bep2.js
+  // src/bep2.ts
   init_sha2();
   init_utils();
   var BEP2_CHAIN = "Binance-Chain-Tigris";
@@ -39281,7 +39281,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     const [name, ...rest] = text.trim().split(/\s+/);
     return name === REQUEST && rest.length === 4 ? readHead(rest) : null;
   }
-  // src/keystore.js
+  // src/keystore.ts
   init_pbkdf2();
   init_sha2();
   init_utils();
@@ -39845,7 +39845,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     return bits;
   }
 
-  // src/core.js
+  // src/core.ts
   var SAMPLE = Object.freeze({
     phrase: "shoot island position soft burden budget tooth cruel issue economy destroy above",
     one: "one12fk20wmvgypdkn59n4hq8e3aa5899xfx4vsu09",
