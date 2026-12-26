@@ -91,7 +91,8 @@ function pretend() {
   const word = (n) => '0x' + n.toString(16).padStart(64, '0');
   window.fetch = async (url, { body } = {}) => {
     const asked = body && JSON.parse(body);
-    const answer = url.includes('trongrid') ? { data: Array.from({ length: 12 }, (_, i) => ({ type: 'Transfer', transaction_id: id(i), block_timestamp: 1766700000000 - i, from: i % 2 ? me : other, to: i % 2 ? other : me, value: String(10 ** i), token_info: { address: other } })), meta: { fingerprint: 'x' } }
+    const answer = url.includes('gettransactionbyid') ? { ret: [{ contractRet: 'SUCCESS' }], raw_data: { timestamp: 1766700000000, contract: [{ type: 'TransferContract', parameter: { value: { owner_address: '41' + '0'.repeat(40), to_address: '41a614f803b6fd780986a42c78ec9c7f77e6ded13c', amount: 5 } } }] } }
+      : url.includes('trongrid') ? { data: Array.from({ length: 12 }, (_, i) => ({ type: 'Transfer', transaction_id: id(i), block_timestamp: 1766700000000 - i, from: i % 2 ? me : other, to: i % 2 ? other : me, value: String(10 ** i), token_info: { address: other } })), meta: { fingerprint: 'x' } }
       : url.includes('gopluslabs') ? { code: 1, result: { sanctioned: '1', data_source: 'SlowMist' } }
       : url.includes('etherscan') ? { status: '0', result: 'Missing/Invalid API Key' }
       : asked.map((q) => ({ id: q.id, result: q.params[0].data?.startsWith('0xe47d6060') ? word(q.params[0].data.includes('a614f803') ? 1 : 0) : word(5) }));
@@ -103,15 +104,27 @@ browser('address check: a traced address can be read in every state and language
     const check = async (address) => { await run(`(() => { const n = document.getElementById('addresses'); n.value = '${address}'; n.dispatchEvent(new Event('input')); document.getElementById('run').click(); })()`); };
     await run(`(${pretend})()`);
     await check('T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb');
-    await until("document.querySelector('.node.bad') && !document.querySelector('.node').disabled");
+    await until("document.querySelector('.node.bad') && !document.getElementById('run').disabled");
     await look('next to a flagged address');
     await run("document.getElementById('goplus').click()");
     await until("document.querySelector('.verdict.bad') && !document.getElementById('goplus')");
     await look('flagged by GoPlus');
     await run("document.getElementById('all').click()");
-    await run("document.querySelector('.node.bad').click()");
-    await until("document.querySelector('.me.bad') && document.querySelectorAll('.trail li').length === 2");
-    await look('followed to the frozen address');
+    // The branches close and open, and the address stays where it was on the screen.
+    const root = 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb', other = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', press = (name) => run(`document.getElementById('${name}').click()`);
+    await press(`went-${root}`);
+    await press(`came-${root}`);
+    await until("document.querySelectorAll('.node').length === 1");
+    await look('closed');
+    await press(`went-${root}`);
+    await until("document.querySelectorAll('.node').length === 2");
+    for (const name of ['wide', 'big']) { await press(name); await look(name); }
+    await press(`face-${other}`);
+    await until("document.querySelector('.node.picked.bad') && !document.querySelector('.map.big') && document.querySelectorAll('.moves > ul > li').length");
+    await look('the frozen address picked');
+    await check(`https://tronscan.org/#/transaction/${'a1'.repeat(32)}`);
+    await until("document.querySelectorAll('.node').length === 3");
+    await look('a transaction');
     await check('0x' + '1'.repeat(40));
     await until("document.getElementById('key-form') && !document.getElementById('run').disabled");
     await look('asks for a key');

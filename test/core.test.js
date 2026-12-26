@@ -14,7 +14,8 @@ import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
 import { HOSTS, MAX_ADDRESSES, OLD, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
-import { TRACE_HOSTS, WAYS, isApiKey, listsOf, readDangers, readFlags, readPast, sides, waysOf } from '../src/trace.js';
+import { TRACE_HOSTS, WAYS, amlPage, isApiKey, listsOf, readDangers, readFlags, readLink, readPast, readTx, sides, waysOf } from '../src/trace.js';
+import { START, buildGraph, close, layout, spread } from '../src/graph.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
@@ -853,10 +854,63 @@ test('tracing: networks of Etherscan, with the key of the visitor', async () => 
   expect((await readPast(answers({ status: '0', message: 'No transactions found', result: [] }), way('evm1'), eth, me)).moves).toEqual([]);
   await expect(readPast(answers({ status: '0', result: 'Missing/Invalid API Key' }), way('evm1'), eth, me)).rejects.toThrow('key');
   await expect(readPast(answers({ status: '0', result: 'Max calls per sec rate limit reached (3/sec)' }), way('evm1'), eth, me)).rejects.toThrow('answer');
+  expect(amlPage(way('evm1'), me)).toBe(`https://publicaml.org/address/ethereum/${me}/`);
+  expect(amlPage(way('ltc'), me)).toBeUndefined();
   // No form of a private key passes as a key of Etherscan.
   expect(isApiKey('A1'.repeat(17))).toBe(true);
   for (const k of ['1'.repeat(64), `0x${'1'.repeat(64)}`, '5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ', '2'.repeat(88), 'abandon ability able', '']) expect(isApiKey(k)).toBe(false);
   expect(new Set(waysOf('evm').map((w) => w.chain)).size).toBe(waysOf('evm').length);
+});
+test('tracing: only the link of a transaction is taken, never its bare number', () => {
+  const [id, sig] = ['a1'.repeat(32), '5'.repeat(88)], read = (text) => { const x = readLink(text); return x && [x.way.id, x.id]; };
+  for (const [text, want] of [
+    [`https://mempool.space/tx/${id}`, ['btc', id]], [`https://mempool.space/de/tx/${id}#vin=0`, ['btc', id]], [`blockstream.info/tx/${id.toUpperCase()}`, ['btc', id]], [`https://www.blockchain.com/explorer/transactions/btc/${id}`, ['btc', id]],
+    [`https://blockchair.com/litecoin/transaction/${id}?x=1`, ['ltc', id]], [` https://tronscan.org/#/transaction/${id} `, ['tron', id]], [`https://solscan.io/tx/${sig}`, ['sol', sig]],
+    [`https://etherscan.io/tx/0x${id}`, ['evm1', `0x${id}`]], [`https://basescan.org/tx/0x${id}`, ['Base', `0x${id}`]], [`https://bscscan.com/tx/0x${id}#eventlog`, ['BNB Smart Chain', `0x${id}`]],
+  ]) { expect([text, read(text)]).toEqual([text, want]); expect(readAddresses(text).secret).toBeUndefined(); }
+  for (const text of [id, `0x${id}`, sig, `https://etherscan.io.evil.example/tx/0x${id}`, `https://evil.example/etherscan.io/tx/0x${id}`, `http://etherscan.io/tx/0x${id}`, `https://etherscan.io/tx/0x${id}ff`, `https://etherscan.io/tx/0x${id} ${id}`, `https://etherscan.io/address/0x${id.slice(24)}`]) expect([text, read(text)]).toEqual([text, undefined]);
+  for (const text of [id, `0x${id}`, sig]) expect(readAddresses(text).secret).toBe(true);
+});
+test('tracing: one transaction', async () => {
+  const id = hash(9), pay = (a, amount, n = 1) => ({ address: a, amount, count: n }), out = (scriptpubkey_address, value) => ({ scriptpubkey_address, value });
+  // Bitcoin: change is no payment, and those who pay together share what was paid.
+  expect(await readTx(answers({ vin: [{ prevout: out('a', 60) }, { prevout: out('b', 40) }], vout: [out('c', 50), out('a', 45)], status: { confirmed: true, block_time: 5 } }), way('btc'), id)).toEqual({ asset: way('btc').assets[0], time: 5000, came: [pay('a', 30n), pay('b', 20n)], went: [pay('c', 50n)] });
+  const [zero, usdt] = ['T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb', 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'], [zeroHex, usdtHex] = ['0'.repeat(40), 'a614f803b6fd780986a42c78ec9c7f77e6ded13c'];
+  const tron = (type, value, contractRet = 'SUCCESS') => ({ ret: [{ contractRet }], raw_data: { timestamp: 7, contract: [{ type, parameter: { value } }] } });
+  expect(await readTx(answers(tron('TransferContract', { owner_address: `41${zeroHex}`, to_address: `41${usdtHex}`, amount: 3 })), way('tron'), id)).toEqual({ asset: way('tron').assets[1], time: 7, came: [pay(zero, 3n)], went: [pay(usdt, 3n)] });
+  const event = (contract_address, value) => ({ event_name: 'Transfer', contract_address, result: { from: `0x${zeroHex}`, to: `0x${usdtHex}`, value } });
+  expect(await readTx(answers(tron('TriggerSmartContract', {}), { data: [event(usdt, '4'), event('Tfake', '9')] }), way('tron'), id)).toEqual({ asset: way('tron').assets[0], time: 7, came: [pay(zero, 4n)], went: [pay(usdt, 4n)] });
+  await expect(readTx(answers(tron('TransferContract', {}, 'REVERT')), way('tron'), id)).rejects.toThrow('none');
+  // Ethereum: the main coin, else a token of the real contract.
+  const base = readLink(`https://basescan.org/tx/0x${id}`).way, [me, other] = ['0x' + '1'.repeat(40), '0x' + '2'.repeat(40)], usdc = base.assets.find((a) => a.symbol === 'USDC');
+  const rpc = (value, logs = [], status = '0x1') => [{ id: 1, result: { status, logs } }, { id: 0, result: { from: me, to: other, value } }], topic = (a) => `0x${a.slice(2).padStart(64, '0')}`;
+  const log = (address) => ({ address, data: '0x5', topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', topic(me), topic(other)] });
+  expect(await readTx(answers(rpc('0x7')), base, id)).toEqual({ asset: base.assets[0], time: undefined, came: [pay(me, 7n)], went: [pay(other, 7n)] });
+  expect(await readTx(answers(rpc('0x0', [log(usdc.token)])), base, id)).toEqual({ asset: usdc, time: undefined, came: [pay(me, 5n)], went: [pay(other, 5n)] });
+  for (const x of [rpc('0x0', [log(other)]), rpc('0x7', [], '0x0'), [{ id: 0, result: null }, { id: 1, result: null }]]) await expect(readTx(answers(x), base, id)).rejects.toThrow('none');
+  for (const x of [null, [], [{ id: 0, error: {} }, { id: 1, result: null }]]) await expect(readTx(answers(x), base, id)).rejects.toThrow('answer');
+});
+test('tracing: branches of the map open and close', () => {
+  const pay = (address, amount = 1n) => ({ address, amount, count: 1 });
+  const all = { a: { came: [pay('b', 5n)], went: [pay('c', 9n), pay('d'), pay('b')] }, c: { came: [pay('a', 7n)], went: [pay('e'), pay('d')] }, e: { came: [], went: [pay('f')] } }, sidesOf = (id) => all[id];
+  const open = [{ id: 'a', side: 'came', limit: 6 }, { id: 'a', side: 'went', limit: 2 }, { id: 'c', side: 'went', limit: 6 }, { id: 'e', side: 'went', limit: 6 }];
+  const at = (g) => Object.fromEntries([...g.nodes.values()].map((x) => [x.id, x.col])), graph = buildGraph('a', open, sidesOf);
+  expect(at(graph)).toEqual({ a: 0, b: -1, c: 1, d: 1, e: 2, f: 3 });
+  expect(graph.edges.map((x) => `${x.from}>${x.to}`)).toEqual(['b>a', 'a>c', 'a>d', 'c>e', 'c>d', 'e>f']);
+  expect(graph.more).toEqual([{ id: 'a', side: 'went', col: 1, by: 1, count: 1 }]);
+  // The same payment seen from both ends is one line, with the larger sum.
+  expect(buildGraph('a', [...open, { id: 'c', side: 'came', limit: 6 }], sidesOf).edges.filter((x) => x.from === 'a' && x.to === 'c')).toEqual([{ from: 'a', to: 'c', amount: 9n, count: 1 }]);
+  // Closing takes away what hangs on it, also what was opened further on. What another branch brought stays.
+  const less = close('a', open, 'c', 'went', sidesOf);
+  expect(less).toEqual(open.slice(0, 2));
+  expect(at(buildGraph('a', less, sidesOf))).toEqual({ a: 0, b: -1, c: 1, d: 1 });
+  expect(at(buildGraph('a', close('a', open, 'a', 'went', sidesOf), sidesOf))).toEqual({ a: 0, b: -1 });
+  expect(at(buildGraph(START, [{ id: START, side: 'came', limit: 6 }, { id: START, side: 'went', limit: 6 }], () => ({ came: [pay('x')], went: [pay('y')] })))).toEqual({ [START]: 0, x: -1, y: 1 });
+  // Nothing covers anything else in a column.
+  expect(spread([0, 0, 0, 9])).toEqual([-1, 0, 1, 9]);
+  const rows = layout(graph, open), columns = Map.groupBy([...graph.nodes.values(), ...graph.more], (x) => x.col);
+  for (const [, list] of columns) { const ys = list.map((x) => rows.get(x.by !== undefined && 'side' in x ? x : x.id)).sort((a, b) => a - b); for (let i = 1; i < ys.length; i++) expect(ys[i] - ys[i - 1]).toBeGreaterThan(.999); }
+  expect(rows.get('a')).toBe(0);
 });
 test('tracing: public lists that name an address', async () => {
   const [yes, no] = ['0x' + '0'.repeat(63) + '1', '0x' + '0'.repeat(64)], [me, other] = [c.SAMPLE.ethereum, '0x' + '1'.repeat(40)];

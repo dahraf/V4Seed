@@ -34,11 +34,16 @@ export const WAYS = [
   { id: 'sol', name: 'Solana', kind: 'sol', url: SOLANA.url, assets: [...SOLANA.tokens.map(([symbol, token, digits]) => ({ symbol, digits, token })), { symbol: 'SOL', digits: 9 }], tx: 'https://solscan.io/tx/' },
   ...CHAINS.map(([chain, name, coin, site]) => ({ id: `evm${chain}`, name, kind: 'evm', chain, assets: [{ symbol: coin, digits: 18 }, ...(named(name)?.tokens ?? []).filter(([symbol]) => /^USD[TC]/.test(symbol)).map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: `${site}/tx/` })),
 ];
+// Networks where only a transaction can be read, at PublicNode, and an address cannot be followed for free.
+const LOOK_ONLY = ['BNB Smart Chain', 'Base'].map(named).map((s) => ({ id: s.name, name: s.name, kind: 'evm', closed: true, assets: [{ symbol: s.coin, digits: 18 }, ...s.tokens.map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: s.name === 'Base' ? 'https://basescan.org/tx/' : 'https://bscscan.com/tx/' }));
 export const waysOf = (kind) => WAYS.filter((w) => w.kind === kind);
 
 // A key of Etherscan: 34 letters and digits. A private key never has this form, so one pasted by mistake is refused and sent nowhere.
 // Pages that open only when they are pressed.
 export const LINKS = { goplus: 'https://gopluslabs.io', publicAml: 'https://publicaml.org', etherscan: 'https://etherscan.io', apiKey: 'https://etherscan.io/myapikey' };
+// Public AML's own page about an address, with its score and its owner. It does not let other pages read its answers (tried on 26 December 2026), so this is a link.
+const AML = { btc: 'bitcoin', tron: 'tron', sol: 'solana', evm: 'ethereum' };
+export const amlPage = (way, address) => AML[way.kind] && `${LINKS.publicAml}/address/${way.name === 'BNB Smart Chain' ? 'bsc' : AML[way.kind]}/${encodeURIComponent(address)}/`;
 export const isApiKey = (text) => /^[A-Za-z0-9]{34}$/.test(text);
 
 const wrong = () => { throw new Error('answer'); };
@@ -76,17 +81,22 @@ const between = (address, id, time, from, to, amount) => {
   if (typeof from !== 'string' || typeof to !== 'string') wrong();
   return { id: id64(id), time, came: to === address, amount, others: from === to ? [] : [/** @type {[string, bigint]} */ ([to === address ? from : to, amount])] };
 };
-// Solana: what every owner had before and after. Those who moved the other way are the other side.
-function readSolana(address, asset, id, x) {
-  if (x === null) return null; // too old for this service
-  if (!x?.meta || !Array.isArray(x.transaction?.message?.accountKeys)) wrong();
-  if (x.meta.err) return null;
+// Solana: how much more or less of a coin every owner has after a transaction.
+function movedOn(asset, x) {
   const moved = new Map();
   if (asset.token) {
     for (const [list, sign] of [[x.meta.preTokenBalances, -1n], [x.meta.postTokenBalances, 1n]]) for (const b of list ?? []) if (b.mint === asset.token && b.owner) add(moved, b.owner, sign * digits(b.uiTokenAmount?.amount));
   } else {
     x.transaction.message.accountKeys.forEach((k, i) => add(moved, k.pubkey, count(x.meta.postBalances?.[i]) - count(x.meta.preBalances?.[i]) + (i ? 0n : count(x.meta.fee)))); // the first one pays the fee
   }
+  return moved;
+}
+// Solana: what every owner had before and after. Those who moved the other way are the other side.
+function readSolana(address, asset, id, x) {
+  if (x === null) return null; // too old for this service
+  if (!x?.meta || !Array.isArray(x.transaction?.message?.accountKeys)) wrong();
+  if (x.meta.err) return null;
+  const moved = movedOn(asset, x);
   const change = moved.get(address) ?? 0n;
   if (!change) return null;
   const others = [...moved].filter(([a, n]) => a !== address && (n > 0n) === (change < 0n) && n).map(([a, n]) => /** @type {[string, bigint]} */ ([a, abs(n)]));
@@ -150,6 +160,86 @@ export function sides(moves) {
     return [...all.values()].sort((a, b) => (a.amount < b.amount ? 1 : a.amount > b.amount ? -1 : 0));
   };
   return { came: side(true), went: side(false) };
+}
+
+// ---------- one transaction ----------
+// Its number alone looks just like a private key, so the page takes only the link of an explorer.
+const HASH = '([0-9a-f]{64})', HASH_0X = '(0x[0-9a-f]{64})', LANG = '(?:[a-z]{2}(?:-[A-Z]{2})?/)?';
+const PLACES = /** @type {[string, string][]} */ ([
+  ['btc', `mempool\\.space/${LANG}tx/${HASH}`], ['btc', `blockstream\\.info/${LANG}tx/${HASH}`], ['btc', `blockchair\\.com/bitcoin/transaction/${HASH}`], ['btc', `(?:www\\.)?blockchain\\.com/${LANG}(?:explorer/transactions/)?btc/(?:tx/)?${HASH}`],
+  ['ltc', `litecoinspace\\.org/${LANG}tx/${HASH}`], ['ltc', `blockchair\\.com/litecoin/transaction/${HASH}`],
+  ['tron', `tronscan\\.(?:org|io)/(?:\\?[^#]*)?#/transaction/${HASH}`],
+  ['sol', `(?:solscan\\.io|explorer\\.solana\\.com)/tx/([1-9A-HJ-NP-Za-km-z]{85,90})`],
+  ['evm1', `(?:www\\.)?etherscan\\.io/tx/${HASH_0X}`], ['evm137', `polygonscan\\.com/tx/${HASH_0X}`], ['evm42161', `arbiscan\\.io/tx/${HASH_0X}`], ['BNB Smart Chain', `bscscan\\.com/tx/${HASH_0X}`], ['Base', `basescan\\.org/tx/${HASH_0X}`],
+]);
+// { way, id } if the text is the link of a transaction that this page can read, else undefined.
+export function readLink(text) {
+  for (const [name, place] of PLACES) {
+    const id = text.trim().match(new RegExp(`^(?:https://)?${place}(?:[/?#][^\\s]*)?$`, 'i'))?.[1];
+    if (id) return { way: [...WAYS, ...LOOK_ONLY].find((w) => w.id === name), id: name === 'sol' ? id : id.toLowerCase() };
+  }
+}
+const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const evmText = (word) => (/^0x0{24}[0-9a-f]{40}$/i.test(word ?? '') ? `0x${word.slice(26).toLowerCase()}` : wrong());
+const word = (x) => (/^0x[0-9a-f]{1,64}$/i.test(x ?? '') ? BigInt(x) : wrong());
+// Who paid and who received in one transaction: { asset, time, came, went }, the sides as in sides(). Throws 'none' if it is unknown, failed or moved no coin that this page knows.
+export async function readTx(get, way, id) {
+  const none = () => { throw new Error('none'); };
+  let asset = way.assets[0], time, paid = [], got = []; // [address, amount, …]
+  const both = (list) => { paid = list.map((x) => [x[0], x[2]]); got = list.map((x) => [x[1], x[2]]); };
+  if (way.kind === 'btc' || way.kind === 'ltc') {
+    const x = await get(`${way.url}/api/tx/${e(id)}`);
+    if (!Array.isArray(x?.vin) || !Array.isArray(x.vout)) wrong();
+    const put = (o) => (typeof o?.scriptpubkey_address === 'string' ? [[o.scriptpubkey_address, count(o.value)]] : []);
+    const from = x.vin.flatMap((v) => put(v?.prevout)), payers = new Set(from.map(([a]) => a));
+    got = x.vout.flatMap(put).filter(([a]) => !payers.has(a)); // the rest is change
+    const sums = new Map();
+    for (const [a, n] of from) add(sums, a, n);
+    paid = split(sum(got.map(([, n]) => n)), [...sums]);
+    time = x.status?.confirmed ? Number(count(x.status.block_time)) * 1000 : undefined;
+  } else if (way.kind === 'tron') {
+    const x = await get(`${TRON_PAST}/wallet/gettransactionbyid`, { value: id }), c = x?.raw_data?.contract?.[0];
+    if (!c || x.ret?.[0]?.contractRet !== 'SUCCESS') none();
+    time = x.raw_data.timestamp ? Number(count(x.raw_data.timestamp)) : undefined;
+    if (c.type === 'TransferContract') {
+      const v = c.parameter?.value;
+      asset = way.assets.find((a) => !a.token);
+      both([[tronText(v?.owner_address), tronText(v?.to_address), count(v?.amount)]]);
+    } else {
+      const events = (await get(`${TRON_PAST}/v1/transactions/${e(id)}/events`))?.data;
+      if (!Array.isArray(events)) wrong();
+      const hex = (a) => (/^0x[0-9a-f]{40}$/i.test(a ?? '') ? tronText(`41${a.slice(2)}`) : wrong());
+      both(events.filter((v) => v?.event_name === 'Transfer' && v.contract_address === asset.token).map((v) => [hex(v.result?.from), hex(v.result?.to), digits(v.result?.value)]));
+    }
+  } else if (way.kind === 'sol') {
+    const x = (await get(way.url, { jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [id, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }] }))?.result;
+    if (x === undefined) wrong();
+    if (!x || x.meta?.err) none();
+    if (!x.meta || !Array.isArray(x.transaction?.message?.accountKeys)) wrong();
+    time = x.blockTime ? x.blockTime * 1000 : undefined;
+    for (const a of way.assets) {
+      const moved = [...movedOn(a, x)];
+      asset = a;
+      got = moved.filter(([, n]) => n > 0n);
+      paid = moved.filter(([, n]) => n < 0n).map(([who, n]) => [who, abs(n)]);
+      if (got.length && paid.length) break;
+    }
+  } else {
+    const answers = await get(named(way.name).url, ['eth_getTransactionByHash', 'eth_getTransactionReceipt'].map((method, n) => ({ jsonrpc: '2.0', id: n, method, params: [id] })));
+    if (!Array.isArray(answers)) wrong();
+    const [x, receipt] = [0, 1].map((n) => { const a = answers.find((y) => y?.id === n); return a && 'result' in a ? a.result : wrong(); });
+    if (!x || receipt?.status === '0x0') none();
+    const logs = (receipt?.logs ?? []).filter((l) => l?.topics?.[0] === TRANSFER && l.topics.length === 3);
+    const token = way.assets.find((a) => a.token && logs.some((l) => l.address?.toLowerCase() === a.token.toLowerCase()));
+    if (word(x.value)) both([[x.from.toLowerCase(), x.to?.toLowerCase() ?? none(), word(x.value)]]);
+    else if (token) {
+      asset = token;
+      both(logs.filter((l) => l.address.toLowerCase() === token.token.toLowerCase()).map((l) => [evmText(l.topics[1]), evmText(l.topics[2]), word(l.data)]));
+    }
+  }
+  const side = (list) => sides([{ came: true, others: list.filter(([, n]) => n) }]).came;
+  if (!side(got).length) none();
+  return { asset, time, came: side(paid), went: side(got) };
 }
 
 // ---------- public lists that name an address ----------

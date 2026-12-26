@@ -1,7 +1,8 @@
 // The online address check. It sends addresses, and nothing else, to the public services named in check.js.
 // It has no field for words or keys: text that looks like either is cleared at once and sent nowhere.
 import { MAX_ADDRESSES, SERVICES, likeBitcoin, question, readAddresses, readAnswer, siteOf, units } from './check.js';
-import { LINKS, isApiKey, knowsGoPlus, listsOf, readDangers, readFlags, readPast, sides, waysOf } from './trace.js';
+import { LINKS, amlPage, isApiKey, knowsGoPlus, listsOf, readDangers, readFlags, readLink, readPast, readTx, sides, waysOf } from './trace.js';
+import { FIRST, START, buildGraph, close, layout } from './graph.js';
 import { CHECK_TEXT } from './text.js';
 import { LANGS, at } from './lang.js';
 import { LOGOS } from './logos.js';
@@ -14,8 +15,7 @@ let { lang, theme } = wanted();
 let problem = ''; // name of the text under the field
 let rows = null; // [{ address, networks, services, results: [undefined while waiting | { failed } | answer] }]
 let many = false;
-let trail = []; // addresses the visitor followed, the first one first
-let trace = null; // the address whose money is followed, see startTrace
+let trace = null; // the map of the money, see newTrace
 let apiKey = ''; // the visitor's own key of Etherscan. It stays in this variable only, until the page closes
 let keyProblem = '';
 let run = 0; // number of the current check. Answers of an older one are dropped
@@ -40,7 +40,7 @@ const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener no
 const code = (a) => { const n = el('span', { className: 'adr', title: a }, short(a)); n.dir = 'ltr'; return n; };
 const amountOf = (n, asset, signed = false) => {
   const x = Number(units(n < 0n ? -n : n, asset.digits));
-  const text = el('strong', {}, `${signed ? (n < 0n ? '−' : '+') : ''}${x.toLocaleString(LANGS[at(lang)].num, x >= 1 ? { maximumFractionDigits: 2 } : { maximumSignificantDigits: 3 })} ${asset.symbol}`);
+  const text = el('strong', {}, `${signed ? (n < 0n ? '−' : '+') : ''}${x.toLocaleString(LANGS[at(lang)].num, x >= 1 ? { maximumFractionDigits: 2 } : { maximumSignificantDigits: 3 })} ${asset.symbol}`.trim());
   text.dir = 'ltr';
   return text;
 };
@@ -51,80 +51,136 @@ const kept = new Map(); // what was read before, so that a way back asks nothing
 const patient = (url, body) => get(url, body).catch(() => new Promise((done) => setTimeout(done, 5500)).then(() => get(url, body)));
 // Etherscan writes addresses in small letters.
 const same = (way, address) => (way.kind === 'evm' ? address.toLowerCase() : address);
-const SHOWN = 6; // addresses on each side of the map
 
-// trace: { row, ways, way, asset, chosen, moves, next, busy, failed, flags, asked, danger, all }.
-// `flags`: address to the lists that name it. `asked`: undefined while waiting, true or 'failed'. `chosen`: the visitor picked the coin.
-function startTrace(row, { way = undefined, asset = undefined } = {}) {
-  const ways = waysOf(row.services[0].kind), mine = way && ways.includes(way) ? way : ways[0];
-  trace = { row, ways, way: mine, asset: asset && mine.assets.includes(asset) ? asset : mine.assets[0], chosen: !!asset, flags: new Map() };
-  askFlags([row.address]);
-  load();
+// trace: { row?, link?, tx?, ways, way, asset, chosen, root, open, seen, picked, flags, unknown, danger, all, wide, big, wantKey }.
+// `row`: the address it starts from, or `link` and `tx`: the transaction. `open`: see graph.js. `seen`: address to { moves, sides, next, busy, failed }.
+// `picked`: the address whose details stand under the map. `flags`: address to the lists that name it. `unknown`: those the lists gave no answer about.
+// `danger`: address to what GoPlus said. `chosen`: the visitor picked the coin. `wantKey`: what goes on once there is a key.
+const newTrace = (x) => ({ open: [], seen: new Map(), flags: new Map(), unknown: new Set(), danger: new Map(), ...x });
+const bothSides = (id) => /** @type {const} */ (['came', 'went']).map((side) => ({ id, side, limit: FIRST }));
+function startTrace(row) {
+  const ways = waysOf(row.services[0].kind), root = same(ways[0], row.address);
+  trace = newTrace({ row, ways, way: ways[0], asset: ways[0].assets[0], root, picked: root, open: bothSides(root) });
+  askFlags([root]);
+  load(root);
+}
+async function startLink(link) {
+  const mine = trace = newTrace({ link, ways: [link.way], way: link.way, asset: link.way.assets[0], root: START, open: bothSides(START), busy: true });
+  view = null;
+  render();
+  try {
+    const tx = await readTx(patient, link.way, link.id);
+    Object.assign(mine, { tx, asset: tx.asset, busy: false, picked: (tx.went[0] ?? tx.came[0]).address });
+    mine.seen.set(START, { sides: tx });
+  } catch (e) { Object.assign(mine, { busy: false, failed: e.message === 'none' ? 'txNone' : 'pastFailed' }); }
+  if (mine !== trace) return;
+  render();
+  if (mine.tx) askFlags(onMap());
 }
 function pick(way, asset) {
-  Object.assign(trace, { way, asset: asset ?? way.assets[0], chosen: !!asset, moves: undefined, next: undefined, failed: false, busy: false, all: false });
-  load();
+  Object.assign(trace, { way, asset: asset ?? way.assets[0], chosen: !!asset, seen: new Map(), open: bothSides(trace.root), picked: trace.root, all: false });
+  view = null;
+  load(trace.root);
 }
+const sidesOf = (id) => trace.seen.get(id)?.sides;
+const onMap = () => [...buildGraph(trace.root, trace.open, sidesOf).nodes.keys()].filter((id) => id !== START);
 async function askFlags(addresses) {
-  const mine = trace, kind = mine.way.kind, first = !mine.asked;
-  const fresh = addresses.map((a) => same(mine.way, a)).filter((a) => !mine.flags.has(a));
+  const mine = trace, kind = mine.way.kind, fresh = addresses.filter((a) => !mine.flags.has(a));
   if (!listsOf(kind).length || !fresh.length) return;
-  try {
-    for (const [a, names] of await readFlags(patient, kind, fresh)) mine.flags.set(a, names);
-    if (first) mine.asked = true;
-  } catch { if (first) mine.asked = 'failed'; else mine.nearFailed = true; }
-  if (mine === trace) render();
+  for (const a of fresh) mine.unknown.delete(a);
+  // Not too many at once for the service.
+  for (let i = 0; i < fresh.length; i += 15) {
+    const part = fresh.slice(i, i + 15);
+    try { for (const [a, names] of await readFlags(patient, kind, part)) mine.flags.set(a, names); } catch { for (const a of part) mine.unknown.add(a); }
+    if (mine !== trace) return;
+    render();
+  }
 }
-async function load(more = false) {
-  const mine = trace, { way, asset, row } = mine, stale = () => mine !== trace || mine.way !== way || mine.asset !== asset;
-  if (mine.busy || (way.kind === 'evm' && !apiKey)) return render();
-  const name = `${way.id} ${asset.symbol} ${row.address}`;
-  if (!more && kept.has(name)) Object.assign(mine, kept.get(name));
-  else {
-    Object.assign(mine, { busy: true, failed: false });
+// Reads the past of an address on the map. True if it is known then.
+async function load(id, more = false) {
+  const mine = trace, { way, asset } = mine, stale = () => mine !== trace || mine.way !== way || mine.asset !== asset;
+  if (way.closed) return false;
+  const name = `${way.id} ${asset.symbol} ${id}`, old = mine.seen.get(id) ?? kept.get(name);
+  if (old?.busy) return false;
+  let now = old;
+  if (more || !old?.moves) {
+    if (way.kind === 'evm' && !apiKey) { mine.wantKey ??= () => load(id, more); render(); return false; }
+    mine.seen.set(id, { ...old, busy: true, failed: false });
     render();
     try {
-      const got = await readPast(patient, way, asset, row.address, { from: more ? mine.next : undefined, key: apiKey });
-      if (stale()) return;
-      const known = new Set(more ? mine.moves.map((x) => x.id) : []);
-      Object.assign(mine, { moves: [...(more ? mine.moves : []), ...got.moves.filter((x) => !known.has(x.id))], next: got.next, busy: false });
-      kept.set(name, { moves: mine.moves, next: mine.next });
+      const got = await readPast(patient, way, asset, id, { from: more ? old.next : undefined, key: apiKey });
+      const before = more ? old.moves : [], known = new Set(before.map((x) => x.id)), moves = [...before, ...got.moves.filter((x) => !known.has(x.id))];
+      now = { moves, next: got.next, sides: sides(moves) };
+      if (stale()) return false;
+      kept.set(name, now);
     } catch (e) {
-      if (stale()) return;
-      mine.busy = false;
-      if (e.message === 'key') { apiKey = ''; keyProblem = 'keyRefused'; } else mine.failed = true;
-      return render();
+      if (stale()) return false;
+      if (e.message === 'key' && !old?.moves) mine.seen.delete(id); else mine.seen.set(id, { ...old, busy: false, failed: e.message !== 'key' });
+      if (e.message === 'key') { apiKey = ''; keyProblem = 'keyRefused'; mine.wantKey = () => load(id, more); }
+      render();
+      return false;
     }
   }
+  mine.seen.set(id, now);
   // Nothing in this coin: look at the next one, unless the visitor chose it.
   const next = way.assets[way.assets.indexOf(asset) + 1];
-  if (!mine.moves.length && !mine.next && !mine.chosen && next) { Object.assign(mine, { asset: next, moves: undefined }); return load(); }
+  if (id === mine.root && !now.moves.length && !now.next && !mine.chosen && next) { Object.assign(mine, { asset: next, seen: new Map() }); return load(id); }
   render();
-  const { came, went } = sides(mine.moves);
-  askFlags([...came.slice(0, SHOWN), ...went.slice(0, SHOWN)].map((x) => x.address));
+  askFlags(onMap());
+  return true;
+}
+// + and - beside an address.
+async function toggle(id, side) {
+  const mine = trace, at = mine.open.find((x) => x.id === id && x.side === side);
+  if (at && sidesOf(id)) {
+    mine.open = close(mine.root, mine.open, id, side, sidesOf);
+    if (!onMap().includes(mine.picked)) mine.picked = mine.root === START ? undefined : mine.root;
+    return render(id);
+  }
+  if (!at) mine.open = [...mine.open, { id, side, limit: FIRST }];
+  const { way, asset } = mine;
+  if (!mine.seen.get(id)?.sides && !await load(id)) {
+    // Without an answer nothing is open, unless it goes on once there is a key.
+    if (mine === trace && mine.way === way && mine.asset === asset && !mine.wantKey) { mine.open = mine.open.filter((x) => x.id !== id || x.side !== side); render(id); }
+    return;
+  }
+  if (mine !== trace) return;
+  render(id);
+  reveal(id, side);
+  askFlags(onMap());
+}
+function showMore(x) {
+  trace.open = trace.open.map((o) => (o.id === x.id && o.side === x.side ? { ...o, limit: o.limit + FIRST } : o));
+  render(x.id);
+  askFlags(onMap());
+}
+function choose(id) {
+  if (dragged) return;
+  const { big } = trace;
+  Object.assign(trace, { picked: id, all: false, big: false });
+  if (big) view = null;
+  render(id);
+  if (big) $('details')?.scrollIntoView();
+  if (!trace.way.closed && !trace.seen.get(id)?.moves && (trace.way.kind !== 'evm' || apiKey)) load(id);
 }
 async function askDanger() {
-  const mine = trace;
-  mine.danger = { busy: true };
+  const mine = trace, id = mine.picked;
+  mine.danger.set(id, { busy: true });
   render();
-  mine.danger = await readDangers(get, mine.way, mine.row.address).catch(() => ({ failed: true }));
+  mine.danger.set(id, await readDangers(get, mine.way, id).catch(() => ({ failed: true })));
   if (mine === trace) render();
-}
-function follow(address, steps) {
-  if (waiting()) return;
-  const { way, asset } = trace;
-  trail = steps;
-  $('addresses').value = address;
-  start({ way, asset });
 }
 
 // ---------- drawing it ----------
 const comma = () => `${LANGS[at(lang)].comma} `;
 const COINS = { usdt: 'USDT', usdc: 'USDC' };
 const listName = (name) => (name === 'sanctions' ? t('listSanctions') : t('listFrozen', COINS[name]));
-function drawRisk() {
-  const { way, flags, row, danger, asked } = trace, me = same(way, row.address), lists = listsOf(way.kind);
-  const hits = flags.get(me) ?? [], near = [...flags].filter(([a, names]) => a !== me && names.length).length;
+const named = (id) => !!trace.flags.get(id)?.length || !!trace.danger.get(id)?.dangers?.length;
+// Lists that name the picked address, and what they do not say.
+function drawRisk(edges) {
+  const { way, flags, picked: me } = trace, lists = listsOf(way.kind), danger = trace.danger.get(me);
+  const asked = flags.has(me) ? true : trace.unknown.has(me) ? 'failed' : undefined, hits = flags.get(me) ?? [];
+  const near = new Set(edges.flatMap((x) => (x.from === me ? [x.to] : x.to === me ? [x.from] : [])).filter((a) => a !== me && named(a))).size;
   const frozen = hits.filter((x) => COINS[x]).map((x) => COINS[x]).join(' + ');
   const [bad, title, text] = frozen ? [true, t('flagFrozen'), t('flagFrozenText', frozen)]
     : hits.length ? [true, t('flagListed'), t('flagListedText')]
@@ -135,11 +191,11 @@ function drawRisk() {
     : asked === 'failed' ? [false, t('flagUnknown'), t('flagUnknownText')] : [false, t('flagNone'), t('flagNoneText')];
   const item = (hit, name, answer, note, mark = 'find') => el('li', { className: hit ? 'hit' : '' }, sign(hit ? 'warn' : mark), el('b', {}, name), answer instanceof Node ? answer : el('b', {}, answer), note ? el('p', { className: 'hint' }, note) : null);
   const by = () => link(LINKS.goplus, 'Powered by GoPlus Security');
-  return el('section', { className: 'risk', id: 'trace' }, el('div', { className: bad ? 'verdict bad' : 'verdict' }, sign(bad || near ? 'warn' : 'find'), el('div', {}, el('h2', {}, title), text ? el('p', {}, text) : null)),
+  return el('div', { className: 'risk' }, el('div', { className: bad ? 'verdict bad' : 'verdict' }, sign(bad || near ? 'warn' : 'find'), el('div', {}, el('h3', {}, title), text ? el('p', {}, text) : null)),
     el('ul', {}, ...lists.map((x) => item(hits.includes(x), listName(x), !asked ? t('wait') : asked === 'failed' ? t('noAnswer') : t(hits.includes(x) ? 'listed' : 'notListed'), t(way.kind === 'evm' ? 'listEthereum' : 'listNow'))),
       knowsGoPlus(way) ? (danger?.dangers ? item(danger.dangers.length, 'GoPlus', t(danger.dangers.length ? 'listed' : 'notListed'), el('span', {}, danger.dangers.length ? `${danger.dangers.map((i) => t('dangers')[i]).join(comma())}. ` : '', danger.sources ? `${t('source')}: ${danger.sources}. ` : '', by()))
         : item(false, 'GoPlus', danger?.busy ? t('wait') : button({ id: 'goplus', className: 'second', onclick: askDanger }, t('goplusAsk')), el('span', {}, danger?.failed ? `${t('noAnswer')}. ` : '', `${t('goplusHint')} `, by()), 'clock')) : null,
-      item(false, 'Public AML', link(LINKS.publicAml, t('openSite')), t('publicAml'), 'link')));
+      amlPage(way, me) ? item(false, 'Public AML', link(amlPage(way, me), t('amlOpen')), t('publicAml'), 'link') : null));
 }
 const keyField = el('input', { id: 'key', autocomplete: 'off', spellcheck: false, dir: 'ltr' });
 keyField.setAttribute('autocapitalize', 'off');
@@ -159,7 +215,9 @@ function drawKey() {
     if (keyProblem) return render();
     keyField.value = '';
     apiKey = text;
-    load();
+    const go = trace.wantKey;
+    trace.wantKey = undefined;
+    go?.();
   } }, el('label', { htmlFor: 'key' }, t('keyLabel')), el('p', { className: 'hint', id: 'key-note' }, t('keyNote')), keyField, el('p', { className: 'err', id: 'key-err', role: 'alert' }, keyProblem ? t(keyProblem) : ''), el('button', { type: 'submit', className: 'main' }, t('keyUse')));
   return el('section', { className: 'key' }, el('h2', {}, t('keyTitle')), el('ol', {}, ...t('keySteps').map((x) => el('li', {}, x))), el('p', {}, link(LINKS.apiKey, t('keyGet'))), form);
 }
@@ -176,70 +234,146 @@ function drawPick() {
   }
   return group;
 }
-function drawMap() {
-  const { way, asset, moves, busy, failed, next, row, flags } = trace, me = same(way, row.address), named = (a) => !!flags.get(same(way, a))?.length;
-  const steps = el('ol', { className: 'trail' }, ...trail.map((a, i) => {
-    const b = button({ disabled: i === trail.length - 1 || waiting(), onclick: () => follow(a, trail.slice(0, i + 1)) }, code(a));
-    if (i === trail.length - 1) b.setAttribute('aria-current', 'step');
-    return el('li', {}, b);
-  }));
-  steps.setAttribute('aria-label', t('trail'));
-  const box = (...inside) => { const n = el('section', { className: 'map' }, steps, ...inside); n.setAttribute('aria-label', t('traceStart')); return n; };
-  if (busy && !moves) return [box(el('p', { className: 'state-line' }, t('mapWait')))];
-  if (!moves) return [box(el('p', { className: 'state-line' }, t('pastFailed')), button({ id: 'retry', className: 'light', onclick: () => load() }, sign('again'), t('again')))];
-  const { came, went } = sides(moves), most = Math.max(1, ...[...came, ...went].map((x) => Number(units(x.amount, asset.digits))));
-  const side = (list, name) => {
-    const top = list.slice(0, SHOWN), size = (x) => Number(units(x.amount, asset.digits));
-    return el('div', { className: `side ${name}` }, el('h3', {}, el('b', {}, t(name === 'came' ? 'cameFrom' : 'wentTo')), ` ${t('addressCount', num(list.length))}`),
-      ...top.map((x) => {
-        const bar = el('i'), hit = named(x.address);
-        bar.style.width = `${Math.max(2, 100 * size(x) / most)}%`;
-        const b = button({ className: hit ? 'node bad' : 'node', disabled: waiting(), onclick: () => follow(x.address, trail.includes(x.address) ? trail.slice(0, trail.indexOf(x.address) + 1) : [...trail, x.address]) },
-          code(x.address), amountOf(x.amount, asset), el('small', {}, t(hit ? 'flagged' : 'follow')), el('small', {}, t('moveCount', num(x.count))), bar);
-        b.dataset.size = size(x);
-        return b;
-      }), list.length ? null : el('p', { className: 'rest' }, t('sideNone')), list.length > SHOWN ? el('p', { className: 'rest' }, t('restCount', num(list.length - SHOWN))) : null);
-  };
-  const bad = named(me);
-  const lines = shape('svg');
-  lines.setAttribute('class', 'lines');
+// Sizes on the map in pixels: a node, the way between two columns, a row. A phone gets a narrower map, so that two columns can be seen.
+const [HIGH, ROW, EDGE] = [56, 78, 28];
+let [NODE, WAY] = [184, 148];
+const roomFor = () => (trace?.big ? innerWidth : $('results').clientWidth) - 40;
+let view = null; // null: the start of the map stands in the middle at the next drawing
+let boardWidth = 0, dragged = false;
+let drawn = new Set(); // addresses that were on the map before, the others fade in
+const screenOf = (id) => { const n = $(`at-${id}`), b = $('board'); if (!n || !b) return null; const [r, f] = [n.getBoundingClientRect(), b.getBoundingClientRect()]; return { x: r.left - f.left, y: r.top - f.top }; };
+// Where the map stood, and where it has to stand after it was drawn anew.
+function hold(anchor) { return view && { ...view, at: screenOf(anchor), left: $('board')?.scrollLeft, top: $('board')?.scrollTop }; }
+function settle(anchor, held) {
+  const board = $('board');
+  boardWidth = board?.clientWidth ?? 0;
+  if (!board) return;
+  if (held?.at) {
+    [board.scrollLeft, board.scrollTop] = [held.left, held.top];
+    const now = screenOf(anchor);
+    if (now) { board.scrollLeft += now.x - held.at.x; board.scrollTop += now.y - held.at.y; }
+  } else {
+    board.scrollLeft = (board.scrollWidth - board.clientWidth) / 2;
+    const root = $(`at-${trace.root}`);
+    if (root) { const [r, f] = [root.getBoundingClientRect(), board.getBoundingClientRect()]; const ahead = f.width < 560 && !trace.wide ? (NODE + WAY) / 2 * (document.dir === 'rtl' ? -1 : 1) : 0; board.scrollLeft += r.left + r.width / 2 + ahead - f.left - f.width / 2; board.scrollTop += r.top + r.height / 2 - f.top - f.height / 2; }
+  }
+  if (sidesOf(trace.root)) view = {};
+}
+// Moves the map until what a press on + brought can be seen.
+function reveal(id, side) {
+  const board = $('board'), node = $(`at-${id}`);
+  if (!board || !node || trace.wide) return;
+  const [r, f] = [node.getBoundingClientRect(), board.getBoundingClientRect()], way = ((side === 'went') === (document.dir !== 'rtl') ? 1 : -1) * (NODE + WAY);
+  const middle = r.left + r.width / 2 - f.left - f.width / 2, goal = middle + way / 2;
+  board.scrollBy({ left: goal, top: r.top + r.height / 2 - f.top - f.height / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+}
+function drawBoard(graph) {
+  const { way, asset, root, picked, open, seen, wide } = trace, room = roomFor(), narrow = room < 560;
+  [NODE, WAY] = narrow ? [148, 104] : [184, 148];
+  const rows = layout(graph, open), rtl = document.dir === 'rtl' ? -1 : 1;
+  const nodes = [...graph.nodes.values()], cols = [...nodes, ...graph.more].map((x) => x.col), heights = [...rows.values()];
+  const [left, right] = rtl > 0 ? [Math.min(...cols), Math.max(...cols)] : [-Math.max(...cols), -Math.min(...cols)];
+  const width = (right - left) * (NODE + WAY) + NODE + 2 * EDGE + 40, height = (Math.max(...heights) - Math.min(...heights)) * ROW + HIGH + 2 * EDGE + 30;
+  const x = (col) => (col * rtl - left) * (NODE + WAY) + EDGE + 20, y = (row) => (row - Math.min(...heights)) * ROW + EDGE + 15;
+  const lines = shape('svg'), canvas = el('div', { className: narrow ? 'canvas narrow' : 'canvas' }), labels = [];
+  lines.setAttribute('width', width);
+  lines.setAttribute('height', height);
   lines.setAttribute('aria-hidden', 'true');
-  const middle = el('div', { className: bad ? 'me bad' : 'me' }, bad ? el('em', {}, t('flagged')) : null, code(row.address), el('strong', {}, way.name), el('small', {}, t('seen', num(moves.length))), came.length + went.length > 60 ? el('small', {}, t('service')) : null);
-  const all = el('ul', {}, ...moves.slice(0, trace.all ? moves.length : 8).map((x) => el('li', {}, sign('send'), el('div', { className: 'move-text' }, el('span', { className: x.came ? 'in' : 'out' }, `${t(x.came ? 'from' : 'to')} `, ...(x.others.length ? [code(x.others[0][0])] : ['—']), x.others.length > 1 ? ` ${t('others', num(x.others.length - 1))}` : '', x.others.some(([a]) => named(a)) ? el('mark', {}, t('flagged')) : null), el('span', { className: 'hint' }, link(way.tx + encodeURIComponent(x.id), x.time ? new Date(x.time).toLocaleString(LANGS[at(lang)].num, { dateStyle: 'medium', timeStyle: 'short' }) : t('pending')))), amountOf(x.came ? x.amount : -x.amount, asset, true))));
-  return [box(el('div', { className: 'flow' }, lines, side(came, 'came'), el('div', { className: 'middle' }, middle), side(went, 'went')),
-    failed ? el('p', { className: 'state-line' }, t('pastFailed')) : null, next ? button({ id: 'older', className: 'light', disabled: !!busy, onclick: () => load(true) }, sign('again'), t(busy ? 'wait' : 'older')) : null),
-  el('section', { className: 'moves' }, el('h2', {}, t('past')), moves.length ? all : el('p', {}, t('pastNone')), moves.length > 8 && !trace.all ? button({ id: 'all', className: 'second', onclick: () => { trace.all = true; render(); } }, t('showAll', num(moves.length))) : null,
-    el('p', { className: 'hint' }, t('pastHint')), likeBitcoin(way) ? el('p', { className: 'hint' }, t('sharedPay')) : null, trace.nearFailed ? el('p', { className: 'hint' }, t('nearUnknown')) : null,
-    way.kind === 'evm' ? el('p', { className: 'hint' }, link(LINKS.etherscan, 'Powered by Etherscan.io APIs'), '. ', button({ id: 'forget', className: 'link', onclick: () => { apiKey = ''; keyProblem = ''; kept.clear(); pick(way, asset); } }, t('keyForget'))) : null)];
+  const size = (n) => Number(units(n, asset.digits)), most = Math.max(...graph.edges.map((e) => size(e.amount)), 0);
+  for (const e of graph.edges) {
+    const [a, b] = [graph.nodes.get(e.from), graph.nodes.get(e.to)], away = (b.col - a.col) * rtl, back = b.col <= a.col;
+    // Ahead: from the front of one to the back of the other. Money that came back runs a little lower, so that both ways can be seen.
+    const x1 = x(a.col) + (away > 0 || (!away && rtl > 0) ? NODE : 0), x2 = x(b.col) + (away < 0 || (!away && rtl > 0) ? NODE : 0), low = back ? 15 : -8;
+    const y1 = y(rows.get(a.id)) + HIGH / 2 + low, y2 = y(rows.get(b.id)) + HIGH / 2 + low, bend = away ? (x2 - x1) / 2 : 70 * rtl;
+    const d = `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 + (away ? -bend : bend)} ${y2} ${x2} ${y2}`;
+    for (const kind of [named(a.id) || named(b.id) ? 'way bad' : 'way', 'dots']) {
+      const p = shape('path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', kind);
+      if (kind !== 'dots') p.setAttribute('stroke-width', 2 + 10 * Math.sqrt(size(e.amount) / most || 0));
+      lines.append(p);
+    }
+    // The amount stands at the end further from the start, where every line has a row of its own.
+    const outer = Math.abs(b.col) >= Math.abs(a.col) ? b : a, other = outer === b ? a : b, from = outer === b ? x2 : x1, dir = Math.sign((other.col - outer.col) * rtl) || rtl;
+    const label = el('span', { className: 'sum' }, amountOf(e.amount, narrow ? { ...asset, symbol: '' } : asset), e.count > 1 && !narrow ? el('small', {}, t('moveCount', num(e.count))) : null);
+    const times = label.querySelector('small');
+    if (times) times.dir = document.dir;
+    label.style.left = `${from + dir * (WAY / 2 + 6)}px`;
+    label.style.top = `${y(rows.get(outer.id)) + HIGH / 2 + low + (back ? 11 : -11)}px`;
+    labels.push(label);
+  }
+  const put = (n, col, row) => { n.style.left = `${x(col)}px`; n.style.top = `${y(row)}px`; n.style.width = `${NODE}px`; return n; };
+  const cards = nodes.map((n) => {
+    const { id, col } = n, start = id === root, bad = named(id), now = seen.get(id);
+    const face = id === START ? el('div', { className: 'face' }, el('b', {}, t('txNode')), code(trace.link.id))
+      : button({ className: 'face', id: `face-${id}`, title: id, onclick: () => choose(id) }, code(id), el('small', {}, t(bad ? 'flagged' : start ? 'startHere' : 'details')));
+    if (id !== START) face.setAttribute('aria-pressed', id === picked);
+    const card = el('div', { className: ['node', start && 'start', bad && 'bad', id === picked && 'picked', !drawn.has(id) && 'new'].filter(Boolean).join(' '), id: `at-${id}` }, face);
+    if (id !== START && !way.closed) for (const side of /** @type {const} */ (['came', 'went'])) {
+      const isOpen = open.some((o) => o.id === id && o.side === side) && now?.sides, none = now?.sides && !now.sides[side].length;
+      const b = button({ className: `step ${side}`, id: `${side}-${id}`, disabled: !!now?.busy || !!none, onclick: () => { if (!dragged) toggle(id, side); } }, el('i', {}, now?.busy ? '…' : none ? '·' : isOpen ? '−' : '+'));
+      b.setAttribute('aria-label', `${t(none ? 'sideNone' : isOpen ? 'closeSide' : side === 'came' ? 'cameFrom' : 'wentTo')} ${short(id)}`);
+      b.title = t(none ? 'sideNone' : isOpen ? 'closeSide' : side === 'came' ? 'cameFrom' : 'wentTo');
+      card.append(b);
+    }
+    return put(card, col, rows.get(id));
+  });
+  const more = graph.more.map((m) => put(button({ className: 'rest', id: `rest-${m.side}-${m.id}`, onclick: () => { if (!dragged) showMore(m); } }, t('restCount', num(m.count))), m.col, rows.get(m)));
+  drawn = new Set(graph.nodes.keys());
+  const scale = wide ? Math.min(1, Math.max(.25, room / width)) : 1;
+  canvas.append(lines, ...cards, ...more, ...labels);
+  Object.assign(canvas.style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})` });
+  canvas.dir = 'ltr';
+  for (const n of [...canvas.querySelectorAll('.face b, .face small'), ...more]) /** @type {HTMLElement} */ (n).dir = document.dir;
+  const space = el('div', { className: 'space' }, canvas), board = el('div', { id: 'board', className: 'board', tabIndex: 0 }, space);
+  Object.assign(space.style, { width: `${width * scale}px`, height: `${height * scale}px` });
+  board.dir = 'ltr';
+  board.setAttribute('role', 'group');
+  board.setAttribute('aria-label', t('traceStart'));
+  // With a mouse the map is pulled; a finger scrolls it anyway.
+  board.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (e.pointerType !== 'mouse' || e.button) return;
+    const from = { x: e.clientX, y: e.clientY, left: board.scrollLeft, top: board.scrollTop }, stop = new AbortController();
+    addEventListener('pointermove', (m) => {
+      if (Math.hypot(m.clientX - from.x, m.clientY - from.y) > 5) dragged = true;
+      if (dragged) { const now = $('board'); if (now) [now.scrollLeft, now.scrollTop] = [from.left - m.clientX + from.x, from.top - m.clientY + from.y]; }
+    }, { signal: stop.signal });
+    addEventListener('pointerup', () => { stop.abort(); setTimeout(() => { dragged = false; }); }, { signal: stop.signal });
+  });
+  return board;
+}
+function drawMap() {
+  const { way, root, link, big, wide } = trace, first = trace.seen.get(root), wrap = (...inside) => { const n = el('section', { className: big ? 'map big' : 'map', id: 'map' }, ...inside); n.setAttribute('aria-label', t('traceStart')); return n; };
+  if (!first?.sides) {
+    const failed = link ? trace.failed : first?.failed && 'pastFailed';
+    return wrap(el('p', { className: 'state-line' }, t(failed || 'mapWait')), failed && failed !== 'txNone' ? button({ id: 'retry', className: 'light', onclick: () => (link ? startLink(link) : load(root)) }, sign('again'), t('again')) : null);
+  }
+  const graph = buildGraph(root, trace.open, sidesOf), bar = (id, text, onclick, pressed) => { const b = button({ id, className: 'light', onclick }, text); if (pressed !== undefined) b.setAttribute('aria-pressed', pressed); return b; };
+  return wrap(el('div', { className: 'bar' }, el('p', {}, t(way.closed ? 'paid' : 'mapHint')), bar('wide', t(wide ? 'sizeRead' : 'sizeAll'), () => { trace.wide = !wide; view = null; render(); }), bar('big', t(big ? 'smallMap' : 'bigMap'), () => { trace.big = !big; view = null; render(); })),
+    el('div', { className: 'ends' }, el('b', {}, t('cameFrom')), el('i'), el('b', {}, t('wentTo'))), drawBoard(graph));
+}
+// Under the map: what is known about the picked address.
+function drawDetails() {
+  const { way, asset, picked, seen } = trace;
+  if (!picked) return null;
+  const now = seen.get(picked), moves = now?.moves, title = el('h2', { className: 'data' }, trace.row && picked === trace.root ? trace.row.address : picked);
+  title.dir = 'ltr';
+  const all = moves && el('ul', {}, ...moves.slice(0, trace.all ? moves.length : 8).map((x) => el('li', {}, sign('send'), el('div', { className: 'move-text' }, el('span', { className: x.came ? 'in' : 'out' }, `${t(x.came ? 'from' : 'to')} `, ...(x.others.length ? [code(x.others[0][0])] : ['—']), x.others.length > 1 ? ` ${t('others', num(x.others.length - 1))}` : '', x.others.some(([a]) => named(a)) ? el('mark', {}, t('flagged')) : null), el('span', { className: 'hint' }, link(way.tx + encodeURIComponent(x.id), x.time ? new Date(x.time).toLocaleString(LANGS[at(lang)].num, { dateStyle: 'medium', timeStyle: 'short' }) : t('pending')))), amountOf(x.came ? x.amount : -x.amount, asset, true))));
+  const service = now?.sides && now.sides.came.length + now.sides.went.length > 60;
+  return el('section', { className: 'moves', id: 'details' }, title, drawRisk(buildGraph(trace.root, trace.open, sidesOf).edges), service ? el('p', { className: 'hint' }, t('service')) : null,
+    ...(way.closed || !now ? [] : [el('h2', {}, t('past')), now.busy && !moves ? el('p', { className: 'hint' }, t('wait')) : !moves ? (now.failed ? el('p', { className: 'err' }, t('pastFailed')) : null) : moves.length ? all : el('p', {}, t('pastNone')),
+      moves?.length > 8 && !trace.all ? button({ id: 'all', className: 'second', onclick: () => { trace.all = true; render(); } }, t('showAll', num(moves.length))) : null,
+      now.next ? button({ id: 'older', className: 'second', disabled: !!now.busy, onclick: () => load(picked, true) }, sign('again'), t(now.busy ? 'wait' : 'older')) : null,
+      now.failed && moves ? el('p', { className: 'err' }, t('pastFailed')) : null]),
+    el('p', { className: 'hint' }, t('pastHint')), likeBitcoin(way) ? el('p', { className: 'hint' }, t('sharedPay')) : null, trace.unknown.size ? el('p', { className: 'hint' }, t('nearUnknown')) : null,
+    way.kind === 'evm' && apiKey ? el('p', { className: 'hint' }, link(LINKS.etherscan, 'Powered by Etherscan.io APIs'), '. ', button({ id: 'forget', className: 'link', onclick: () => { apiKey = ''; keyProblem = ''; kept.clear(); if (trace.link) startLink(trace.link); else pick(way, asset); } }, t('keyForget'))) : null);
 }
 function drawTrace() {
-  const { way, moves } = trace, needsKey = way.kind === 'evm' && !apiKey && !moves;
-  return [drawRisk(), el('section', { className: 'pick' }, el('h2', {}, t('traceStart')), drawPick(), way.kind === 'evm' ? el('p', { className: 'hint' }, t('paid')) : null), ...(needsKey ? [drawKey()] : drawMap())];
-}
-// The lines between the addresses: as wide as the amount, red to one that a list names.
-function drawLines() {
-  const svg = document.querySelector('.lines'), me = document.querySelector('.me');
-  if (!svg?.checkVisibility() || !me) return;
-  const frame = svg.getBoundingClientRect(), middle = me.getBoundingClientRect(), parts = [];
-  for (const side of document.querySelectorAll('.side')) {
-    const nodes = [...side.querySelectorAll('.node')], sizes = nodes.map((n) => Number(n.dataset.size)), most = Math.max(...sizes);
-    const widths = sizes.map((x) => Math.max(2, 26 * Math.sqrt(x / most || 0))), all = widths.reduce((a, b) => a + b, 0), scale = Math.min(1, (middle.height - 24) / all);
-    let y = middle.top - frame.top + (middle.height - all * scale) / 2;
-    nodes.forEach((n, i) => {
-      const r = n.getBoundingClientRect(), width = widths[i] * scale, right = r.left > middle.left;
-      const x1 = (right ? r.left : r.right) - frame.left, x2 = (right ? middle.right : middle.left) - frame.left, y1 = r.top + r.height / 2 - frame.top, y2 = y + width / 2, x = (x1 + x2) / 2;
-      y += width;
-      const d = side.classList.contains('came') ? `M${x1} ${y1}C${x} ${y1} ${x} ${y2} ${x2} ${y2}` : `M${x2} ${y2}C${x} ${y2} ${x} ${y1} ${x1} ${y1}`;
-      for (const kind of [n.classList.contains('bad') ? 'way bad' : 'way', 'dots']) {
-        const p = shape('path');
-        p.setAttribute('d', d);
-        p.setAttribute('class', kind);
-        if (kind !== 'dots') p.setAttribute('stroke-width', width);
-        parts.push(p);
-      }
-    });
-  }
-  svg.replaceChildren(...parts);
+  const { way, asset, link: from, tx, seen, root } = trace, needsKey = way.kind === 'evm' && !way.closed && !apiKey && !!trace.wantKey;
+  const head = from ? el('section', { className: 'pick', id: 'trace' }, el('h2', {}, `${t('txTitle', way.name)}${tx ? ` · ${asset.symbol}` : ''}`), el('p', {}, link(way.tx + encodeURIComponent(from.id), t('explorer'))), tx?.time ? el('p', { className: 'hint' }, new Date(tx.time).toLocaleString(LANGS[at(lang)].num, { dateStyle: 'medium', timeStyle: 'short' })) : null)
+    : el('section', { className: 'pick', id: 'trace' }, el('h2', {}, t('traceStart')), drawPick(), way.kind === 'evm' ? el('p', { className: 'hint' }, t('paid')) : null);
+  return [head, needsKey && !seen.get(root)?.sides ? null : drawMap(), needsKey ? drawKey() : null, drawDetails()].filter(Boolean);
 }
 
 // What became of an old token that this address holds. Pressing the link opens the project's own page; nothing is sent from here.
@@ -262,29 +396,29 @@ function drawRow(row) {
   if (!row.services.length) return el('section', {}, title, el('p', {}, row.networks.length ? t('notHere', row.networks.slice(0, 3).join(`${LANGS[at(lang)].comma} `) + (row.networks.length > 3 ? '…' : '')) : t('notAddress')));
   const shared = row.services[0].kind === 'btc' && row.networks.length > 1 && !/^bc1/i.test(row.address);
   return el('section', {}, title, el('ul', { className: 'tokens' }, ...row.services.map((_, i) => drawService(row, i))), shared ? el('p', { className: 'hint' }, t('sharedBtc')) : null,
-    trace?.row === row ? null : button({ className: 'second', disabled: waiting(), onclick: () => { trail = [row.address]; startTrace(row); $('trace')?.scrollIntoView(); } }, sign('path'), t('traceStart')));
+    trace?.row === row ? null : button({ className: 'second', disabled: waiting(), onclick: () => { view = null; startTrace(row); $('trace')?.scrollIntoView(); } }, sign('path'), t('traceStart')));
 }
 
-function render() {
+// `anchor`: the address on the map that must not move on the screen.
+function render(anchor = trace?.picked) {
   drawFrame({ page: 'check', texts: CHECK_TEXT, lang, theme });
   $('addresses-hint').textContent = t('addressesHint', SERVICES.map((s) => s.name).join(`${LANGS[at(lang)].comma} `), num(MAX_ADDRESSES));
   $('addresses-err').textContent = problem && problem !== 'secret' ? t(problem) : '';
   $('secret').textContent = problem === 'secret' ? t('secret') : '';
   $('run').replaceChildren(...(waiting() ? [t('wait')] : [sign('find'), t('run')]));
   $('run').disabled = waiting();
-  const focus = document.activeElement?.id;
-  $('results').replaceChildren(...(rows ?? []).flatMap((r) => [drawRow(r), ...(trace?.row === r ? drawTrace() : [])]), ...(many ? [el('p', { className: 'hint' }, t('many', num(MAX_ADDRESSES)))] : []));
-  $('after').hidden = !rows || waiting();
+  const focus = document.activeElement?.id, held = hold(anchor);
+  $('results').replaceChildren(...(rows ?? []).flatMap((r) => [drawRow(r), ...(trace?.row === r ? drawTrace() : [])]), ...(trace?.link ? drawTrace() : []), ...(many ? [el('p', { className: 'hint' }, t('many', num(MAX_ADDRESSES)))] : []));
+  $('after').hidden = (!rows && !trace) || waiting();
   $('open-tool').href = place('find', lang, theme);
+  settle(anchor, held);
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true }); // drawn anew while it was used
-  drawLines();
 }
 
 function clearSecret() {
   if (!readAddresses($('addresses').value).secret) return false;
   $('addresses').value = '';
   problem = 'secret';
-  trail = [];
   trace = null;
   rows = null;
   many = false;
@@ -294,23 +428,19 @@ function clearSecret() {
   return true;
 }
 
-$('form').addEventListener('submit', (e) => { e.preventDefault(); trail = []; start(); });
-// `keep`: the network and coin of the trace that led here.
-async function start(keep = null) {
+$('form').addEventListener('submit', (e) => { e.preventDefault(); start(); });
+async function start() {
   if (waiting() || clearSecret()) return;
-  const got = readAddresses($('addresses').value);
-  problem = !got.list.length ? 'empty' : !navigator.onLine ? 'offline' : '';
-  rows = problem ? null : got.list.map((x) => ({ ...x, results: [] }));
-  many = !problem && got.many;
-  trace = null;
+  const text = $('addresses').value, link = readLink(text), got = readAddresses(text);
+  problem = !link && !got.list.length ? 'empty' : !navigator.onLine ? 'offline' : '';
+  rows = problem || link ? null : got.list.map((x) => ({ ...x, results: [] }));
+  many = !problem && !link && got.many;
+  trace = view = null;
   const mine = ++run;
+  if (link && !problem) return startLink(link);
   // A single address is followed at once.
-  if (rows?.length === 1 && rows[0].services.length) {
-    if (!keep) trail = [rows[0].address];
-    startTrace(rows[0], keep ?? {});
-  }
+  if (rows?.length === 1 && rows[0].services.length) startTrace(rows[0]);
   render();
-  if (keep) $('trace')?.scrollIntoView();
   // One address after the other, to stay polite to free services.
   for (const row of rows ?? []) {
     await Promise.all(row.services.map(async (s, i) => {
@@ -325,8 +455,9 @@ async function start(keep = null) {
 $('addresses').addEventListener('input', () => {
   if (clearSecret()) return;
   // Old results must not stay next to changed input.
-  if (problem || rows) { problem = ''; rows = null; many = false; trail = []; trace = null; run++; render(); }
+  if (problem || rows || trace) { problem = ''; rows = trace = null; many = false; run++; render(); }
 });
-new ResizeObserver(() => drawLines()).observe($('results'));
+new ResizeObserver(() => { if ($('board')?.clientWidth !== boardWidth) render(); }).observe($('results'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && trace?.big) { trace.big = false; render(); } });
 startFrame(() => ({ lang, theme }), (x) => { ({ lang, theme } = { lang, theme, ...x }); render(); });
 render();
