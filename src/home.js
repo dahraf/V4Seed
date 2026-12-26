@@ -56,6 +56,12 @@ $('pass3').onchange = () => { turned = performance.now(); $('say3').textContent 
 $('addr3').textContent = net.eth.a;
 let S3;
 try { S3 = makeScene($('scene'), { small: phone.matches, still }); } catch (e) { console.log('no 3D', e.message); document.documentElement.classList.add('no3d'); }
+// Without 3D a drawing stands under the first text of a phone, in the room which that text leaves.
+if (!S3) {
+  const room = () => $('still').style.setProperty('--room', Math.max(0, innerHeight - pins[0].say.getBoundingClientRect().bottom - scrollY - 16) + 'px');
+  addEventListener('resize', room);
+  document.fonts.ready.then(room);
+}
 
 const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.dataset.ch, say: el.querySelector('.say') }));
 // The menu of a phone opens without this script. The script only closes it again.

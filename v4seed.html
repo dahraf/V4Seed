@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qiQZ4hfLGeMSkRW/7+Sos3uSPmhfR69cEF8vhj7nfag='; style-src 'sha256-B+lkbOBHCVOHHaLgTUnkHtmTST5FrkRDfopyF32shqs='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z0kj0cDwilcgOPGljZ0izA13Kin1pAzYoTP/QfBTW5c='; style-src 'sha256-7aKDJuwhMnBw8MnQToppuMqPB5CznJUhKN+u9DiyZ2Y='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -112,7 +112,7 @@ input,textarea,select{width:100%;padding:.7rem .75rem;border:1px solid var(--edg
 input,select{min-height:3rem}
 /* Our own arrow: the browser's one sticks to the edge. */
 select{appearance:none;padding-inline-end:2.5rem;background-repeat:no-repeat;background-size:.4rem .4rem;background-position:calc(100% - 1.25rem) 50%,calc(100% - .85rem) 50%}
-html[dir=rtl] select{background-position:1.25rem 50%,.85rem 50%}
+html[dir=rtl] select{background-position:.9rem 50%,1.28rem 50%}
 input[dir=ltr],textarea[dir=ltr],.data{font-family:ui-monospace,"Roboto Mono",Consolas,monospace}
 input:disabled,textarea:disabled,select:disabled{background:var(--tint);opacity:.7}
 textarea.secret{unicode-bidi:plaintext}
@@ -44275,7 +44275,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
   };
 
   // src/text.js
-  var VERSION = "0.13";
+  var VERSION = "0.14";
   var versionIn = (i) => i ? VERSION : VERSION.replace(".", "٫").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
   var TEXT6 = /* @__PURE__ */ withMore({
     tagline: ["کلمه‌های کیف پول، آدرس و کلید؛ آفلاین روی دستگاه خودت", "Wallet words, addresses and keys, offline on your own device"],

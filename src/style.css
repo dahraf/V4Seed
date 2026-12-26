@@ -100,7 +100,7 @@ input,textarea,select{width:100%;padding:.7rem .75rem;border:1px solid var(--edg
 input,select{min-height:3rem}
 /* Our own arrow: the browser's one sticks to the edge. */
 select{appearance:none;padding-inline-end:2.5rem;background-repeat:no-repeat;background-size:.4rem .4rem;background-position:calc(100% - 1.25rem) 50%,calc(100% - .85rem) 50%}
-html[dir=rtl] select{background-position:1.25rem 50%,.85rem 50%}
+html[dir=rtl] select{background-position:.9rem 50%,1.28rem 50%}
 input[dir=ltr],textarea[dir=ltr],.data{font-family:ui-monospace,"Roboto Mono",Consolas,monospace}
 input:disabled,textarea:disabled,select:disabled{background:var(--tint);opacity:.7}
 textarea.secret{unicode-bidi:plaintext}

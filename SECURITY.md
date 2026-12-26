@@ -52,4 +52,4 @@ The parts added last in 0.9 (long word searches, passwords from pieces, damaged 
 | Semgrep, public JavaScript, workflow and secrets rules; the JavaScript rules again after the long searches were added | 48 notes, then 19 in the changed files, on code style, templates and patterns of the project's own texts, read by hand, no real problem |
 | zizmor on the GitHub workflows, offline rules | No finding |
 
-Not covered: the NIST randomness suite (it could not be run), real phones, Safari, Firefox, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.
+Not covered: the NIST randomness suite (it could not be run), real phones, Safari on a real device, side channels, a review by a cryptographer, and a full real BEP2 recovery. The limits in the README still apply. In particular, a content policy cannot stop a hacked website from serving another page, which is why the checked file is the safer way.

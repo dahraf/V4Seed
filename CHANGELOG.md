@@ -1,6 +1,6 @@
 # Changelog
 
-## Not published yet
+## 0.14 - 26 December 2026
 
 - The side menu on computers has room: wider, with larger lines and signs, and it uses the height of the window. In a low window it scrolls and shows the chosen task.
 - The page about V4Seed shows all checks at once instead of folding half of them away.
@@ -10,6 +10,8 @@
 - "Which addresses do my words have?" shows each address with its copy button beside it, so the list is shorter.
 - Corrected: in Persian, stray numbers stood on the line between the steps of a derivation path.
 - Corrected: on phones, the text of the home page ran over the picture while scrolling.
+- Corrected: on phones without 3D, the drawing on the home page lay over two buttons.
+- The twelve tasks and the main pages were run in Firefox and in WebKit, the engine of Safari, at phone size, with sample data. Both also locked and cleared the words when the connection returned.
 - Menus to choose from have their own arrow, which no longer sticks to the edge. Loose lines under "Three steps for safe work" are gone, and spacing in some forms is even.
 
 ## 0.13 - 26 December 2026

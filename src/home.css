@@ -191,7 +191,7 @@ footer{display:grid;gap:10px;font-size:15px;padding-bottom:6px}footer>p{max-widt
  .menu{display:block;margin-inline-end:14px}header{justify-content:flex-start}nav{margin-inline-start:auto;gap:20px}.last{min-height:96vh;min-height:96svh}
  .pair{gap:8px}.pair>div{padding:8px 13px 9px}.pair dd{font-size:14px;line-height:1.55}.pair dd[dir]{font-size:12.9px}.pair dt{font-size:15.5px}
  .hero .lead span{display:block}.count b,.count .end{font-size:15px}.hex{font-size:11px;line-height:1.45}
- .no3d #still{position:absolute;height:100svh}.no3d #still svg{inset:auto 0 0;margin:auto;height:44vh;max-width:100%}
+ .no3d #still{position:absolute;height:100svh}.no3d #still svg{inset:auto 0 0;margin:auto;height:min(44vh,var(--room,44vh));max-width:100%}
 }
 @media(max-width:820px) and (max-height:700px){.pin[data-ch='2'] .hex{display:none}}
 .no3d .pin{height:auto!important;margin:0!important}.no3d .hold{height:auto!important;min-height:0;padding-block:56px}.no3d .pin.hero .hold{min-height:100vh;min-height:100svh}.no3d #skip,.no3d .switch{display:none}
