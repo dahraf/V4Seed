@@ -1,12 +1,14 @@
-# How the 278 networks were checked
+# How the 281 networks were checked
 
 Checked on 24 December 2026. Three levels, which the page shows next to each network:
 
-1. **Published vector (109).** A published phrase, path and address give the same answer. See `test/vectors.js`.
+1. **Published vector (112).** A published phrase, path and address give the same answer. See `test/vectors.js`.
 2. **Project's own code (126).** The address prefix and the private key (WIF) prefix equal those in the project's source code. Where the page offers SegWit, its prefixes are equal too. This does not prove the derivation path. The values and exact commits are in `test/sources.json`, and a test compares them.
 3. **Older tool only (43).** The same output as [iancoleman/bip39](https://github.com/iancoleman/bip39) 0.5.6. For these no source was found that clearly belongs to the project, its code was gone or said something else, or the format needs another kind of check.
 
 A program read the values, and the repositories were chosen by hand from names, owners and content. Some projects are abandoned, and nobody from them confirmed the choice.
+
+Stacks, Kaspa and Hedera were added on 26 December 2026. Besides their published vectors, 600 answers for 60 made-up phrases and keys were compared with @stacks/wallet-sdk 7.8.0, kaspa-wasm 0.13.0 and @hashgraph/sdk 2.81.0, without a difference. Kaspa's old web and KDX wallets (coin number 972) and its addresses for ECDSA keys are not covered.
 
 ## Corrected mistakes of the older tool
 

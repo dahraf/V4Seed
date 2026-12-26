@@ -6,7 +6,7 @@ import { NETWORKS } from './networks.js';
 import { crc32 } from './other-words.js';
 import { readOwnAddress } from './chains.js';
 import { kindFits, kindTemplate } from './wallets.js';
-import { ALPHABETS, ckbAddress, decredAddress, fillPath, isCashAddress, formsOf, isEd25519, needsSeed, needsWords, pathTemplate, rowAt, toChecksumAddress, withMaster } from './engine.js';
+import { ALPHABETS, ckbAddress, decredAddress, fillPath, isCashAddress, formsOf, isEd25519, needsSeed, needsWords, pathTemplate, readStacks, rowAt, toChecksumAddress, withMaster } from './engine.js';
 
 const check58 = createBase58check(sha256);
 const EVM = ['eth', 'rsk30', 'rsk31'];
@@ -69,6 +69,8 @@ export function recognize(text: string): Target[] {
       if ((!s.includes(':') || s.toLowerCase().startsWith(prefix)) && isCashAddress(type, body)) add((n) => n.type === type, 'cashaddr', `${prefix}:${body}`);
     return found;
   }
+  if (/^kaspa:q[02-9ac-hj-np-z]{60}$/i.test(s)) { const low = s.toLowerCase(); if (isCashAddress('kas', low.slice(6))) add((n) => n.type === 'kas', null, low); return found; }
+  if (readStacks(s.toUpperCase())) { add((n) => n.type === 'stx', null, s.toUpperCase()); return found; }
   if (/^XWC/.test(s) && attempt(() => base58.decode(s.slice(3)).length === 25)) add((n) => n.type === 'xwc');
 
   const low = s.toLowerCase();
@@ -129,10 +131,11 @@ const ED_PATHS: Record<string, [template: string, wallet?: string, master?: stri
   sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
   algo: [["m/44'/283'/0'/0'/I'"], ["m/44'/283'/I'/0/0", 'ledger', 'ledger']],
   ton: [["m/44'/607'/I'"], ["m/44'/607'/0'/0'/I'/0'", 'ledgerLive']],
+  hbar: [["m/44'/3030'/0'/0'/I'"], ["m/44'/3030'/0'/I'", 'trust']],
   xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]],
 };
 // Networks whose addresses look like Ethereum's share one key, so funds may sit under the coin number of another one.
-const EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752]; // 52752: Celo
+const EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752, 3030]; // 52752: Celo, 3030: the second key of Hedera wallets
 // Accounts Samourai Wallet kept apart: bad bank, before and after mixing, Ricochet.
 const SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
 

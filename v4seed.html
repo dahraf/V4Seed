@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VP7r7VthycW2iL1/BhSA7cFaa/f4z01DJefex70vQVc='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qS54f62eDz1ocAq5oqW2sZXaZhHr+XRkvnsXtUB+IcE='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -10726,7 +10726,10 @@ button.second.act+.err+*,#vault-pick{margin-bottom:.5rem}
     ["MARS", "Mars Hub", 118, "cosmos:mars:hex"],
     ["QSR", "Quasar", 118, "cosmos:quasar:hex"],
     ["BLZ", "Bluzelle", 483, "cosmos:bluzelle:hex"],
-    ["TON", "TON", 607, "ton", { path: "m/44'/607'/I'" }]
+    ["TON", "TON", 607, "ton", { path: "m/44'/607'/I'" }],
+    ["STX", "Stacks", 5757, "stx"],
+    ["KAS", "Kaspa", 111111, "kas", { x: [59715316, 59716398] }],
+    ["HBAR", "Hedera", 3030, "hbar", { path: "m/44'/3030'/0'/0'/I'" }]
   ];
   var POPULAR = ["BTC Bitcoin", "ETH Ethereum", "SOL Solana", "TRX Tron", "XRP Ripple", "LTC Litecoin", "DOGE Dogecoin", "BCH Bitcoin Cash", "ONE Harmony", "ATOM Cosmos Hub", "XLM Stellar", "ADA Cardano", "TON TON", "DOT Polkadot"];
   var SAME = {
@@ -18356,7 +18359,7 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
       out += parseInt(hash[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i];
     return out;
   }
-  var CASH = { bch: "bitcoincash", slp: "simpleledger", xec: "ecash" };
+  var CASH = { bch: "bitcoincash", slp: "simpleledger", xec: "ecash", kas: "kaspa" };
   function isCashAddress(type, body) {
     const words = [...body].slice(0, -8).map((c) => "qpzry9x8gf2tvdw0s3jn54khce6mua7l".indexOf(c));
     try {
@@ -18416,6 +18419,23 @@ account-id`), principal, new Uint8Array(32)));
     return base58.encode(withSum(body, blake256(blake256(body))));
   }
   var ckbAddress = (hash) => bech32m.encode("ckb", bech32m.toWords(concatBytes(bytes2(0), hexToBytes("9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8"), bytes2(1), hash)), false);
+  var C32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  function stacksAddress(hash) {
+    const all = concatBytes(hash, sha256(sha256(concatBytes(bytes2(22), hash))).slice(0, 4));
+    let text = "";
+    for (let n = BigInt("0x" + bytesToHex(all));n; n >>= 5n)
+      text = C32[Number(n & 31n)] + text;
+    return "SP" + "0".repeat(all.findIndex((b) => b > 0)) + text;
+  }
+  function readStacks(address) {
+    if (!/^SP[0-9A-HJKMNP-TV-Z]{24,41}$/.test(address))
+      return null;
+    const n = [...address.slice(2)].reduce((sum, c) => sum * 32n + BigInt(C32.indexOf(c)), 0n).toString(16).padStart(48, "0");
+    if (n.length > 48)
+      return null;
+    const hash = hexToBytes(n).slice(0, 20);
+    return stacksAddress(hash) === address ? hash : null;
+  }
   var FORMS = Object.freeze(["legacy", "wrapped", "segwit", "taproot", "script", "wrappedScript", "cashaddr", "bitpay", ...Object.values(OWN_FORMS).flat()]);
   function formsOf(net) {
     if (net.type === "bch")
@@ -18450,7 +18470,7 @@ account-id`), principal, new Uint8Array(32)));
     return `m/${PURPOSE[form] ?? 44}'/${net.coin}'/A'/C/I`;
   }
   var fillPath = (template, account = 0, change = 0, index = 0) => template === "//I" ? Number(index) ? `//${index - 1}` : "m" : template.replace("A", account).replace("C", change).replace("I", index);
-  var ED25519 = ["xlm", "zbc", "nano", "sol", "near", "apt", "sui", "xtz", "egld", "algo", "ton", "nim", "aion", "ae", "oasis", "pac"];
+  var ED25519 = ["xlm", "zbc", "nano", "sol", "near", "apt", "sui", "xtz", "egld", "algo", "ton", "nim", "aion", "ae", "oasis", "pac", "hbar"];
   var P256 = { ela: "Bitcoin seed", neo: "Nist256p1 seed" };
   var isEd25519 = (net) => ED25519.includes(net.type);
   var needsWords = (net) => ["ada", "dot", "xmr"].includes(net.type);
@@ -18541,6 +18561,10 @@ account-id`), principal, new Uint8Array(32)));
         return out(ckbAddress(blake2b(pub, { dkLen: 32, personalization: utf8ToBytes("ckb-default-hash") }).slice(0, 20)), hex(pub), () => hex(priv));
       case "icp":
         return out(icpAccount(full()), hex(full()), () => hex(priv));
+      case "stx":
+        return out(stacksAddress(hash1602(pub)), hex(pub), () => hex(priv) + "01");
+      case "kas":
+        return out(cashAddress(CASH.kas, pub.slice(1)), hex(pub), () => hex(priv));
       case "zil":
         return out(bech("zil", sha256(pub).slice(-20)), hex(pub), () => hex(priv));
       case "icx":
@@ -18596,6 +18620,8 @@ account-id`), principal, new Uint8Array(32)));
         return { address: bech("oasis", concatBytes(bytes2(0), sha512_256(concatBytes(utf8ToBytes("oasis-core/address: staking"), bytes2(0), pub)).slice(0, 20))), publicKey: hex, privateKey: priv };
       case "pac":
         return { address: bech32m.encode("pc", [3, ...bech32m.toWords(ripemd160(blake2b(pub, { dkLen: 32 })))]), publicKey: hex, privateKey: priv };
+      case "hbar":
+        return { address: "", publicKey: "302a300506032b6570032100" + hex, privateKey: "302e020100300506032b657004220420" + priv };
       case "egld":
         return { address: bech("erd", pub), publicKey: hex, privateKey: priv };
     }
@@ -37719,6 +37745,16 @@ thigh throne total unseen weapon weary`.split(/\s/);
           add((n) => n.type === type, "cashaddr", `${prefix}:${body}`);
       return found;
     }
+    if (/^kaspa:q[02-9ac-hj-np-z]{60}$/i.test(s)) {
+      const low = s.toLowerCase();
+      if (isCashAddress("kas", low.slice(6)))
+        add((n) => n.type === "kas", null, low);
+      return found;
+    }
+    if (readStacks(s.toUpperCase())) {
+      add((n) => n.type === "stx", null, s.toUpperCase());
+      return found;
+    }
     if (/^XWC/.test(s) && attempt4(() => base58.decode(s.slice(3)).length === 25))
       add((n) => n.type === "xwc");
     const low = s.toLowerCase();
@@ -37792,9 +37828,10 @@ thigh throne total unseen weapon weary`.split(/\s/);
     sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],
     algo: [["m/44'/283'/0'/0'/I'"], ["m/44'/283'/I'/0/0", "ledger", "ledger"]],
     ton: [["m/44'/607'/I'"], ["m/44'/607'/0'/0'/I'/0'", "ledgerLive"]],
+    hbar: [["m/44'/3030'/0'/0'/I'"], ["m/44'/3030'/0'/I'", "trust"]],
     xtz: [["m/44'/1729'/I'/0'"], ["m/44'/1729'/I'"], ["m/44'/1729'/0'/I'"], ["m/44'/1729'/I'/0'/0'"], ["m/44'/1729'/0'/0'/I'"]]
   };
-  var EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752];
+  var EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((n) => n.coin)), 52752, 3030];
   var SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
   function pathPresets(net, form) {
     const list = [{ id: "standard", kind: "standard", template: pathTemplate(net, form) }];
@@ -42377,7 +42414,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: "يكشف xpub كل عناوين الحساب. أما xprv فيعطي كل ماله.",
     xAccount: "الحساب",
     xBase: "مسار الجدول",
-    noAddress: "اسم الحساب يُختار على الشبكة نفسها",
+    noAddress: "الشبكة نفسها تحدد اسم الحساب أو رقمه",
     show: "إظهار",
     hide: "إخفاء",
     copy: "نسخ",
@@ -43065,7 +43102,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: "Uma xpub revela todos os endereços da conta. Uma xprv entrega todo o dinheiro dela.",
     xAccount: "Conta",
     xBase: "Caminho da tabela",
-    noAddress: "O nome da conta é escolhido na própria rede",
+    noAddress: "A própria rede define o nome ou número da conta",
     show: "Mostrar",
     hide: "Ocultar",
     copy: "Copiar",
@@ -43753,7 +43790,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: "Una xpub revela todas las direcciones de la cuenta. Una xprv entrega todo su dinero.",
     xAccount: "Cuenta",
     xBase: "Ruta de la tabla",
-    noAddress: "El nombre de la cuenta se elige en la propia red",
+    noAddress: "La propia red asigna el nombre o número de la cuenta",
     show: "Mostrar",
     hide: "Ocultar",
     copy: "Copiar",
@@ -44441,7 +44478,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: "xpub hesabın bütün adreslerini açığa çıkarır. xprv bütün parasını verir.",
     xAccount: "Hesap",
     xBase: "Tablonun yolu",
-    noAddress: "Hesap adı ağın kendisinde seçilir",
+    noAddress: "Hesap adını veya numarasını ağın kendisi belirler",
     show: "Göster",
     hide: "Gizle",
     copy: "Kopyala",
@@ -45129,7 +45166,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: "xpub раскрывает все адреса аккаунта. xprv отдаёт все его деньги.",
     xAccount: "Аккаунт",
     xBase: "Путь таблицы",
-    noAddress: "Имя аккаунта выбирают в самой сети",
+    noAddress: "Имя или номер аккаунта выдаёт сама сеть",
     show: "Показать",
     hide: "Скрыть",
     copy: "Копировать",
@@ -45859,7 +45896,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     xHint: ["xpub همه آدرس‌های این حساب رو لو می‌ده. xprv همه پول اون رو.", "An xpub reveals every address of the account. An xprv gives away all its money."],
     xAccount: ["Account", "Account"],
     xBase: ["Path جدول", "Path of the table"],
-    noAddress: ["نام حساب توی خود شبکه انتخاب می‌شه", "The account name is chosen on the network itself"],
+    noAddress: ["نام یا شماره حساب رو خود شبکه مشخص می‌کنه", "The network itself gives the account name or number"],
     show: ["نمایش", "Show"],
     hide: ["پنهان", "Hide"],
     copy: ["کپی", "Copy"],
@@ -46738,7 +46775,9 @@ thigh throne total unseen weapon weary`.split(/\s/);
       const keysOn = app.showKeys && rows.some((r) => r.privateKey);
       const sealed = rows.filter((r) => r.sealed).length;
       const open6p = fits().length - sealed;
-      const wide = columns.pathCol || columns.pub || keysOn || sealed;
+      const main = rows[0].address ? "address" : "pub";
+      const pubCol = columns.pub && main !== "pub";
+      const wide = columns.pathCol || pubCol || keysOn || sealed;
       const cell = (name, node) => {
         const td = el("td", {}, node);
         td.dataset.name = t(name);
@@ -46752,11 +46791,11 @@ thigh throne total unseen weapon weary`.split(/\s/);
       } }), t(name));
       const [technical, ...backup] = phrase ? phraseDetails(phrase, seedHex, extended[0]?.xprv) : [];
       return [
-        el("div", { className: "title" }, logo(net), el("h2", {}, `${net.name}: ${t("tableTitle")}`)),
-        el("p", { className: "hint" }, t("tapRow")),
+        el("div", { className: "title" }, logo(net), el("h2", {}, `${net.name}: ${t(main === "pub" ? "pub" : "tableTitle")}`)),
+        el("p", { className: "hint" }, main === "pub" ? t("noAddress") : t("tapRow")),
         el("div", { className: "columns", role: "group", "aria-label": t("columns") }, el("span", {}, sign2("columns"), t("columns")), tick("pathCol", columns.pathCol, (v) => {
           columns.pathCol = v;
-        }), tick("pub", columns.pub, (v) => {
+        }), main === "pub" ? null : tick("pub", columns.pub, (v) => {
           columns.pub = v;
         }), rows[0].privateKey ? tick("priv", app.showKeys || asking, (v) => {
           asking = v;
@@ -46769,7 +46808,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
           drawOutput();
           $("tick-priv").focus();
         } }, sign2("key"), t("withKeys"))) : null,
-        el("table", { className: wide ? "wide" : "" }, el("thead", {}, el("tr", {}, ...["index", "address", ...columns.pathCol ? ["pathCol"] : [], ...columns.pub ? ["pub"] : [], ...keysOn ? ["priv"] : [], ...sealed ? ["sealed"] : []].map((h) => el("th", { scope: "col" }, t(h))))), el("tbody", {}, ...rows.map((r, i) => el("tr", {}, cell("index", data(String(start + i))), cell("address", el("button", { type: "button", onclick: () => openRow(r, net) }, data(r.address || r.publicKey))), columns.pathCol ? cell("pathCol", data(r.path, false, " whole")) : null, columns.pub ? cell("pub", data(r.publicKey)) : null, keysOn ? cell("priv", data(r.privateKey, true)) : null, sealed ? cell("sealed", data(r.sealed ?? "")) : null)))),
+        el("table", { className: wide ? "wide" : "" }, el("thead", {}, el("tr", {}, ...["index", main, ...columns.pathCol ? ["pathCol"] : [], ...pubCol ? ["pub"] : [], ...keysOn ? ["priv"] : [], ...sealed ? ["sealed"] : []].map((h) => el("th", { scope: "col" }, t(h))))), el("tbody", {}, ...rows.map((r, i) => el("tr", {}, cell("index", data(String(start + i))), cell(main, el("button", { type: "button", onclick: () => openRow(r, net) }, data(r.address || r.publicKey))), columns.pathCol ? cell("pathCol", data(r.path, false, " whole")) : null, pubCol ? cell("pub", data(r.publicKey)) : null, keysOn ? cell("priv", data(r.privateKey, true)) : null, sealed ? cell("sealed", data(r.sealed ?? "")) : null)))),
         el("div", { className: "acts" }, rows.length < MAX_ROWS && !app.sealing && !single ? el("button", { type: "button", className: "second", onclick: async () => {
           if (app.busy || !usable())
             return;

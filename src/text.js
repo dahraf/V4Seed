@@ -333,7 +333,7 @@ export const TEXT = /* @__PURE__ */ withMore({
   csvSaved: ['اگه دانلود شروع نشد، «کپی CSV» رو بزن.', 'If the download did not start, use Copy CSV.'],
   xTitle: ['Extended Key‌ها', 'Extended keys'], xHint: ['xpub همه آدرس‌های این حساب رو لو می‌ده. xprv همه پول اون رو.', 'An xpub reveals every address of the account. An xprv gives away all its money.'],
   xAccount: ['Account', 'Account'], xBase: ['Path جدول', 'Path of the table'],
-  noAddress: ['نام حساب توی خود شبکه انتخاب می‌شه', 'The account name is chosen on the network itself'],
+  noAddress: ['نام یا شماره حساب رو خود شبکه مشخص می‌کنه', 'The network itself gives the account name or number'],
 
   show: ['نمایش', 'Show'], hide: ['پنهان', 'Hide'], copy: ['کپی', 'Copy'], copied: ['کپی شد. بعد از کار، تاریخچه کلیپ‌بورد رو پاک کن.', 'Copied. Clear your clipboard history when you are done.'], copyFail: ['کپی نشد. متن رو نگه دار و دستی کپی کن.', 'Could not copy. Press and hold the text to copy it.'],
   qr: ['QR', 'QR'], qrOf: [(n) => `کد QR: ${n}`, (n) => `QR code: ${n}`], close: ['بستن', 'Close'],
@@ -614,7 +614,7 @@ export const SITE = /* @__PURE__ */ withMore({
   ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
   proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کن.', 'Try the sample first, then a small amount.'],
-  description: ['ابزار آفلاین و متن‌باز کیف پول ارز دیجیتال: پیدا کردن دارایی گم‌شده، تعمیر Recovery Phrase و ساخت آدرس برای ۲۷۸ شبکه.', 'Offline, open-source crypto wallet tool: find missing funds, repair a recovery phrase and list addresses for 278 networks.'],
+  description: ['ابزار آفلاین و متن‌باز کیف پول ارز دیجیتال: پیدا کردن دارایی گم‌شده، تعمیر Recovery Phrase و ساخت آدرس برای ۲۸۱ شبکه.', 'Offline, open-source crypto wallet tool: find missing funds, repair a recovery phrase and list addresses for 281 networks.'],
   navHow: ['راهنما', 'Help'],
   navJobs: ['ابزارها', 'Tools'],
   navTrust: ['امنیت', 'Security'],

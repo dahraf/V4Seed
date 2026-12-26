@@ -145,7 +145,7 @@ export function toChecksumAddress(hex40: string, chainId?: number) {
   return out;
 }
 
-const CASH: Record<string, string> = { bch: 'bitcoincash', slp: 'simpleledger', xec: 'ecash' };
+const CASH: Record<string, string> = { bch: 'bitcoincash', slp: 'simpleledger', xec: 'ecash', kas: 'kaspa' };
 // True if this is a one-key address of that network, checksum included.
 export function isCashAddress(type: string, body: string) {
   const words = [...body].slice(0, -8).map((c) => 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'.indexOf(c));
@@ -208,6 +208,23 @@ export function decredAddress(hash: Uint8Array) {
 // Nervos: the usual lock with one key, whose code hash is written into the address.
 export const ckbAddress = (hash: Uint8Array) => bech32m.encode('ckb', bech32m.toWords(concatBytes(bytes(0), hexToBytes('9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8'), bytes(1), hash)), false);
 
+// Stacks: Crockford's base32 of the whole number, with one 0 for each zero byte in front. 22 stands for a usual account and becomes the P.
+const C32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export function stacksAddress(hash: Uint8Array) {
+  const all = concatBytes(hash, sha256(sha256(concatBytes(bytes(22), hash))).slice(0, 4));
+  let text = '';
+  for (let n = BigInt('0x' + bytesToHex(all)); n; n >>= 5n) text = C32[Number(n & 31n)] + text;
+  return 'SP' + '0'.repeat(all.findIndex((b) => b > 0)) + text;
+}
+// The hash in such an address, or null.
+export function readStacks(address: string): Uint8Array | null {
+  if (!/^SP[0-9A-HJKMNP-TV-Z]{24,41}$/.test(address)) return null;
+  const n = [...address.slice(2)].reduce((sum, c) => sum * 32n + BigInt(C32.indexOf(c)), 0n).toString(16).padStart(48, '0');
+  if (n.length > 48) return null;
+  const hash = hexToBytes(n).slice(0, 20);
+  return stacksAddress(hash) === address ? hash : null;
+}
+
 // ---------- address forms ----------
 
 export const FORMS = Object.freeze(['legacy', 'wrapped', 'segwit', 'taproot', 'script', 'wrappedScript', 'cashaddr', 'bitpay', ...Object.values(OWN_FORMS).flat()]);
@@ -240,7 +257,7 @@ export function pathTemplate(net: Network, form = 'legacy'): string {
 export const fillPath = (template: string, account: number | string = 0, change: number | string = 0, index: number | string = 0) => template === '//I' ? (Number(index) ? `//${(index as number) - 1}` : 'm') :
   template.replace('A', account as string).replace('C', change as string).replace('I', index as string);
 
-const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld', 'algo', 'ton', 'nim', 'aion', 'ae', 'oasis', 'pac'];
+const ED25519 = ['xlm', 'zbc', 'nano', 'sol', 'near', 'apt', 'sui', 'xtz', 'egld', 'algo', 'ton', 'nim', 'aion', 'ae', 'oasis', 'pac', 'hbar'];
 const P256: Record<string, string> = { ela: 'Bitcoin seed', neo: 'Nist256p1 seed' };
 export const isEd25519 = (net: Network) => ED25519.includes(net.type);
 // Cardano, Polkadot and Monero wallets start from the words themselves, not from the seed. Monero has words of its own.
@@ -319,6 +336,8 @@ function describe(net: Network, form: string, pub: Uint8Array, priv: Uint8Array 
     }
     case 'ckb': return out(ckbAddress(blake2b(pub, { dkLen: 32, personalization: utf8ToBytes('ckb-default-hash') }).slice(0, 20)), hex(pub), () => hex(priv!));
     case 'icp': return out(icpAccount(full()), hex(full()), () => hex(priv!));
+    case 'stx': return out(stacksAddress(hash160(pub)), hex(pub), () => hex(priv!) + '01'); // 01: the key is written short, as Stacks wallets do
+    case 'kas': return out(cashAddress(CASH.kas, pub.slice(1)), hex(pub), () => hex(priv!));
     case 'zil': return out(bech('zil', sha256(pub).slice(-20)), hex(pub), () => hex(priv!));
     case 'icx': return out('hx' + hex(sha3_256(full().slice(1)).slice(-20)), hex(pub), () => hex(priv!));
     case 'bch': case 'slp': case 'xec': {
@@ -352,6 +371,8 @@ function describeEd25519(net: Network, key: Uint8Array): KeyTexts | undefined {
     case 'ae': return { address: 'ak_' + check58.encode(pub), publicKey: hex, privateKey: priv };
     case 'oasis': return { address: bech('oasis', concatBytes(bytes(0), sha512_256(concatBytes(utf8ToBytes('oasis-core/address: staking'), bytes(0), pub)).slice(0, 20))), publicKey: hex, privateKey: priv };
     case 'pac': return { address: bech32m.encode('pc', [3, ...bech32m.toWords(ripemd160(blake2b(pub, { dkLen: 32 })))]), publicKey: hex, privateKey: priv };
+    // The network itself gives out the account number (0.0.…), so only keys can be derived. Both are written in DER, as Hedera's wallets do.
+    case 'hbar': return { address: '', publicKey: '302a300506032b6570032100' + hex, privateKey: '302e020100300506032b657004220420' + priv };
     case 'egld': return { address: bech('erd', pub), publicKey: hex, privateKey: priv };
   }
 }

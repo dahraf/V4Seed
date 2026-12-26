@@ -33,16 +33,31 @@ const trust = open(v.TRUST_PHRASE);
 for (const [id, form, path, address] of v.TRUST)
   test(`Trust Wallet Core vector, ${id}`, () => {
     const row = c.rowAt(trust, net(id), form, path);
-    if (['EOS', 'FIO'].includes(net(id).ticker)) return expect(row.publicKey).toBe(address);
+    if (['EOS', 'FIO', 'HBAR'].includes(net(id).ticker)) return expect(row.publicKey).toBe(address);
     const seen = c.recognize(address).find((x) => x.net === net(id) && x.form === form);
     expect(seen?.address).toBe(row.address);
   });
 test('each network is either checked with a published vector or marked as compared only', () => {
-  const published = new Set([...v.TRUST.map(([id]) => id), ...v.OWN.flatMap(([, rows]) => rows.map(([id]) => id)), 'BTC Bitcoin Testnet', 'XMR Monero']);
+  const published = new Set([...v.TRUST.map(([id]) => id), ...v.OWN.flatMap(([, rows]) => rows.map(([id]) => id)), 'BTC Bitcoin Testnet', 'XMR Monero', 'KAS Kaspa']);
   for (const n of c.NETWORKS) expect([n.id, n.published]).toEqual([n.id, published.has(n.id)]);
   for (const n of c.NETWORKS) if (!n.classic) expect(n.published).toBe(true);
   expect(new Set(c.NETWORKS.map((n) => n.id)).size).toBe(c.NETWORKS.length);
   expect(c.NETWORKS.filter((n) => n.sourced).map((n) => n.id).sort()).toEqual(Object.keys(sources).sort());
+});
+test('Kaspa vectors from its own key', () => {
+  const { node } = c.parseExtendedKey(v.KASPA.kprv, net('KAS Kaspa'));
+  for (const [end, address] of v.KASPA.rows) {
+    expect(c.rowAt({ root: node }, net('KAS Kaspa'), 'legacy', "m/44'/111111'/0'/" + end).address).toBe(address);
+    expect(c.recognize(address.toUpperCase()).map((x) => [x.net.id, x.address])).toEqual([['KAS Kaspa', address]]);
+    expect(c.recognize(address.slice(0, -1) + (address.endsWith('q') ? 'p' : 'q'))).toEqual([]);
+  }
+  expect(c.extendedKeys(node, net('KAS Kaspa'), 'legacy').xprv).toBe(v.KASPA.kprv);
+});
+test('Stacks addresses with zeros in front, and mistakes', () => {
+  // The burn address of Stacks, https://docs.stacks.co
+  expect(c.stacksAddress(new Uint8Array(20))).toBe('SP000000000000000000002Q6VF78');
+  expect(c.recognize('SP000000000000000000002Q6VF78').map((x) => x.net.id)).toEqual(['STX Stacks']);
+  for (const bad of ['SP384CVPNDTYA0E92TKJZQTYXQHNZSWGCAG7SAPVC', 'SP384CVPNDTYA0E92TKJZQTYXQHNZSWGCAG7SAPV', 'SP0', 'SPZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ']) expect(c.recognize(bad)).toEqual([]);
 });
 test('sourced networks have the prefixes of the project\'s own code', () => {
   for (const [id, s] of Object.entries(sources)) {
