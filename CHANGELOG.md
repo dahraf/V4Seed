@@ -1,5 +1,9 @@
 # Changelog
 
+## Not published yet
+
+- The penetration test runs with every change: 18 ways to send data out and five ways to run foreign code, on the tool and the website. Other security checks were repeated on the current version, see SECURITY.md.
+
 ## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.

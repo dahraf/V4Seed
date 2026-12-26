@@ -6,6 +6,23 @@ Report a vulnerability through GitHub's private vulnerability reporting ([Securi
 
 Nobody from this project will contact you to offer recovery help.
 
+## Checks repeated on 26 December 2026
+
+The checks of version 0.7 further down are old, so the maker repeated the ones below on version 0.15 together with the changes prepared for the version after it. Again with an AI assistant that also wrote the code: this is **not** an independent audit.
+
+| Check | Result |
+| --- | --- |
+| Penetration test in Chromium, now part of `bun test`: 18 ways to send data out, and an injected script, event handler, link and `eval`, on the tool and eight pages of the website | Nothing got out, nothing ran, nothing stored. On a page without protection all 18 ways work, so the test can see them. Opening another page and WebRTC are not tested, because a content policy does not stop them |
+| 344 addresses of 3 new random phrases on 168 coins of Trust Wallet Core 4.11.2, searched with "Find" | Found, except for coins this tool does not support |
+| 540 addresses compared with bip_utils (Bitcoin in four forms, Ethereum, Litecoin, Dogecoin, Tron and Solana; 60 new random phrases, some with a passphrase) | No difference |
+| 240 of these also compared with ethers 6 and bitcoinjs-lib | No difference |
+| Semgrep 1.190, 144 rules for JavaScript, TypeScript, secrets and workflows | No finding |
+| gitleaks on the whole history | 4 notes, all published test examples |
+| zizmor on the GitHub workflows, offline rules | No finding |
+| npm audit for the bundled library versions | No known vulnerability |
+
+Not repeated: Wycheproof, Lighthouse, OpenSSF Scorecard and the CSP Evaluator.
+
 ## Checks of version 0.7 (24 December 2026)
 
 The maker ran these checks with an AI assistant that also wrote the code. They are **not** an independent audit and do not prove that the tool is free of mistakes.
