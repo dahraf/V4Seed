@@ -157,6 +157,28 @@ browser('create: words from own entropy equal the published vector', async () =>
   expect(await words()).toBe('ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic');
 }, LIMIT);
 
+// Long searches make seeds ahead while they compare addresses. Nothing may get lost between the batches of 32.
+// Types n guesses, one a line. The one at place `right` is the passphrase; -1: none is.
+const guess = (n, right) => read(`(() => { const box = document.getElementById('guesses'); box.value = Array.from({ length: ${Number(n)} }, (_, i) => (i === ${Number(right)} ? 'TREZOR' : 'guess ' + i)).join('\\n'); box.dispatchEvent(new Event('input', { bubbles: true })); return box.value.split('\\n').length; })()`);
+for (const [name, id] of [['Ethereum', 'ETH Ethereum'], ['Cardano', 'ADA Cardano']])
+  browser(`repair: one of many passphrases, ${name}`, async () => {
+    const net = core.findNetwork(id);
+    const form = core.formsOf(net)[0];
+    const { address } = core.rowAt(core.treeFromSeed(core.phraseToSeed(v.ABANDON, 'TREZOR'), { entropy: core.checkPhrase(v.ABANDON).entropy, pass: 'TREZOR' }), net, form, core.fillPath(core.pathTemplate(net, form)));
+    await open('repair');
+    await press('#fix-choices label:has([value=pass])');
+    await type('target', address);
+    await type('phrase', v.ABANDON);
+    for (const right of [0, 95, 96, 519]) { // first, both sides of a border, and the last one, in a batch that is not full
+      expect(await guess(520, right)).toBe(520);
+      const text = await answer('form-repair');
+      expect(text).toContain('TREZOR');
+      expect(text).toContain(address);
+    }
+    expect(await guess(520, -1)).toBe(520);
+    expect(await answer('form-repair')).toContain('520');
+  }, LIMIT);
+
 // Every task has a file of its own in src/app/. Each one runs once here, on the public sample that the practice button fills in.
 for (const [task, form, title] of [['find', 'form-find', 'found'], ['assets', 'form-assets', 'assetsTitle'], ['repair', 'form-repair', 'fixed'], ['fixkey', 'form-fixkey', 'keyFixed'], ['create', 'form-create', 'made'],
   ['keys', 'form-keys', 'tableTitle'], ['bep2', 'form-tool', 'bep2Done'], ['shares', 'form-shares', 'joined'], ['bip38', 'form-tool', 'result'], ['keystore', 'form-tool', 'result'], ['bip85', 'form-tool', 'result'], ['key', 'form-tool', 'result']])

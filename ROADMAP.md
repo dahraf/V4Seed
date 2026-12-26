@@ -67,12 +67,12 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 
 ## Steadier code, same results
-Work inside the code, in this order. A visitor notices nothing, except that long searches get faster.
+Work inside the code, in this order, all five done but not yet published. A visitor notices nothing, except that long searches get faster.
 1. Automatic browser tests of the main tasks: find, repair words, create words.
 2. Type checking of the JavaScript as it is, without a change in behaviour.
 3. The core in TypeScript: `engine`, `phrase`, `recover`, `search`, `chains`.
 4. `src/app.js` (about 1,700 lines) in smaller files, one task per file.
-5. Faster long searches with Web Workers. Making addresses uses one processor core today. If the CSP has to change for this, the owner decides first.
+5. Faster long searches. Done without Web Workers and without a change of the CSP: the browser makes seeds ahead while the page makes addresses, and makes the first Cardano key itself. Web Workers need `worker-src blob:` in the CSP. Measured on four cores they gave nothing more for Bitcoin, Ethereum and Solana; for a damaged private key they could still help. The owner decides first.
 
 Rules for all five:
 - No Rust, and `vendor/` stays untouched.

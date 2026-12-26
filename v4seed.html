@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kjVCF69nP409U6vlEuZUREUta2QB2IGy6FUgy0FB7mo='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m0yqlQAPK7upP8rZPoa42i9zalMEPx6ri17MbNoreUA='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -17985,13 +17985,28 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
       both[31] = both[31] & 127 | 64;
       return concatBytes(both, chain);
     }
-    if (!tree.entropy)
-      throw new Error("words needed");
-    const entropy = master === "trezor" && tree.entropy.length === 32 ? concatBytes(tree.entropy, sha256(tree.entropy).slice(0, 1)) : tree.entropy;
-    const key = pbkdf2(sha512, utf8ToBytes(tree.pass ?? ""), entropy, { c: 4096, dkLen: 96 });
+    const key = pbkdf2(sha512, utf8ToBytes(tree.pass ?? ""), cardanoSalt(tree, master), { c: 4096, dkLen: 96 });
+    return clamp(key);
+  }
+  function clamp(key) {
     key[0] &= 248;
     key[31] = key[31] & 31 | 64;
     return key;
+  }
+  function cardanoSalt(tree, master) {
+    if (!tree.entropy)
+      throw new Error("words needed");
+    return master === "trezor" && tree.entropy.length === 32 ? concatBytes(tree.entropy, sha256(tree.entropy).slice(0, 1)) : tree.entropy;
+  }
+  async function keepCardanoKey(tree, master = "icarus") {
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle || master === "ledger")
+      return;
+    try {
+      const key = await subtle.importKey("raw", utf8ToBytes(tree.pass ?? ""), "PBKDF2", false, ["deriveBits"]);
+      const bits = await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: cardanoSalt(tree, master), iterations: 4096 }, key, 768);
+      (tree.kept ??= new Map).set(`${master} m`, new Bip32PrivateKey(clamp(new Uint8Array(bits))));
+    } catch {}
   }
   function extended(tree, master, path) {
     tree.kept ??= new Map;
@@ -47539,6 +47554,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
   }
 
   // src/app/long-search.js
+  var BATCH = 32;
+  var AHEAD = 2;
   var ASK_FROM = 20 * 60000;
   async function longSearch(mine, { tries, total, share, places, rounds, about, again }) {
     const start = app.agreed;
@@ -47575,12 +47592,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       if (app.run === mine)
         app.whenStopped = null;
     };
-    const test = async (batch) => {
-      const made = await Promise.all(batch.map((x) => fastSeed(x.phrase, x.pass, rounds)));
+    const cardano = [...new Set(places.filter((p) => p.net.type === "ada").map((p) => p.net.master))];
+    const treeOf = async (x) => {
+      const seed = await fastSeed(x.phrase, x.pass, rounds);
+      const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(x.phrase).entropy, pass: x.pass } : {});
+      seed.fill(0);
+      for (const master of cardano)
+        await keepCardanoKey(tree, master);
+      return tree;
+    };
+    const waiting = [];
+    const send = (batch) => {
+      const trees = Promise.all(batch.map(treeOf));
+      trees.catch(() => {});
+      waiting.push({ batch, trees });
+    };
+    const drop = () => {
+      for (const { trees } of waiting.splice(0))
+        trees.then((all) => all.forEach(wipeTree), () => {});
+    };
+    const test = async ({ batch, trees }) => {
+      const made = await trees;
       let hit = null;
-      for (const [i, seed] of made.entries()) {
+      for (const [i, tree] of made.entries()) {
         if (!hit && app.run === mine) {
-          const tree = treeFromSeed(seed, needWords ? { entropy: checkPhrase(batch[i].phrase).entropy, pass: batch[i].pass } : {});
           for (const p of places) {
             const row = rowAt(tree, p.net, p.form, p.path);
             if (row.address === p.address) {
@@ -47588,9 +47623,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
               break;
             }
           }
-          wipeTree(tree);
         }
-        seed.fill(0);
+        wipeTree(tree);
         if (Date.now() - last > 40) {
           await breathe();
           last = Date.now();
@@ -47617,29 +47651,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`]];
       return hit;
     };
     const enough = () => app.run !== mine || !!app.output;
-    let batch = [];
-    for (const x of tries) {
-      if (x)
-        batch.push(x);
-      else if (Date.now() - last > 40) {
-        await breathe();
-        last = Date.now();
-        if (enough())
-          return null;
+    const ahead = rounds > 20000 ? 0 : AHEAD;
+    try {
+      let batch = [];
+      for (const x of tries) {
+        if (x)
+          batch.push(x);
+        else if (Date.now() - last > 40) {
+          await breathe();
+          last = Date.now();
+          if (enough())
+            return null;
+        }
+        if (batch.length < BATCH)
+          continue;
+        send(batch);
+        batch = [];
+        if (waiting.length <= ahead)
+          continue;
+        const hit = await test(waiting.shift());
+        if (hit || enough())
+          return hit;
       }
-      if (batch.length < 32)
-        continue;
-      const hit = await test(batch);
-      if (hit || enough()) {
-        end();
-        return hit;
+      if (batch.length)
+        send(batch);
+      while (waiting.length) {
+        const hit = await test(waiting.shift());
+        if (hit || enough())
+          return hit;
       }
-      batch = [];
+      if (enough())
+        return null;
+    } finally {
+      end();
+      drop();
     }
-    const hit = batch.length ? await test(batch) : null;
-    end();
-    if (hit || enough())
-      return hit;
     const n = tried;
     finish({ draw: () => [el("h2", {}, t("notFixed")), el("p", {}, t("notLongText", num2(n), where))] });
     return null;

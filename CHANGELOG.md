@@ -4,6 +4,7 @@
 
 - Corrected: if the self-test at the start fails, the page again says that the device gave a wrong answer and must not be used. It said "Damaged key". The fields stayed locked in both cases.
 - Corrected: the QR button on the online BEP2 page works.
+- Long searches in "Repair" are faster: on a computer with four cores nearly twice as fast for Bitcoin and Ethereum, about a quarter faster for Solana, and about seven times as fast for Cardano. The CSP is the same as before.
 
 ## 0.12 - 25 December 2026
 

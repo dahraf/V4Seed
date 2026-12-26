@@ -39,13 +39,28 @@ function masterKey(tree: Tree, master: string): Uint8Array {
     both[31] = (both[31] & 127) | 64;
     return concatBytes(both, chain);
   }
-  if (!tree.entropy) throw new Error('words needed');
-  // Trezor counts the checksum byte of 24 words as part of the entropy. With fewer words it equals the usual way.
-  const entropy = master === 'trezor' && tree.entropy.length === 32 ? concatBytes(tree.entropy, sha256(tree.entropy).slice(0, 1)) : tree.entropy;
-  const key = pbkdf2(sha512, utf8ToBytes(tree.pass ?? ''), entropy, { c: 4096, dkLen: 96 });
+  const key = pbkdf2(sha512, utf8ToBytes(tree.pass ?? ''), cardanoSalt(tree, master), { c: 4096, dkLen: 96 });
+  return clamp(key);
+}
+function clamp(key: Uint8Array) {
   key[0] &= 248;
   key[31] = (key[31] & 31) | 64;
   return key;
+}
+function cardanoSalt(tree: Tree, master: string): Uint8Array {
+  if (!tree.entropy) throw new Error('words needed');
+  // Trezor counts the checksum byte of 24 words as part of the entropy. With fewer words it equals the usual way.
+  return master === 'trezor' && tree.entropy.length === 32 ? concatBytes(tree.entropy, sha256(tree.entropy).slice(0, 1)) : tree.entropy;
+}
+// The same first key, made by the browser itself where it can, and kept with the tree. Many times faster in a long search.
+export async function keepCardanoKey(tree: Tree, master = 'icarus') {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle || master === 'ledger') return;
+  try {
+    const key = await subtle.importKey('raw', utf8ToBytes(tree.pass ?? ''), 'PBKDF2', false, ['deriveBits']);
+    const bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: cardanoSalt(tree, master) as BufferSource, iterations: 4096 }, key, 768);
+    (tree.kept ??= new Map()).set(`${master} m`, new Bip32PrivateKey(clamp(new Uint8Array(bits)) as any));
+  } catch { /* rowAt makes it then */ }
 }
 // Neighbors share their parent, which is kept with the tree.
 function extended(tree: Tree, master: string, path: string): Bip32PrivateKey {
