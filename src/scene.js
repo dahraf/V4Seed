@@ -20,6 +20,7 @@ const masterBits = bitsOf(D.master), otherBits = bitsOf(D.master2);
 const TINT = { btc: '#ff9a1f', btcw: '#ff9a1f', btct: '#ff9a1f', ltc: '#a9c1ea', doge: '#e0bd3c', eth: '#93a6ff', dash: '#35a5ff', xrp: '#f2f5fb', bch: '#8bd450', trx: '#ff4256', zec: '#ffc233', sol: '#35efb0', atom: '#b77bff', ton: '#2fb0ff', etc: '#5cc97c', xlm: '#f2f5fb', near: '#19f0a4', algo: '#dfe7f7', xtz: '#b4ee1c' };
 
 // Which branch goes where: [key, angle in degrees, shell 0..1, depth]
+/** @type {[string, number, number, number][]} */
 const PLACE = [
   ['btcw', -88, .72, .5], ['ltc', -74, 1, -.7], ['btct', -60, .74, 1.1], ['btc', -47, 1.02, .5],
   ['doge', -33, .72, -.9], ['eth', -13, .98, 1.5], ['dash', 3, .6, .2], ['xrp', 9, 1.06, -.7], ['bch', 27, .66, 1.3],
@@ -101,6 +102,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   const netOf = Object.fromEntries(D.nets.map((n) => [n.k, n]));
   // Networks with ed25519 keys (Solana and others) make their master key with another formula, so they get a trunk of their own.
   const M = V(-.12, 2.05, 0), M2 = V(.92, 1.72, .3), ED = new Set(['sol', 'ton', 'near', 'xlm', 'algo', 'xtz']), trunk = (c) => (ED.has(c.k) ? M2 : M);
+  /** @type {any[]} */
   const coins = PLACE.map(([k, deg, shell, z], i) => {
     const a = (deg * Math.PI) / 180, R = 4.7 * shell;
     return { k, i, tip: V(Math.sin(a) * R, 3.35 + Math.cos(a) * R * 1.05, z), purpose: ED.has(k) ? 'ed' : netOf[k].path.split('/')[1] };
@@ -329,6 +331,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   let W = 1, H = 1;
   function size(w, h) { W = w; H = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; }
   // shots: eye, look, the width and height that must stay visible
+  /** @type {{ e: any, l: any, w?: number, h?: number }[]} */
   const narrowShots = [
     { e: V(5.6, 6.2, 17), l: V(.1, 2.9, 0), w: 10.8, h: 13.9 },
     { e: V(0, 0, 12), l: V(0, 0, 0), w: 6.6, h: 6.4 },

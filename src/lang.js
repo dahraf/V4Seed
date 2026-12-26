@@ -13,6 +13,7 @@ export const at = (id) => Math.max(0, LANGS.findIndex((l) => l.id === id));
 // In the menus English stands first.
 export const IN_MENU = [LANGS[1], LANGS[0], ...LANGS.slice(2)];
 // The language named in the address of a page (#find,fa). Without one the first language of the browser that we have, else English.
+/** @type {(words: string[], browser?: readonly string[]) => string} */
 export const langIn = (words, browser = []) => LANGS.find((l) => words.includes(l.id))?.id ?? browser.map((x) => x.toLowerCase().split('-')[0]).find((x) => LANGS.some((l) => l.id === x)) ?? 'en';
 // The file of a page of the website in a language: help.html (Persian), help-en.html, and fa.html, en.html for the home page. index.html is the English one that first asks the browser.
 export const siteFile = (name, i) => (name === 'index' ? `${LANGS[i].id}.html` : `${name}${i ? `-${LANGS[i].id}` : ''}.html`);

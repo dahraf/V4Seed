@@ -15,6 +15,7 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun test
+      - run: bun test/types.js
       - name: The committed file must match a fresh build
         run: |
           bun build.js

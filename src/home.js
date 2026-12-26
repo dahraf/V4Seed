@@ -60,7 +60,7 @@ try { S3 = makeScene($('scene'), { small: phone.matches, still }); } catch (e) {
 const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.dataset.ch, say: el.querySelector('.say') }));
 // The menu of a phone opens without this script. The script only closes it again.
 const menu = document.querySelector('.menu');
-document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener('click', (e) => { if (!menu.contains(/** @type {any} */ (e.target))) menu.open = false; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 const cover = $('cover'), last = $('last'), head = document.querySelector('header');
 let vh = innerHeight, vw = innerWidth, q = 0, aimQ = 0, covered = false, lastY = 0;
@@ -105,7 +105,7 @@ function frame(now) {
 
   // chapter 2: the real value after each of the recorded rounds
   const ri = Math.round(clamp((f(2) - .06) / .78) * (D.rounds.length - 1));
-  if (ri !== roundWas) { roundWas = ri; $('round').textContent = say('round', num(D.rounds[ri][0])); $('hex').textContent = D.rounds[ri][1].match(/.{8}/g).join(' '); document.querySelector('.end').classList.toggle('on', ri === D.rounds.length - 1); }
+  if (ri !== roundWas) { roundWas = ri; $('round').textContent = say('round', num(D.rounds[ri][0])); $('hex').textContent = /** @type {string} */ (D.rounds[ri][1]).match(/.{8}/g).join(' '); document.querySelector('.end').classList.toggle('on', ri === D.rounds.length - 1); }
   // chapter 3: the path, one fork at a time
   const reach = phone.matches ? clamp((f(3) - .06) / .66) : clamp((f(3) - .26) / .5), forksAt = [.17, .3, .55, .72, .86, .985];
   const n = q < 2.9 ? 0 : reach <= 0 ? 0 : forksAt.filter((x) => x <= reach * 1.0).length;
@@ -161,7 +161,7 @@ function frame(now) {
   put(keyTag, S3.keyAt, s.addr, phone.matches ? -20 : 26, phone.matches ? 6 : 4, phone.matches ? -100 : 0);
   $('skip').classList.toggle('on', q > .45 && q < 5.3);
   phone.matches ? put(winTag, S3.winAt, s.found, 0, -40, -50) : put(winTag, S3.winAt, s.found, 34, 0, 0);
-  if (++frames === 4) document.documentElement.dataset.ready = 1;
+  if (++frames === 4) document.documentElement.dataset.ready = /** @type {any} */ (1);
 }
 if (S3) {
   const fit = () => S3.size(document.documentElement.clientWidth, $('scene').clientHeight); fit(); addEventListener('resize', fit);
@@ -187,7 +187,7 @@ function drawDots(k) { const P = PAL; // k: seconds since the start
     else { r *= 1 + gone * .35; if (gone > .5) col = j < at ? P.past : P.left; if (j === at && !won) { r = c * .75; col = night ? '#fff' : P.now; } if (won) { col = j === winCand ? (night ? '#3fd394' : '#0c8a57') : P.past; if (j === winCand) r = c * (.9 + .5 * Math.exp(-(k - 2.5 - winCand / 17) * 3)); } }
     x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
   }
-  gap.firstChild.textContent = won ? 'cruel' : at >= 0 ? D.cand[at][1] : '?'; gap.classList.toggle('ok', won);
+  gap.firstChild.textContent = won ? 'cruel' : at >= 0 ? /** @type {string} */ (D.cand[at][1]) : '?'; gap.classList.toggle('ok', won);
   $('verdict').innerHTML = won ? say('wordGot', 'cruel', D.cand[winCand][2]) : at >= 0 ? `<bdi dir="ltr">${D.cand[at][1]}</bdi><br><bdi dir="ltr">${D.cand[at][2]}</bdi>` : '';
   return won && k > 2.5 + winCand / 17 + 1.5;
 }

@@ -6,6 +6,7 @@ import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign, them
 import { LANGS, at, langIn, siteFile, themed } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
+/** @type {(change?: { lang?: string, theme?: string }) => void} */
 let changed = () => {}; // set by startFrame
 export const PAGES = { bep2: 'bep2.html', check: 'check.html', app: 'app.html' };
 
@@ -42,6 +43,7 @@ export const place = (job, lang, theme) => (PAGES[job] ?? 'v4seed.html') + '#' +
 
 // `page`: the job of the page itself. `texts`: its own texts, used before the common ones.
 export function drawFrame({ page, texts, lang, theme }) {
+  /** @type {(k: string) => any} */
   const t = (k) => (texts[k] ?? TEXT[k])[at(lang)];
   const out = (href, name, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, sign(name), text);
   document.documentElement.lang = lang;
