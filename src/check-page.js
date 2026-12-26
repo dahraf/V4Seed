@@ -40,7 +40,7 @@ async function askPast(row, i) {
     const answers = [];
     for (const url of pastQuestions(service, row.address)) {
       if (answers.length) await new Promise((done) => setTimeout(done, 1200));
-      answers.push(await get(url));
+      answers.push(await get(url).catch(() => new Promise((done) => setTimeout(done, 5500)).then(() => get(url)))); // it closes for 5 seconds after too many
     }
     past = { list: readPast(service, row.address, answers) };
   } catch { past = { failed: true }; }
