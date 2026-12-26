@@ -844,6 +844,7 @@ const find = job(async (mine) => {
     before = total;
     if (run !== mine) return core.wipeTree(src.tree);
   }
+  /** @type {Iterator<any>} */
   const work = core.findAddress(src.tree, usableTargets, { custom, preset, deep: $('deep').checked });
   for (let i = 1; ; i++) {
     const step = work.next();
@@ -983,6 +984,7 @@ const repair = job(async (mine) => {
   const places = [];
   const { custom, preset } = howNow();
   if (custom === null) return;
+  /** @type {(x: Target) => { path: string, master?: string }[]} */
   const pathsOf = (x) => (custom ? [{ path: custom }] : (preset ? core.presetPaths(x.net, x.form, preset) : core.likelyPaths(x.net, x.form)).slice(0, x.net.popular || picked ? 5 : 1));
   for (const x of fits) for (const { path, master = '' } of pathsOf(x)) {
     const key = [x.net.type, x.net.args, x.form, path, x.net.v, master].join();
@@ -1121,6 +1123,7 @@ const fixKey = job(async (mine) => {
   let last = began;
   progress('…', 0, total);
   await pause();
+  /** @type {Iterator<any>} */
   const work = core.fixKey(damaged, fits);
   let step = work.next();
   for (; !step.done; step = work.next()) {
@@ -1138,6 +1141,7 @@ const fixKey = job(async (mine) => {
     practice ? null : el('button', { type: 'button', className: 'second', onclick: () => { const x = hit.text; go('bip38'); $('sealed').value = x; document.querySelector('[name=tool][value=unlock]').checked = true; render(); $('password').focus(); } }, t('tUnlock'))].filter(Boolean) });
   if (hit.kind === 'hex') return finish({ draw: () => [el('h2', {}, t('keyFixed')), el('p', {}, t('keySame')), el('dl', {}, ...plain(t('address'), hit.row.address), ...value(t('priv'), hit.text, { secret: true })), el('p', { className: 'warn' }, t('keyWarn'))] });
   const key = core.readKey(hit.text);
+  /** @type {{ net: Network, form: string, address?: string }[]} */
   const nets = fits.length ? fits : core.NETWORKS.filter((n) => n.v?.[2] === hit.version && core.formsOf(n).includes('legacy')).sort((x, y) => rank(x) - rank(y)).slice(0, 1).flatMap((net) => ['segwit', 'legacy'].filter((f) => core.formsOf(net).includes(f)).map((form) => ({ net, form })));
   const rows = key.compressed ? nets.map((x) => ({ net: x.net, wanted: x.address, ...core.keyRow(x.net, x.form, key.priv) })) : [];
   key.priv.fill(0);
@@ -1520,6 +1524,7 @@ const runTool = job(async (mine) => {
     if (run !== mine) return;
     const src = await openSource(mine);
     if (!src || run !== mine) return;
+    /** @type {Iterator<any>} */
     const work = core.findAddress(src.tree, from);
     let step = work.next();
     for (let i = 1; !step.done; i++, step = work.next()) if (i % 8 === 0) {

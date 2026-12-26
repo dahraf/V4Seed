@@ -12,7 +12,7 @@ const check58 = createBase58check(sha256);
 const EVM = ['eth', 'rsk30', 'rsk31'];
 
 // A checksummed 0x address, or null. Accepts all-lower, all-upper, EIP-55 and Rootstock spelling.
-function readHex(text) {
+function readHex(text: string) {
   if (!/^0x[0-9a-fA-F]{40}$/.test(text)) return null;
   const body = text.slice(2);
   const sum = toChecksumAddress(body);
@@ -20,13 +20,13 @@ function readHex(text) {
   return mixed && ![sum, toChecksumAddress(body, 30), toChecksumAddress(body, 31)].includes(text) ? null : sum;
 }
 
-const attempt = (fn) => { try { return fn(); } catch { return null; } };
+const attempt = <T>(fn: () => T): T | null => { try { return fn(); } catch { return null; } };
 
 // Networks and forms an address can belong to: [{ net, form, address }], address as rowAt writes it. Empty: not valid.
-export function recognize(text) {
+export function recognize(text: string): Target[] {
   const s = text.trim();
-  const found = [];
-  const add = (test, form, address = s) => { for (const net of NETWORKS) if (test(net)) found.push({ net, form: form ?? formsOf(net)[0], address }); };
+  const found: Target[] = [];
+  const add = (test: (net: Network) => unknown, form?: string | null, address = s) => { for (const net of NETWORKS) if (test(net)) found.push({ net, form: form ?? formsOf(net)[0], address }); };
 
   const own = readOwnAddress(s);
   if (own.length) return own.flatMap((x) => NETWORKS.filter((n) => n.type === x.type && (x.prefix === undefined || Number(n.args[0]) === x.prefix)).map((net) => ({ net, form: x.form, address: x.address })));
@@ -44,7 +44,7 @@ export function recognize(text) {
   if (/^NQ\d\d/i.test(s)) {
     const plain = s.replace(/\s/g, '').toUpperCase();
     const digits = [...plain.slice(4), ...plain.slice(0, 4)].map((c) => (/\d/.test(c) ? c : c.charCodeAt(0) - 55)).join('');
-    if (/^NQ\d\d[0-9A-HJ-NP-VXY]{32}$/.test(plain) && BigInt(digits) % 97n === 1n) add((n) => n.type === 'nim', null, plain.match(/.{4}/g).join(' '));
+    if (/^NQ\d\d[0-9A-HJ-NP-VXY]{32}$/.test(plain) && BigInt(digits) % 97n === 1n) add((n) => n.type === 'nim', null, plain.match(/.{4}/g)!.join(' '));
     return found;
   }
   if (/^ak_/.test(s)) { if (attempt(() => check58.decode(s.slice(3)).length === 32)) add((n) => n.type === 'ae'); return found; }
@@ -63,7 +63,7 @@ export function recognize(text) {
   if (/^ZBC(_[A-Z2-7]{8}){7}$/.test(s)) { add((n) => n.type === 'zbc'); return found; }
   if (/^f1[a-z2-7]{39}$/i.test(s)) { add((n) => n.type === 'fil', null, s.toLowerCase()); return found; }
   if (/^((bitcoincash|simpleledger|ecash):)?[qp][02-9ac-hj-np-z]{41}$/i.test(s)) {
-    const body = s.toLowerCase().split(':').at(-1);
+    const body = s.toLowerCase().split(':').at(-1)!;
     // The checksum depends on the network, so it also tells them apart when the first part is missing.
     for (const [type, prefix] of [['bch', 'bitcoincash'], ['slp', 'simpleledger'], ['xec', 'ecash']])
       if ((!s.includes(':') || s.toLowerCase().startsWith(prefix)) && isCashAddress(type, body)) add((n) => n.type === type, 'cashaddr', `${prefix}:${body}`);
@@ -80,7 +80,7 @@ export function recognize(text) {
         const form = b32.words[0] === 1 ? 'taproot' : size === 32 ? 'script' : net.type === 'hns' ? 'legacy' : 'segwit';
         if (formsOf(net).includes(form)) found.push({ net, form, address: low });
       } else if (['cosmos', 'ethbech'].includes(net.type) && net.args[0] === b32.prefix) found.push({ net, form: 'legacy', address: low });
-      else if ({ zil: 'zil', egld: 'erd', oasis: 'oasis', pac: 'pc' }[net.type] === b32.prefix) found.push({ net, form: 'legacy', address: low });
+      else if (({ zil: 'zil', egld: 'erd', oasis: 'oasis', pac: 'pc' } as Record<string, string>)[net.type] === b32.prefix) found.push({ net, form: 'legacy', address: low });
     }
     // Harmony writes the same address as one1... and 0x...
     if (b32.prefix === 'one') {
@@ -106,7 +106,7 @@ export function recognize(text) {
     const v = body && body.slice(0, -20).reduce((a, b) => a * 256 + b, 0);
     if (net.type === 'nas' && raw.length === 26 && raw[0] === 0x19 && raw[1] === 0x57) found.push({ net, form: 'legacy', address: s });
     if (!body || body.length < 21 || body.length > 23) continue;
-    const fits = { tron: 0x41, crw: 0x017507, ela: 0x21, neo: 0x17, xtz: 0x06a19f }[net.type];
+    const fits = ({ tron: 0x41, crw: 0x017507, ela: 0x21, neo: 0x17, xtz: 0x06a19f } as Record<string, number | undefined>)[net.type];
     if (fits !== undefined) { if (fits === v) found.push({ net, form: 'legacy', address: s }); continue; }
     if (!net.v) continue;
     if (net.type === 'bch' && v === 28) found.push({ net, form: 'bitpay', address: s });
@@ -117,10 +117,12 @@ export function recognize(text) {
   return found;
 }
 
-// Where wallets put addresses, most likely first. Each item: { path, wallet }.
+// Where wallets put addresses, most likely first. master: another way from the words to the first key.
+export interface WalletPath { path: string; wallet: string; master?: string }
+export interface Preset { id: string; kind: string; template: string; master?: string }
 // The source of each path, with commit, is in docs/wallet-paths.md.
 // ed25519 networks have no single agreed path. The first one of each list is the usual one: [template, wallet, way to the first key].
-const ED_PATHS = {
+const ED_PATHS: Record<string, [template: string, wallet?: string, master?: string][]> = {
   sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", 'sollet'], ["m/501'/I'/0'/0'"]],
   near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", 'ledgerLive']],
   apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
@@ -135,9 +137,9 @@ const EVM_COINS = [...new Set(NETWORKS.filter((n) => EVM.includes(n.type)).map((
 const SAMOURAI = [2147483644, 2147483645, 2147483646, 2147483647];
 
 // The derivation paths a table can use: { id, kind, template } with A, C and I left open as in pathTemplate().
-export function pathPresets(net, form) {
-  const list = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
-  const put = (kind, template, id = kind, master = '') => { if (master || !list.some((x) => x.template === template)) list.push({ id, kind, template, ...(master && { master }) }); };
+export function pathPresets(net: Network, form: string): Preset[] {
+  const list: Preset[] = [{ id: 'standard', kind: 'standard', template: pathTemplate(net, form) }];
+  const put = (kind: string, template: string, id = kind, master = '') => { if (master || !list.some((x) => x.template === template)) list.push({ id, kind, template, ...(master && { master }) }); };
   if (net.type === 'xmr') return list;
   if (net.type === 'ada') for (const master of ['ledger', 'trezor']) put(master, pathTemplate(net, form), master, master);
   else if (net.type === 'dot') {
@@ -159,21 +161,21 @@ export function pathPresets(net, form) {
   return [...list, { id: 'custom', kind: 'custom', template: '' }];
 }
 
-export function likelyPaths(net, form, deep = false) {
-  const out = [];
-  const put = (path, wallet, master) => out.push({ path, wallet, ...(master && { master }) });
+export function likelyPaths(net: Network, form: string, deep = false): WalletPath[] {
+  const out: WalletPath[] = [];
+  const put = (path: string, wallet: string, master?: string) => out.push({ path, wallet, ...(master && { master }) });
   const many = deep ? 100 : 20;
   const accounts = deep ? 20 : 10;
   const main = pathTemplate(net, form);
   if (net.type === 'xmr') return out; // only Monero's own words
   if (isEd25519(net)) {
-    const templates = (ED_PATHS[net.type] ?? [[main]]).map(([t, wallet = 'other', master], i) => [t, i ? wallet : 'standard', master]);
+    const templates = (ED_PATHS[net.type] ?? [[main]] as [string, string?, string?][]).map(([t, wallet = 'other', master], i): [string, string, string?] => [t, i ? wallet : 'standard', master]);
     for (const [t, wallet, master] of templates) put(fillPath(t, 0, 0, 0), wallet, master);
     if (net.type === 'sol') { put('m', 'solanaCli'); put("m/44'/501'", 'solanaCli'); }
     for (const [t, wallet, master] of templates) for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), wallet, master);
     return out;
   }
-  const standard = (t) => {
+  const standard = (t: string) => {
     put(fillPath(t, 0, 0, 0), 'standard');
     for (let i = 1; i < many; i++) put(fillPath(t, 0, 0, i), 'standard');
     for (let a = 1; a < accounts; a++) for (let i = 0; i < (deep ? 5 : 1); i++) put(fillPath(t, a, 0, i), 'standard');
@@ -225,13 +227,13 @@ export function likelyPaths(net, form, deep = false) {
 }
 
 // Paths of one chosen preset, most likely first. Empty when the network does not have it.
-export function presetPaths(net, form, id, deep = false) {
+export function presetPaths(net: Network, form: string, id: string, deep = false): WalletPath[] {
   const preset = pathPresets(net, form).find((p) => p.id === id && p.template);
   if (!preset) return [];
   const { template, kind, master } = preset;
-  const out = [];
+  const out: WalletPath[] = [];
   // Old Bitcoin Core hardens the last step.
-  const put = (a, c, i) => { const path = fillPath(template, a, c, i); out.push({ path, wallet: kind, ...(master && { master }) }); if (kind === 'core') out.push({ path: path + "'", wallet: kind }); };
+  const put = (a: number, c: number, i: number) => { const path = fillPath(template, a, c, i); out.push({ path, wallet: kind, ...(master && { master }) }); if (kind === 'core') out.push({ path: path + "'", wallet: kind }); };
   const many = deep ? 100 : 20;
   for (let i = 0; i < many; i++) put(0, 0, i);
   if (template.includes('C')) for (let i = 0; i < many; i++) put(0, 1, i);
@@ -240,7 +242,7 @@ export function presetPaths(net, form, id, deep = false) {
 }
 
 // Words with rules of their own leave no choice of path.
-export function kindPaths(kind, net, form, deep = false) {
+export function kindPaths(kind: string, net: Network, form: string, deep = false): WalletPath[] {
   if (!kindFits(kind, net, form)) return [];
   const template = kindTemplate(kind, net, form);
   if (template === 'm') return [{ path: 'm', wallet: kind }];
@@ -248,9 +250,9 @@ export function kindPaths(kind, net, form, deep = false) {
 }
 
 // What each step of a path stands for: [[step, meaning]].
-export function explainPath(path) {
+export function explainPath(path: string): [step: string, meaning: string][] {
   if (path === 'm') return [['m', 'root']];
-  if (path[0] === '/') return path.match(/\/{1,2}[^/]+/g).map((s) => [s, 'step']);
+  if (path[0] === '/') return path.match(/\/{1,2}[^/]+/g)!.map((s) => [s, 'step']);
   const steps = path.replace(/^m\//, '').split('/');
   const bip = /^(44|49|84|86|1852)'$/.test(steps[0]) && steps.length > 2;
   const names = bip ? ['purpose', 'coin', 'account', ...(steps.length > 4 ? ['change'] : []), 'index'].slice(0, steps.length) : steps.map((_, i) => (i === steps.length - 1 ? 'index' : 'step'));
@@ -258,19 +260,20 @@ export function explainPath(path) {
 }
 
 // Checks paths one by one so a page can pause between them. Yields progress; returns the match or null.
-export function* findAddress(tree, targets, { custom = '', deep = false, preset = '' } = {}) {
-  const jobs = [];
+type Job = Target & WalletPath;
+export function* findAddress(tree: Tree, targets: Target[], { custom = '', deep = false, preset = '' } = {}): Generator<{ done: number, total: number }, Job & { checked: number, total: number } | null, void> {
+  const jobs: Job[] = [];
   const lists = targets.map((t) => (tree.kind ? kindPaths(tree.kind, t.net, t.form, deep) : [...(custom ? [{ path: custom, wallet: 'custom' }] : []), ...(preset ? presetPaths(t.net, t.form, preset, deep) : likelyPaths(t.net, t.form, deep))]).map((p) => ({ ...t, ...p, net: withMaster(t.net, p.master) })));
   for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) jobs.push(l[i]);
   // Networks that share a path and a kind of address give the same answer once.
-  const seen = new Set();
+  const seen = new Set<string>();
   const unique = jobs.filter((j) => { const k = [j.net.type, j.net.args, j.net.type === 'btc' ? j.net.v : '', j.net.master, j.form, j.path].join(); return !seen.has(k) && seen.add(k); });
   // Neighbors share a parent key, which saves time; the first few keep their order.
   const head = unique.slice(0, 60);
   const rest = unique.slice(60).sort((a, b) => (a.path.slice(0, a.path.lastIndexOf('/')) < b.path.slice(0, b.path.lastIndexOf('/')) ? -1 : 1));
   let done = 0;
   for (const job of [...head, ...rest]) {
-    let row = null;
+    let row: Row | null = null;
     try { row = rowAt(tree, job.net, job.form, job.path); } catch { /* a path this kind of key cannot use */ }
     done++;
     if (row?.address === job.address) return { ...job, checked: done, total: unique.length };
