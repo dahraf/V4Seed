@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mk0t6k9UrqLCec3tFhzVqNYoCQFbkHANk4Kmx3Rdl+M='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dY4eccA+G22sUeVAVkemoAaB6K0uv9s1pUB5f5103Mc='; style-src 'sha256-7Yc6Bg0qOBXhww0ZUTDOTrBfMNj2n9T3VdJclA0GOoo='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -13670,7 +13670,7 @@ html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
   var p256_Point = /* @__PURE__ */ weierstrass(p256_CURVE);
   var p256 = /* @__PURE__ */ ecdsa(p256_Point, sha256);
 
-  // src/engine.js
+  // src/engine.ts
   init_sha2();
 
   // vendor/noble-hashes/src/blake1.ts
@@ -14698,7 +14698,7 @@ html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
   var sha3_256 = /* @__PURE__ */ genKeccak(6, 136, 32, /* @__PURE__ */ oidNist(8));
   var keccak_256 = /* @__PURE__ */ genKeccak(1, 136, 32);
 
-  // src/engine.js
+  // src/engine.ts
   init_blake2();
   init_hmac();
   init_utils();
@@ -17951,7 +17951,7 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
     }
   });
 
-  // src/chains.js
+  // src/chains.ts
   init_blake2();
   init_hmac();
   init_pbkdf2();
@@ -18187,7 +18187,7 @@ zippers zodiac zombie zones zoom`.split(/\s+/);
     return [];
   }
 
-  // src/engine.js
+  // src/engine.ts
   var bytes2 = (...n) => Uint8Array.from(n);
   var hash1602 = (b) => ripemd160(sha256(b));
   var check58 = createBase58check(sha256);
@@ -18628,7 +18628,7 @@ account-id`), principal, new Uint8Array(32)));
     return needsSeed(net) ? null : describe(net, form, secp256k1.getPublicKey(priv, true), priv);
   }
 
-  // src/phrase.js
+  // src/phrase.ts
   init_pbkdf2();
   init_sha2();
   init_utils();
@@ -37092,7 +37092,7 @@ zvyk`.split(`
 歇`.split(`
 `));
 
-  // src/phrase.js
+  // src/phrase.ts
   var LANGUAGES = Object.freeze({
     english: { name: "English", words: wordlist },
     japanese: { name: "日本語", words: wordlist7 },
@@ -37322,7 +37322,7 @@ zvyk`.split(`
     const key = await subtle.importKey("raw", utf8ToBytes(normalizePhrase(phrase)), "PBKDF2", false, ["deriveBits"]);
     return new Uint8Array(await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: salt(passphrase), iterations: rounds }, key, 512));
   }
-  // src/search.js
+  // src/search.ts
   init_sha2();
   init_utils();
 
@@ -37564,7 +37564,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     throw new Error("kind");
   }
 
-  // src/search.js
+  // src/search.ts
   var check582 = createBase58check(sha256);
   var EVM = ["eth", "rsk30", "rsk31"];
   function readHex(text) {
@@ -39410,7 +39410,7 @@ thigh throne total unseen weapon weary`.split(/\s/);
     file: '{"data":"KonoqdY9cIxAzd2RP+BGxrlMYrMcgF0WgfsTrD4YjilJSIyEMwXaWT7xvtDRjZs/0KFZvhiiwgG7xffWH93NJGUAbwUNL4g081pAN7t4uHIwdYL1l3KYFiUts4Q+2An5o41U6TB3tqFkzmHJfNprmMXSM/P+e3Euytvg6gY3i3c3/UZ/AFF/3Gq/BO5Iub1dQfCJWF6HRFNqQ3vcXzEGoUw2CSiv+i8UC8QaJapN5AaX1FZ193a4agUYp96iHNsurIvWtpcc3xPX40MP4Nl4nXf8kIXb3SiE+UTRLOc3Kj2jMdbZUoVSGVqdUFpX5F1OqqOd6D0tzxkIrFD1RlwPIlFciNZBt2aCJ9TM13ydFvAwEzblOyneDJSoR+IeFlP6sSRnXJ1cdXqApBZW52gUr+Y24mLCjliJnEiGwjaMe9cTcq1U2CaQH17OY2LJY0KeyiBtq8KiCXvdp8eB9DAe2OVFuhdK9XBCq/e23iNi2j6ILXSvnejqcu3xXWOwg8kJ3tEpo9BSs/jt+WPEhpCRWegCREvWZlsRfP9A3DECbimZET8mcZy0Haj4X9crj2k7hHjFl9tYPJpwr9fL21VRljE1K1IYZLnlFumAb6BX662TkVZaIkNZEC/JMO+L7ndsJVXC4PrjiwaPcVWRoTM+MWqSeKwgby21HsieFz3bviafvVfbo0o74JD6dpRcn7lZrDQbxxsFDAHlEP5o/stVFnmHjx5kllI=","iv":"UvT0TFm3ccTHFDl4vrwwyQ==","keyMetadata":{"algorithm":"PBKDF2","params":{"iterations":900000}},"salt":"T+VS3rYgPIH/pvJSF82DvNKdNWA0PM3fShGkSKO9ttE="}',
     key: "cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5"
   });
-  // src/recover.js
+  // src/recover.ts
   init_sha2();
   init_utils();
   var plain = {};

@@ -64,7 +64,7 @@ export function kindFits(kind, net, form) {
   return kind === 'electrumOld' && ['btc', 'bch'].includes(net.type) && ['legacy', 'cashaddr', 'bitpay'].includes(form);
 }
 export const kindForm = (kind, net) => formsOf(net).find((form) => kindFits(kind, net, form)) ?? null;
-export const kindTemplate = (kind, net, form) => (kind === 'aezeed' ? pathTemplate(net, form).replace('A', 0) : { electrum: 'm/C/I', electrumOld: 'm/C/I', electrumSegwit: "m/0'/C/I" }[kind] ?? 'm');
+export const kindTemplate = (kind, net, form) => (kind === 'aezeed' ? pathTemplate(net, form).replace('A', /** @type {any} */ (0)) : { electrum: 'm/C/I', electrumOld: 'm/C/I', electrumSegwit: "m/0'/C/I" }[kind] ?? 'm');
 
 // Four bytes from three words. A few hand-made phrases give one digit more, and Electrum keeps it.
 export function readOldWords(words) {

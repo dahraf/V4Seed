@@ -13,7 +13,7 @@ import { wordlist as korean } from '@scure/bip39/wordlists/korean.js';
 import { wordlist as simplified } from '@scure/bip39/wordlists/simplified-chinese.js';
 import { wordlist as traditional } from '@scure/bip39/wordlists/traditional-chinese.js';
 
-export const LANGUAGES = Object.freeze({
+export const LANGUAGES: Readonly<Record<string, { name: string, words: string[] }>> = Object.freeze({
   english: { name: 'English', words: english },
   japanese: { name: '日本語', words: japanese },
   spanish: { name: 'Español', words: spanish },
@@ -26,20 +26,20 @@ export const LANGUAGES = Object.freeze({
   portuguese: { name: 'Português', words: portuguese },
 });
 
-const indexes = {};
+const indexes: Record<string, Map<string, number>> = {};
 for (const [id, { words }] of Object.entries(LANGUAGES)) indexes[id] = new Map(words.map((w, i) => [w.normalize('NFKD'), i]));
-export const indexOf = (word, lang = 'english') => indexes[lang].get(word.normalize('NFKD')) ?? -1;
-export const isWord = (word, lang = 'english') => indexOf(word, lang) >= 0;
+export const indexOf = (word: string, lang = 'english') => indexes[lang].get(word.normalize('NFKD')) ?? -1;
+export const isWord = (word: string, lang = 'english') => indexOf(word, lang) >= 0;
 
-export function normalizePhrase(text) {
+export function normalizePhrase(text: string) {
   return text.normalize('NFKD').trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
 }
 
 // Words as people read them. Japanese is written with a wide space.
-export const showWords = (words, lang) => words.map((w) => w.normalize('NFC')).join(lang === 'japanese' ? '\u3000' : ' ');
+export const showWords = (words: string[], lang?: string) => words.map((w) => w.normalize('NFC')).join(lang === 'japanese' ? '\u3000' : ' ');
 
 // The language with the most words of the phrase; English when nothing matches.
-export function detectLanguage(phrase) {
+export function detectLanguage(phrase: string) {
   const words = normalizePhrase(phrase).split(' ');
   let best = 'english';
   let top = 0;
@@ -50,18 +50,22 @@ export function detectLanguage(phrase) {
   return best;
 }
 
-const toBits = (data) => Array.from(data, (b) => b.toString(2).padStart(8, '0')).join('');
-const fromBits = (bits) => Uint8Array.from(bits.match(/.{8}/g) ?? [], (b) => parseInt(b, 2));
+const toBits = (data: Uint8Array) => Array.from(data, (b) => b.toString(2).padStart(8, '0')).join('');
+const fromBits = (bits: string) => Uint8Array.from(bits.match(/.{8}/g) ?? [], (b) => parseInt(b, 2));
 
 // Any multiple of 32 bits. Wallets accept 128 to 256; shorter ones are only for study.
-export function entropyToPhrase(entropy, lang = 'english') {
+export function entropyToPhrase(entropy: Uint8Array, lang = 'english') {
   if (!entropy.length || entropy.length % 4) throw new Error('entropy length');
   const bits = toBits(entropy) + toBits(sha256(entropy)).slice(0, entropy.length / 4);
-  return showWords(bits.match(/.{11}/g).map((b) => LANGUAGES[lang].words[parseInt(b, 2)]), lang);
+  return showWords(bits.match(/.{11}/g)!.map((b) => LANGUAGES[lang].words[parseInt(b, 2)]), lang);
 }
 
-// Returns { ok, reason: 'count'|'word'|'checksum', count, badWords, lang, entropy, checksum, indexes }
-export function checkPhrase(phrase, lang = detectLanguage(phrase)) {
+export interface PhraseCheck {
+  ok: boolean; reason?: 'count' | 'word' | 'checksum'; count: number; lang: string;
+  badWords: number[]; // places from 1
+  entropy?: Uint8Array; checksum?: string; indexes?: number[]; short?: boolean; // only when ok
+}
+export function checkPhrase(phrase: string, lang = detectLanguage(phrase)): PhraseCheck {
   const words = phrase ? normalizePhrase(phrase).split(' ').filter(Boolean) : [];
   const count = words.length;
   const found = words.map((w) => indexOf(w, lang));
@@ -76,27 +80,27 @@ export function checkPhrase(phrase, lang = detectLanguage(phrase)) {
   return { ok: true, count, badWords, lang, entropy, checksum, indexes: found, short: count < 12 };
 }
 
-export function translatePhrase(phrase, to) {
+export function translatePhrase(phrase: string, to: string) {
   const check = checkPhrase(phrase);
-  return check.ok ? entropyToPhrase(check.entropy, to) : null;
+  return check.ok ? entropyToPhrase(check.entropy!, to) : null;
 }
 
-const salt = (passphrase) => utf8ToBytes('mnemonic' + passphrase.normalize('NFKD'));
-export function phraseToSeed(phrase, passphrase = '', rounds = 2048) {
+const salt = (passphrase: string) => utf8ToBytes('mnemonic' + passphrase.normalize('NFKD'));
+export function phraseToSeed(phrase: string, passphrase = '', rounds = 2048) {
   return pbkdf2(sha512, utf8ToBytes(normalizePhrase(phrase)), salt(passphrase), { c: rounds, dkLen: 64 });
 }
-export function phraseToSeedAsync(phrase, passphrase = '', rounds = 2048) {
+export function phraseToSeedAsync(phrase: string, passphrase = '', rounds = 2048): Promise<Uint8Array> {
   return pbkdf2Async(sha512, utf8ToBytes(normalizePhrase(phrase)), salt(passphrase), { c: rounds, dkLen: 64, asyncTick: 20 });
 }
 
 // Every word of the raw text with its position, so a page can replace one word and keep the rest.
-export function splitWords(text) {
+export function splitWords(text: string) {
   return [...text.matchAll(/\S+/g)].map((m) => ({ word: normalizePhrase(m[0]), start: m.index, end: m.index + m[0].length }));
 }
 
 // Number of typing mistakes between two words: a wrong, missing, extra or swapped letter.
-export function typos(a, b) {
-  let before = [];
+export function typos(a: string, b: string) {
+  let before: number[] = [];
   let last = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
@@ -111,7 +115,7 @@ export function typos(a, b) {
 }
 
 // List words that begin with the text; if there are none, list words at most two mistakes away.
-export function suggestWords(text, limit = 6, lang = 'english') {
+export function suggestWords(text: string, limit = 6, lang = 'english'): string[] {
   if (!text || text.length > 24 || (text.length < 2 && /[a-z]/.test(text))) return [];
   const list = LANGUAGES[lang].words;
   const plain = [...indexes[lang].keys()];
@@ -130,13 +134,13 @@ export function suggestWords(text, limit = 6, lang = 'english') {
 
 const SUITS = 'cdhs';
 const RANKS = 'a23456789tjqk';
-const cards = Object.fromEntries([...SUITS].flatMap((s, i) => [...RANKS].map((r, j) => {
+const cards: Record<string, string> = Object.fromEntries([...SUITS].flatMap((s, i) => [...RANKS].map((r, j) => {
   const n = i * 13 + j;
   return [r + s, n < 32 ? n.toString(2).padStart(5, '0') : n < 48 ? (n - 32).toString(2).padStart(4, '0') : (n - 48).toString(2).padStart(2, '0')];
 })));
-const table = (symbols, bits) => Object.fromEntries([...symbols].map((s, i) => [s, bits[i]]));
+const table = (symbols: string, bits: string[]): Record<string, string> => Object.fromEntries([...symbols].map((s, i) => [s, bits[i]]));
 const six = ['00', '01', '10', '11', '0', '1'];
-export const ENTROPY_TYPES = Object.freeze({
+export const ENTROPY_TYPES: Readonly<Record<string, { match: RegExp, bits: Record<string, string>, average: number }>> = Object.freeze({
   binary: { match: /[01]/g, bits: table('01', ['0', '1']), average: 1 },
   base6: { match: /[0-5]/g, bits: table('012345', six), average: 10 / 6 },
   dice: { match: /[1-6]/g, bits: table('612345', six), average: 10 / 6 },
@@ -145,9 +149,9 @@ export const ENTROPY_TYPES = Object.freeze({
   card: { match: /[a2-9tjqk][cdhs]/g, bits: cards, average: 232 / 52 },
 });
 
-export function detectEntropy(text) {
+export function detectEntropy(text: string): string {
   const s = text.toLowerCase();
-  const n = (type) => (s.match(ENTROPY_TYPES[type].match) ?? []).length;
+  const n = (type: string) => (s.match(ENTROPY_TYPES[type].match) ?? []).length;
   const all = n('hex');
   if (all && n('binary') === all) return 'binary';
   if (n('card') >= all / 2 && n('card')) return 'card';
@@ -156,9 +160,9 @@ export function detectEntropy(text) {
 
 // words: 'raw' to use the bits as they are, or 12 to 24 to hash them with SHA-256 first.
 // Returns details for the page and the phrase, or phrase '' while there are too few bits.
-export function readEntropy(text, type = detectEntropy(text), words = 'raw', lang = 'english') {
+export function readEntropy(text: string, type = detectEntropy(text), words: string | number = 'raw', lang = 'english') {
   const kind = ENTROPY_TYPES[type];
-  const events = text.toLowerCase().match(kind.match) ?? [];
+  const events: string[] = text.toLowerCase().match(kind.match) ?? [];
   let bits = events.map((e) => kind.bits[e]).join('');
   const ignored = events.join('').length < text.replace(/\s/g, '').length;
   const info = { type, seen: events, events: events.length, bits: bits.length, average: kind.average, binary: bits, ignored, weak: false, phrase: '' };
@@ -166,7 +170,7 @@ export function readEntropy(text, type = detectEntropy(text), words = 'raw', lan
   if (words !== 'raw') {
     // The old tool hashes dice as 0-5 and cards as spaced suit symbols.
     const clean = type === 'dice' ? events.join('').replaceAll('6', '0')
-      : type === 'card' ? events.map((e) => e[0].toUpperCase() + { c: '\u2663', d: '\u2666', h: '\u2665', s: '\u2660' }[e[1]]).join(' ')
+      : type === 'card' ? events.map((e) => e[0].toUpperCase() + ({ c: '\u2663', d: '\u2666', h: '\u2665', s: '\u2660' } as Record<string, string>)[e[1]]).join(' ')
       : (text.match(new RegExp(kind.match.source, 'gi')) ?? []).join('');
     const need = (Number(words) * 32) / 3;
     info.weak = bits.length < need;
@@ -177,7 +181,7 @@ export function readEntropy(text, type = detectEntropy(text), words = 'raw', lan
   return info;
 }
 
-export function randomPhrase(count, lang = 'english') {
+export function randomPhrase(count: number, lang = 'english') {
   const entropy = crypto.getRandomValues(new Uint8Array((count * 4) / 3));
   const phrase = entropyToPhrase(entropy, lang);
   entropy.fill(0);
@@ -186,10 +190,10 @@ export function randomPhrase(count, lang = 'english') {
 
 // ---------- three cards, any two of which hold the whole phrase ----------
 // Same split as iancoleman/bip39, so cards made there can be compared here.
-export function splitCards(phrase) {
+export function splitCards(phrase: string) {
   const words = phrase.split(/\s+/);
   const left = words.map((_, i) => i);
-  const groups = [[], [], []];
+  const groups: number[][] = [[], [], []];
   let seed = Math.abs(new DataView(sha256(utf8ToBytes(phrase)).buffer).getInt32(0)) % 2147483647;
   for (let g = 0; left.length; g = (g + 1) % 3) {
     seed = (seed * 16807) % 2147483647;
@@ -198,15 +202,17 @@ export function splitCards(phrase) {
   return groups.map((hidden) => words.map((w, i) => (hidden.includes(i) ? 'XXXX' : w)).join(' '));
 }
 // Years to find the missing third of the words at ten billion tries a second.
-export const cardYears = (count) => 2 ** ((count * 10) / 3) / 1e10 / 31557600;
+export const cardYears = (count: number) => 2 ** ((count * 10) / 3) / 1e10 / 31557600;
 
 // ---------- repair ----------
+// at: place of the word, from 1. with: the other place of a swap.
+export interface Repair { phrase: string; kind: 'word' | 'missing' | 'extra' | 'same' | 'swap'; at: number; word: string; with?: number }
 // Phrases that are one slip away from the typed one and pass the checksum. '?' marks a word that is not known, 'ab?' one that begins with ab.
-export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''))) {
+export function* repairs(phrase: string, lang = detectLanguage(phrase.replaceAll('?', ''))): Generator<Repair, void, void> {
   const list = LANGUAGES[lang].words.map((w) => w.normalize('NFKD'));
   const words = normalizePhrase(phrase).split(' ').filter(Boolean);
-  const seen = new Set();
-  const test = (w, how) => {
+  const seen = new Set<string>();
+  const test = (w: string[], how: Omit<Repair, 'phrase'>): Repair | null => {
     const text = w.join(' ');
     if (seen.has(text) || !checkPhrase(text, lang).ok) return null;
     seen.add(text);
@@ -214,7 +220,7 @@ export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''
   };
   const unknown = words.flatMap((w, i) => (indexOf(w, lang) < 0 ? [i] : []));
   if (unknown.length > 1) return;
-  const replaceAt = function* (i, choices) {
+  const replaceAt = function* (i: number, choices: string[]) {
     for (const w of choices) { const r = test(words.with(i, w), { kind: 'word', at: i + 1, word: w }); if (r) yield r; }
   };
   if (words.length % 3 === 2 && !unknown.length) {
@@ -246,7 +252,7 @@ export function* repairs(phrase, lang = detectLanguage(phrase.replaceAll('?', ''
 }
 
 // The same seed as phraseToSeedAsync, made by the browser itself where it can. Many times faster, and several can run side by side.
-export async function fastSeed(phrase, passphrase = '', rounds = 2048) {
+export async function fastSeed(phrase: string, passphrase = '', rounds = 2048): Promise<Uint8Array> {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return phraseToSeedAsync(phrase, passphrase, rounds);
   const key = await subtle.importKey('raw', utf8ToBytes(normalizePhrase(phrase)), 'PBKDF2', false, ['deriveBits']);

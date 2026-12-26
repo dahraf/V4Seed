@@ -134,7 +134,7 @@ sha256sum -c SHA256SUMS
 
 `bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). Run `bun build.js` first if you changed the source. Without such a browser these tests are skipped.
 
-`bun test/types.js` checks the types of the JavaScript with TypeScript, which it downloads from npm the first time. The page does not contain it.
+`bun test/types.js` checks the types of the code with TypeScript, which it downloads from npm the first time. The page does not contain it.
 
 `bun test` also feeds random and hostile input to everything that reads text, new input on every run. `FUZZ_ROUNDS=20000 bun test test/fuzz.test.js` looks longer.
 
@@ -166,11 +166,11 @@ Send only the named coins, and only on the named network. A transaction cannot b
 
 | File | Contents |
 | --- | --- |
-| `src/engine.js` | Keys, addresses and extended keys of every network |
+| `src/engine.ts` | Keys, addresses and extended keys of every network |
 | `src/networks.js` | Network parameters |
-| `src/phrase.js` | Phrases, languages, entropy, split cards, repair |
-| `src/recover.js` | Long searches: several words, word order, passwords from pieces, damaged keys |
-| `src/search.js` | Recognizing an address and searching paths |
+| `src/phrase.ts` | Phrases, languages, entropy, split cards, repair |
+| `src/recover.ts` | Long searches: several words, word order, passwords from pieces, damaged keys |
+| `src/search.ts` | Recognizing an address and searching paths |
 | `src/tools.js` | BIP38 and BIP85 |
 | `src/keystore.js` | Keystore files and MetaMask stored data |
 | `src/strength.js` | Rough guessing-time estimates |
