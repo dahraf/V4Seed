@@ -66,6 +66,21 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 
+## Steadier code, same results
+Work inside the code, in this order. A visitor notices nothing, except that long searches get faster.
+1. Automatic browser tests of the main tasks: find, repair words, create words.
+2. Type checking of the JavaScript as it is, without a change in behaviour.
+3. The core in TypeScript: `engine`, `phrase`, `recover`, `search`, `chains`.
+4. `src/app.js` (about 1,700 lines) in smaller files, one task per file.
+5. Faster long searches with Web Workers. Making addresses uses one processor core today. If the CSP has to change for this, the owner decides first.
+
+Rules for all five:
+- No Rust, and `vendor/` stays untouched.
+- The result stays one offline HTML file, and no address or key it makes may change.
+- Tests use public sample phrases only.
+- One step at a time, each in its own branch and pull request, with all tests run before and after.
+- Nothing is merged or published without the owner's approval.
+
 ## 1.0 - public release
 - Signed release tag and published SHA-256.
 - Review by at least one independent person with cryptography experience.
