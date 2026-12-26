@@ -162,3 +162,5 @@ html[dir=rtl] .ends i::after{transform:rotate(-135deg)}
 /* Several networks of one address stand side by side. */
 @media (min-width:44rem){#results .tokens:has(li+li){display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0 2rem}#results .tokens:has(li+li)>li{border-top:1px solid var(--line)}}
 .credit{margin:1.5rem 0 0;text-align:center}
+.risk .owner{display:block;color:var(--ink,inherit)}.node small bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moves>button.second{margin:.5rem .5rem .75rem 0}.moves>button.second:dir(rtl){margin:.5rem 0 .75rem .5rem}

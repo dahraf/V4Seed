@@ -14,7 +14,8 @@ import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
 import { HOSTS, MAX_ADDRESSES, OLD, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
-import { TRACE_HOSTS, WAYS, amlPage, isApiKey, listsOf, readDangers, readFlags, readLink, readPast, readTx, sides, waysOf } from '../src/trace.js';
+import { CHAINS, RELAY, SCORES, TRACE_HOSTS, WAYS, amlPage, isApiKey, listsOf, readDangers, readFlags, readLink, readPast, readScores, readTx, sides, waysOf } from '../src/trace.js';
+import relay, { MOST, PAST_CHAINS } from '../relay/worker.js';
 import { START, buildGraph, close, layout, spread } from '../src/graph.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
@@ -852,7 +853,7 @@ test('tracing: networks of Etherscan, with the key of the visitor', async () => 
   // Only the real contract counts, and nothing found is an empty list, not an error.
   expect((await readPast(answers({ result: [tx(1, other, me.toLowerCase(), '9', { contractAddress: other }), tx(2, other, me.toLowerCase(), '4', { contractAddress: usdt.token.toLowerCase() })] }), way('evm1'), usdt, me, { key: 'K' })).moves.map((x) => x.amount)).toEqual([4n]);
   expect((await readPast(answers({ status: '0', message: 'No transactions found', result: [] }), way('evm1'), eth, me)).moves).toEqual([]);
-  await expect(readPast(answers({ status: '0', result: 'Missing/Invalid API Key' }), way('evm1'), eth, me)).rejects.toThrow('key');
+  await expect(readPast(answers({ status: '0', result: 'Missing/Invalid API Key' }), way('evm1'), eth, me, { key: 'K' })).rejects.toThrow('key');
   await expect(readPast(answers({ status: '0', result: 'Max calls per sec rate limit reached (3/sec)' }), way('evm1'), eth, me)).rejects.toThrow('answer');
   expect(amlPage(way('evm1'), me)).toBe(`https://publicaml.org/address/ethereum/${me}/`);
   expect(amlPage(way('ltc'), me)).toBeUndefined();
@@ -860,6 +861,51 @@ test('tracing: networks of Etherscan, with the key of the visitor', async () => 
   expect(isApiKey('A1'.repeat(17))).toBe(true);
   for (const k of ['1'.repeat(64), `0x${'1'.repeat(64)}`, '5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ', '2'.repeat(88), 'abandon ability able', '']) expect(isApiKey(k)).toBe(false);
   expect(new Set(waysOf('evm').map((w) => w.chain)).size).toBe(waysOf('evm').length);
+});
+test('tracing: without a key the relay is asked, with public data only', async () => {
+  const [eth, usdt] = way('evm1').assets, me = c.SAMPLE.ethereum, get = answers({ result: [] }, { result: [] });
+  await readPast(get, way('evm1'), eth, me);
+  await readPast(get, way('evm1'), usdt, me, { from: 2 });
+  expect(get.asked).toEqual([[`${RELAY}/past`, { chain: 1, address: me, page: 1 }], [`${RELAY}/past`, { chain: 1, address: me, page: 2, token: usdt.token }]]);
+  const [a, b, d, f] = ['a', 'b', 'd', 'f'], score = answers({ known: [{ address: a, score: 71.6, level: 'HIGH', name: 'Shop', kind: 'cex' }, { address: b, score: null, level: null }, { address: 'other', score: 1 }], unknown: [d] });
+  const got = await readScores(score, way('btc'), [a, b, d, f]);
+  expect(score.asked[0]).toEqual([`${RELAY}/risk`, { chain: 'bitcoin', addresses: [a, b, d, f] }]);
+  // No answer about f, and an unknown address, never look like a score of 0.
+  expect([...got]).toEqual([[a, { score: 72, high: true, name: 'Shop', kind: 0 }], [b, { score: null, high: false, name: '', kind: -1 }], [d, null]]);
+  for (const bad of [{}, { known: [{ address: a, score: 101 }], unknown: [] }, { known: [{ address: a }], unknown: [] }]) await expect(readScores(answers(bad), way('btc'), [a])).rejects.toThrow('answer');
+});
+test('relay: answers the website only, two fixed questions, and never gives a key away', async () => {
+  expect([PAST_CHAINS, MOST]).toEqual([CHAINS.map(([n]) => n), SCORES]);
+  const me = c.SAMPLE.ethereum, env = { PUBLICAML_KEY: 'secret-a', ETHERSCAN_KEY: 'secret-e', LIMIT: { limit: async () => ({ success: true }) } }, real = globalThis.fetch, asked = [];
+  const ask = async (path, body, { origin = 'https://dahraf.github.io', method = 'POST', use = env } = {}) => {
+    const text = JSON.stringify(body), r = await relay.fetch(new Request(`${RELAY}${path}`, { method, headers: { ...(origin ? { origin } : {}), 'content-length': String(text?.length) }, ...(method === 'POST' ? { body: text } : {}) }), use);
+    return [r.status, await r.text(), r.headers.get('access-control-allow-origin')];
+  };
+  let next = () => Response.json({});
+  globalThis.fetch = /** @type {any} */ (async (url, init) => { asked.push([String(url), init]); return next(); });
+  try {
+    const past = { chain: 1, address: me, page: 1 }, risk = { chain: 'ethereum', addresses: [me] };
+    for (const origin of ['', 'null', 'https://evil.example', 'https://dahraf.github.io.evil.example']) expect((await ask('/past', past, { origin }))[0]).toBe(403);
+    expect((await ask('/past', undefined, { method: 'OPTIONS' }))[0]).toBe(204);
+    expect((await ask('/past', undefined, { method: 'GET' }))[0]).toBe(405);
+    expect((await ask('/other', past))[0]).toBe(404);
+    expect((await ask('/past', past, { use: { ...env, LIMIT: { limit: async () => ({ success: false }) } } }))[0]).toBe(429);
+    for (const q of [null, { ...past, chain: 56 }, { ...past, address: `${me}&module=x` }, { ...past, page: 0 }, { ...past, page: '1' }, { ...past, token: 'x' }]) expect((await ask('/past', q))[0]).toBe(400);
+    for (const q of [{ ...risk, chain: 'constructor' }, { ...risk, addresses: [] }, { ...risk, addresses: Array(21).fill(me) }, { ...risk, addresses: ['abandon ability able'] }, { chain: 'bitcoin', addresses: ['1'.repeat(64)] }]) expect((await ask('/risk', q))[0]).toBe(400);
+    expect((await ask('/past', { ...past, more: 'x'.repeat(5000) }))[0]).toBe(413);
+    for (const [path, q] of [['/past', past], ['/risk', risk]]) expect((await ask(path, q, { use: { LIMIT: env.LIMIT } }))[0]).toBe(503);
+    expect(asked).toEqual([]); // nothing of all that left the relay
+    next = () => Response.json({ result: [{ hash: '0x1', from: me, input: 'long' }] });
+    expect(await ask('/past', past)).toEqual([200, JSON.stringify({ result: [{ hash: '0x1', from: me }] }), 'https://dahraf.github.io']);
+    next = () => Response.json({ entities: [{ wallet_address: me, risk: { score: 0, level: 'LOW', scored: true }, label: 'x', axes: { business: { category: 'cex', brand: { display_name: 'Shop' } } } }, { wallet_address: 'y', risk: { score: null, scored: false } }], not_found: [{ wallet_address: 'z', reason: 'address_not_found' }, { wallet_address: 'w', reason: 'history_not_read' }] });
+    expect(JSON.parse((await ask('/risk', risk))[1])).toEqual({ known: [{ address: me, score: 0, level: 'LOW', name: 'Shop', kind: 'cex' }, { address: 'y', score: null, level: null }], unknown: ['z'] });
+    for (const [make, status] of /** @type {[() => Response, number][]} */ ([[() => Response.json({ result: 'Missing/Invalid API Key secret-e' }), 503], [() => Response.json({ result: 'Max calls per sec rate limit reached' }), 429], [() => new Response('secret-e', { status: 500 }), 502], [() => new Response('no json secret-e'), 502], [() => { throw new Error('secret-e'); }, 502]])) {
+      next = make;
+      const [got, text] = await ask('/past', past);
+      expect([got, text.includes('secret')]).toEqual([status, false]);
+    }
+    expect(new Set(asked.map(([url]) => new URL(url).origin))).toEqual(new Set(['https://api.etherscan.io', 'https://intelapi.publicaml.org']));
+  } finally { globalThis.fetch = real; }
 });
 test('tracing: only the link of a transaction is taken, never its bare number', () => {
   const [id, sig] = ['a1'.repeat(32), '5'.repeat(88)], read = (text) => { const x = readLink(text); return x && [x.way.id, x.id]; };

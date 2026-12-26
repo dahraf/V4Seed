@@ -91,7 +91,9 @@ function pretend() {
   const word = (n) => '0x' + n.toString(16).padStart(64, '0');
   window.fetch = async (url, { body } = {}) => {
     const asked = body && JSON.parse(body);
-    const answer = url.includes('gettransactionbyid') ? { ret: [{ contractRet: 'SUCCESS' }], raw_data: { timestamp: 1766700000000, contract: [{ type: 'TransferContract', parameter: { value: { owner_address: '41' + '0'.repeat(40), to_address: '41a614f803b6fd780986a42c78ec9c7f77e6ded13c', amount: 5 } } }] } }
+    if (url.includes('/past')) return { ok: !!window.relay, json: async () => ({ result: [] }) };
+    const answer = url.includes('/risk') ? { known: asked.addresses.filter((a) => a.startsWith('T')).map((address) => ({ address, score: address === me ? 12 : 88, level: address === me ? 'LOW' : 'HIGH', name: address === me ? undefined : 'A shop with a rather long name', kind: 'cex' })), unknown: asked.addresses.filter((a) => !a.startsWith('T')) }
+      : url.includes('gettransactionbyid') ? { ret: [{ contractRet: 'SUCCESS' }], raw_data: { timestamp: 1766700000000, contract: [{ type: 'TransferContract', parameter: { value: { owner_address: '41' + '0'.repeat(40), to_address: '41a614f803b6fd780986a42c78ec9c7f77e6ded13c', amount: 5 } } }] } }
       : url.includes('trongrid') ? { data: Array.from({ length: 12 }, (_, i) => ({ type: 'Transfer', transaction_id: id(i), block_timestamp: 1766700000000 - i, from: i % 2 ? me : other, to: i % 2 ? other : me, value: String(10 ** i), token_info: { address: other } })), meta: { fingerprint: 'x' } }
       : url.includes('gopluslabs') ? { code: 1, result: { sanctioned: '1', data_source: 'SlowMist' } }
       : url.includes('etherscan') ? { status: '0', result: 'Missing/Invalid API Key' }

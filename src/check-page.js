@@ -1,7 +1,7 @@
 // The online address check. It sends addresses, and nothing else, to the public services named in check.js.
 // It has no field for words or keys: text that looks like either is cleared at once and sent nowhere.
 import { MAX_ADDRESSES, SERVICES, likeBitcoin, question, readAddresses, readAnswer, siteOf, units } from './check.js';
-import { LINKS, amlPage, isApiKey, knowsGoPlus, listsOf, readDangers, readFlags, readLink, readPast, readTx, sides, waysOf } from './trace.js';
+import { LINKS, SCORES, amlChain, amlPage, isApiKey, knowsGoPlus, listsOf, readDangers, readFlags, readLink, readPast, readScores, readTx, sides, waysOf } from './trace.js';
 import { FIRST, START, buildGraph, close, layout } from './graph.js';
 import { CHECK_TEXT } from './text.js';
 import { LANGS, at } from './lang.js';
@@ -18,6 +18,7 @@ let many = false;
 let trace = null; // the map of the money, see newTrace
 let apiKey = ''; // the visitor's own key of Etherscan. It stays in this variable only, until the page closes
 let keyProblem = '';
+let relayDown = false; // the relay gave no past, so the visitor's own key is asked for
 let run = 0; // number of the current check. Answers of an older one are dropped
 
 const t = (k, ...args) => { const v = CHECK_TEXT[k][at(lang)]; return typeof v === 'function' ? v(...args) : v; };
@@ -47,6 +48,8 @@ const amountOf = (n, asset, signed = false) => {
 
 // ---------- following the money of one address ----------
 const kept = new Map(); // what was read before, so that a way back asks nothing again
+const scores = new Map(); // `chain address` to what Public AML said, see readScores, or 'wait' or 'failed'
+const scoreOf = (id) => scores.get(`${amlChain(trace.way)} ${id}`);
 // Some services close for 5 seconds after too many questions.
 const patient = (url, body) => get(url, body).catch(() => new Promise((done) => setTimeout(done, 5500)).then(() => get(url, body)));
 // Etherscan writes addresses in small letters.
@@ -61,7 +64,8 @@ const bothSides = (id) => /** @type {const} */ (['came', 'went']).map((side) => 
 function startTrace(row) {
   const ways = waysOf(row.services[0].kind), root = same(ways[0], row.address);
   trace = newTrace({ row, ways, way: ways[0], asset: ways[0].assets[0], root, picked: root, open: bothSides(root) });
-  askFlags([root]);
+  relayDown = false;
+  askLists([root]);
   load(root);
 }
 async function startLink(link) {
@@ -75,7 +79,7 @@ async function startLink(link) {
   } catch (e) { Object.assign(mine, { busy: false, failed: e.message === 'none' ? 'txNone' : 'pastFailed' }); }
   if (mine !== trace) return;
   render();
-  if (mine.tx) askFlags(onMap());
+  if (mine.tx) askLists(onMap());
 }
 function pick(way, asset) {
   Object.assign(trace, { way, asset: asset ?? way.assets[0], chosen: !!asset, seen: new Map(), open: bothSides(trace.root), picked: trace.root, all: false });
@@ -84,6 +88,17 @@ function pick(way, asset) {
 }
 const sidesOf = (id) => trace.seen.get(id)?.sides;
 const onMap = () => [...buildGraph(trace.root, trace.open, sidesOf).nodes.keys()].filter((id) => id !== START);
+function askLists(addresses) { askFlags(addresses); askScores(addresses); }
+async function askScores(addresses) {
+  const { way } = trace, chain = amlChain(way), fresh = addresses.filter((a) => [undefined, 'failed'].includes(scores.get(`${chain} ${a}`)));
+  if (!chain || !fresh.length) return;
+  for (const a of fresh) scores.set(`${chain} ${a}`, 'wait');
+  for (let i = 0; i < fresh.length; i += SCORES) {
+    const part = fresh.slice(i, i + SCORES), got = await readScores(get, way, part).catch(() => new Map());
+    for (const a of part) scores.set(`${chain} ${a}`, got.has(a) ? got.get(a) : 'failed');
+    if (trace) render();
+  }
+}
 async function askFlags(addresses) {
   const mine = trace, kind = mine.way.kind, fresh = addresses.filter((a) => !mine.flags.has(a));
   if (!listsOf(kind).length || !fresh.length) return;
@@ -104,7 +119,7 @@ async function load(id, more = false) {
   if (old?.busy) return false;
   let now = old;
   if (more || !old?.moves) {
-    if (way.kind === 'evm' && !apiKey) { mine.wantKey ??= () => load(id, more); render(); return false; }
+    if (way.kind === 'evm' && !apiKey && relayDown) { mine.wantKey ??= () => load(id, more); render(); return false; }
     mine.seen.set(id, { ...old, busy: true, failed: false });
     render();
     try {
@@ -115,8 +130,9 @@ async function load(id, more = false) {
       kept.set(name, now);
     } catch (e) {
       if (stale()) return false;
-      if (e.message === 'key' && !old?.moves) mine.seen.delete(id); else mine.seen.set(id, { ...old, busy: false, failed: e.message !== 'key' });
-      if (e.message === 'key') { apiKey = ''; keyProblem = 'keyRefused'; mine.wantKey = () => load(id, more); }
+      const needKey = e.message === 'key' || (way.kind === 'evm' && !apiKey);
+      if (needKey && !old?.moves) mine.seen.delete(id); else mine.seen.set(id, { ...old, busy: false, failed: !needKey });
+      if (needKey) { keyProblem = apiKey ? 'keyRefused' : ''; apiKey = ''; relayDown = true; mine.wantKey = () => load(id, more); }
       render();
       return false;
     }
@@ -126,7 +142,7 @@ async function load(id, more = false) {
   const next = way.assets[way.assets.indexOf(asset) + 1];
   if (id === mine.root && !now.moves.length && !now.next && !mine.chosen && next) { Object.assign(mine, { asset: next, seen: new Map() }); return load(id); }
   render();
-  askFlags(onMap());
+  askLists(onMap());
   return true;
 }
 // + and - beside an address.
@@ -147,12 +163,12 @@ async function toggle(id, side) {
   if (mine !== trace) return;
   render(id);
   reveal(id, side);
-  askFlags(onMap());
+  askLists(onMap());
 }
 function showMore(x) {
   trace.open = trace.open.map((o) => (o.id === x.id && o.side === x.side ? { ...o, limit: o.limit + FIRST } : o));
   render(x.id);
-  askFlags(onMap());
+  askLists(onMap());
 }
 function choose(id) {
   if (dragged) return;
@@ -161,7 +177,7 @@ function choose(id) {
   if (big) view = null;
   render(id);
   if (big) $('details')?.scrollIntoView();
-  if (!trace.way.closed && !trace.seen.get(id)?.moves && (trace.way.kind !== 'evm' || apiKey)) load(id);
+  if (!trace.way.closed && !trace.seen.get(id)?.moves && (trace.way.kind !== 'evm' || apiKey || !relayDown)) load(id);
 }
 async function askDanger() {
   const mine = trace, id = mine.picked;
@@ -175,18 +191,21 @@ async function askDanger() {
 const comma = () => `${LANGS[at(lang)].comma} `;
 const COINS = { usdt: 'USDT', usdc: 'USDC' };
 const listName = (name) => (name === 'sanctions' ? t('listSanctions') : t('listFrozen', COINS[name]));
-const named = (id) => !!trace.flags.get(id)?.length || !!trace.danger.get(id)?.dangers?.length;
+const named = (id) => !!trace.flags.get(id)?.length || !!trace.danger.get(id)?.dangers?.length || !!scoreOf(id)?.high;
 // Lists that name the picked address, and what they do not say.
 function drawRisk(edges) {
   const { way, flags, picked: me } = trace, lists = listsOf(way.kind), danger = trace.danger.get(me);
-  const asked = flags.has(me) ? true : trace.unknown.has(me) ? 'failed' : undefined, hits = flags.get(me) ?? [];
+  const asked = flags.has(me) ? true : trace.unknown.has(me) ? 'failed' : undefined, hits = flags.get(me) ?? [], page = amlPage(way, me), aml = scoreOf(me), says = typeof aml === 'object' ? aml : undefined;
   const near = new Set(edges.flatMap((x) => (x.from === me ? [x.to] : x.to === me ? [x.from] : [])).filter((a) => a !== me && named(a))).size;
   const frozen = hits.filter((x) => COINS[x]).map((x) => COINS[x]).join(' + ');
   const [bad, title, text] = frozen ? [true, t('flagFrozen'), t('flagFrozenText', frozen)]
     : hits.length ? [true, t('flagListed'), t('flagListedText')]
     : danger?.dangers?.length ? [true, t('flagDanger'), t('flagDangerText')]
+    : says?.high ? [true, t('flagHigh'), t('flagHighText')]
     : near ? [false, t('flagNear'), t('flagNearText', num(near))]
-    : !lists.length ? [false, t('flagNoLists'), t('flagNoListsText')]
+    : !lists.length && !page ? [false, t('flagNoLists'), t('flagNoListsText')]
+    : !lists.length && aml === null ? [false, t('flagNoData'), t('flagNoDataText')]
+    : !lists.length ? (says ? [false, t('flagNone'), t('flagNoneText')] : aml === 'failed' ? [false, t('flagUnknown'), t('flagUnknownText')] : [false, t('flagWait'), ''])
     : !asked ? [false, t('flagWait'), '']
     : asked === 'failed' ? [false, t('flagUnknown'), t('flagUnknownText')] : [false, t('flagNone'), t('flagNoneText')];
   const item = (hit, name, answer, note, mark = 'find') => el('li', { className: hit ? 'hit' : '' }, sign(hit ? 'warn' : mark), el('b', {}, name), answer instanceof Node ? answer : el('b', {}, answer), note ? el('p', { className: 'hint' }, note) : null);
@@ -195,7 +214,8 @@ function drawRisk(edges) {
     el('ul', {}, ...lists.map((x) => item(hits.includes(x), listName(x), !asked ? t('wait') : asked === 'failed' ? t('noAnswer') : t(hits.includes(x) ? 'listed' : 'notListed'), t(way.kind === 'evm' ? 'listEthereum' : 'listNow'))),
       knowsGoPlus(way) ? (danger?.dangers ? item(danger.dangers.length, 'GoPlus', t(danger.dangers.length ? 'listed' : 'notListed'), el('span', {}, danger.dangers.length ? `${danger.dangers.map((i) => t('dangers')[i]).join(comma())}. ` : '', danger.sources ? `${t('source')}: ${danger.sources}. ` : '', by()))
         : item(false, 'GoPlus', danger?.busy ? t('wait') : button({ id: 'goplus', className: 'second', onclick: askDanger }, t('goplusAsk')), el('span', {}, danger?.failed ? `${t('noAnswer')}. ` : '', `${t('goplusHint')} `, by()), 'clock')) : null,
-      amlPage(way, me) ? item(false, 'Public AML', link(amlPage(way, me), t('amlOpen')), t('publicAml'), 'link') : null));
+      page ? item(says?.high, 'Public AML', aml === 'failed' ? t('noAnswer') : aml === null ? t('amlNone') : !says ? t('wait') : says.score === null ? t('amlNoScore') : t('amlScore', num(says.score)),
+        el('span', {}, says?.name ? el('b', { className: 'owner' }, `${t('amlOwner')}: `, el('bdi', {}, says.name), says.kind < 0 ? '' : ` (${t('amlKinds')[says.kind]})`) : null, `${t('publicAml')} `, way.kind === 'evm' && way.chain !== 1 && amlChain(way) === 'ethereum' ? `${t('amlEthereum')} ` : '', link(page, t('amlOpen'))), 'wallet') : null));
 }
 const keyField = el('input', { id: 'key', autocomplete: 'off', spellcheck: false, dir: 'ltr' });
 keyField.setAttribute('autocapitalize', 'off');
@@ -306,7 +326,7 @@ function drawBoard(graph) {
   const cards = nodes.map((n) => {
     const { id, col } = n, start = id === root, bad = named(id), now = seen.get(id);
     const face = id === START ? el('div', { className: 'face' }, el('b', {}, t('txNode')), code(trace.link.id))
-      : button({ className: 'face', id: `face-${id}`, title: id, onclick: () => choose(id) }, code(id), el('small', {}, t(bad ? 'flagged' : start ? 'startHere' : 'details')));
+      : button({ className: 'face', id: `face-${id}`, title: id, onclick: () => choose(id) }, code(id), el('small', {}, scoreOf(id)?.name ? el('bdi', {}, scoreOf(id).name) : t(bad ? 'flagged' : start ? 'startHere' : 'details')));
     if (id !== START) face.setAttribute('aria-pressed', id === picked);
     const card = el('div', { className: ['node', start && 'start', bad && 'bad', id === picked && 'picked', !drawn.has(id) && 'new'].filter(Boolean).join(' '), id: `at-${id}` }, face);
     if (id !== START && !way.closed) for (const side of /** @type {const} */ (['came', 'went'])) {
@@ -367,7 +387,7 @@ function drawDetails() {
       now.next ? button({ id: 'older', className: 'second', disabled: !!now.busy, onclick: () => load(picked, true) }, sign('again'), t(now.busy ? 'wait' : 'older')) : null,
       now.failed && moves ? el('p', { className: 'err' }, t('pastFailed')) : null]),
     el('p', { className: 'hint' }, t('pastHint')), likeBitcoin(way) ? el('p', { className: 'hint' }, t('sharedPay')) : null, trace.unknown.size ? el('p', { className: 'hint' }, t('nearUnknown')) : null,
-    way.kind === 'evm' && apiKey ? el('p', { className: 'hint' }, link(LINKS.etherscan, 'Powered by Etherscan.io APIs'), '. ', button({ id: 'forget', className: 'link', onclick: () => { apiKey = ''; keyProblem = ''; kept.clear(); if (trace.link) startLink(trace.link); else pick(way, asset); } }, t('keyForget'))) : null);
+    way.kind === 'evm' && !way.closed ? el('p', { className: 'hint' }, link(LINKS.etherscan, 'Powered by Etherscan.io APIs'), '. ', !apiKey ? null : button({ id: 'forget', className: 'link', onclick: () => { apiKey = ''; keyProblem = ''; kept.clear(); if (trace.link) startLink(trace.link); else pick(way, asset); } }, t('keyForget'))) : null);
 }
 function drawTrace() {
   const { way, asset, link: from, tx, seen, root } = trace, needsKey = way.kind === 'evm' && !way.closed && !apiKey && !!trace.wantKey;

@@ -8,7 +8,9 @@ import { SERVICES, tokenAccount } from './check.js';
 export const ETHERSCAN = 'https://api.etherscan.io';
 export const GOPLUS = 'https://api.gopluslabs.io';
 const TRON_PAST = 'https://api.trongrid.io'; // the only service here that lists the past of a Tron address without an account
-export const TRACE_HOSTS = [TRON_PAST, ETHERSCAN, GOPLUS];
+// The owner's own relay on Cloudflare (relay/worker.js): it holds the keys of Etherscan and Public AML, which must not stand in a public page.
+export const RELAY = 'https://v4seed-relay.emarekaw.workers.dev';
+export const TRACE_HOSTS = [TRON_PAST, ETHERSCAN, GOPLUS, RELAY];
 
 // The networks whose past Etherscan gives with a free key: [number, name, main coin, explorer]. From its own list (api.etherscan.io/v2/chainlist),
 // the coins from viem 2.40.0, both read on 26 December 2026. BNB, Base, OP and Avalanche need a paid plan there. Stable is left out: its coin is in no source.
@@ -41,9 +43,10 @@ export const waysOf = (kind) => WAYS.filter((w) => w.kind === kind);
 // A key of Etherscan: 34 letters and digits. A private key never has this form, so one pasted by mistake is refused and sent nowhere.
 // Pages that open only when they are pressed.
 export const LINKS = { goplus: 'https://gopluslabs.io', publicAml: 'https://publicaml.org', etherscan: 'https://etherscan.io', apiKey: 'https://etherscan.io/myapikey' };
-// Public AML's own page about an address, with its score and its owner. It does not let other pages read its answers (tried on 26 December 2026), so this is a link.
+// Public AML's own page about an address, with its score and its owner. It does not let other pages read its answers (tried on 26 December 2026), so those come through the relay.
 const AML = { btc: 'bitcoin', tron: 'tron', sol: 'solana', evm: 'ethereum' };
-export const amlPage = (way, address) => AML[way.kind] && `${LINKS.publicAml}/address/${way.name === 'BNB Smart Chain' ? 'bsc' : AML[way.kind]}/${encodeURIComponent(address)}/`;
+export const amlChain = (way) => (way.name === 'BNB Smart Chain' ? 'bsc' : AML[way.kind]); // undefined: a network it does not know
+export const amlPage = (way, address) => amlChain(way) && `${LINKS.publicAml}/address/${amlChain(way)}/${encodeURIComponent(address)}/`;
 export const isApiKey = (text) => /^[A-Za-z0-9]{34}$/.test(text);
 
 const wrong = () => { throw new Error('answer'); };
@@ -104,7 +107,7 @@ function readSolana(address, asset, id, x) {
 }
 
 // The next part of the past, newest first: { moves, next }. `next` is given back as `from` for older ones, undefined at the end.
-// `get(url, body?)` answers with JSON or throws. `key`: the visitor's own key, for Etherscan only. Throws 'key' if it is refused, 'answer' if an answer is broken.
+// `get(url, body?)` answers with JSON or throws. `key`: the visitor's own key, for Etherscan only; without one the relay is asked. Throws 'key' if it is refused, 'answer' if an answer is broken.
 export async function readPast(get, way, asset, address, { from = undefined, key = '' } = {}) {
   let list = [], next;
   if (way.kind === 'btc' || way.kind === 'ltc') {
@@ -138,7 +141,7 @@ export async function readPast(get, way, asset, address, { from = undefined, key
     if (ids.length === 20) next = ids.at(-1);
   } else {
     const page = from ?? 1;
-    const got = await get(`${ETHERSCAN}/v2/api?chainid=${way.chain}&module=account&action=${asset.token ? `tokentx&contractaddress=${asset.token}` : 'txlist'}&address=${e(address)}&page=${page}&offset=100&sort=desc&apikey=${e(key)}`);
+    const got = await (key ? get(`${ETHERSCAN}/v2/api?chainid=${way.chain}&module=account&action=${asset.token ? `tokentx&contractaddress=${asset.token}` : 'txlist'}&address=${e(address)}&page=${page}&offset=100&sort=desc&apikey=${e(key)}`) : get(`${RELAY}/past`, { chain: way.chain, address, page, ...(asset.token ? { token: asset.token } : {}) }));
     if (!Array.isArray(got?.result)) { if (/api key/i.test(String(got?.result))) throw new Error('key'); wrong(); }
     const me = address.toLowerCase();
     list = got.result.filter((x) => (asset.token ? x.contractAddress?.toLowerCase() === asset.token.toLowerCase() : x.isError === '0' && x.to)).map((x) => between(me, x.hash, Number(digits(x.timeStamp)) * 1000, x.from?.toLowerCase(), x.to?.toLowerCase(), digits(x.value)));
@@ -283,4 +286,24 @@ export async function readDangers(get, way, address) {
   const x = got?.result;
   if (got?.code !== 1 || !x || DANGERS.flat().some((k) => !['0', '1', undefined].includes(x[k])) || !('sanctioned' in x)) wrong();
   return { dangers: [...DANGERS.keys()].filter((i) => DANGERS[i].some((k) => x[k] === '1')), sources: typeof x.data_source === 'string' ? x.data_source.slice(0, 80) : '' };
+}
+
+// ---------- score and owner, from Public AML through the relay ----------
+export const SCORES = 20; // addresses in one question
+export const HIGH_SCORE = 60; // from here on Public AML calls a risk high
+const KINDS = ['cex', 'dex', 'bridge', 'mixer', 'gambling']; // in the order of CHECK_TEXT.amlKinds
+// Map of address to { score, high, name, kind } or null if Public AML does not know it. `score`: 0 to 100, or null without one. `kind`: a place in KINDS or -1.
+// An address it gave no answer about is missing from the map, so that silence never looks like "no risk".
+export async function readScores(get, way, addresses) {
+  const got = await get(`${RELAY}/risk`, { chain: amlChain(way), addresses });
+  if (!Array.isArray(got?.known) || !Array.isArray(got.unknown)) wrong();
+  const scores = new Map();
+  for (const a of addresses) {
+    const x = got.known.find((y) => y?.address === a);
+    if (x) {
+      if (x.score !== null && !(x.score >= 0 && x.score <= 100)) wrong();
+      scores.set(a, { score: x.score === null ? null : Math.round(x.score), high: x.score >= HIGH_SCORE || x.level === 'CRITICAL', name: typeof x.name === 'string' ? x.name.slice(0, 60) : '', kind: KINDS.indexOf(x.kind) });
+    } else if (got.unknown.includes(a)) scores.set(a, null);
+  }
+  return scores;
 }
