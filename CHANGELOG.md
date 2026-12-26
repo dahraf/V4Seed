@@ -1,5 +1,9 @@
 # Changelog
 
+## Not published yet
+
+- Corrected: Solana addresses of the Exodus wallet were not found, not even with their path typed by hand, because Exodus makes these keys in its own way.
+
 ## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.
