@@ -409,7 +409,7 @@ html[dir=ltr] #back svg{transform:scaleX(-1)}
 .proof .badge{border:1px solid var(--line)}
 .proof .result{padding-top:.35rem}
 #view-trust .proof li{margin:0;background:var(--bg)}#view-trust .more li{margin:0}
-#view-trust :is(.proof h3,.more b){margin:0}
+#view-trust :is(.proof h3,.more b){margin:0}#view-trust :is(.proof,.more){padding:0}
 #view-trust .warn b{display:block}
 #view-trust pre{max-height:24rem;overflow:auto}
 input:enabled,textarea:enabled,select:enabled,#network{background-color:var(--well)}
