@@ -132,7 +132,7 @@ bun build.js
 sha256sum -c SHA256SUMS
 ```
 
-`bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). Run `bun build.js` first if you changed the source. Without such a browser these tests are skipped.
+`bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). `test/look.test.js` looks at the pages before and after their buttons are pressed, and finds buttons that cannot be read. Run `bun build.js` first. Without such a browser these tests are skipped.
 
 `bun test/types.js` checks the types of the code with TypeScript, which it downloads from npm the first time. The page does not contain it.
 

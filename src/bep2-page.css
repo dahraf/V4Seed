@@ -9,7 +9,7 @@
 @media (min-width:44rem){.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0 2rem}}
 #networks label:last-child:nth-child(even){grid-column:1/-1}
 #brand{text-decoration:none;min-height:2.75rem}
-#main a:not(#foot a){color:var(--act);text-decoration:none;font-weight:600}
+#main a:not(#foot a,.main,.second,.link){color:var(--act);text-decoration:none;font-weight:600}
 #main section{margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--field)}
 .route{margin-top:1.25rem}
 #ext{margin:.75rem 0 0}
@@ -56,7 +56,7 @@ ol:not([class]) li{margin:.4rem 0}
 /* The frame around the code has the colour of the network. */
 .code{justify-self:center;width:min(21rem,100%);padding:.9rem;border-radius:.75rem}
 .code .qr{width:100%;margin:0;border-radius:.35rem}
-@media (min-width:56rem){#one .give{grid-template-columns:minmax(0,1fr) 19rem}.code{width:100%}}
+@media (min-width:56rem){#one .give{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}.code{width:100%}}
 
 /* The sign in the title and those of the two ways stand on blocks. */
 h1:has(>.sign){display:flex;align-items:center;gap:.8rem}

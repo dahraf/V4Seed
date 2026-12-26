@@ -1,5 +1,14 @@
 # Changelog
 
+## Not published yet
+
+- Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.
+- The tool's page about security shows the same tests as the website: with logos, the eleven other checks and links to the results. Both now name the newer parts that these tests did not include.
+- The home page says that it goes on below, with a sign that leads to the next part. A Mac and phones show no scroll bar.
+- "How it works" on the home page stops where the whole text can be seen.
+- Corrected: on the donation page, the text beside the code was squeezed in windows of medium width.
+- New tests look at every page before and after its buttons are pressed: names, contrast, width, and the same texts on the website and in the tool.
+
 ## 0.14 - 26 December 2026
 
 - The side menu on computers has room: wider, with larger lines and signs, and it uses the height of the window. In a low window it scrolls and shows the chosen task.

@@ -390,9 +390,27 @@ html[dir=ltr] #back svg{transform:scaleX(-1)}
 #view-trust .head{margin:0 0 .75rem}#view-trust .head:not(:first-child){margin-top:1.75rem}
 #view-trust>.tile{margin-top:1rem}#view-trust .cols{display:grid;gap:1rem;margin-top:1.25rem}
 #view-trust .tile.yes{border-top:.3rem solid var(--ok)}#view-trust .tile.no{border-top:.3rem solid var(--bad)}
-.proofs{display:grid;gap:.75rem;list-style:none;margin:0;padding:0}
-#view-trust .proofs li{margin:0;padding:.8rem 1rem;border-radius:.6rem;background:var(--bg)}
-.proofs p{margin:.1rem 0 .2rem;font-size:.9375rem;line-height:1.7}.proofs span{color:var(--ok);font-weight:700}
+/* The tests, on the page about trust. build.js gives these lines to the website too. */
+.proof,.more{list-style:none}
+.proof{display:grid;gap:1rem;margin-top:1.25rem}
+.proof li{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:center;align-content:start;padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
+.badge{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:.5rem;background:#fff;color:#0a6f47}
+.badge svg{width:2.1rem;height:2.1rem}
+.proof h3{margin:0}
+.proof p{grid-column:1/-1;margin:0}
+.proof .result{color:var(--ok);font-weight:700}
+.result b{font-size:1.25rem;font-weight:900}
+@media (min-width:48rem){.proof{display:grid;grid-template-columns:1fr 1fr}}
+.also{margin:1.75rem 0 0;padding-top:1.25rem;border-top:1px solid var(--line)}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem 1.5rem;margin:1rem 0 1.5rem}
+.more li{display:flex;align-items:center;gap:.85rem;line-height:1.5}
+.more b,.more div>span{display:block}
+.more div>span{color:var(--soft);font-size:.9375rem}
+.proof .badge{border:1px solid var(--line)}
+.proof .result{padding-top:.35rem}
+#view-trust .proof li{margin:0;background:var(--bg)}#view-trust .more li{margin:0}
+#view-trust :is(.proof h3,.more b){margin:0}
+#view-trust .warn b{display:block}
 #view-trust pre{max-height:24rem;overflow:auto}
 input:enabled,textarea:enabled,select:enabled,#network{background-color:var(--well)}
 select{background-image:linear-gradient(45deg,#0000 50%,var(--act) 50%),linear-gradient(-45deg,#0000 50%,var(--act) 50%)}
@@ -534,7 +552,7 @@ html .facts,html .route,html .track{list-style:none!important}
 #main ol:not([class])>li::before{content:counter(n);position:absolute;inset-inline-start:0;top:0;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:.45rem;background:var(--act);color:var(--on-act);font-size:.9375rem;font-weight:800;line-height:1}
 html[lang=fa] #main ol:not([class])>li::before{content:counter(n,persian)}
 #main ol:not([class])>li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:.85rem;top:2.1rem;bottom:-.65rem;width:.2rem;border-radius:1rem;background:var(--line)}
-#view-trust .head .cube .sign{color:var(--h)}.note ol:last-child{margin-bottom:0!important}.proofs+.hint{margin-top:.9rem}
+#view-trust .head .cube .sign{color:var(--h)}.note ol:last-child{margin-bottom:0!important}
 /* Narrow phones: the menu button keeps its sign, its word stays for screen readers. */
 @media (max-width:26rem){#top #menu{font-size:0;gap:0;min-width:2.75rem;justify-content:center;margin-inline-end:0}#top #menu svg{margin:0}}
 /* A list of addresses: each one with its copy button beside it. */

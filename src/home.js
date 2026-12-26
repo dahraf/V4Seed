@@ -222,6 +222,9 @@ morph($('filemap'), bitsOf($('filemap').dataset.hash), 16, '#dbe6ff', '#3a5bb5')
 
 if (still || !S3) document.querySelectorAll('.say').forEach((e) => e.classList.add('on'));
 document.querySelectorAll('#cover h2').forEach((h) => seen(h, () => h.classList.add('on'), .8));
+// On a Mac and on phones no bar shows that the page goes on. This sign says so until the visitor scrolls.
+const down = () => $('down').classList.toggle('on', scrollY < innerHeight * .15);
+addEventListener('scroll', down, { passive: true }); down();
 $('skip').onclick = () => $('jobs').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 
 // Beside the list there is always an answer, so the open question does not close on a wide page.

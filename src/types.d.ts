@@ -3,6 +3,7 @@
 // Texts that build.js puts in: pictures as SVG text, licenses as [name, text].
 declare module 'pictures' { const x: Record<string, string>; export default x; }
 declare module 'donation-pictures' { const x: Record<string, string>; export default x; }
+declare module 'tests' { const x: Record<string, string>; export default x; }
 declare module 'brands' { const x: Record<string, string>; export default x; }
 declare module 'home-logos' { const x: Record<string, string>; export default x; }
 declare module 'licenses' { const x: [string, string][]; export default x; }

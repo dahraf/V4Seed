@@ -28,7 +28,7 @@ nav{display:flex;align-items:center;gap:26px}nav a{text-decoration:none;font-siz
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 
-.pin{height:135vh;position:relative;pointer-events:none}.pin.long{height:175vh}.pin.hero{height:118vh}.pin+.pin{margin-top:-38vh}
+.pin{scroll-margin-top:-80px;height:135vh;position:relative;pointer-events:none}.pin.long{height:175vh}.pin.hero{height:118vh}.pin+.pin{margin-top:-38vh}
 .hold{position:sticky;top:0;height:100vh;height:100dvh;display:flex;align-items:center;padding:0 clamp(16px,6vw,96px);pointer-events:none}
 .say{width:min(450px,100%);display:grid;gap:18px;will-change:opacity}
 .say>*{pointer-events:auto}
@@ -109,6 +109,10 @@ html{--act:#fff;--onact:#0d1c4d;--hint:#cfdcff}
 #tags .c{display:flex;align-items:center;gap:8px;direction:ltr;font-size:16px}#tags .c .logo{width:24px;height:24px}
 #skip{position:fixed;z-index:8;top:16px;left:clamp(16px,4vw,56px);min-height:44px;padding:4px 18px;border:0;border-radius:8px;background:#0a1c54cc;color:#fff;font:500 15px Vazirmatn,"Segoe UI",Roboto,Tahoma,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s}#skip.on{opacity:1;visibility:visible}header:not(.away)~#skip{top:78px}
 #skip:hover{background:#0a1c54}
+#down{position:fixed;z-index:7;bottom:20px;inset-inline-start:clamp(16px,6vw,96px);display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:24px;background:#8fb0ff;color:#091335;font-size:16px;font-weight:700;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}#down.on{opacity:1;visibility:visible}
+#down svg{flex:none;width:22px;height:22px;animation:down 1.6s ease-in-out infinite}@keyframes down{50%{transform:translateY(5px)}}
+@media(max-width:820px),(max-height:760px){#down{inset-inline:auto 16px;bottom:16px;width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}#down span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:821px) and (max-height:760px){#down{inset-inline:calc(50% - 26px) auto}}
 @media(max-width:820px){.hold{padding-bottom:26px}.hero .picker{display:none}.after b{font-size:13.6px}
  #nets{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#nets button{padding:4px;justify-content:center}#nets button span:not(.logo){display:none}#nets .logo{width:38px;height:38px}
  }

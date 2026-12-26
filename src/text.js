@@ -427,7 +427,18 @@ export const TEXT = /* @__PURE__ */ withMore({
     ['GitHub CodeQL', 'Automatic security scan of the code', '0', 'open alerts', 'Every change is scanned again, and any alert stops the check.'],
   ]],
   proofBy: ['این آزمون‌ها رو سازنده در ۲۴ دسامبر ۲۰۲۶ انجام داده، نه یه متخصص مستقل. کد از اون موقع عوض شده. برای همین در ۲۶ دسامبر با نسخه آزمون‌شده مقایسه‌اش کردیم: برای ۷۸ شبکه همون کلیدها و آدرس‌ها رو ساخت. صاحبان این نام‌ها V4Seed رو تأیید نکردن.', 'The maker ran these tests on 24 December 2026, not an independent expert. The code has changed since, so on 26 December we compared it with the tested version: it made the same keys and addresses on 78 networks. The owners of these names have not endorsed V4Seed.'],
-  tAudit: ['هسته ساخت کلید و آدرس با ابزارهای امنیتی خودکار و آزمایش نفوذ سنجیده شد و مشکل جدی پیدا نشد. این بررسی رو سازنده انجام داده، نه یه متخصص مستقل. بخش‌های تازه‌تر توی اون بررسی نبودن: شبکه‌های Cardano و Algorand و Polkadot و Kusama و TON و ۲۵ شبکه بعد از اون‌ها، کلمه‌های Electrum و Aezeed و Monero، و پشتیبان چندتکه. اول با نمونه و بعد با مبلغ کم امتحان کن.', 'The code that makes keys and addresses was checked with automated security tools and penetration tests, and no serious problem was found. The maker ran these checks, not an independent expert. The newer parts (Cardano, Algorand, Polkadot, Kusama, TON, the 25 networks after them, Electrum, Aezeed and Monero words, and backups in parts) were not included. Try the sample first, then a small amount.'],
+  auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
+  tNew: ['این بخش‌های تازه‌تر توی اون آزمون‌ها نبودن: شبکه‌های Cardano و Algorand و Polkadot و Kusama و TON و ۲۵ شبکه بعد از اون‌ها، کلمه‌های Electrum و Aezeed و Monero، و پشتیبان چندتکه.', 'These newer parts were not included in those tests: Cardano, Algorand, Polkadot, Kusama, TON, the 25 networks after them, Electrum, Aezeed and Monero words, and backups in parts.'],
+  proofMore: ['بررسی‌های دیگه', 'Other checks'],
+  proofMoreList: [[
+    ['bip_utils', 'مقایسه آدرس‌ها'], ['ethers', 'مقایسه آدرس‌ها'], ['bitcoinjs', 'مقایسه آدرس‌ها'], ['Semgrep', 'ضعف‌های امنیتی کد'], ['ESLint', 'دستورهای خطرناک توی کد'], ['gitleaks', 'راز جامانده توی کد'],
+    ['zizmor', 'امنیت مراحل انتشار'], ['npm audit', 'ضعف شناخته‌شده کتابخونه‌ها'], ['CSP Evaluator', 'قانون امنیتی صفحه'], ['OpenSSF Scorecard', 'تنظیمات امنیتی مخزن'], ['Lighthouse', 'کیفیت و دسترس‌پذیری'],
+  ], [
+    ['bip_utils', 'Compares addresses'], ['ethers', 'Compares addresses'], ['bitcoinjs', 'Compares addresses'], ['Semgrep', 'Weak spots in the code'], ['ESLint', 'Dangerous commands in the code'], ['gitleaks', 'Secrets left in the code'],
+    ['zizmor', 'Safety of the publishing steps'], ['npm audit', 'Known flaws in libraries'], ['CSP Evaluator', 'Security policy of the page'], ['OpenSSF Scorecard', 'Security settings of the repository'], ['Lighthouse', 'Quality and accessibility'],
+  ]],
+  report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده توی GitHub', 'Live results on GitHub'],
+  repoHash: ['دیدن هش توی مخزن GitHub', 'See the hash in the GitHub repository'],
   tCheck: ['فایل رو خودت بررسی کن', 'Check the file yourself'],
   tCheckText: ['هش فایل دانلودشده باید با خط داخل SHA256SUMS توی مخزن یکی باشه.', 'The hash of the downloaded file must equal the line in SHA256SUMS in the repository.'],
   tBest: ['امن‌ترین روش', 'The safest way'],
@@ -479,6 +490,7 @@ export const HOME = /* @__PURE__ */ withMore({
   lead: ['کلمه‌های بازیابی رو داری ولی کیف پولت خالیه؟ V4Seed از همون کلمه‌ها شروع می‌کنه و راه رسیدن به آدرست رو پیدا می‌کنه.', 'You have your recovery words, but the wallet is empty? V4Seed starts from the same words and finds the way to your address.'],
   more: ['تعمیر کلمه‌ها، ساخت کیف پول تازه و انتقال BEP2 هم با ماست.', 'It also repairs words, makes new wallets and moves BEP2 tokens.'],
   compare: ["نصب یا دانلود؟ فرقشون رو ببین", "Install or download? See the difference"],
+  down: ['اسکرول کن، ببین چطور کار می‌کنه', 'Scroll to see how it works'],
   jump: ['مشکلت چیه؟ از اینجا انتخاب کن', 'What is your problem? Choose it here'],
   sampleNote: ['این کلمه‌ها و آدرس‌ها نمونه عمومی‌ان.', 'These words and addresses are a public sample.'],
   pickNet: ['یه شبکه رو انتخاب کن', 'Choose a network'],
@@ -572,7 +584,6 @@ export const ABOUT = /* @__PURE__ */ withMore({
   contactText: ["سؤالی داری یا ایرادی دیدی؟ فقط از همین سه راه جواب می‌دیم.", "A question, or something wrong? These three are the only ways we answer."],
   contactWays: [[["telegram", "سؤال داری؟", "توی تلگرام به سازنده پیام بده.", "پیام به سازنده"], ["bug", "چیزی درست کار نمی‌کنه؟", "توی GitHub بنویس. نوشته‌ت رو همه می‌بینن، پس آدرس کیف پولت رو هم ننویس.", "گزارش مشکل"], ["report", "مشکل امنیتی پیدا کردی؟", "گزارش خصوصی بفرست. فقط سازنده اون رو می‌بینه.", "گزارش خصوصی"]], [["telegram", "A question?", "Write to the maker on Telegram.", "Message the maker"], ["bug", "Something does not work?", "Write it on GitHub. Everyone can read it, so leave out your wallet address too.", "Report a problem"], ["report", "Found a security problem?", "Send a private report. Only the maker sees it.", "Private report"]]],
   contactNever: ["ما هیچ‌وقت اول پیام نمی‌دیم و کلمه یا کلید نمی‌خوایم. هر کی این کار رو کرد کلاهبرداره.", "We never write to you first and never ask for words or keys. Anyone who does is a scammer."],
-  auditTitle: ['بررسی مستقل شده؟', 'Has it been audited?'], auditText: ['نه، هنوز نه. آزمون‌های پایین رو خود سازنده انجام داده. پس اول با نمونه تمرین کن و بعد با مبلغ کم شروع کن.', 'No, not yet. The maker ran the tests below. So practice with the sample first, then start with a small amount.'],
   checkTitle: ['چطور فایل رو بررسی کنم؟', 'How do I check the file?'], checkSteps: [[["هش فایلت رو بگیر", "هش مثل اثر انگشت فایله. پنجره دستور رو توی پوشه دانلود باز کن و این رو بنویس:"], ["با این خط مقایسه کن", "جواب باید مو به مو همین باشه. حتی یه حرف فرق داشت، فایل رو باز نکن."], ["با GitHub هم مقایسه کن", "اگه کسی این سایت رو هک کنه، می‌تونه خط بالا رو هم عوض کنه. GitHub یه جای جداست، برای همین اونجا هم نگاه کن."]],
     [["Get the hash of your file", "A hash is like the fingerprint of a file. Open a command window in the download folder and type this:"], ["Compare it with this line", "The answer must be exactly this. If even one character differs, do not open the file."], ["Compare it with GitHub too", "Someone who breaks into this website could change the line above as well. GitHub is a separate place, so look there too."]]],
 }, ar.ABOUT, pt.ABOUT, es.ABOUT, tr.ABOUT, ru.ABOUT);
@@ -599,15 +610,7 @@ export const SITE = /* @__PURE__ */ withMore({
     ['phone', 'Install on a phone or computer', 'Like an app, with its own icon', [['The copy', 'Stays on the device and updates from the website while you are online.'], ['Word fields', 'Open with the internet off, or after you accept a warning.'], ['Good for', 'People who use the tool often.']]],
   ]],
   pageTitle: ['V4Seed، ابزار آفلاین کیف پول ارز دیجیتال', 'V4Seed, the offline crypto wallet tool'],
-  proofMore: ['بررسی‌های دیگه', 'Other checks'],
-  proofMoreList: [[
-    ['bip_utils', 'مقایسه آدرس‌ها'], ['ethers', 'مقایسه آدرس‌ها'], ['bitcoinjs', 'مقایسه آدرس‌ها'], ['Semgrep', 'ضعف‌های امنیتی کد'], ['ESLint', 'دستورهای خطرناک توی کد'], ['gitleaks', 'راز جامانده توی کد'],
-    ['zizmor', 'امنیت مراحل انتشار'], ['npm audit', 'ضعف شناخته‌شده کتابخونه‌ها'], ['CSP Evaluator', 'قانون امنیتی صفحه'], ['OpenSSF Scorecard', 'تنظیمات امنیتی مخزن'], ['Lighthouse', 'کیفیت و دسترس‌پذیری'],
-  ], [
-    ['bip_utils', 'Compares addresses'], ['ethers', 'Compares addresses'], ['bitcoinjs', 'Compares addresses'], ['Semgrep', 'Weak spots in the code'], ['ESLint', 'Dangerous commands in the code'], ['gitleaks', 'Secrets left in the code'],
-    ['zizmor', 'Safety of the publishing steps'], ['npm audit', 'Known flaws in libraries'], ['CSP Evaluator', 'Security policy of the page'], ['OpenSSF Scorecard', 'Security settings of the repository'], ['Lighthouse', 'Quality and accessibility'],
-  ]],
-  report: ['گزارش کامل آزمون‌ها', 'The full test report'], runs: ['نتیجه زنده توی GitHub', 'Live results on GitHub'], proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کن.', 'Try the sample first, then a small amount.'],
+  proofTry: ['اول با نمونه و بعد با مبلغ کم امتحان کن.', 'Try the sample first, then a small amount.'],
   description: ['ابزار آفلاین و متن‌باز کیف پول ارز دیجیتال: پیدا کردن دارایی گم‌شده، تعمیر Recovery Phrase و ساخت آدرس برای ۲۷۸ شبکه.', 'Offline, open-source crypto wallet tool: find missing funds, repair a recovery phrase and list addresses for 278 networks.'],
   navHow: ['راهنما', 'Help'],
   navJobs: ['ابزارها', 'Tools'],
@@ -615,7 +618,6 @@ export const SITE = /* @__PURE__ */ withMore({
   nets: [(n) => `${n} شبکه، توی یه فایل`, (n) => `${n} networks in one file`],
   download: ['دانلود فایل', 'Download the file'], practice: ['باز کردن ابزار', 'Open the tool'],
   fastRisk: ['باز کردن آنلاین به سالم بودن سایت و مرورگرت توی همون لحظه وابسته‌ست. اگه سایت هک شده باشه، نسخه تقلبی می‌تونه کلمه‌ها رو بدزده. برای مبلغ زیاد فایل رو بگیر.', 'Opening it online depends on the website and your browser being intact at that moment. A hacked site could serve a fake copy that steals your words. For large amounts use the file.'],
-  repoHash: ['دیدن هش توی مخزن GitHub', 'See the hash in the GitHub repository'],
 }, ar.SITE, pt.SITE, es.SITE, tr.SITE, ru.SITE);
 
 // The online BEP2 page (site/bep2.html). It has no field for words or keys.
