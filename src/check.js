@@ -9,8 +9,22 @@ import { looksSecret } from './bep2.js';
 
 export const MAX_ADDRESSES = 20;
 
+// Tokens that their own project replaced, and its page for the exchange. Checked on 26 December 2026 on the chain itself: the contracts of
+// MATIC, MKR and GNT still give the new token, that of LEND was emptied. RNDR: the project's page says that its upgrade stays open.
+// `how`: name of the text about it. No `site`: the exchange has ended.
+/** @type {Record<string, { symbol: string, contract: string, to: string, how: string, site?: string }[]>} */
+export const OLD = {
+  Ethereum: [
+    { symbol: 'MATIC', contract: '0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0', to: 'POL', how: 'oldSame', site: 'https://portal.polygon.technology/pol-upgrade' },
+    { symbol: 'MKR', contract: '0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2', to: 'SKY', how: 'oldMkr', site: 'https://app.sky.money/?network=ethereum&widget=upgrade' },
+    { symbol: 'GNT', contract: '0xa74476443119A942dE498590Fe1f2454d7D4aC0d', to: 'GLM', how: 'oldSame', site: 'https://migrate.golem.network/' },
+    { symbol: 'RNDR', contract: '0x6De037ef9aD2725EB40118Bb1702EBb27e4Aeb24', to: 'RENDER', how: 'oldRndr', site: 'https://upgrade.rendernetwork.com/' },
+    { symbol: 'LEND', contract: '0x80fB784B7eD66730e8b1DBd9820aFD29931aab03', to: 'AAVE', how: 'oldEnded' }],
+  Polygon: [{ symbol: 'RNDR', contract: '0x61299774020dA444Af134c82fa83E3810b309991', to: 'RENDER', how: 'oldRndr', site: 'https://polygon.rendernetwork.com/' }],
+};
+
 // Public services that need no account. Token contracts: [symbol, contract, decimals], each compared with symbol() and decimals() on its chain.
-const rpc = (name, logo, url, coin, tokens) => ({ name, logo, url, coin, tokens, kind: 'evm' });
+const rpc = (name, logo, url, coin, tokens) => ({ name, logo, url, coin, tokens: [...tokens, ...(OLD[name] ?? []).map((x) => [x.symbol, x.contract, 18])], old: OLD[name] ?? [], kind: 'evm' });
 export const SERVICES = [
   { name: 'Bitcoin', logo: 'BTC Bitcoin', url: 'https://mempool.space', coin: 'BTC', kind: 'btc' },
   rpc('Ethereum', 'ETH Ethereum', 'https://ethereum-rpc.publicnode.com', 'ETH', [['USDT', '0xdAC17F958D2ee523a2206206994597C13D831ec7', 6], ['USDC', '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 6]]),
@@ -71,7 +85,7 @@ export function question(service, address) {
 const count = (n) => { if (!Number.isSafeInteger(n) || n < 0) throw new Error('answer'); return BigInt(n); };
 const quantity = (x) => { if (!/^0x[0-9a-f]{1,64}$/i.test(x?.result ?? '')) throw new Error('answer'); return BigInt(x.result); };
 
-// { amounts: [{ symbol, amount }], sent, used }. `sent`: number of transactions, on Bitcoin all of them, elsewhere only outgoing ones, undefined where the service does not say.
+// { amounts: [{ symbol, amount }], sent, used, old }. `old`: the entries of OLD that the address holds. `sent`: number of transactions, on Bitcoin all of them, elsewhere only outgoing ones, undefined where the service does not say.
 // Throws if anything is missing, so that a broken answer never looks like an empty address.
 export function readAnswer(service, answer) {
   if (service.kind === 'btc') {
@@ -103,7 +117,8 @@ export function readAnswer(service, answer) {
   const at = (id) => quantity(reply(id));
   const held = [[service.coin, at(0), service.kind === 'tron' ? 6 : 18], ...service.tokens.map(([symbol, , digits], i) => [symbol, at(i + 1), digits])];
   const sent = service.kind === 'tron' ? undefined : at(service.tokens.length + 1);
-  return list(held, sent, !!sent);
+  const answered = list(held, sent, !!sent);
+  return { ...answered, old: service.old.filter((x) => answered.amounts.some((a) => a.symbol === x.symbol)) };
 }
 
 // ---------- the latest transactions of an address, on Bitcoin and Tron ----------

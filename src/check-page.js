@@ -84,6 +84,10 @@ function drawTrail() {
   })))];
 }
 
+// What became of an old token that this address holds. Pressing the link opens the project's own page; nothing is sent from here.
+const drawOld = (x) => el('div', { className: 'old' }, el('p', {}, el('b', {}, t('oldTitle', x.symbol, x.to))), el('p', {}, t(x.how)),
+  ...(x.site ? [el('p', {}, link(x.site, t('oldSite', new URL(x.site).hostname))), el('p', { className: 'hint' }, t('oldWarn'))] : []));
+
 function drawService(row, i) {
   const [service, x] = [row.services[i], row.results[i]];
   const btc = service.kind === 'btc';
@@ -91,7 +95,7 @@ function drawService(row, i) {
   const text = !x ? [el('p', { className: 'hint' }, t('wait'))] : x.failed ? [el('p', { className: 'err' }, t('failed'))] : [
     ...(x.amounts.length ? x.amounts.map((a) => { const n = el('b', { className: 'data amount' }, `${a.amount} ${a.symbol}`); n.dir = 'ltr'; return n; }) : [el('p', {}, t('nothing'))]),
     x.sent === undefined ? (service.kind === 'sol' && x.used ? el('p', { className: 'hint' }, t('usedSome')) : x.used ? null : el('p', { className: 'hint' }, t('usedUnknown'))) : el('p', { className: 'hint' }, x.sent ? t(btc ? 'usedBtc' : 'usedEvm', num(x.sent)) : t(btc ? 'unusedBtc' : 'unusedEvm'))];
-  return el('li', {}, el('div', { className: 'name' }, logo ? coin(PICTURES[logo]) : el('span', { className: 'coin letter' }, service.name[0]), el('bdi', {}, service.name)), ...text.filter(Boolean),
+  return el('li', {}, el('div', { className: 'name' }, logo ? coin(PICTURES[logo]) : el('span', { className: 'coin letter' }, service.name[0]), el('bdi', {}, service.name)), ...text.filter(Boolean), ...(x?.old ?? []).map(drawOld),
     ...(x ? [el('p', { className: 'hint' }, link(siteOf(service, row.address), t('explorer')))] : []), ...(x && !x.failed && hasPast(service) ? drawPast(row, i) : []));
 }
 function drawRow(row) {
