@@ -346,11 +346,36 @@ export const HELP = /* @__PURE__ */ withMore({
       ['What makes a password strong?', 'More length, and no real word, birth date or simple pattern. A few unrelated random words beat one short complicated word.'],
     ], button: ['create', 'Open Make a new wallet'],
   }],
+  // Sources, read on 26 December 2026: blog.coinkite.com/coldcard-mk3-seed-generation-warning, coldcard.com/security/status, trustwallet.com/wasm-disclosure,
+  // milksad.info (research update 5, bx summary), illbloom.org (identifying wallets), and for Ledger the news of 11 December 2026.
+  'weak-words': [{
+    title: 'کلمه‌هام رو کیف پولی ساخته که امن نبوده',
+    lead: 'بعضی کیف پول‌ها کلمه‌هایی ساختن که می‌شه حدسشون زد. ببین کیف پول تو هم جزوشونه یا نه.',
+    parts: [
+      ['مشکل چیه؟', 'کلمه‌ها باید کاملاً تصادفی باشن. توی این کیف پول‌ها یه خطای برنامه باعث شده تعداد حالت‌ها خیلی کمتر از حد لازم باشه، و دزدها با همین راه پول برداشتن. کلمه‌ها ظاهرشون هیچ مشکلی نداره.'],
+      ['کدوم کیف پول‌ها؟', ['Coldcard: کلمه‌هایی که روی Mk2 یا Mk3 با نسخه 4.0.1 تا 4.1.9، روی Mk4 یا Mk5 قبل از 5.6.0، یا روی Q قبل از 1.5.0Q ساخته شدن. توی نسخه‌های Edge، قبل از 6.6.0X و 6.6.0QX.', 'افزونه مرورگر Trust Wallet: کیف پول‌های تازه‌ای که از ۱۴ تا ۲۳ نوامبر ۲۰۲۲ با نسخه 0.0.172 تا 0.0.182 ساخته شدن.', 'Trust Wallet روی آیفون: بعضی نسخه‌های سال ۲۰۱۸.', 'Bexo قبل از 20.1.0، NanChat قبل از 1.3.0، Bitcoin Libre قبل از نسخه 4، و همه نسخه‌های RRWallet و Milo.', 'دستور bx seed توی Libbitcoin Explorer نسخه 3.']],
+      ['چی کار کنی؟', ['یه کیف پول تازه با کلمه‌های تازه بساز، با دستگاه یا برنامه‌ای که به‌روزه.', 'کلمه‌های تازه رو روی کاغذ بنویس و یه بار با همون کاغذ بازیابی کن.', 'اول یه مبلغ کم بفرست، بعد همه دارایی رو.', 'دیگه از کلمه‌های قبلی استفاده نکن. به‌روز کردن برنامه یا بردن همون کلمه‌ها به کیف پول دیگه مشکل رو حل نمی‌کنه.']],
+      ['ابزار می‌تونه کلمه‌هام رو امتحان کنه؟', 'نه. از روی خود کلمه‌ها معلوم نمی‌شه چطور ساخته شدن. فقط اسم کیف پول، نسخه و تاریخ ساختن کمکت می‌کنه. این فهرست هم کامل نیست؛ آخرین بار ۲۶ دسامبر ۲۰۲۶ به‌روز شده. اگه مطمئن نیستی، کیف پول تازه بساز.'],
+      ['اگه تاس یا Passphrase گذاشته بودی', 'سازنده Coldcard می‌گه اگه خودت دست‌کم ۵۰ بار تاس ریختی و کسی عددها رو ندیده، این خطا به‌تنهایی کلمه‌هات رو به خطر نمی‌اندازه. Passphrase قوی هم کمک می‌کنه، ولی باز بهتره دارایی رو منتقل کنی.'],
+      ['Ledger هم مشکل داشت؟', 'اون یه خطای دیگه‌ست و کلمه‌ها رو خراب نمی‌کنه. Ledger دسامبر ۲۰۲۶ گفت آدرس‌هایی که با نسخه‌های قدیمی چند برنامه، مثل Kaspa یا Taproot بیت‌کوین قبل از 2.6.0، زیاد امضا کردن در خطرن. دستگاه و برنامه‌ها رو به‌روز کن و دستور تازه رو توی سایت رسمی Ledger بخون.'],
+    ], button: ['create', 'باز کردن «ساخت کیف پول تازه»'],
+  }, {
+    title: 'My words come from a wallet that was not safe',
+    lead: 'Some wallets made words that can be guessed. See whether yours is one of them.',
+    parts: [
+      ['What is the problem?', 'Recovery words must be fully random. In these wallets a mistake in the program left far fewer possibilities than there should be, and thieves have used that to take money. The words themselves look quite normal.'],
+      ['Which wallets?', ['Coldcard: words made on Mk2 or Mk3 with version 4.0.1 to 4.1.9, on Mk4 or Mk5 before 5.6.0, or on Q before 1.5.0Q. With Edge versions, before 6.6.0X and 6.6.0QX.', 'Trust Wallet browser extension: new wallets made from 14 to 23 November 2022 with version 0.0.172 to 0.0.182.', 'Trust Wallet on iPhone: some versions of 2018.', 'Bexo before 20.1.0, NanChat before 1.3.0, Bitcoin Libre before version 4, and every version of RRWallet and Milo.', 'The command bx seed of Libbitcoin Explorer 3.']],
+      ['What should you do?', ['Make a new wallet with new words, on a device or app that is up to date.', 'Write the new words on paper and restore once from that paper.', 'Send a small amount first, then everything.', 'Never use the old words again. Updating the app, or taking the same words to another wallet, does not solve it.']],
+      ['Can the tool test my words?', 'No. The words do not show how they were made. Only the name of the wallet, its version and the date can tell you. This list is not complete either; it was last updated on 26 December 2026. If you are not sure, make a new wallet.'],
+      ['If you used dice or a passphrase', 'The maker of Coldcard says that with at least 50 dice rolls of your own, which nobody saw, this fault alone does not put your words at risk. A strong passphrase helps too, but moving the funds is still better.'],
+      ['Did Ledger have a problem too?', 'That is another fault and does not spoil the words. In December 2026 Ledger said that addresses which signed many times with old versions of some apps, such as Kaspa, or Bitcoin Taproot before 2.6.0, are at risk. Update the device and its apps, and read the latest advice on Ledger\'s official site.'],
+    ], button: ['create', 'Open Make a new wallet'],
+  }],
 }, ar.HELP, pt.HELP, es.HELP, tr.HELP, ru.HELP);
 
 // The help pages in groups, in the order they are listed: [name, pages].
 export const HELP_GROUPS = [
-  [['کلمه‌ها و رمز', 'Words and passwords', ar.HELP_WORDS.groups[0], pt.HELP_WORDS.groups[0], es.HELP_WORDS.groups[0], tr.HELP_WORDS.groups[0], ru.HELP_WORDS.groups[0]], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'backup-parts', 'electrum']],
+  [['کلمه‌ها و رمز', 'Words and passwords', ar.HELP_WORDS.groups[0], pt.HELP_WORDS.groups[0], es.HELP_WORDS.groups[0], tr.HELP_WORDS.groups[0], ru.HELP_WORDS.groups[0]], ['missing-word', 'word-order', 'passphrase', 'password-strength', 'weak-words', 'backup-parts', 'electrum']],
   [['موجودی، کلید و فایل', 'Balance, keys and files', ar.HELP_WORDS.groups[1], pt.HELP_WORDS.groups[1], es.HELP_WORDS.groups[1], tr.HELP_WORDS.groups[1], ru.HELP_WORDS.groups[1]], ['zero-balance', 'unknown-coin', 'keystore', 'damaged-key', 'blockchain', 'compare', 'scams']],
   [['یه ارز خاص', 'One particular coin', ar.HELP_WORDS.groups[2], pt.HELP_WORDS.groups[2], es.HELP_WORDS.groups[2], tr.HELP_WORDS.groups[2], ru.HELP_WORDS.groups[2]], ['bep2', 'cardano', 'ton', 'polkadot', 'algorand', 'monero', 'lightning']],
 ];

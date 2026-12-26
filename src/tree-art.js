@@ -39,7 +39,7 @@ export function treeArt({ missing = [], mixed = false, lit = -1, away = -1, coin
 }
 // The picture of every help page: the same tree, showing where its problem sits.
 export const HELP_ART = {
-  '': {}, 'missing-word': { missing: [7] }, 'word-order': { mixed: true }, passphrase: { ghost: true }, 'password-strength': { ghost: true }, 'backup-parts': { cut: true, missing: [4, 5, 6, 7] }, electrum: { lit: 0, coin: '#ff9a1f' },
+  '': {}, 'missing-word': { missing: [7] }, 'word-order': { mixed: true }, passphrase: { ghost: true }, 'password-strength': { ghost: true }, 'weak-words': { taken: true }, 'backup-parts': { cut: true, missing: [4, 5, 6, 7] }, electrum: { lit: 0, coin: '#ff9a1f' },
   'zero-balance': { lit: 6, away: 3 }, 'unknown-coin': {}, keystore: { lit: 3, coin: '#93a6ff', key: 'whole' }, 'damaged-key': { lit: 7, key: 'broken' }, compare: { lit: 4 }, scams: { taken: true }, blockchain: { lit: 0, coin: '#ff9a1f' },
   bep2: { lit: 4, coin: '#f3ba2f', from: 5 }, cardano: { lit: 7, coin: '#4d8dff' }, ton: { lit: 7, coin: '#2fb0ff' }, polkadot: { lit: 7, coin: '#ff4fa3' }, algorand: { lit: 7, coin: '#dfe7f7' }, monero: { lit: 7, coin: '#ff7a2f' }, lightning: { lit: 1, coin: '#ffd23d' },
 };

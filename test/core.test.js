@@ -603,7 +603,7 @@ test('the automatic search finds the special paths of known wallets', () => {
     ['ETC Ethereum Classic', 'legacy', "m/44'/60'/160720'/0'/0", 'ledgerEtc'], ['ETH Ethereum', 'legacy', "m/44'/60'/160720'/0'/1", 'ledgerEtc'], ['ETH Ethereum', 'legacy', "m/44'/60'/0'/7", 'ledgerOld'],
     ['ETH Ethereum', 'legacy', "m/44'/714'/0'/0/0", 'otherCoin'], ['BSC Binance Smart Chain', 'legacy', "m/44'/137'/0'/0/1", 'otherCoin'], ['ETH Ethereum', 'legacy', "m/44'/52752'/0'/0/0", 'otherCoin'],
     ['ETH Ethereum', 'legacy', "m/44'/1'/0'/0/0", 'testnet'], ['ETH Ethereum', 'legacy', "m/0'/0'/0'/1", 'singularDtv'],
-    ['SOL Solana', 'legacy', "m/501'/2'/0/0", 'sollet'], ['SOL Solana', 'legacy', 'm', 'solanaCli'], ['SOL Solana', 'legacy', "m/44'/501'", 'solanaCli'],
+    ['SOL Solana', 'legacy', "m/501'/2'/0/0", 'sollet'], ['SOL Solana', 'legacy', "m/44'/501'/1'/0/0", 'exodus'], ['SOL Solana', 'legacy', 'm', 'solanaCli'], ['SOL Solana', 'legacy', "m/44'/501'", 'solanaCli'],
     ['NEAR NEAR', 'legacy', "m/44'/397'/0'/0'/1'", 'ledgerLive'], ['XTZ Tezos', 'legacy', "m/44'/1729'/0'/0'/1'", 'other'], ['XTZ Tezos', 'legacy', "m/44'/1729'/3'", 'other'],
     ['FIL Filecoin', 'legacy', "m/44'/1'/0'/0/2", 'glif'], ['ICX ICON', 'legacy', "m/44'/4801368'/0'/0'/1'", 'ledgerLive'],
   ];
@@ -622,6 +622,18 @@ test('old Solana keys: the first half of the seed, and a BIP32 key', () => {
   const at = (path) => bytesToHex(c.rowAt(tree, net('SOL Solana'), 'legacy', path, true).raw);
   expect(at('m')).toBe(bytesToHex(seed.slice(0, 32)));
   expect(at("m/501'/0'/0/0")).toBe(bytesToHex(HDKey.fromMasterSeed(seed).derive("m/501'/0'/0/0").privateKey));
+});
+
+// The public phrase and the way of https://gist.github.com/xianwen/00859c94b5877d3b8a022c1960a35685 ; the address was worked out with Node's own crypto, without the libraries of this project.
+test('Solana addresses of Exodus are found', () => {
+  const tree = open('sustain hundred wolf grief wool capital wait artist apology genre siren cake');
+  const address = '7E2Hg3QuBuJqc84hrCUFxqJjKmqkVdsmFgM7q42XmNDX';
+  for (const options of [{}, { preset: 'exodus' }, { custom: "m/44'/501'/0'/0/0" }]) {
+    const work = c.findAddress(tree, c.recognize(address), options);
+    let step = work.next();
+    while (!step.done) step = work.next();
+    expect(step.value).toMatchObject({ path: "m/44'/501'/0'/0/0", address });
+  }
 });
 
 test('meaning of each step of a path', () => {
