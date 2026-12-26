@@ -16,7 +16,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - Every new network needs a published test vector in `test/vectors.js`. The networks taken from iancoleman/bip39 without one are either compared with the project's own code (`test/sources.json`, repository and commit, listed in `SOURCED`) or stay marked in the page as only compared with that tool.
 
 ## Commands
-- `bun test`
+- `bun test`. `test/browser.test.js` clicks through the built `v4seed.html` in Chrome, so run `bun build.js` first after a change in `src/`.
 - `bun build.js` rewrites `v4seed.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
 
 ## Style

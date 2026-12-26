@@ -132,6 +132,8 @@ bun build.js
 sha256sum -c SHA256SUMS
 ```
 
+`bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). Run `bun build.js` first if you changed the source. Without such a browser these tests are skipped.
+
 `bun test` also feeds random and hostile input to everything that reads text, new input on every run. `FUZZ_ROUNDS=20000 bun test test/fuzz.test.js` looks longer.
 
 Copies published after version 0.9 carry a build record from GitHub, so you can check that a file was built from this repository: `gh attestation verify v4seed.html --repo dahraf/V4Seed`. This shows where the file came from, not that it has no mistakes.
