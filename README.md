@@ -23,6 +23,20 @@
 
 <p align="center"><img src="docs/find.png" alt="Find missing funds: the network of the address with its logo, the words, and the wallet that made it" width="330"> <img src="docs/result.png" alt="The result: the address, its derivation path cut into named parts, and a hidden private key" width="330"></p>
 
+## What this project is, and what is not proven yet
+
+| | Today | Check it yourself |
+| --- | --- | --- |
+| **Who makes it** | One person, [dahraf](https://github.com/dahraf) on GitHub, with the help of Claude. The name V4 stands for "we for", like the slogan: we know the way. It is an ideal, not a team. The same person answers on [Telegram](https://t.me/Dahraf_m). | The owner of this repository |
+| **Age** | On GitHub since 23 December 2026. It is new and has not been in use for long. | [Commits](https://github.com/dahraf/V4Seed/commits/main), [changelog](CHANGELOG.md) |
+| **How it is written** | Claude, the AI of Anthropic, wrote most of the code, directed by the maker, and helped to test it. This is not an approval by Anthropic or an independent review. | The authors in the [commits](https://github.com/dahraf/V4Seed/commits/main) |
+| **Independent review** | None yet. All tests so far were run by the maker. | [Security report](SECURITY.md), with what it does not cover |
+| **Network access of the tool** | None. The policy inside `v4seed.html` makes the browser refuse requests. The BEP2 page and the address check are separate online pages and never ask for words or keys. | The `Content-Security-Policy` line at the top of [`v4seed.html`](v4seed.html), or the network panel of your browser |
+| **Where the file comes from** | GitHub builds it again from this repository and compares it with the committed file before publishing. | [Build and test](#build-and-test) |
+| **Not tested yet** | Real phones, Safari on a real device, and a real BEP2 recovery. | |
+
+A tool that takes a recovery phrase deserves caution, this one too. For real money, keep your words out of every website, this one included: use the checked file without internet, and start with the sample.
+
 ## What it does
 
 | Task | What you get |

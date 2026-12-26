@@ -1,5 +1,9 @@
 # Changelog
 
+## Website and README, after 0.15
+
+- The README and the page about V4Seed say who makes it, how new it is, that one person makes it and that Claude, an AI, wrote most of the code, and what is not proven yet, each with a way to check it. The tool itself has not changed.
+
 ## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.
