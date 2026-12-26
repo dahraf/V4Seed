@@ -5,6 +5,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import * as core from '../src/core.js';
+import { LANGS } from '../src/lang.js';
+import { TEXT } from '../src/text.js';
 import * as v from './vectors.js';
 
 const FILE = new URL('../v4seed.html', import.meta.url).href;
@@ -19,10 +21,11 @@ let page = null;
 afterEach(() => { page?.close(); page = null; });
 
 // Opens one task on a phone-sized screen. It starts online, as most visitors do.
-async function open(task, { online = false } = {}) {
+async function open(task, { online = false, before = '', lang = 'en' } = {}) {
   if (!path) throw new Error('No Chrome or Chromium found');
   page = new Bun.WebView({ width: 390, height: 844, backend: { type: 'chrome', path, argv: process.getuid?.() === 0 ? ['--no-sandbox'] : [] } });
-  await page.navigate(`${FILE}#${task},en`);
+  if (before) { await page.navigate('about:blank'); await page.cdp('Page.enable'); await page.cdp('Page.addScriptToEvaluateOnNewDocument', { source: before }); }
+  await page.navigate(`${FILE}#${task},${lang}`);
   await page.cdp('Network.enable');
   if (!online) await connection(false);
 }
@@ -66,6 +69,20 @@ browser('the fields open only offline and are cleared when the connection return
   await type('phrase', v.ABANDON);
   await connection(true);
   expect(await read("document.getElementById('phrase').value")).toBe('');
+}, LIMIT);
+
+browser('a device that calculates wrongly is told so in every language, and its fields stay locked', async () => {
+  // The browser spoils every phrase here, so the self-test at the start gets a wrong address.
+  const before = "String.prototype.normalize = () => 'wrong';";
+  for (const [i, { id }] of LANGS.entries()) {
+    await open('find', { online: true, before, lang: id });
+    expect(await read("document.getElementById('net-text').textContent")).toBe(TEXT.selfBad[i]);
+    await page.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await until('!navigator.onLine');
+    await Bun.sleep(100); // time enough for the page to open its fields, which it must not do
+    expect(await read("document.getElementById('phrase').disabled")).toBe(true);
+    page.close();
+  }
 }, LIMIT);
 
 browser('find: the path of an address, with its key hidden until asked for', async () => {

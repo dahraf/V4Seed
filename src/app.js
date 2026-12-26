@@ -208,7 +208,7 @@ function render() {
   document.body.classList.toggle('home', view === 'home');
 
   $('net').className = !healthy ? 'bad' : unlocked() && !practice && !risky() ? 'off' : practice || exposed ? '' : 'on';
-  $('net-text').textContent = t(!healthy ? 'broken' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
+  $('net-text').textContent = t(!healthy ? 'selfBad' : practice ? 'practiceOn' : exposed ? 'exposed' : risky() ? 'riskOn' : (hosted ? 'site' : '') + (navigator.onLine ? 'online' : 'offline'));
   $('practice-end').hidden = !practice;
   // Three steps: go offline, type, clear. The file shows them all the time, the website copy once the internet is off.
   const off = unlocked() && !practice && !risky();
@@ -615,7 +615,7 @@ function drawTrust() {
   $('view-trust').replaceChildren(
     el('h1', {}, t('trust')),
     el('p', { className: 'warn' }, t('tAudit')),
-    el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'broken')),
+    el('p', { className: healthy ? 'ok' : 'err' }, t(healthy ? 'selfOk' : 'selfBad')),
     el('div', { className: 'cols' },
       el('section', { className: 'tile yes' }, head('yes', 'gFix', t('tWhat')), marks('yes', t('tWhatList'))),
       el('section', { className: 'tile no' }, head('warn', 'gExpert', t('tNot')), marks('no', t('tNotList'))),
