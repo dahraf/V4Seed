@@ -93,3 +93,14 @@ html[lang=fa] .move:not([lang=fa]),html[lang=en] .move:not([lang=en]),html[lang=
 @media (min-width:76rem) and (max-width:88rem){.tiles:has(li:nth-child(4)):not(:has(li:nth-child(5))){grid-template-columns:1fr 1fr!important}}
 
 #form>label:first-child{margin-top:0}
+
+/* the latest transactions of an address, and the path a visitor followed */
+.past,.trail{list-style:none;margin:.5rem 0;padding:0}
+#results ol.past>li{padding:.75rem 0;border-top:1px solid var(--line)}
+button.past{padding-inline:0}
+.others{display:flex;flex-wrap:wrap;align-items:center;gap:0 .5rem}
+.others button,.trail button{display:inline-block!important;overflow-wrap:anywhere}
+.trail{display:flex;flex-wrap:wrap}
+.trail li{display:flex;align-items:center;margin:0}
+.trail li+li::before{content:"·";padding-inline:.25rem;color:var(--soft)}
+.trail button:disabled{color:var(--ink);font-weight:700;opacity:1}

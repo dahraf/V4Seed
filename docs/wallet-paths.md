@@ -2,7 +2,7 @@
 
 Read on 24 December 2026 in the wallets' own code. `I` counts addresses, `C` is 0 (receive) or 1 (change). The standard paths (44, 49, 84, 86) are not repeated here.
 
-A path in this list is one the wallet used at that commit. Other versions may differ. Only the two old Solana forms and the search itself have tests; the wallets were not run.
+A path in this list is one the wallet used at that commit. Other versions may differ. Only the Solana forms of Sollet, Exodus and the command line tool and the search itself have tests; the wallets were not run.
 
 | Network | Path | Shown as | Source and commit |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ A path in this list is one the wallet used at that commit. Other versions may di
 | Ethereum family | `m/44'/1'/0'/0/I` | Testnet path | [MyCrypto](https://github.com/MyCryptoHQ/wallets/blob/d92975d4a07217cfe7354725f41e9d27b35b0466/src/dpaths.ts) |
 | Ethereum family | `m/44'/coin'/0'/0/I` with the coin number of every Ethereum-like network of the page, and Celo's 52752 | Path of another Ethereum-like network | The page's own network list; Celo from [Trust Wallet Core](https://github.com/trustwallet/wallet-core/blob/71059267f03eaf5f4024da36aa9717857ebdadc7/registry.json) |
 | Solana | `m/501'/I'/0/0`, a BIP32 key used as an ed25519 key | Old Sollet | [spl-token-wallet](https://github.com/project-serum/spl-token-wallet/blob/125d59f12b19db1a8df0d3894643756c1b62f0bf/src/utils/walletProvider/localStorage.js) |
+| Solana | `m/44'/501'/I'/0/0`, a BIP32 key used as an ed25519 key | Exodus | The path from [Exodus's own help](https://www.exodus.com/support/en/articles/8598933-derivation-paths-in-exodus) (read on 26 December 2026); the kind of key from a [public example](https://gist.github.com/xianwen/00859c94b5877d3b8a022c1960a35685), because Exodus does not publish it. Not compared with the wallet itself |
 | Solana | no path (first 32 bytes of the seed), and `m/44'/501'` | Solana command line tool | [solana](https://github.com/solana-labs/solana/blob/7700cb3128c1f19820de67b81aa45d18f73d2ac0/sdk/src/signer/keypair.rs) |
 | Tezos | `m/44'/1729'/I'`, `/0'/I'`, `/I'/0'/0'`, `/0'/0'/I'` | Another form on this network | ledger-live, same file |
 | NEAR | `m/44'/397'/0'/0'/I'` | Ledger Live | ledger-live, same file |

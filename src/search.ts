@@ -123,7 +123,7 @@ export interface Preset { id: string; kind: string; template: string; master?: s
 // The source of each path, with commit, is in docs/wallet-paths.md.
 // ed25519 networks have no single agreed path. The first one of each list is the usual one: [template, wallet, way to the first key].
 const ED_PATHS: Record<string, [template: string, wallet?: string, master?: string][]> = {
-  sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/501'/I'/0/0", 'sollet'], ["m/501'/I'/0'/0'"]],
+  sol: [["m/44'/501'/I'/0'"], ["m/44'/501'/I'"], ["m/44'/501'/0'/I'"], ["m/44'/501'/I'/0/0", 'exodus'], ["m/501'/I'/0/0", 'sollet'], ["m/501'/I'/0'/0'"]],
   near: [["m/44'/397'/I'"], ["m/44'/397'/0'/0'/I'", 'ledgerLive']],
   apt: [["m/44'/637'/I'/0'/0'"], ["m/44'/637'/0'/0'/I'"]],
   sui: [["m/44'/784'/I'/0'/0'"], ["m/44'/784'/0'/0'/I'"]],

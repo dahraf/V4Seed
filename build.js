@@ -86,7 +86,7 @@ mkdirSync(`${root}/site`, { recursive: true });
 const SITE_URL = 'https://dahraf.github.io/V4Seed/';
 const helpFile = (slug, i) => siteFile(`help${slug ? `-${slug}` : ''}`, i);
 // The sign of each help page. A network shows its own logo.
-const HELP_SIGNS = { 'zero-balance': 'wallet', 'missing-word': 'repair', passphrase: 'lock', keystore: 'metamask', scams: 'warn', electrum: 'terms', 'backup-parts': 'shares', cardano: 'ADA Cardano', ton: 'TON TON', polkadot: 'DOT Polkadot', algorand: 'ALGO Algorand', monero: 'XMR Monero', lightning: 'bolt', compare: 'scale', 'word-order': 'order', 'unknown-coin': 'assets', 'damaged-key': 'fixkey', 'password-strength': 'meter', blockchain: 'link', bep2: 'BSC Binance Smart Chain' };
+const HELP_SIGNS = { 'zero-balance': 'wallet', 'missing-word': 'repair', passphrase: 'lock', keystore: 'metamask', scams: 'warn', electrum: 'terms', 'backup-parts': 'shares', cardano: 'ADA Cardano', ton: 'TON TON', polkadot: 'DOT Polkadot', algorand: 'ALGO Algorand', monero: 'XMR Monero', lightning: 'bolt', compare: 'scale', 'word-order': 'order', 'unknown-coin': 'assets', 'damaged-key': 'fixkey', 'password-strength': 'meter', 'weak-words': 'bug', blockchain: 'link', bep2: 'BSC Binance Smart Chain' };
 const helpSign = (slug) => (LOGOS[HELP_SIGNS[slug]] ? coin(HELP_SIGNS[slug]) : sign(HELP_SIGNS[slug] ?? 'help'));
 const guide = (slug, i) => `<a href="${helpFile(slug, i)}">${helpSign(slug)}<span>${HELP[slug][i].title}</span></a>`;
 const colourOf = (name) => ({ 'Words and passwords': 'gFix', 'Balance, keys and files': 'gMake' })[name[1]] ?? 'gExpert';
