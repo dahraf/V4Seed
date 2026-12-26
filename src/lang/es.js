@@ -755,6 +755,8 @@ export const CHECK_TEXT = {
   unusedBtc: "Aún no hay transacciones.",
   usedEvm: (n) => `${n} transacciones enviadas.`,
   unusedEvm: "Aún no se ha enviado nada desde ella.",
+  usedSome: "Ya tiene transacciones.",
+  usedUnknown: "Este servicio no dice si ya se ha usado.",
   failed: "El servicio de esta red no dio una respuesta útil. El saldo es desconocido; prueba más tarde.",
   offline: "No hay conexión a internet. Esta página la necesita.",
   nextTitle: "¿Necesitas ahora la clave o las palabras?",

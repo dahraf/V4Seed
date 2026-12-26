@@ -634,14 +634,17 @@ test('meaning of each step of a path', () => {
 });
 
 // ---------- the online address check ----------
+const BURN = '1nc1nerator11111111111111111111111111111111'; // where people on Solana destroy tokens. Nobody has its key
 test('online check: only public addresses get through', () => {
   const names = (text) => readAddresses(text).list.map((x) => [x.address, x.services.map((s) => s.name)]);
-  expect(names(`${c.SAMPLE.ethereum}\n1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`)).toEqual([[c.SAMPLE.ethereum, ['Ethereum', 'BNB Smart Chain', 'Arbitrum One']], ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', ['Bitcoin']]]);
+  expect(names(`${c.SAMPLE.ethereum}\n1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`)).toEqual([[c.SAMPLE.ethereum, ['Ethereum', 'BNB Smart Chain', 'Arbitrum One', 'Polygon', 'Base']], ['1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa', ['Bitcoin']]]);
   expect(readAddresses('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb').list[0]).toMatchObject({ services: [], networks: [] });
-  expect(readAddresses('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').list[0]).toMatchObject({ services: [], networks: expect.arrayContaining(['Tron']) });
+  expect(names(`TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t\n${BURN}`)).toEqual([['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', ['Tron']], [BURN, ['Solana']]]);
+  expect(readAddresses('cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4').list[0]).toMatchObject({ services: [], networks: expect.any(Array) });
   const tree = c.treeFromSeed(c.phraseToSeed(c.SAMPLE.phrase));
   const row = c.rowAt(tree, net('BTC Bitcoin'), 'segwit', "m/84'/0'/0'/0/0");
-  const keys = [c.SAMPLE.phrase, c.SAMPLE.phrase.split(' ').join('\n'), row.wif ?? row.privateKey, 'ab'.repeat(32), `${c.SAMPLE.ethereum}\n0x${'ab'.repeat(32)}`, `${c.SAMPLE.ethereum} ${'ab'.repeat(32)}`];
+  const keys = [c.SAMPLE.phrase, c.SAMPLE.phrase.split(' ').join('\n'), row.wif ?? row.privateKey, 'ab'.repeat(32), `${c.SAMPLE.ethereum}\n0x${'ab'.repeat(32)}`, `${c.SAMPLE.ethereum} ${'ab'.repeat(32)}`,
+    '2'.repeat(88), JSON.stringify(Array(64).fill(7)), `${BURN}\n${'2'.repeat(87)}`];
   for (const k of keys) expect([k, readAddresses(k)]).toEqual([k, { secret: true }]);
   // A few words are too short to be noticed as a phrase, but they are no address, so no service gets them.
   expect(readAddresses('abandon ability').list.every((x) => !x.services.length)).toBe(true);
@@ -651,18 +654,37 @@ test('online check: questions and answers', () => {
   const [btc, eth] = SERVICES;
   expect(question(btc, '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')).toEqual({ url: 'https://mempool.space/api/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa' });
   const q = question(eth, c.SAMPLE.ethereum).body;
-  expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_getTransactionCount', 'eth_call', 'eth_call']);
-  expect(q[2].params[0].data).toBe('0x70a08231' + c.SAMPLE.ethereum.slice(2).toLowerCase().padStart(64, '0'));
+  expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_call', 'eth_call', 'eth_getTransactionCount']);
+  expect(q[1].params[0].data).toBe('0x70a08231' + c.SAMPLE.ethereum.slice(2).toLowerCase().padStart(64, '0'));
   const stats = (funded_txo_sum, spent_txo_sum, tx_count) => ({ funded_txo_sum, spent_txo_sum, tx_count });
   expect(readAnswer(btc, { chain_stats: stats(150000000, 50000000, 3), mempool_stats: stats(1, 0, 1) })).toEqual({ amounts: [{ symbol: 'BTC', amount: '1.00000001' }], sent: 4n, used: true });
   expect(readAnswer(btc, { chain_stats: stats(5, 5, 2), mempool_stats: stats(0, 0, 0) })).toEqual({ amounts: [], sent: 2n, used: true });
   const reply = (...list) => list.map((result, id) => ({ id, result })).reverse();
-  expect(readAnswer(eth, reply('0xde0b6b3a7640000', '0x2', '0x' + '0'.repeat(63) + '1', '0x0'))).toEqual({ amounts: [{ symbol: 'ETH', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: 2n, used: true });
+  expect(readAnswer(eth, reply('0xde0b6b3a7640000', '0x' + '0'.repeat(63) + '1', '0x0', '0x2'))).toEqual({ amounts: [{ symbol: 'ETH', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: 2n, used: true });
   expect(readAnswer(eth, reply('0x0', '0x0', '0x0', '0x0'))).toEqual({ amounts: [], sent: 0n, used: false });
   // A broken answer is an error, never "nothing here".
-  for (const bad of [null, {}, [], reply('0x0', '0x0', '0x0'), reply('0x0', '0x0', '0x', '0x0'), { error: 'limit' }]) expect(() => readAnswer(eth, bad)).toThrow();
+  for (const bad of [null, {}, [], reply('0x0', '0x0', '0x0'), reply('0x0', '0x', '0x0', '0x0'), { error: 'limit' }]) expect(() => readAnswer(eth, bad)).toThrow();
   for (const bad of [null, {}, { chain_stats: stats(1, 2, 1), mempool_stats: stats(0, 0, 0) }, { chain_stats: stats('1', 0, 1), mempool_stats: stats(0, 0, 0) }]) expect(() => readAnswer(btc, bad)).toThrow();
   expect([units(10000000n, 6), units(1n, 18), units(123456789n, 8)]).toEqual(['10', '0.000000000000000001', '1.23456789']);
+});
+test('online check: Tron and Solana', () => {
+  const [tron, sol] = ['Tron', 'Solana'].map((n) => SERVICES.find((s) => s.name === n));
+  const reply = (...list) => list.map((result, id) => ({ id, result }));
+  // The contract of USDT as Tron writes it and as its 20 bytes.
+  const q = question(tron, 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').body;
+  expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_call']);
+  expect(q[0].params[0]).toBe(tron.tokens[0][1].toLowerCase());
+  expect(readAnswer(tron, reply('0xf4240', '0x1'))).toEqual({ amounts: [{ symbol: 'TRX', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: undefined, used: true });
+  expect(readAnswer(tron, reply('0x0', '0x0'))).toEqual({ amounts: [], sent: undefined, used: false });
+  // Both accounts exist on Solana and name this owner and these tokens (seen on 26 December 2026).
+  const accounts = ['6h5X8Gnia9xKm11SNKjHyohS921uxkAQHsT7JJmEaQkY', 'HJBFa89kpAX47JnpEP3u1TpxxQkLomY5M8XttaYx7N1Y'];
+  expect(question(sol, BURN).body[2].params[0]).toEqual(accounts);
+  const held = (i, amount) => ({ data: { parsed: { info: { mint: sol.tokens[i][1], tokenAmount: { amount } } } } });
+  const answer = (...value) => reply({ value: 1500000000 }, [{}], { value });
+  expect(readAnswer(sol, answer(null, held(1, '2500000')))).toEqual({ amounts: [{ symbol: 'SOL', amount: '1.5' }, { symbol: 'USDC', amount: '2.5' }], sent: undefined, used: true });
+  expect(readAnswer(sol, reply({ value: 0 }, [], { value: [null, null] }))).toEqual({ amounts: [], sent: undefined, used: false });
+  for (const bad of [answer(null), answer(held(1, '1'), null), answer(null, {}), answer(null, held(1, '-1')), reply({}, [], { value: [null, null] }), reply({ value: 0 }, null, { value: [null, null] })]) expect(() => readAnswer(sol, bad)).toThrow();
+  expect(() => readAnswer(tron, [{ id: 0, result: '0x0' }, { id: 1, error: { code: -32005 } }])).toThrow();
 });
 test('no network code in the tool, and no other hosts on the online check', () => {
   const page = readFileSync(new URL('../v4seed.html', import.meta.url), 'utf8');

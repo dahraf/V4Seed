@@ -1,5 +1,9 @@
 # Changelog
 
+## Not published yet
+
+- The online address check also asks about Tron (with USDT), Solana, Polygon and Base. PublicNode answers for them. The page may reach four more of its hosts.
+
 ## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.

@@ -755,6 +755,8 @@ export const CHECK_TEXT = {
   unusedBtc: "Henüz işlem yok.",
   usedEvm: (n) => `${n} giden işlem.`,
   unusedEvm: "Bu adresten henüz bir şey gönderilmemiş.",
+  usedSome: "İşlemi var.",
+  usedUnknown: "Bu hizmet, adresin kullanılıp kullanılmadığını söylemiyor.",
   failed: "Bu ağın hizmeti kullanılabilir bir yanıt vermedi. Bakiye bilinmiyor, daha sonra deneyin.",
   offline: "İnternet bağlantısı yok. Bu sayfa için gerekir.",
   nextTitle: "Şimdi anahtar veya kelimeler mi gerekiyor?",

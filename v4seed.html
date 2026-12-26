@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n7sMByfr5VVhslCKbxHRtG53kCdHw2YPwyWOJe8S/Ng='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ytlGErZS1gwUlIDGTgkLl/jrg6/Um5M42lt4myxJg0I='; style-src 'sha256-yWjN9EuBh281+KS7leqvOhQwrfGJ5rqL1y6cOmL+br8='; font-src data:; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Offline tool for wallet recovery words: find an address, repair a phrase, list addresses and keys. ابزار آفلاین Recovery Phrase">
@@ -41672,6 +41672,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: "لا معاملات بعد.",
     usedEvm: (n) => `${n} معاملة مُرسلة.`,
     unusedEvm: "لم يُرسل منه شيء قط.",
+    usedSome: "لديه معاملات.",
+    usedUnknown: "لا تقول هذه الخدمة إن كان قد استُخدم.",
     failed: "لم تعطِ خدمة هذه الشبكة جوابًا صالحًا. الرصيد غير معروف؛ أعد المحاولة لاحقًا.",
     offline: "لا يوجد اتصال بالإنترنت. هذه الصفحة تحتاج إليه.",
     nextTitle: "هل تحتاج الآن إلى المفتاح أو الكلمات؟",
@@ -42334,6 +42336,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: "Nenhuma transação ainda.",
     usedEvm: (n) => `${n} transações enviadas.`,
     unusedEvm: "Nada foi enviado dele até hoje.",
+    usedSome: "Já tem transações.",
+    usedUnknown: "Este serviço não diz se ele já foi usado.",
     failed: "O serviço desta rede não deu uma resposta útil. O saldo é desconhecido; tente mais tarde.",
     offline: "Não há conexão com a internet. Esta página precisa dela.",
     nextTitle: "Precisa agora da chave ou das palavras?",
@@ -42996,6 +43000,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: "Aún no hay transacciones.",
     usedEvm: (n) => `${n} transacciones enviadas.`,
     unusedEvm: "Aún no se ha enviado nada desde ella.",
+    usedSome: "Ya tiene transacciones.",
+    usedUnknown: "Este servicio no dice si ya se ha usado.",
     failed: "El servicio de esta red no dio una respuesta útil. El saldo es desconocido; prueba más tarde.",
     offline: "No hay conexión a internet. Esta página la necesita.",
     nextTitle: "¿Necesitas ahora la clave o las palabras?",
@@ -43658,6 +43664,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: "Henüz işlem yok.",
     usedEvm: (n) => `${n} giden işlem.`,
     unusedEvm: "Bu adresten henüz bir şey gönderilmemiş.",
+    usedSome: "İşlemi var.",
+    usedUnknown: "Bu hizmet, adresin kullanılıp kullanılmadığını söylemiyor.",
     failed: "Bu ağın hizmeti kullanılabilir bir yanıt vermedi. Bakiye bilinmiyor, daha sonra deneyin.",
     offline: "İnternet bağlantısı yok. Bu sayfa için gerekir.",
     nextTitle: "Şimdi anahtar veya kelimeler mi gerekiyor?",
@@ -44320,6 +44328,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: "Транзакций пока не было.",
     usedEvm: (n) => `Отправленных транзакций: ${n}.`,
     unusedEvm: "С этого адреса пока ничего не отправляли.",
+    usedSome: "Транзакции уже были.",
+    usedUnknown: "Этот сервис не сообщает, использовался ли адрес.",
     failed: "Сервис этой сети не дал пригодного ответа. Баланс неизвестен, попробуйте позже.",
     offline: "Нет соединения с интернетом. Этой странице оно нужно.",
     nextTitle: "Теперь нужен ключ или слова?",
@@ -45139,6 +45149,8 @@ thigh throne total unseen weapon weary`.split(/\s/);
     unusedBtc: ["هنوز هیچ تراکنشی نداره.", "No transaction yet."],
     usedEvm: [(n) => `${n} تراکنش فرستاده.`, (n) => `${n} transactions sent.`],
     unusedEvm: ["هنوز تراکنشی ازش فرستاده نشده.", "Nothing was ever sent from it."],
+    usedSome: ["تراکنش داشته.", "It has transactions."],
+    usedUnknown: ["این سرویس نمی‌گه قبلاً استفاده شده یا نه.", "This service does not say whether it was ever used."],
     failed: ["سرویس این شبکه جواب درستی نداد. موجودی معلوم نیست؛ کمی بعد دوباره امتحان کن.", "The service of this network gave no usable answer. The balance is not known; try again later."],
     offline: ["اینترنت وصل نیست. برای این صفحه اینترنت لازمه.", "There is no internet connection. This page needs one."],
     nextTitle: ["حالا کلید یا کلمه‌ها لازم داری؟", "Do you need the key or the words now?"],

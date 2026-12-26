@@ -31,8 +31,8 @@ function drawService(row, service, x) {
   const logo = LOGOS[service.logo];
   const text = !x ? [el('p', { className: 'hint' }, t('wait'))] : x.failed ? [el('p', { className: 'err' }, t('failed'))] : [
     ...(x.amounts.length ? x.amounts.map((a) => { const n = el('b', { className: 'data amount' }, `${a.amount} ${a.symbol}`); n.dir = 'ltr'; return n; }) : [el('p', {}, t('nothing'))]),
-    el('p', { className: 'hint' }, x.sent ? t(btc ? 'usedBtc' : 'usedEvm', num(x.sent)) : t(btc ? 'unusedBtc' : 'unusedEvm'))];
-  return el('li', {}, el('div', { className: 'name' }, logo ? coin(PICTURES[logo]) : el('span', { className: 'coin letter' }, service.name[0]), el('bdi', {}, service.name)), ...text);
+    x.sent === undefined ? (service.kind === 'sol' && x.used ? el('p', { className: 'hint' }, t('usedSome')) : x.used ? null : el('p', { className: 'hint' }, t('usedUnknown'))) : el('p', { className: 'hint' }, x.sent ? t(btc ? 'usedBtc' : 'usedEvm', num(x.sent)) : t(btc ? 'unusedBtc' : 'unusedEvm'))];
+  return el('li', {}, el('div', { className: 'name' }, logo ? coin(PICTURES[logo]) : el('span', { className: 'coin letter' }, service.name[0]), el('bdi', {}, service.name)), ...text.filter(Boolean));
 }
 function drawRow(row) {
   const title = el('h2', { className: 'data' }, row.address);

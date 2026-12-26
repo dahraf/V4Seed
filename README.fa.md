@@ -96,7 +96,7 @@ Hedera و کلمات Electrum با 2FA در ابزار نیستند.
 
 ## بررسی آنلاین آدرس
 
-[بررسی آدرس](https://dahraf.github.io/V4Seed/check.html#fa) صفحه‌ای جداست. نشان می‌دهد یک آدرس روی Bitcoin، Ethereum، BNB Smart Chain یا Arbitrum One چیزی دارد یا داشته است. از mempool.space و PublicNode می‌پرسد و آن‌ها آدرس و IP شما را می‌بینند. هرگز کلمات یا کلید لازم ندارد و اگر چسبانده شوند پاکشان می‌کند. هیچ بخشی از کد شبکه آن در `v4seed.html` نیست.
+[بررسی آدرس](https://dahraf.github.io/V4Seed/check.html#fa) صفحه‌ای جداست. نشان می‌دهد یک آدرس روی Bitcoin، Ethereum، BNB Smart Chain، Arbitrum One، Polygon، Base، Tron یا Solana چیزی (ارز اصلی، USDT و USDC) دارد یا داشته است. از mempool.space و PublicNode می‌پرسد و آن‌ها آدرس و IP شما را می‌بینند. هرگز کلمات یا کلید لازم ندارد و اگر چسبانده شوند پاکشان می‌کند. هیچ بخشی از کد شبکه آن در `v4seed.html` نیست.
 
 ## چه چیزی از شما محافظت می‌کند
 

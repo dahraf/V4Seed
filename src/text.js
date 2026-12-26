@@ -731,6 +731,7 @@ export const CHECK_TEXT = /* @__PURE__ */ withMore({
   nothing: ['موجودی نداره', 'Holds nothing'],
   usedBtc: [(n) => `${n} تراکنش داره.`, (n) => `${n} transactions.`], unusedBtc: ['هنوز هیچ تراکنشی نداره.', 'No transaction yet.'],
   usedEvm: [(n) => `${n} تراکنش فرستاده.`, (n) => `${n} transactions sent.`], unusedEvm: ['هنوز تراکنشی ازش فرستاده نشده.', 'Nothing was ever sent from it.'],
+  usedSome: ['تراکنش داشته.', 'It has transactions.'], usedUnknown: ['این سرویس نمی‌گه قبلاً استفاده شده یا نه.', 'This service does not say whether it was ever used.'],
   failed: ['سرویس این شبکه جواب درستی نداد. موجودی معلوم نیست؛ کمی بعد دوباره امتحان کن.', 'The service of this network gave no usable answer. The balance is not known; try again later.'],
   offline: ['اینترنت وصل نیست. برای این صفحه اینترنت لازمه.', 'There is no internet connection. This page needs one.'],
   nextTitle: ['حالا کلید یا کلمه‌ها لازم داری؟', 'Do you need the key or the words now?'],
