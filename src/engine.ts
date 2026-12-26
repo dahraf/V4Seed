@@ -267,15 +267,22 @@ export const needsSeed = (net: Network) => isEd25519(net) || needsWords(net) || 
 // The network with another way from the words to the first key, if a path asks for one.
 export const withMaster = (net: Network, master?: string): Network => (master ? { ...net, master } : net);
 
+function hashAddress(net: Network, v: number, hash: Uint8Array) {
+  const b = concatBytes(version(v), hash);
+  return base58.encode(withSum(b, net.type === 'grs' ? groestl2(b) : sha256(sha256(b))));
+}
+// The address of a script: P2WSH ('script'), P2WSH inside P2SH ('wrappedScript') or P2SH.
+export function scriptAddress(net: Network, form: string, script: Uint8Array): string {
+  if (form === 'script') return segwit(net.hrp!, 0, sha256(script));
+  return hashAddress(net, net.v![1], hash160(form === 'wrappedScript' ? concatBytes(bytes(0, 32), sha256(script)) : script));
+}
+
 function bitcoinAddress(net: Network, form: string, pub: Uint8Array): string {
-  const sum = net.type === 'grs' ? groestl2 : (b: Uint8Array) => sha256(sha256(b));
-  const b58 = (v: number, hash: Uint8Array) => { const b = concatBytes(version(v), hash); return base58.encode(withSum(b, sum(b))); };
-  const oneOfOne = () => sha256(concatBytes(bytes(0x51, 33), pub, bytes(0x51, 0xae)));
+  const b58 = (v: number, hash: Uint8Array) => hashAddress(net, v, hash);
   switch (form) {
     case 'wrapped': return b58(net.wrapped ?? net.v![1], hash160(concatBytes(bytes(0, 20), hash160(pub))));
     case 'segwit': return segwit(net.hrp!, 0, hash160(pub));
-    case 'script': return segwit(net.hrp!, 0, oneOfOne());
-    case 'wrappedScript': return b58(net.v![1], hash160(concatBytes(bytes(0, 32), oneOfOne())));
+    case 'script': case 'wrappedScript': return scriptAddress(net, form, concatBytes(bytes(0x51, 33), pub, bytes(0x51, 0xae))); // one key of one
     case 'taproot': {
       const { taggedHash, lift_x, pointToBytes } = schnorr.utils;
       const x = pub.slice(1);

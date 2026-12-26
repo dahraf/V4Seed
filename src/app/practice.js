@@ -26,6 +26,8 @@ export function startPractice() {
   $('password').value = app.view === 'keystore' ? core.SAMPLE_KEYSTORE.password : 'TestingOneTwoThree';
   $('vault').value = core.SAMPLE_KEYSTORE.file;
   for (const [id, v] of [['old-address', core.SAMPLE.bnb], ['token', 'BNB'], ['amount', '1.5'], ['to', core.SAMPLE.ethereum]]) $(id).value = v;
+  $('cosigners').value = core.SAMPLE_MULTISIG.text;
+  $('cosigner-address').value = core.SAMPLE_MULTISIG.address;
   $('by-hand').open = true;
   render();
 }

@@ -185,6 +185,22 @@
         <button type="submit" class="main act" data-t="goFixkey"></button>
       </form>
 
+      <form id="form-multisig" class="for-multisig" autocomplete="off" novalidate>
+        <label for="cosigners" data-t="cosigners" data-i="multisig"></label>
+        <p class="hint" id="cosigners-hint" data-t="cosignersHint"></p>
+        <textarea id="cosigners" class="secret" dir="ltr" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="cosigners-hint cosigners-err"></textarea>
+        <p class="err" id="cosigners-err" role="alert"></p>
+        <div class="pair" id="cosig-parts" hidden>
+          <div><label for="cosig-need" data-t="cosigNeed"></label><select id="cosig-need"></select></div>
+          <div><label for="cosig-form" data-t="form"></label><select id="cosig-form"></select></div>
+        </div>
+        <label for="cosigner-address" data-t="cosigFind"></label>
+        <p class="hint" id="cosigner-address-hint" data-t="cosigFindHint"></p>
+        <input id="cosigner-address" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="cosigner-address-hint cosigner-address-err">
+        <p class="err" id="cosigner-address-err" role="alert"></p>
+        <button type="submit" class="main act" data-t="goMultisig" data-sign="multisig"></button>
+      </form>
+
       <form id="form-create" class="for-create" autocomplete="off" novalidate>
         <fieldset class="tabs"><legend><span data-t="method" data-i="method"></span></legend>
           <label><input type="radio" name="method" value="random" checked><span data-t="mRandom" data-sign="shuffle"></span></label>

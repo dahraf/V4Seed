@@ -110,7 +110,7 @@ export function render() {
   for (const n of document.querySelectorAll('[class*="for-"]')) n.hidden = !now.some((p) => n.classList.contains('for-' + p));
   for (const n of document.querySelectorAll('.not-repair')) n.hidden = app.view === 'repair';
   $('practice').hidden = app.practice || !app.healthy;
-  $('wipe').disabled = !app.practice && !holdsSecret() && !['target', 'request', 'old-address', 'token', 'amount', 'to', 'fixed', 'resume', 'broken-address'].some((id) => $(id).value);
+  $('wipe').disabled = !app.practice && !holdsSecret() && !['target', 'request', 'old-address', 'token', 'amount', 'to', 'fixed', 'resume', 'broken-address', 'cosigner-address'].some((id) => $(id).value);
   if (app.view === 'bep2') drawRoute();
   const open = usable();
   for (const id of SECRETS) { $(id).disabled = !open; $(id).readOnly = app.practice; }
@@ -123,10 +123,10 @@ export function render() {
 }
 
 // The sign of each word in the list of terms.
-const TERM_SIGNS = { target: 'home', phrase: 'terms', pass: 'lock', srcKind: 'pen', seed: 'hash', xkey: 'key', rounds: 'again', path: 'path', guesses: 'help', method: 'shuffle', length: 'columns', lang: 'check', network: 'bep2', form: 'license', account: 'wallet', change: 'order', start: 'meter', hardened: 'trust', priv: 'fixkey', pub: 'unlock', password: 'bip38', childKind: 'bip85', keystore: 'keystore', shares: 'shares', checksum: 'yes' };
+const TERM_SIGNS = { target: 'home', phrase: 'terms', pass: 'lock', srcKind: 'pen', seed: 'hash', xkey: 'key', rounds: 'again', path: 'path', guesses: 'help', method: 'shuffle', length: 'columns', lang: 'check', network: 'bep2', form: 'license', account: 'wallet', change: 'order', start: 'meter', hardened: 'trust', priv: 'fixkey', pub: 'unlock', password: 'bip38', childKind: 'bip85', keystore: 'keystore', shares: 'shares', multisig: 'multisig', checksum: 'yes' };
 
 // Blue: about the words. Orange: about keys. Purple: about addresses.
-const colour = (node, k) => { node.dataset.g = ['phrase', 'pass', 'seed', 'rounds', 'guesses', 'method', 'length', 'lang', 'checksum', 'srcKind'].includes(k) ? 'gFix' : ['priv', 'pub', 'xkey', 'hardened', 'password', 'childKind', 'keystore', 'shares'].includes(k) ? 'gExpert' : 'gMake'; return node; };
+const colour = (node, k) => { node.dataset.g = ['phrase', 'pass', 'seed', 'rounds', 'guesses', 'method', 'length', 'lang', 'checksum', 'srcKind'].includes(k) ? 'gFix' : ['priv', 'pub', 'xkey', 'hardened', 'password', 'childKind', 'keystore', 'shares', 'multisig'].includes(k) ? 'gExpert' : 'gMake'; return node; };
 
 // The numbers in front of the fields. A finished step shows a check mark.
 const STEPS = { find: ['target', 'source', 'how'], assets: ['source'], repair: ['target', 'source', 'how'], keys: ['source', 'network', 'place'], bip85: ['source', 'child'] };

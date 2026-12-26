@@ -1010,6 +1010,29 @@ test('SeedQR: the published digits and words', () => {
   for (const bad of ['', '0115', v.SEEDQR[1][0].slice(4) + '2048', v.SEEDQR[1][0].slice(4) + '0000', v.SEEDQR[1][0] + '1']) expect(c.readSeedQr(bad)).toBeNull();
   expect(c.seedQr('あいこくしん '.repeat(11) + 'あおぞら')).toBeNull();
 });
+test('multisig: published wallets, every way to write them, and what is refused', () => {
+  const first = (text, ...more) => { const plan = c.readMultisig(text, ...more); return plan.error ?? c.multisigAddresses(plan)(0, 0); };
+  for (const [text, address] of [...v.MULTISIG, [c.SAMPLE_MULTISIG.text, c.SAMPLE_MULTISIG.address]]) {
+    expect(first(text)).toBe(address);
+    expect(first(c.multisigDescriptor(c.readMultisig(text)))).toBe(address); // the text for the backup leads to the same wallet
+  }
+  expect(c.descriptorSum('raw(deadbeef)')).toBe('89f8spxm'); // BIP380
+  const { text, address } = c.SAMPLE_MULTISIG;
+  const keys = text.match(/xpub\w+/g);
+  const file = `# saved by a wallet\nName: family\nPolicy: 2 of 2\nDerivation: m/48'/0'/0'/2'\nFormat: P2WSH\n\n1CF0BF7E: ${keys[0]}\n4FC1DD4A: ${keys[1]}\n`;
+  const node = HDKey.fromMasterSeed(c.phraseToSeed(v.ABANDON)).derive("m/48'/0'/0'/2'");
+  const zpub = keys.map((k) => c.extendedKeys(HDKey.fromExtendedKey(k), net('BTC Bitcoin'), 'script').xpub);
+  for (const same of [file, keys.join('\n'), [...keys].reverse().join(', '), JSON.stringify({ label: 'x', descriptor: text }), text.replaceAll('/**', '/0/*'), text.replaceAll('/**', '/<0;1>/*'), text.replaceAll("'", 'h')]) expect(first(same)).toBe(address);
+  expect(first(zpub.join('\n'), 2, 'legacy')).toBe(address); // the key itself says P2WSH
+  expect(c.multisigDescriptor(c.readMultisig(file))).toBe(c.multisigDescriptor(c.readMultisig(text)));
+  expect(first(text.replace('sortedmulti', 'multi'))).not.toBe(first(text.replace('sortedmulti', 'multi').replace(/(\[1cf.*?\*\*),(\[4fc.*?\*\*)/, '$2,$1')));
+  const tpub = c.extendedKeys(node, net('BTC Bitcoin Testnet'), 'legacy').xpub;
+  expect(first(`${tpub}/0/* ${tpub}/1/*`)).toMatch(/^tb1q/);
+  const good = c.multisigDescriptor(c.readMultisig(text));
+  for (const [bad, why] of [['', 'format'], ['hello', 'format'], ['wpkh(' + keys[0] + '/0/*)', 'format'], [good.replace('1cf0', '1cf1'), 'checksum'], [good + 'x', 'checksum'], [text.replace(keys[1], node.privateExtendedKey), 'private'], [v.BIP84.rows[0][2], 'private'],
+    [text.replace('/**', "/0'/*"), 'hard'], [`${keys[0]} ${keys[0]}`, 'same'], [keys[0], 'need'], [text.replace('(2,', '(3,'), 'need'], [text.replace('(2,', '(0,'), 'need'], [file.replace('of 2', 'of 3'), 'need'],
+    [keys[0] + '\n' + c.extendedKeys(node, net('BTC Bitcoin Testnet'), 'legacy').xpub, 'net']]) expect([bad.slice(0, 30), c.readMultisig(bad).error]).toEqual([bad.slice(0, 30), why]);
+});
 test('addresses with a wrong checksum are refused', () => {
   for (const [id, , , address] of v.TRUST.slice(-28)) {
     const at = address.length - 3;

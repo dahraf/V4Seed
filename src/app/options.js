@@ -36,6 +36,13 @@ export function drawOptions() {
   $('hardened-box').hidden = !mayHarden(net, preset);
   $('ltub-box').hidden = net.id !== 'LTC Litecoin';
 
+  options($('cosig-form'), [['script', 'P2WSH'], ['wrappedScript', 'P2SH-P2WSH'], ['legacy', 'P2SH']]);
+  const keys = $('cosigners').value.trim();
+  // A descriptor or file says these itself, bare keys do not.
+  $('cosig-parts').hidden = !keys || /\(|^\s*policy\s*:|^\{/im.test(keys);
+  options($('cosig-need'), Array.from({ length: Math.max(2, Math.min(20, keys.split(/[\s,;]+/).length)) }, (_, i) => [i + 1, num(i + 1)]));
+  if (!$('cosig-need').dataset.set) { $('cosig-need').value = '2'; $('cosig-need').dataset.set = 'yes'; }
+
   const method = document.querySelector('[name=method]:checked').value;
   $('by-entropy').hidden = method !== 'entropy';
   $('length-label').textContent = t(method === 'entropy' ? 'entWords' : 'length');

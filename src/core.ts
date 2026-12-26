@@ -14,6 +14,7 @@ export * from './tools.js';
 export * from './bep2.js';
 export * from './keystore.js';
 export * from './storage.js';
+export * from './multisig.js';
 export { polyseedBorn, readPolyseed } from './polyseed.js';
 export * from './xrp.js';
 export * from './wallets.js';

@@ -30,7 +30,7 @@ export const $ = (id) => document.getElementById(id);
 export const hosted = /^https?:$/.test(location.protocol);
 // Another site must not show this page in a frame, and an unencrypted copy could have been changed on its way.
 export const exposed = self !== top || (hosted && !isSecureContext);
-export const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password', 'share-in', 'share-pass', 'tries', 'broken'];
+export const SECRETS = ['phrase', 'pass', 'seed', 'xkey', 'guesses', 'entropy', 'key', 'sealed', 'vault', 'password', 'share-in', 'share-pass', 'tries', 'broken', 'cosigners'];
 export const IDLE = 10 * 60 * 1000;
 export const REPO = 'https://github.com/dahraf/V4Seed';
 // The two pages with network access. This file never opens it by itself, the visitor presses a link.
