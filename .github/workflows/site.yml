@@ -23,11 +23,11 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
-      - run: bun test
       - name: Build, and stop if the committed file is stale
         run: |
           bun build.js
           git diff --exit-code -- v4seed.html SHA256SUMS
+      - run: bun test # after the build, because it looks at the pages in site/
       # Lets anyone check that this file was built here, from this repository: gh attestation verify v4seed.html --repo dahraf/V4Seed
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

@@ -16,7 +16,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 - Every new network needs a published test vector in `test/vectors.js`. The networks taken from iancoleman/bip39 without one are either compared with the project's own code (`test/sources.json`, repository and commit, listed in `SOURCED`) or stay marked in the page as only compared with that tool.
 
 ## Commands
-- `bun test`. `test/browser.test.js` clicks through the built `v4seed.html` in Chrome, so run `bun build.js` first after a change in `src/`.
+- `bun test`. `test/browser.test.js` clicks through the built `v4seed.html` in Chrome and `test/look.test.js` looks at every page before and after its buttons are pressed (names, contrast, width, same texts about the tests on the website and in the tool), so run `bun build.js` first after a change in `src/`. Put a new page or a new state of a page in `look.test.js` too.
 - `bun test/types.js` checks the types of `src/` with TypeScript, which it downloads the first time. It changes no file. `core`, `engine`, `phrase`, `recover`, `search`, `chains`, `tools`, `keystore`, `bep2` and `shares` are TypeScript and are checked strictly; other files import them as `.js`, which Bun and TypeScript both find. In JavaScript say what a value is in a comment (`/** @type {…} */`), shared types are in `src/types.d.ts`. Types never reach the page, so the built files must not change by them.
 - `bun build.js` rewrites `v4seed.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
 

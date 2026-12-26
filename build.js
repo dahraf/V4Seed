@@ -8,9 +8,9 @@ const { BRAND_LOGOS, LOGOS, TEST_LOGOS, logoFile } = await import('./src/logos.j
 const pictures = Object.fromEntries([...new Set(Object.values(LOGOS))].map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
 // Full license texts: `inside` for everything that is part of the pages, `shown` for logos the website only shows.
 const license = ([name, file]) => [name, readFileSync(`${root}/${file}`, 'utf8').trim()];
-const inside = [['V4Seed', 'LICENSE'], ['iancoleman/bip39', 'vendor/iancoleman-bip39/LICENSE'], ['flag-icons', 'vendor/flag-icons/LICENSE'], ['noble-hashes', 'vendor/noble-hashes/LICENSE'], ['noble-curves', 'vendor/noble-curves/LICENSE'], ['noble-ciphers', 'vendor/noble-ciphers/LICENSE'], ['scure-base', 'vendor/scure-base/LICENSE'], ['scure-bip32', 'vendor/scure-bip32/LICENSE'], ['scure-bip39', 'vendor/scure-bip39/LICENSE'], ['qr', 'vendor/qr/LICENSE-MIT'], ['scure-sr25519', 'vendor/scure-sr25519/LICENSE'], ['bip32ed25519', 'vendor/bip32ed25519/LICENSE'], ['slip39-js', 'vendor/slip39-js/LICENSE'], ['Electrum (old word list)', 'vendor/electrum/LICENCE'], ['aez', 'vendor/aez/LICENSE'], ['monero-python (word list)', 'vendor/monero-python/LICENSE.txt'], ['groestl-hash-js', 'vendor/groestl-hash-js/LICENSE'], ['web3icons', 'vendor/web3icons/LICENCE'], ['cryptocurrency-icons', 'vendor/cryptocurrency-icons/LICENSE.md'], ['simple-icons', 'vendor/simple-icons/LICENSE.md'], ['devicon', 'vendor/devicon/LICENSE'], ['Vazirmatn', 'vendor/vazirmatn/OFL.txt']].map(license);
+const inside = [['V4Seed', 'LICENSE'], ['iancoleman/bip39', 'vendor/iancoleman-bip39/LICENSE'], ['flag-icons', 'vendor/flag-icons/LICENSE'], ['noble-hashes', 'vendor/noble-hashes/LICENSE'], ['noble-curves', 'vendor/noble-curves/LICENSE'], ['noble-ciphers', 'vendor/noble-ciphers/LICENSE'], ['scure-base', 'vendor/scure-base/LICENSE'], ['scure-bip32', 'vendor/scure-bip32/LICENSE'], ['scure-bip39', 'vendor/scure-bip39/LICENSE'], ['qr', 'vendor/qr/LICENSE-MIT'], ['scure-sr25519', 'vendor/scure-sr25519/LICENSE'], ['bip32ed25519', 'vendor/bip32ed25519/LICENSE'], ['slip39-js', 'vendor/slip39-js/LICENSE'], ['Electrum (old word list)', 'vendor/electrum/LICENCE'], ['aez', 'vendor/aez/LICENSE'], ['monero-python (word list)', 'vendor/monero-python/LICENSE.txt'], ['groestl-hash-js', 'vendor/groestl-hash-js/LICENSE'], ['web3icons', 'vendor/web3icons/LICENCE'], ['cryptocurrency-icons', 'vendor/cryptocurrency-icons/LICENSE.md'], ['simple-icons', 'vendor/simple-icons/LICENSE.md'], ['devicon', 'vendor/devicon/LICENSE'], ['Vazirmatn', 'vendor/vazirmatn/OFL.txt'], ['browser-logos', 'vendor/browser-logos/LICENSE.txt'], ['vscode-codeql', 'vendor/vscode-codeql/LICENSE.md'], ['semgrep', 'vendor/semgrep/LICENSE'], ['openssf-artwork', 'vendor/openssf-artwork/LICENSE'], ['lighthouse', 'vendor/lighthouse/LICENSE'], ['zizmor', 'vendor/zizmor/LICENSE']].map(license);
 // Only on the home page of the website, not in v4seed.html.
-const shown = [['three.js (home page only)', 'vendor/three/LICENSE'], ['browser-logos', 'vendor/browser-logos/LICENSE.txt'], ['vscode-codeql', 'vendor/vscode-codeql/LICENSE.md'], ['semgrep', 'vendor/semgrep/LICENSE'], ['openssf-artwork', 'vendor/openssf-artwork/LICENSE'], ['lighthouse', 'vendor/lighthouse/LICENSE'], ['zizmor', 'vendor/zizmor/LICENSE']].map(license);
+const shown = [['three.js (home page only)', 'vendor/three/LICENSE']].map(license);
 const { DONATIONS } = await import('./src/donate.js');
 const donated = Object.fromEntries(DONATIONS.flatMap((d) => [d.logo, ...d.coins.map(([, logo]) => logo)]).filter(Boolean).map((k) => [k, readFileSync(`${root}/vendor/${logoFile(k)}`, 'utf8').trim()]));
 // Logos of services, systems and wallets, without names and with their colour.
@@ -18,11 +18,20 @@ const brands = Object.fromEntries(Object.entries(BRAND_LOGOS).map(([k, [file, co
   const svg = readFileSync(`${root}/vendor/${file}`, 'utf8').trim().replace(/<title>.*?<\/title>/gs, '').replace(' role="img"', '').replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/ (width|height)="[^"]*"/g, '')}>`);
   return [k, !color ? svg : svg.includes('fill="black"') ? svg.replaceAll('fill="black"', `fill="${color}"`) : svg.replace('<svg ', `<svg fill="${color}" `)];
 }));
+// Logos of the tests, for the page about them on the website and in the tool. The policy blocks style rules inside a picture, so they become attributes.
+const tests = Object.fromEntries(Object.entries(TEST_LOGOS).map(([name, [file, color, box]]) => {
+  let svg = readFileSync(`${root}/vendor/${file}`, 'utf8').trim();
+  for (const [, rule, key, value] of svg.matchAll(/\.([\w-]+)\{([\w-]+):([^;}]+);?\}/g)) svg = svg.replaceAll(`class="${rule}"`, `${key}="${value}"`);
+  svg = svg.replace(/<style>.*?<\/style>|<title>.*?<\/title>/gs, '').replace(' role="img"', '');
+  if (color) svg = svg.replace('<svg ', `<svg fill="${color}" `);
+  if (box) svg = svg.replace(/viewBox="[^"]+"/, `viewBox="${box}"`);
+  return [name, svg];
+}));
 // The logos of the networks in the picture of the home page.
 const { default: STORY } = await import('./src/story.js');
 const homeLogos = Object.fromEntries(STORY.nets.map((n) => [n.k, pictures[LOGOS[n.id]]]));
-const values = { pictures, 'home-logos': homeLogos, brands, licenses: inside, 'donation-pictures': donated };
-const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|brands|licenses|donation-pictures|home-logos)$/ }, (x) => ({ path: x.path, namespace: 'values' })); b.onResolve({ filter: /^three$/ }, () => ({ path: `${root}/vendor/three/build/three.module.js` })); b.onResolve({ filter: /^crypto$/ }, () => ({ path: `${root}/src/slip39-crypto.js` })); b.onLoad({ filter: /.*/, namespace: 'values' }, (x) => ({ contents: `export default ${JSON.stringify(values[x.path])}`, loader: 'js' })); } };
+const values = { pictures, 'home-logos': homeLogos, brands, tests, licenses: inside, 'donation-pictures': donated };
+const plugin = { name: 'values', setup(b) { b.onResolve({ filter: /^(pictures|brands|tests|licenses|donation-pictures|home-logos)$/ }, (x) => ({ path: x.path, namespace: 'values' })); b.onResolve({ filter: /^three$/ }, () => ({ path: `${root}/vendor/three/build/three.module.js` })); b.onResolve({ filter: /^crypto$/ }, () => ({ path: `${root}/src/slip39-crypto.js` })); b.onLoad({ filter: /.*/, namespace: 'values' }, (x) => ({ contents: `export default ${JSON.stringify(values[x.path])}`, loader: 'js' })); } };
 // The font is inside the page, so nothing is fetched. font-src data: allows only that.
 const font = `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(`${root}/vendor/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2`).toString('base64')})}`;
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
@@ -54,7 +63,7 @@ const { NETWORKS } = await import('./src/networks.js');
 const { GROUPS, ICONS, SIGNS, LOCK, CHECK, ALL, HOUSE, MENU, CROSS, SUN, MOON } = await import('./src/icons.js');
 const { treeArt, HELP_ART } = await import('./src/tree-art.js');
 // The blocks under the signs come from style.css, the menu of a phone from site.css.
-const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.langs|\.draft|\.theme)/.test(l)).join('\n') + '\n';
+const cubes = css.split('\n').filter((l) => /^(\[data-g=|\.cube[ {]|\.proof[ ,{]|\.more[ {]|\.badge|\.result|\.also|@media \(min-width:48rem\)\{\.proof|\.langs|\.draft|\.theme)/.test(l)).join('\n') + '\n';
 const siteCss = '\n' + cubes + css.split('\n').filter((l) => /^(@font-face|:root|@media \(prefers-color-scheme:dark\)\{:root)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/site.css`, 'utf8');
 // Light and dark, and the language of the first page. In front of everything else, so that a page never flashes.
 const themeBuild = await Bun.build({ entrypoints: [`${root}/src/theme-page.js`], target: 'browser', format: 'iife', minify: true, plugins: [plugin] });
@@ -72,17 +81,7 @@ const picture = (svg, name) => { const mark = `-${++copies}`; return svg.replace
 const sign = (name) => (brands[name] ? picture(brands[name], 'sign brand') : line(SIGNS[name] ?? ICONS[name]).replace('class="line"', 'class="sign"'));
 const marked = (list, name) => list.map((x) => `<li>${sign(name)}<span>${x}</span></li>`).join('');
 const coin = (id) => picture(pictures[LOGOS[id]], 'coin');
-// The policy blocks style rules inside a picture, so they become attributes.
-const logo = (name, other) => {
-  if (!TEST_LOGOS[name]) return line(other);
-  const [file, color, box] = TEST_LOGOS[name];
-  let svg = readFileSync(`${root}/vendor/${file}`, 'utf8').trim();
-  for (const [, rule, key, value] of svg.matchAll(/\.([\w-]+)\{([\w-]+):([^;}]+);?\}/g)) svg = svg.replaceAll(`class="${rule}"`, `${key}="${value}"`);
-  svg = svg.replace(/<style>.*?<\/style>|<title>.*?<\/title>/gs, '').replace(' role="img"', '');
-  if (color) svg = svg.replace('<svg ', `<svg fill="${color}" `);
-  if (box) svg = svg.replace(/viewBox="[^"]+"/, `viewBox="${box}"`);
-  return picture(svg, 'logo');
-};
+const logo = (name, other) => (tests[name] ? picture(tests[name], 'logo') : line(other));
 mkdirSync(`${root}/site`, { recursive: true });
 const SITE_URL = 'https://dahraf.github.io/V4Seed/';
 const helpFile = (slug, i) => siteFile(`help${slug ? `-${slug}` : ''}`, i);
@@ -148,7 +147,7 @@ for (const i of LANGS.keys()) {
   writeFileSync(`${root}/site/${aboutFile(i)}`, fill(readFileSync(`${root}/src/about.html`, 'utf8'), {
     ...common, headNav: headNav(i), CSP: siteCsp, SITE: SITE_URL, selfFile: aboutFile(i), langs: langs('about', i), draft: draft('about', i), alternates: alternates('about'), art: treeArt({ lit: 4 }), ...Object.fromEntries(ABOUT.checkSteps[i].flatMap(([name, text], n) => [[`check${n + 1}`, name], [`check${n + 1}Text`, text]])), reach: ABOUT.contactWays[i].map(([m, q, text, name], n) => `<li><i class="cube" data-g="${['gFix', 'gExpert', 'gMake'][n]}">${sign(n ? m : 'chat')}</i><h3>${q}</h3><p>${text}</p><a class="go" href="${['https://t.me/Dahraf_m', 'https://github.com/dahraf/V4Seed/issues', 'https://github.com/dahraf/V4Seed/security/advisories/new'][n]}" target="_blank" rel="noopener noreferrer">${name}</a></li>`).join(''), who: ABOUT.who[i].map(([m, name, text], n) => `<li><i class="cube" data-g="${['gStart', 'gExpert', 'gLearn'][n]}">${m === 'v4' ? MARK : sign(m)}</i><h3>${name}</h3><p>${text}</p></li>`).join(''), foot: siteFoot(i), tWhatList: marked(TEXT.tWhatList[i], 'yes'), tNotList: marked(TEXT.tNotList[i], 'no'),
     proofs: TEXT.proofList[i].map(([name, what, figure, unit, text]) => `<li><span class="badge">${logo(name, LOCK)}</span><div><h3><bdi>${name}</bdi></h3><span>${what}</span></div><p class="result"><b>${figure}</b> ${unit}</p><p>${text}</p></li>`).join(''),
-    proofsMore: SITE.proofMoreList[i].map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
+    proofsMore: TEXT.proofMoreList[i].map(([name, what]) => `<li><span class="badge">${logo(name, CHECK)}</span><div><b><bdi>${name}</bdi></b><span>${what}</span></div></li>`).join(''),
   }, pick(ABOUT, SITE, TEXT)).replace('/*CSS*/', () => siteCss));
 }
 // One help page per problem, and their list. Only the page about the blockchain has a script, for its three blocks.

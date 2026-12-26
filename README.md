@@ -19,7 +19,7 @@
 
 > **For real money, use the downloaded file without internet. Never post your recovery phrase in an issue.** Nobody from this project will ask for it.
 
-**Version 0.14.** One HTML file, in Persian, English, Arabic, Portuguese, Spanish, Turkish and Russian (the last five not yet read by a native speaker), for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
+**Version 0.15.** One HTML file, in Persian, English, Arabic, Portuguese, Spanish, Turkish and Russian (the last five not yet read by a native speaker), for phones, tablets and computers, light and dark. It was checked with automated security tools and penetration tests ([report](SECURITY.md)), but no independent expert has reviewed it. Practice with the sample first, then try a small amount. Unofficial, not affiliated with any wallet or network.
 
 <p align="center"><img src="docs/find.png" alt="Find missing funds: the network of the address with its logo, the words, and the wallet that made it" width="330"> <img src="docs/result.png" alt="The result: the address, its derivation path cut into named parts, and a hidden private key" width="330"></p>
 
@@ -132,7 +132,7 @@ bun build.js
 sha256sum -c SHA256SUMS
 ```
 
-`bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). Run `bun build.js` first if you changed the source. Without such a browser these tests are skipped.
+`bun test` also opens the built `v4seed.html` in Chrome or Chromium and does the main tasks as a visitor does: find an address, repair a phrase and create one (`test/browser.test.js`). `test/look.test.js` looks at the pages before and after their buttons are pressed, and finds buttons that cannot be read. Run `bun build.js` first. Without such a browser these tests are skipped.
 
 `bun test/types.js` checks the types of the code with TypeScript, which it downloads from npm the first time. The page does not contain it.
 

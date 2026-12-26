@@ -77,21 +77,6 @@ html[lang=fa] .steps li::before{content:counter(s,persian)}
 .marks .sign{margin:.3em 0 0;stroke-width:3.5}
 .yes .sign{color:var(--ok)}
 .no .sign{color:var(--bad)}
-.proof,.more{list-style:none}
-.proof{display:grid;gap:1rem;margin-top:1.25rem}
-.proof li{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:center;align-content:start;padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
-.badge{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:.5rem;background:#fff;color:#0a6f47}
-.badge svg{width:2.1rem;height:2.1rem}
-.proof h3{margin:0}
-.proof p{grid-column:1/-1;margin:0}
-.proof .result{color:var(--ok);font-weight:700}
-.result b{font-size:1.25rem;font-weight:900}
-@media (min-width:48rem){.proof{display:grid;grid-template-columns:1fr 1fr}}
-.also{margin:1.75rem 0 0;padding-top:1.25rem;border-top:1px solid var(--line)}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem 1.5rem;margin:1rem 0 1.5rem}
-.more li{display:flex;align-items:center;gap:.85rem;line-height:1.5}
-.more b,.more div>span{display:block}
-.more div>span{color:var(--soft);font-size:.9375rem}
 .links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
 /* The second kind of button: a clear edge, filled when pointed at. */
 .links a{display:inline-flex;align-items:center;min-height:3rem;padding:.2rem 1.3rem;border:1.5px solid var(--act);border-radius:.5rem;background:var(--field);color:var(--act);font-weight:700;transition:background .15s,color .15s}@media (hover:hover){.links a:hover{background:var(--act);color:var(--on-act)}}.links a:active{background:var(--act);color:var(--on-act)}
@@ -197,8 +182,6 @@ footer{border-top:1px solid #2a3b7a}footer p{max-width:none}
 .about section:last-child{padding-bottom:2.5rem}
 .about section:nth-child(even){background:var(--field);box-shadow:0 0 0 100vmax var(--field);clip-path:inset(0 -100vmax)}
 .about section:nth-child(even) :is(.reach li,.boxes>div,.proof li){background:var(--bg)}
-.proof .badge{border:1px solid var(--line)}
-.proof .result{padding-top:.35rem}
 /* The parts of a help page are boxes of their own. */
 .card{padding:1.35rem 1.5rem 1.5rem;border:1px solid var(--line);border-radius:.9rem;background:var(--field)}
 .article section+section{margin-top:1rem}.article .card .head{margin-bottom:.85rem;font-size:1.25rem}
