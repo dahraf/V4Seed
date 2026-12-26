@@ -197,7 +197,7 @@ writeFileSync(`${root}/site/SHA256SUMS`, `${sum}  v4seed.html\n`);
 // The two pages with network access. They have no field for a secret, and they are not part of v4seed.html.
 const onlineCss = css + readFileSync(`${root}/src/bep2-page.css`, 'utf8');
 writeFileSync(`${root}/site/bep2.html`, await page('bep2-page.js', 'bep2-page.html', onlineCss, 'https://mainnet-token-recover-api.bnbchain.org'));
-writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page.html', onlineCss, (await import('./src/check.js')).HOSTS.join(' ')));
+writeFileSync(`${root}/site/check.html`, await page('check-page.js', 'check-page.html', onlineCss, [...(await import('./src/check.js')).HOSTS, ...(await import('./src/trace.js')).TRACE_HOSTS].join(' ')));
 // The donation page has its own copy button, so the home page stays without any script. It connects to nothing.
 if (DONATIONS.length) writeFileSync(`${root}/site/donate.html`, await page('donate-page.js', 'donate-page.html', onlineCss, "'none'"));
 else rmSync(`${root}/site/donate.html`, { force: true });

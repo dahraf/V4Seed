@@ -25,8 +25,8 @@
 
   <section>
     <form id="form" autocomplete="off" novalidate>
-      <label for="addresses" data-t="addresses"></label><p class="hint" id="addresses-hint"></p>
-      <textarea id="addresses" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="addresses-hint addresses-err"></textarea>
+      <label for="addresses" data-t="addresses"></label><p class="hint" id="addresses-hint"></p><p class="hint" id="tx-hint" data-t="txHint"></p>
+      <textarea id="addresses" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="addresses-hint tx-hint addresses-err"></textarea>
       <p class="err" id="addresses-err" role="alert"></p>
       <button type="submit" id="run" class="main"></button>
     </form>
@@ -36,6 +36,8 @@
 
   <div id="after" class="note" hidden><h2 data-t="nextTitle"></h2><p data-t="nextText"></p><a id="open-tool" class="second" data-t="nextButton" data-sign="find"></a></div>
   </div><aside><h2 class="vh" data-t="know"></h2><ul class="tiles" data-facts="knowList"></ul></aside></div>
+  <!-- Public AML looks for this link in the page itself, with the code of the owner's account (public, not a key). Keep it as it is. -->
+  <p class="hint credit" dir="ltr">Crypto AML check by <a href="https://publicaml.org/" data-paml="paml-f5ba2083a46f5ed5">PublicAML</a></p>
   <footer id="foot"></footer>
 </main>
 </div>
