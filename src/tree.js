@@ -49,7 +49,7 @@ export function makeTree({ words, bits, logos = {}, text, still = false }) {
   }
   const bud = (s = 1, c = RED) => `<g transform="scale(${s})"><path d="M0 11C-9 7-11-3-6-10C-4-14-1-17 0-20C1-17 4-14 6-10C11-3 9 7 0 11Z" fill="${c}"/><path d="M0 11C-5 4-5-6 0-20M0 11C5 4 5-6 0-20" fill="none" stroke="#7c1322" stroke-width="1.500" opacity=".6"/></g>`;
   const lock = (c = '#fff') => `<g fill="none" stroke="${c}" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"><path d="M-8-3V-9A8 8 0 0 1 8-9V-3"/><rect x="-12" y="-3" width="24" height="18" rx="4" fill="#0b1743"/><path d="M0 4v4"/></g>`;
-  const label = (x, y, text, c = '#fff', size = 21, anchor = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}"${/[\u0600-\u06ff]/.test(text) ? ' direction="rtl"' : ''} class="t">${text}</text>`;
+  const label = (x, y, text, c = '#fff', size = 21, anchor = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}"${/[\u0600-\u06ff]/.test(text) ? ' direction="rtl"' : ' direction="ltr"'} class="t">${text}</text>`;
 
   // ---------- the parts of the tree ----------
   const curve = ([, x, y]) => { const s = Math.sign(x - 500), dx = x - 500, dy = y - TOP[1]; return [[TOP[0] + dx * .035, TOP[1] + 26], [TOP[0] + dx * .1, TOP[1] + dy * .34], [TOP[0] + dx * .62 - s * 8, TOP[1] + dy * .46], [x, y]]; };
