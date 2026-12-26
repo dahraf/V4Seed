@@ -13,7 +13,7 @@ import sources from './sources.json';
 import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
-import { HOSTS, MAX_ADDRESSES, MAX_PAST, SERVICES, hasPast, pastQuestions, question, readAddresses, readAnswer, readPast, units } from '../src/check.js';
+import { HOSTS, MAX_ADDRESSES, MAX_PAST, OLD, SERVICES, hasPast, pastQuestions, question, readAddresses, readAnswer, readPast, units } from '../src/check.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
@@ -663,7 +663,8 @@ test('online check: only public addresses get through', () => {
   expect(readAddresses(Array.from({ length: 30 }, (_, i) => '0x' + String(i).padStart(40, '0')).join('\n'))).toMatchObject({ many: true, list: { length: MAX_ADDRESSES } });
 });
 test('online check: questions and answers', () => {
-  const [btc, eth] = SERVICES;
+  const btc = SERVICES[0];
+  const eth = SERVICES.find((s) => s.name === 'Arbitrum One'); // a network without old tokens
   expect(question(btc, '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')).toEqual({ url: 'https://mempool.space/api/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa' });
   const q = question(eth, c.SAMPLE.ethereum).body;
   expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_call', 'eth_call', 'eth_getTransactionCount']);
@@ -672,8 +673,8 @@ test('online check: questions and answers', () => {
   expect(readAnswer(btc, { chain_stats: stats(150000000, 50000000, 3), mempool_stats: stats(1, 0, 1) })).toEqual({ amounts: [{ symbol: 'BTC', amount: '1.00000001' }], sent: 4n, used: true });
   expect(readAnswer(btc, { chain_stats: stats(5, 5, 2), mempool_stats: stats(0, 0, 0) })).toEqual({ amounts: [], sent: 2n, used: true });
   const reply = (...list) => list.map((result, id) => ({ id, result })).reverse();
-  expect(readAnswer(eth, reply('0xde0b6b3a7640000', '0x' + '0'.repeat(63) + '1', '0x0', '0x2'))).toEqual({ amounts: [{ symbol: 'ETH', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: 2n, used: true });
-  expect(readAnswer(eth, reply('0x0', '0x0', '0x0', '0x0'))).toEqual({ amounts: [], sent: 0n, used: false });
+  expect(readAnswer(eth, reply('0xde0b6b3a7640000', '0x' + '0'.repeat(63) + '1', '0x0', '0x2'))).toEqual({ amounts: [{ symbol: 'ETH', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: 2n, used: true, old: [] });
+  expect(readAnswer(eth, reply('0x0', '0x0', '0x0', '0x0'))).toEqual({ amounts: [], sent: 0n, used: false, old: [] });
   // A broken answer is an error, never "nothing here".
   for (const bad of [null, {}, [], reply('0x0', '0x0', '0x0'), reply('0x0', '0x', '0x0', '0x0'), { error: 'limit' }]) expect(() => readAnswer(eth, bad)).toThrow();
   for (const bad of [null, {}, { chain_stats: stats(1, 2, 1), mempool_stats: stats(0, 0, 0) }, { chain_stats: stats('1', 0, 1), mempool_stats: stats(0, 0, 0) }]) expect(() => readAnswer(btc, bad)).toThrow();
@@ -686,8 +687,8 @@ test('online check: Tron and Solana', () => {
   const q = question(tron, 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').body;
   expect(q.map((x) => x.method)).toEqual(['eth_getBalance', 'eth_call']);
   expect(q[0].params[0]).toBe(tron.tokens[0][1].toLowerCase());
-  expect(readAnswer(tron, reply('0xf4240', '0x1'))).toEqual({ amounts: [{ symbol: 'TRX', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: undefined, used: true });
-  expect(readAnswer(tron, reply('0x0', '0x0'))).toEqual({ amounts: [], sent: undefined, used: false });
+  expect(readAnswer(tron, reply('0xf4240', '0x1'))).toEqual({ amounts: [{ symbol: 'TRX', amount: '1' }, { symbol: 'USDT', amount: '0.000001' }], sent: undefined, used: true, old: [] });
+  expect(readAnswer(tron, reply('0x0', '0x0'))).toEqual({ amounts: [], sent: undefined, used: false, old: [] });
   // Both accounts exist on Solana and name this owner and these tokens (seen on 26 December 2026).
   const accounts = ['6h5X8Gnia9xKm11SNKjHyohS921uxkAQHsT7JJmEaQkY', 'HJBFa89kpAX47JnpEP3u1TpxxQkLomY5M8XttaYx7N1Y'];
   expect(question(sol, BURN).body[2].params[0]).toEqual(accounts);
@@ -697,6 +698,20 @@ test('online check: Tron and Solana', () => {
   expect(readAnswer(sol, reply({ value: 0 }, [], { value: [null, null] }))).toEqual({ amounts: [], sent: undefined, used: false });
   for (const bad of [answer(null), answer(held(1, '1'), null), answer(null, {}), answer(null, held(1, '-1')), reply({}, [], { value: [null, null] }), reply({ value: 0 }, null, { value: [null, null] })]) expect(() => readAnswer(sol, bad)).toThrow();
   expect(() => readAnswer(tron, [{ id: 0, result: '0x0' }, { id: 1, error: { code: -32005 } }])).toThrow();
+});
+test('online check: old tokens', () => {
+  const eth = SERVICES.find((s) => s.name === 'Ethereum');
+  const calls = question(eth, c.SAMPLE.ethereum).body;
+  for (const x of OLD.Ethereum) expect(calls.some((q) => q.params[0].to === x.contract)).toBe(true);
+  for (const [network, list] of Object.entries(OLD)) for (const x of list) {
+    expect(SERVICES.some((s) => s.name === network)).toBe(true);
+    expect(readAddresses(x.contract.toLowerCase()).list[0].address).toBe(x.contract); // its checksum is right
+    expect(Object.keys(CHECK_TEXT)).toContain(x.how);
+    if (x.site) expect(x.site).toMatch(/^https:\/\//);
+  }
+  // Holds one MKR and nothing else.
+  const answer = calls.map((q) => ({ id: q.id, result: q.params[0].to === OLD.Ethereum[1].contract ? '0xde0b6b3a7640000' : '0x0' }));
+  expect(readAnswer(eth, answer)).toEqual({ amounts: [{ symbol: 'MKR', amount: '1' }], sent: 0n, used: true, old: [OLD.Ethereum[1]] });
 });
 test('online check: latest transactions', () => {
   const find = (n) => SERVICES.find((s) => s.name === n);

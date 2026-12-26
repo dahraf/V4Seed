@@ -90,7 +90,7 @@ A second phone or computer, freshly reset, is the safest place.
 
 ## Check an address online
 
-The [address check](https://dahraf.github.io/V4Seed/check.html#en) is a separate page. It shows whether an address holds or held anything on Bitcoin, Ethereum, BNB Smart Chain, Arbitrum One, Polygon, Base, Tron or Solana: the main coin, USDT and USDC. For Bitcoin and Tron it also lists the latest transactions and lets you follow an address to the next one. It asks mempool.space, PublicNode and TronGrid, which see the address and your IP address. It never needs words or keys, and clears them if they are pasted. None of its network code is in `v4seed.html`.
+The [address check](https://dahraf.github.io/V4Seed/check.html#en) is a separate page. It shows whether an address holds or held anything on Bitcoin, Ethereum, BNB Smart Chain, Arbitrum One, Polygon, Base, Tron or Solana: the main coin, USDT and USDC. It finds five old tokens (MATIC, MKR, GNT, RNDR, LEND) and names the page of their own project for the exchange. For Bitcoin and Tron it also lists the latest transactions and lets you follow an address to the next one. It asks mempool.space, PublicNode and TronGrid, which see the address and your IP address. It never needs words or keys, and clears them if they are pasted. None of its network code is in `v4seed.html`.
 
 ## What protects you
 
