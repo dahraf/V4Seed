@@ -145,6 +145,14 @@ function drawSteps() {
   }
 }
 
+// The side menu can be longer than a low window, so the chosen line comes into view.
+export function showPlace() {
+  const line = $('nav').querySelector('[aria-current]');
+  if (!line) return;
+  const [a, b] = [line, $('nav')].map((x) => x.getBoundingClientRect());
+  if (a.bottom > b.bottom - 32) $('nav').scrollTop += a.bottom - b.bottom + 32;
+  else if (a.top < b.top + 16) $('nav').scrollTop -= b.top + 16 - a.top;
+}
 export function go(next) {
   if (next === app.view) return;
   if ($('nets').open) $('nets').close();
@@ -155,6 +163,7 @@ export function go(next) {
   app.notice = '';
   app.view = next;
   render();
+  showPlace();
   $('main').focus({ preventScroll: true });
   scrollTo(0, 0);
 }

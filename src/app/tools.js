@@ -7,7 +7,7 @@ import { error, value } from './elements.js';
 import { openVault } from './keystore.js';
 import { network } from './networks.js';
 import { parts } from './page.js';
-import { $, t } from './state.js';
+import { $, list, t } from './state.js';
 import { hex, show, wifName, wifVersion } from './tool-parts.js';
 import { job } from './work.js';
 
@@ -16,7 +16,7 @@ function showKey() {
   const key = core.readKey($('key').value, net);
   if (!key) return error('key', t('keyErr'));
   const row = key.compressed ? core.keyRow(net, $('form').value, key.priv) : null;
-  show(() => (row?.address ? value(`${t('address')}, ${net.name}`, row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
+  show(() => (row?.address ? value(list([t('address'), net.name]), row.address) : []), () => (row ? value(t('pub'), row.publicKey) : []),
     () => value(wifName(key.compressed), core.writeWif(key.priv, key.compressed, wifVersion(net), net), { secret: true }), () => value('hex', hex(key.priv), { secret: true }));
 }
 

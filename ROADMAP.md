@@ -61,7 +61,7 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## 0.12 - an icon in the tab
 - The V4 logo on every page and in the downloaded file.
 
-## 0.13 - current: steadier code, same results
+## 0.13 - steadier code, same results
 Work inside the code, in this order, all six done. A visitor notices nothing, except that long searches get faster.
 1. Automatic browser tests of the main tasks: find, repair words, create words.
 2. Type checking of the JavaScript as it is, without a change in behaviour.
@@ -79,7 +79,12 @@ Rules for all six:
 - One step at a time, each in its own branch and pull request, with all tests run before and after.
 - Nothing is merged or published without the owner's approval.
 
-## 0.14 - more proof and real devices
+## 0.14 - current: clearer pages
+
+- Roomier side menu, visible second buttons, all checks shown at once, and the faults found in a review of every page and task.
+- All twelve tasks and the main pages were run in Firefox and in WebKit, the engine of Safari, at phone size. Real devices are still open.
+
+## 0.15 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
 - Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.

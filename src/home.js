@@ -56,6 +56,12 @@ $('pass3').onchange = () => { turned = performance.now(); $('say3').textContent 
 $('addr3').textContent = net.eth.a;
 let S3;
 try { S3 = makeScene($('scene'), { small: phone.matches, still }); } catch (e) { console.log('no 3D', e.message); document.documentElement.classList.add('no3d'); }
+// Without 3D a drawing stands under the first text of a phone, in the room which that text leaves.
+if (!S3) {
+  const room = () => $('still').style.setProperty('--room', Math.max(0, innerHeight - pins[0].say.getBoundingClientRect().bottom - scrollY - 16) + 'px');
+  addEventListener('resize', room);
+  document.fonts.ready.then(room);
+}
 
 const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.dataset.ch, say: el.querySelector('.say') }));
 // The menu of a phone opens without this script. The script only closes it again.
@@ -97,7 +103,9 @@ function frame(now) {
 
   for (const p of pins) {
     const inn = p.i === 0 ? 1 : step(p.i - (phone.matches ? .34 : .3), p.i - (phone.matches ? .06 : .04), q), outt = phone.matches ? step(p.i + .5, p.i + .62, q) : step(p.i + .52, p.i + .74, q);
-    const o = inn * (1 - outt); p.say.style.opacity = o; p.say.style.visibility = o < .01 ? 'hidden' : 'visible'; p.say.classList.toggle('on', o > .55);
+    // On a phone a text is gone before it reaches the picture above it. The last one stays, there the picture gives way.
+    const left = phone.matches && p.i && p.i < 5 ? clamp(1 + p.say.parentElement.getBoundingClientRect().top / 45) : 1;
+    const o = inn * (1 - outt) * left; p.say.style.opacity = o; p.say.style.visibility = o < .01 ? 'hidden' : 'visible'; p.say.classList.toggle('on', o > .55);
     p.say.style.transform = still ? '' : `translateY(${(1 - inn) * 26 - outt * 26}px)`;
   }
 
@@ -140,7 +148,12 @@ function frame(now) {
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pins[Math.min(5, i)].say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
   const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
-  if (phone.matches) $('scene').style.setProperty('--cut', lerp(a.cut ?? vh, b.cut ?? vh, k) + 'px');
+  if (phone.matches) {
+    const last = pins[5].say, top = +last.style.opacity > .5 ? last.getBoundingClientRect().top - 6 : vh;
+    $('scene').style.setProperty('--cut', Math.min(lerp(a.cut ?? vh, b.cut ?? vh, k), top) + 'px');
+    const gone = at ? -pins[at].say.parentElement.getBoundingClientRect().top : 0;
+    if (gone > 0) $('tags').style.opacity = Math.min(+$('tags').style.opacity, clamp(1 - gone / 60));
+  }
   const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k), wide: !phone.matches };
   $('scene').classList.toggle('top', phone.matches && q > .9 && !end);
   document.body.style.setProperty('--gx', phone.matches ? '50%' : ltr ? '70%' : '30%');

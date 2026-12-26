@@ -21,9 +21,9 @@ let page = null;
 afterEach(() => { page?.close(); page = null; });
 
 // Opens one task on a phone-sized screen. It starts online, as most visitors do.
-async function open(task, { online = false, before = '', lang = 'en' } = {}) {
+async function open(task, { online = false, before = '', lang = 'en', width = 390, height = 844 } = {}) {
   if (!path) throw new Error('No Chrome or Chromium found');
-  page = new Bun.WebView({ width: 390, height: 844, backend: { type: 'chrome', path, argv: process.getuid?.() === 0 ? ['--no-sandbox'] : [] } });
+  page = new Bun.WebView({ width, height, backend: { type: 'chrome', path, argv: process.getuid?.() === 0 ? ['--no-sandbox'] : [] } });
   if (before) { await page.navigate('about:blank'); await page.cdp('Page.enable'); await page.cdp('Page.addScriptToEvaluateOnNewDocument', { source: before }); }
   await page.navigate(`${FILE}#${task},${lang}`);
   await page.cdp('Network.enable');
@@ -187,3 +187,20 @@ for (const [task, form, title] of [['find', 'form-find', 'found'], ['assets', 'f
     await press('#practice');
     expect(await answer(form)).toContain(TEXT[title][LANGS.findIndex((l) => l.id === 'en')]);
   }, LIMIT);
+
+// The side menu of a computer: no text is cut off, and in a low window the chosen line is in view.
+browser('side menu: every language fits, and the chosen task is in view', async () => {
+  for (const { id } of LANGS) {
+    await open('terms', { lang: id, online: true, width: 1280, height: 720 });
+    expect(await read("[...document.querySelectorAll('#nav :is(button,a,span)')].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== 'inline').length")).toBe(0);
+    expect(await read("(() => { const [a, b] = ['#nav [aria-current]', '#nav'].map((x) => document.querySelector(x).getBoundingClientRect()); return a.height > 0 && a.top >= b.top && a.bottom <= b.bottom && scrollY === 0; })()")).toBe(true);
+    page.close();
+    page = null;
+  }
+}, LIMIT);
+
+// Persian numbers belong to plain lists only, not to the line of a derivation path or the words.
+browser('derivation path: no stray numbers in Persian', async () => {
+  await open('keys', { lang: 'fa', online: true });
+  expect(await read("(() => { const n = document.createElement('ol'); n.className = 'path'; document.querySelector('#place-parts').append(n); return getComputedStyle(n).listStyleType; })()")).toBe('none');
+}, LIMIT);
