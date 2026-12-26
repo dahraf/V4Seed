@@ -1,6 +1,6 @@
 # Changelog
 
-## Not published yet
+## 0.13 - 26 December 2026
 
 - Corrected: if the self-test at the start fails, the page again says that the device gave a wrong answer and must not be used. It said "Damaged key". The fields stayed locked in both cases.
 - Corrected: the QR button on the online BEP2 page works.

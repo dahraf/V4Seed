@@ -58,16 +58,11 @@ Harmony and Ethereum paths, one file, Persian and English, offline lock.
 ## 0.11 - English first, and phones
 - English by default, with the language of the browser before it. Light and dark next to the flag. Phone faults of 0.10 corrected.
 
-## 0.12 - current: an icon in the tab
+## 0.12 - an icon in the tab
 - The V4 logo on every page and in the downloaded file.
 
-## 0.13 - more proof and real devices
-- Published vectors or sources for the 43 networks that are only compared with the older tool.
-- One real BEP2 recovery from start to end.
-- Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
-
-## Steadier code, same results
-Work inside the code, in this order, all six done but not yet published. A visitor notices nothing, except that long searches get faster.
+## 0.13 - current: steadier code, same results
+Work inside the code, in this order, all six done. A visitor notices nothing, except that long searches get faster.
 1. Automatic browser tests of the main tasks: find, repair words, create words.
 2. Type checking of the JavaScript as it is, without a change in behaviour.
 3. The core in TypeScript: `engine`, `phrase`, `recover`, `search`, `chains`.
@@ -83,6 +78,11 @@ Rules for all six:
 - Tests use public sample phrases only.
 - One step at a time, each in its own branch and pull request, with all tests run before and after.
 - Nothing is merged or published without the owner's approval.
+
+## 0.14 - more proof and real devices
+- Published vectors or sources for the 43 networks that are only compared with the older tool.
+- One real BEP2 recovery from start to end.
+- Chrome, Firefox and Samsung Internet on Android, Safari on iPhone, keyboard and screen readers.
 
 ## 1.0 - public release
 - Signed release tag and published SHA-256.
