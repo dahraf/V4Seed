@@ -331,6 +331,7 @@ const SOURCED = [
   'XZC Zcoin (rebranded to Firo)', 'ZCL Zclassic',
 ];
 
+/** @returns {(entry: any[]) => Readonly<Network>} */
 const make = (classic) => ([ticker, name, coin, kind, options = {}]) => {
   const [type, ...args] = kind.split(':');
   const id = `${ticker} ${name}`;

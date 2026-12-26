@@ -46,6 +46,7 @@ let whenStopped = null; // what a long search says when it is stopped
 let agreed = false; // the visitor saw how long the search takes and started it
 
 const num = (n) => Number(n).toLocaleString(LANGS[langAt(lang)].num);
+/** @type {(k: string, ...args: any[]) => any} */
 const t = (k, ...args) => { const v = TEXT[k][langAt(lang)]; return typeof v === 'function' ? v(...args) : v; };
 const list = (items) => items.join(`${LANGS[langAt(lang)].comma} `);
 
@@ -620,7 +621,7 @@ function drawTrust() {
       el('section', { className: 'tile no' }, head('warn', 'gExpert', t('tNot')), marks('no', t('tNotList'))),
       el('section', { className: 'tile' }, head('report', 'gMake', t('proof')), proofs, el('p', { className: 'hint' }, t('proofBy'))),
       el('section', { className: 'tile' }, head('hash', 'gLearn', t('tCheck')), el('p', {}, t('tCheckText')),
-        ...[[['windows'], 'Windows', 'certutil -hashfile v4seed.html SHA256'], [['apple'], 'macOS', 'shasum -a 256 v4seed.html'], [['linux', 'android'], 'Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([marksOf, os, cmd]) => [el('h3', {}, ...marksOf.map(sign), os), el('pre', {}, cmd)]),
+        ...[[['windows'], 'Windows', 'certutil -hashfile v4seed.html SHA256'], [['apple'], 'macOS', 'shasum -a 256 v4seed.html'], [['linux', 'android'], 'Linux, Android (Termux)', 'sha256sum v4seed.html']].flatMap(([marksOf, os, cmd]) => [el('h3', {}, ... /** @type {string[]} */ (marksOf).map(sign), os), el('pre', {}, cmd)]),
         head('plane', 'gFix', t('tBest')), el('p', {}, t('tBestText')))),
     el('p', { className: 'warn' }, t('tFake')),
     el('section', { className: 'tile' }, head('columns', 'gStart', t('tNets')), el('p', {}, t('tNetsText', num(published.length), num(sourced.length), num(compared.length), num(core.NETWORKS.length))),
@@ -721,6 +722,7 @@ function go(next) {
 
 // Returns { tree, phrase, seed, form, depth } or null after showing what is wrong.
 // kinds: which words the job can use. fits(kind) says so for the chosen network or address.
+/** @returns {Promise<{ tree: Tree, form?: string, phrase?: string, seed?: Uint8Array, depth: number, kind?: string, more?: any[] } | null>} */
 async function openSource(mine, net, fits = (kind) => kind === 'bip39') {
   const kind = view === 'repair' ? 'phrase' : $('src-kind').value;
   if (kind === 'xkey') {
@@ -884,6 +886,7 @@ const find = job(async (mine) => {
 // ---------- long searches ----------
 
 // Lets the page draw and answer. A timer would be slowed down in a tab that is not in front.
+/** @type {() => Promise<void>} */
 const breathe = () => new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
 const span = (ms) => { const [unit, size] = ms < 90 * 60000 ? ['minutes', 60000] : ms < 48 * 3600000 ? ['hours', 3600000] : ['days', 86400000]; return t('span')[unit](num(Math.max(1, Math.ceil(ms / size)))); };
 const ASK_FROM = 20 * 60000; // a longer search starts only after the visitor has seen how long it takes

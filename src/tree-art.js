@@ -5,6 +5,7 @@ const n1 = (x) => Math.round(x * 10) / 10;
 
 // What a picture shows: missing = numbers of lost words, mixed = words out of order, lit = the branch that counts, away = the branch a wallet looks at by mistake,
 // coin = colour of that branch, ghost = a second tree from a passphrase, taken = the words are in wrong hands, cut = pieces of the words, from = tokens that leave a grey branch.
+/** @param {{ missing?: number[], mixed?: boolean, lit?: number, away?: number, coin?: string, ghost?: boolean, taken?: boolean, cut?: boolean, from?: number, key?: string }} [what] */
 export function treeArt({ missing = [], mixed = false, lit = -1, away = -1, coin, ghost = false, taken = false, cut = false, from = -1, key = '' } = {}) {
   const out = [], gold = taken ? '#ff6b6b' : '#ffc94d';
   const cx = 200, base = 232;

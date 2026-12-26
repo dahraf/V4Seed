@@ -17,6 +17,7 @@ An offline, single-file page for BIP39 phrases: find an address, repair and crea
 
 ## Commands
 - `bun test`. `test/browser.test.js` clicks through the built `v4seed.html` in Chrome, so run `bun build.js` first after a change in `src/`.
+- `bun test/types.js` checks the types of `src/` with TypeScript, which it downloads the first time. It changes no file. Say what a value is in a comment (`/** @type {…} */`) or in `src/types.d.ts`.
 - `bun build.js` rewrites `v4seed.html` and `SHA256SUMS`. Commit both. CI fails if they are stale. Use Bun 1.4.5.
 
 ## Style

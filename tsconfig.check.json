@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "checkJs": true,
+    "strict": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": [],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/*.js", "src/types.d.ts"],
+  "exclude": ["src/sw.js"]
+}

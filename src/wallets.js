@@ -85,6 +85,7 @@ function oldTree(words) {
 }
 
 // The keys behind the words, for rowAt(). `kind` is one that phraseKinds() found. Null: wrong password.
+/** @returns {Promise<Tree | null>} */
 export async function openWords(kind, text, pass = '') {
   const words = normalizePhrase(text);
   if (kind === 'electrumOld') return { kind, ...oldTree(words) };

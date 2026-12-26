@@ -120,7 +120,7 @@ function deriveP256(seed, path, label) {
 }
 
 const nanoCurve = eddsa(ed25519.Point, blake2b, {
-  adjustScalarBytes: (b) => { b[0] &= 248; b[31] &= 127; b[31] |= 64; return b; },
+  adjustScalarBytes: (/** @type {any} */ b) => { b[0] &= 248; b[31] &= 127; b[31] |= 64; return b; },
 });
 
 // ---------- encodings ----------
@@ -397,6 +397,7 @@ export function rowAt(tree, net, form, path, raw = false) {
     tree.parentPath = base;
   }
   const node = tree.parent.derive('m' + path.slice(cut));
+  /** @type {{ path: string, address: string, publicKey: string, privateKey: string, raw?: Uint8Array }} */
   const row = { path, ...describe(net, form, node.publicKey, node.privateKey) };
   if (raw && node.privateKey) row.raw = node.privateKey.slice();
   node.wipePrivateData();
@@ -415,6 +416,7 @@ function oldElectrum({ secret, master }, net, form, path) {
 }
 
 // words: { entropy, pass } of a BIP39 phrase, for the networks that start from them.
+/** @returns {Tree} */
 export function treeFromSeed(seed, words = {}) {
   return { seed: seed.slice(), root: HDKey.fromMasterSeed(seed), entropy: words.entropy?.slice(), pass: words.pass };
 }

@@ -31,7 +31,7 @@ async function keep() {
   try {
     const { installing, waiting, active } = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     const worker = installing ?? waiting ?? active;
-    if (worker.state !== 'activated') await new Promise((done, fail) => worker.addEventListener('statechange', () => { if (worker.state === 'activated') done(); if (worker.state === 'redundant') fail(new Error('redundant')); }));
+    if (worker.state !== 'activated') await new Promise((/** @type {(x?: any) => void} */ done, fail) => worker.addEventListener('statechange', () => { if (worker.state === 'activated') done(); if (worker.state === 'redundant') fail(new Error('redundant')); }));
     state = (await kept()) ? 'ready' : 'failed';
   } catch { state = 'failed'; }
   render();
