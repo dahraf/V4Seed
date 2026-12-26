@@ -273,12 +273,14 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
     rootEnd.push(c.getPointAt(1).add(V(x * .3, -.1, z * .2)));
   }
   const roots = new T.InstancedMesh(bitGeo, bitMat, 132); roots.frustumCulled = false; scene.add(roots);
+  let hot = 0;
   function drawRoots(s, t) {
+    hot += (s.rootsHot - hot) * (still ? 1 : .08);
     roots.visible = s.roots > .001; if (!roots.visible) return;
     rootAt.forEach((o, i) => {
       const g = step(o.u * .6, .4 + o.u * .6, s.roots), run = still ? 0 : Math.exp(-(((1 - o.u) - ((t * .32 + o.w * .27) % 1.6)) ** 2) * 60);
-      dummy.position.copy(o.p); dummy.rotation.set(.4 + i, .5 + i * .3, 0); dummy.scale.setScalar(Math.max(.0001, g * ((o.on ? .2 : .1) + run * .06))); dummy.updateMatrix(); roots.setMatrixAt(i, dummy.matrix);
-      col.copy(o.on ? WORD : ZERO).multiplyScalar(1 + run * .9); roots.setColorAt(i, col);
+      dummy.position.copy(o.p); dummy.rotation.set(.4 + i, .5 + i * .3, 0); dummy.scale.setScalar(Math.max(.0001, g * ((o.on ? .2 : .1) + run * .06) * (1 + hot * .28))); dummy.updateMatrix(); roots.setMatrixAt(i, dummy.matrix);
+      col.copy(o.on ? WORD : ZERO).multiplyScalar(1 + run * .9 + hot * .45); roots.setColorAt(i, col);
     });
     roots.instanceMatrix.needsUpdate = roots.instanceColor.needsUpdate = true;
   }
@@ -375,7 +377,7 @@ panel(-6, 5, 12, 5, 9, '#ffe2c8', 2.6); panel(4, 1, 14, 2.2, 14, '#ffc79c', 1.5)
   const ethC = byKey.eth;
   const marks = { m: M, purpose: forks["44'"], coin: ethC.node, account: ethC.acct, change: ethC.change, index: ethC.end };
   return {
-    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, high(chains[n]) * K + (K > 1 ? .28 * K : 0), 0)), addrAt: () => E.clone().add(V(0, LIFT * K, 0)), keyAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
+    size, mouse, project, marks, rootEnd, chainAt: (n) => E.clone().add(V(0, high(chains[n]) * K + (K > 1 ? .28 * K : 0), 0)), tipOf: (k) => byKey[k].end, addrAt: () => E.clone().add(V(0, LIFT * K, 0)), keyAt: E, row: (r) => V(-1.05, (5.5 - r) * .43, 0), bitRow: (r) => V(2.75, (5.5 - r) * .43, 0),
     half: (up, split, out) => out ? V(0, (up ? 1 : -1) * (1.15 + split), 0) : V(1.15, (up ? 1 : -1) * (.54 + split), 1), winAt: ethC.leaves[D.lost - 1],
     pick(x, y) { ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), cam); return ray.intersectObjects(hits.filter((h) => h.parent.visible))[0]?.object.userData.k; },
     draw(s, off, t, dt) { aim(s.q, off, t); drawBits(s, dt); drawTree(s, t, dt); drawChains(s, t); drawRoots(s, t); gl.render(scene, cam); },

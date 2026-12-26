@@ -5,12 +5,13 @@ import { HOME } from './text.js';
 import { at } from './lang.js';
 import { CLOSED } from './icons.js';
 import { makeScene } from './scene.js';
+import { MONEY } from './money.js';
 import { bitsOf, clamp, lerp, morph, paint, settle, step, still } from './mosaic.js';
 
 const $ = (id) => document.getElementById(id);
 const lang = at(document.documentElement.lang);
 const ltr = document.documentElement.dir === 'ltr';
-const say = (k, ...values) => { const v = HOME[k][lang]; return typeof v === 'function' ? v(...values) : v; };
+const say = (k, ...values) => { const v = HOME[k][lang] ?? HOME[k][1]; return typeof v === 'function' ? v(...values) : v; };
 const num = (n) => (lang ? String(n) : String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
 const phone = matchMedia('(max-width:820px)');
 const NAMES = { bnb: 'BNB Smart Chain', xrp: 'XRP', atom: 'Cosmos' };
@@ -23,18 +24,21 @@ const HEX = '0123456789abcdef', B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefgh
 // Gold is for the recovery words everywhere on the page, green only for something found.
 const PAL = { past: '#ecd9a4', left: '#e0a100', now: '#8a5a00' };
 
-// ---------- hero ----------
-const heroNets = ['btc', 'eth', 'bnb', 'sol', 'trx', 'ton', 'xrp', 'doge', 'ltc'];
-let picked = '', auto = true;
-$('chips').innerHTML = heroNets.map((k) => `<button type="button" data-k="${k}" aria-label="${nameOf(k)}" title="${nameOf(k)}">${logo(k)}</button>`).join('');
-function pick(k, ms) {
-  if (picked === k) return;
-  picked = k;
-  for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.k === k);
-  $('hpath').textContent = net[k].path; settle($('haddr'), net[k].a, ms);
+// ---------- hero: what do you still have? Each door lights its own part of the tree ----------
+const heroNets = ['btc', 'eth', 'sol', 'trx', 'ton', 'xrp', 'doge', 'ltc'];
+let picked = 'btc', auto = true, door = 'words', opened = -1e9;
+const doorButtons = [...document.querySelectorAll('.doors button')];
+function openDoor(b) {
+  if (door !== b.dataset.door) opened = performance.now();
+  door = b.dataset.door; auto = true;
+  for (const x of doorButtons) { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; }
+  for (const x of document.querySelectorAll('.room')) x.hidden = x.dataset.door !== door;
 }
-$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { auto = false; pick(b.dataset.k); } });
-pick('btc', 1);
+doorButtons.forEach((b, i) => {
+  b.onclick = () => openDoor(b);
+  b.onkeydown = (e) => { const way = { ArrowRight: ltr ? 1 : -1, ArrowLeft: ltr ? -1 : 1 }[e.key]; if (way) { const n = doorButtons.at((i + way) % 4); openDoor(n); n.focus(); } };
+});
+const pick = (k) => { picked = k; };
 
 // ---------- labels that follow the 3D scene ----------
 const tag = (cls, html) => { const s = document.createElement('span'); s.className = cls; s.innerHTML = html; $('tags').append(s); return s; };
@@ -47,6 +51,7 @@ const pathParts = ['m', "44'", "60'", "0'", '0', '0'];
 const pathNames = say('marks');
 const markKeys = ['m', 'purpose', 'coin', 'account', 'change', 'index'];
 const pathTags = pathParts.map((p, i) => tag('n', `<code>${p}</code><i>${pathNames[i]}</i>`));
+const heroTag = tag('ad', ''), heroKey = tag('key-tag', keyTag.innerHTML);
 const winTag = tag('win', D.tries[D.lost - 1][0]);
 $('path').innerHTML = pathParts.map((p, i) => `<span>${i ? '/' : ''}${p}</span>`).join('');
 $('target').textContent = D.tries[D.lost - 1][1];
@@ -68,6 +73,7 @@ const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.da
 const menu = document.querySelector('.menu');
 document.addEventListener('click', (e) => { if (!menu.contains(/** @type {any} */ (e.target))) menu.open = false; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+const pinOf = (i) => pins.find((p) => p.i >= i) ?? pins.at(-1);
 const cover = $('cover'), last = $('last'), head = document.querySelector('header');
 let vh = innerHeight, vw = innerWidth, q = 0, aimQ = 0, covered = false, lastY = 0;
 
@@ -81,7 +87,7 @@ function readScroll() {
   for (const p of pins) {
     const r = p.el.getBoundingClientRect(), f = -r.top / (r.height - vh);
     if (f < 0) break;
-    aimQ = p.i + (f <= 1 ? f * .5 : .5 + clamp((-r.top - (r.height - vh)) / (vh * GAP)) * .5);
+    const next = pinOf(p.i + 1).i || p.i + 1; aimQ = f <= 1 ? p.i + f * .5 : lerp(p.i + .5, Math.max(p.i + 1, next), clamp((-r.top - (r.height - vh)) / (vh * GAP)));
   }
   if (aimQ > 5.5) aimQ = 5.5;
 }
@@ -109,7 +115,7 @@ function frame(now) {
     p.say.style.transform = still ? '' : `translateY(${(1 - inn) * 26 - outt * 26}px)`;
   }
 
-  if (q < .6 && auto && !still && t - lastPick > 3.6 && t > 3) { lastPick = t; if (t > 6) pick(heroNets[(heroNets.indexOf(picked) + 1) % heroNets.length]); }
+  if (q < .6 && auto && !still && t - lastPick > 3.6 && t > 3) { lastPick = t; if (door === 'address') pick(heroNets[(heroNets.indexOf(picked) + 1) % heroNets.length]); }
 
   // chapter 2: the real value after each of the recorded rounds
   const ri = Math.round(clamp((f(2) - .06) / .78) * (D.rounds.length - 1));
@@ -126,32 +132,34 @@ function frame(now) {
 
   if (!S3) return;
   const end = q > 5.6, again = still ? 1 : clamp((now - turned) / 1700), regrow = again < .3 ? 1 - step(0, .3, again) : step(.42, 1, again);
+  // A new wallet: the seed is there first, then its tree grows.
+  const born = door === 'fresh' && !still && q < .6 ? clamp((now - opened) / 3200) : 1;
   const words = step(.56, .98, q) * (1 - step(1.54, 1.98, q));
-  const grow = (q < 1 ? grown * (1 - step(.42, .74, q)) : step(2.6, 3.0, q)) * regrow;
+  const grow = (q < 1 ? Math.min(grown, step(.2, 1, born)) * (1 - step(.42, .74, q)) : step(2.6, 3.0, q)) * regrow;
   const narrow = phone.matches ? .65 : .5;
   const s = {
-    roots: q < 1 ? intro * (1 - step(.42, .66, q)) : phone.matches ? step(5.6, 5.9, q) : step(2.75, 3.02, q),
+    rootsHot: q < .6 && door === 'words' ? 1 : 0, roots: q < 1 ? intro * step(0, .45, born) * (1 - step(.42, .66, q)) : phone.matches ? step(5.6, 5.9, q) : step(2.75, 3.02, q),
     q, intro, show: end || !phone.matches ? 1 : 1 - step(3.62, 3.88, q), words, grow, split: 0, other: $('pass3').checked,
     check: step(1.02, 1.14, q),
     data: q < .5 ? 'master' : q < 1.72 ? 'phrase' : q < 2.62 ? 'round' : 'master', round: ri,
-    sel: q < .8 ? (picked === 'bnb' ? 'eth' : picked) : end ? '' : 'eth', selA: q < .8 ? (grown > .95 ? 1 : 0) : q < 4.85 ? 1 : phone.matches ? 0 : .4,
+    sel: q < .8 ? { words: '', address: picked, key: 'eth', fresh: '' }[door] : end ? '' : 'eth', selA: q < .8 ? (grown > .95 ? 1 : 0) : q < 4.85 ? 1 : phone.matches ? 0 : .4,
     reach: q > .9 && q < 3.6 ? reach * 1.04 : 2,
-    dim: q < .8 ? .35 : end ? 0 : phone.matches ? step(3.03, 3.2, q) : step(3.09, 3.18, q) * .8, tryAt: done || q < 4.98 || end ? -9 : tr, found: end ? 0 : step(.76, .84, sf) * (q > 4.9 ? 1 : 0),
+    dim: q < .8 ? { words: .8, address: .7, key: .7, fresh: 0 }[door] : end ? 0 : phone.matches ? step(3.03, 3.2, q) : step(3.09, 3.18, q) * .8, tryAt: done || q < 4.98 || end ? -9 : tr, found: end ? 0 : step(.76, .84, sf) * (q > 4.9 ? 1 : 0),
     all: end ? .5 + (still ? 0 : Math.sin(t * .8) * .2) : 0, others: end ? 1 : phone.matches ? 1 - step(3.04, 3.16, q) : 1 - step(3.09, 3.18, q), hide: end || !phone.matches ? 0 : narrow * step(3.04, 3.16, q) + (1 - narrow) * step(3.55, 3.85, q),
     ethLogo: end ? 1 : 1 - step(3.6, 3.85, q), addr: step(3.7, 3.95, q) * (1 - step(4.6, 4.8, q)), chain: step(3.72, 4.04, q) * (1 - step(4.5, 4.68, q)),
   };
   // the part of the screen that belongs to the picture
   // on a wide screen: everything beside the text, from the edge of the window to the edge of the text
-  const beside = (i) => { const r = pins[Math.min(5, i)].say.getBoundingClientRect(), gap = Math.min(56, vw * .03), x0 = ltr ? r.right + gap : gap, x1 = ltr ? vw - gap : r.left - gap, top = 74, low = vh - 22; return { x: (x0 + x1) / 2 / vw - .5, y: (top + low) / 2 / vh - .5, w: (x1 - x0) / vw, h: (low - top) / vh }; };
+  const beside = (i) => { const r = pinOf(i).say.getBoundingClientRect(), gap = Math.min(56, vw * .03), x0 = ltr ? r.right + gap : gap, x1 = ltr ? vw - gap : r.left - gap, top = 74, low = vh - 22; return { x: (x0 + x1) / 2 / vw - .5, y: (top + low) / 2 / vh - .5, w: (x1 - x0) / vw, h: (low - top) / vh }; };
   const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
-  const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pins[Math.min(5, i)].say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
+  const free = (i) => { const r = pinOf(i).say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .17, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pinOf(i).say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
   const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
   if (phone.matches) {
-    const last = pins[5].say, top = +last.style.opacity > .5 ? last.getBoundingClientRect().top - 6 : vh;
+    const last = pinOf(5).say, top = +last.style.opacity > .5 ? last.getBoundingClientRect().top - 6 : vh;
     $('scene').style.setProperty('--cut', Math.min(lerp(a.cut ?? vh, b.cut ?? vh, k), top) + 'px');
-    const gone = at ? -pins[at].say.parentElement.getBoundingClientRect().top : 0;
+    const gone = at ? -pinOf(at).say.parentElement.getBoundingClientRect().top : 0;
     if (gone > 0) $('tags').style.opacity = Math.min(+$('tags').style.opacity, clamp(1 - gone / 60));
   }
   const off = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k), wide: !phone.matches };
@@ -171,6 +179,10 @@ function frame(now) {
   }
   chainTags.forEach((el, i) => put(el, S3.chainAt(i), s.chain, phone.matches ? vw * .47 - 14 : 0, phone.matches ? (i ? -34 : 36) : -17, phone.matches ? -100 : -50));
   put(addrTag, S3.addrAt(), s.addr, phone.matches ? -20 : 26, 0, phone.matches ? -100 : 0);
+  const ho = q < .5 && grown > .95 && (now - opened > 500 || still) ? 1 : 0;
+  if (door === 'address' && heroTag.dataset.k !== picked) { heroTag.dataset.k = picked; heroTag.textContent = short(net[picked].a); }
+  put(heroTag, S3.tipOf(picked), door === 'address' ? ho : 0, 0, phone.matches ? 24 : 42, -50);
+  put(heroKey, S3.tipOf('eth'), door === 'key' ? ho : 0, 0, phone.matches ? 24 : 42, -50);
   put(keyTag, S3.keyAt, s.addr, phone.matches ? -20 : 26, phone.matches ? 6 : 4, phone.matches ? -100 : 0);
   $('skip').classList.toggle('on', q > .45 && q < 5.3);
   phone.matches ? put(winTag, S3.winAt, s.found, 0, -40, -50) : put(winTag, S3.winAt, s.found, 34, 0, 0);
@@ -179,13 +191,37 @@ function frame(now) {
 if (S3) {
   const fit = () => S3.size(document.documentElement.clientWidth, $('scene').clientHeight); fit(); addEventListener('resize', fit);
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { S3.mouse.x = e.clientX / innerWidth - .5; S3.mouse.y = e.clientY / innerHeight - .5; } });
-  addEventListener('click', (e) => { if (q > .5 || e.target.closest('a,button,.say')) return; let k = S3.pick(e.clientX, e.clientY); if (k) { if (k in net) { auto = false; pick(k); } } });
+  addEventListener('click', (e) => { if (q > .5 || e.target.closest('a,button,.say')) return; let k = S3.pick(e.clientX, e.clientY); if (k) { if (k in net) { openDoor(doorButtons[1]); auto = false; pick(k); } } });
 }
 // Read or jump without the picture ready: the page itself never waits for it.
 requestAnimationFrame(frame);
 
-// ---------- one missing word ----------
+// ---------- following money: the same tree, now of payments ----------
 const seen = (el, fn, amount = .35) => { const o = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: amount }); o.observe(el); };
+{
+  const box = $('money'), H = 1.12, day = new Intl.DateTimeFormat(['fa-IR-u-ca-gregory', 'en-GB'][lang] ?? document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const amount = (n) => n.toLocaleString(lang ? 'en' : 'fa') + ' BTC', cut = (x) => `${x.slice(0, 6)}…${x.slice(-4)}`;
+  const edges = MONEY.flatMap((n, i) => n.from.map(([a, btc]) => ({ a, b: i, btc })));
+  const line = ({ a, b, btc }) => { const [x, y] = MONEY[a].at, [u, v] = MONEY[b].at, h = (v - y) * H; const d = `M${x} ${y * H}C${x} ${y * H + h * .5} ${u} ${v * H - h * .5} ${u} ${v * H}`; return `<g data-e="${a}-${b}"><path class="flow" pathLength="1" d="${d}" stroke-width="${(btc / 10000 * 6.5).toFixed(2)}"/><path class="run" d="${d}"/></g>`; };
+  box.innerHTML = `<svg viewBox="0 0 100 ${100 * H}" aria-hidden="true">${edges.map(line).join('')}</svg>` + MONEY.map((n, i) => {
+    const role = say('traceRoles')[n.role], sum = n.from.reduce((s, x) => s + x[1], 0) || 10000;
+    return `<div class="stop${i === 1 ? ' first' : ''}" data-n="${i}" data-x="${n.at[0]}" data-y="${n.at[1]}"><b>${cut(n.id)}</b><span>${amount(sum)}</span><small dir="auto">${role ?? day.format(n.time * 1000)}</small></div>`;
+  }).join('') + [1, 1, 2, 3, 4].map((n, k) => [n, ...MONEY[n].at, k]).map(([n, x, y, k]) => `<button type="button" data-k="${k}" data-of="${n}" data-x="${x}" data-y="${y}"></button>`).join('');
+  for (const x of box.querySelectorAll('[data-x]')) { x.style.left = `${x.dataset.x}%`; x.style.top = `${x.dataset.y}%`; }
+  // Which lines each button opens, and the place it opens from.
+  const opens = ['0-1', ['1-2', '1-3'], '2-4', '3-5', '4-5'].map((x) => [x].flat()), on = new Set();
+  const has = (i) => i === 1 || (i === 0 ? on.has(0) : i < 4 ? on.has(1) : i === 4 ? on.has(1) && on.has(2) : on.has(1) && (on.has(3) || (on.has(2) && on.has(4))));
+  const draw = () => {
+    for (const x of box.querySelectorAll('.stop')) x.classList.toggle('on', has(+x.dataset.n));
+    for (const b of box.querySelectorAll('button')) { const k = +b.dataset.k, open = on.has(k); b.classList.toggle('on', has(+b.dataset.of)); b.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', `${say(open ? 'traceShut' : 'traceOpen')}: ${cut(MONEY[+b.dataset.of].id)}`); b.disabled = !has(+b.dataset.of); opens[k].forEach((e) => box.querySelector(`[data-e="${e}"]`).classList.toggle('on', open && has(+b.dataset.of))); }
+  };
+  let run = 0;
+  const play = () => { const id = ++run; if (still) { [0, 1, 2, 3, 4].forEach((k) => on.add(k)); return draw(); } on.clear(); draw(); [0, 1, 2, 4, 3].forEach((k, i) => setTimeout(() => { if (id === run) { on.add(k); draw(); } }, 700 + i * 1000)); };
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; run++; const k = +b.dataset.k; if (!on.delete(k)) on.add(k); draw(); });
+  draw(); seen(box, play); $('trace-again').onclick = play;
+}
+
+// ---------- one missing word ----------
 $('phrase').innerHTML = D.words.map((w, i) => `<li${i === 7 ? ' class="q"' : ''}><span>${i === 7 ? '?' : w}</span></li>`).join('');
 const gap = $('phrase').querySelector('.q'), okWords = new Map(D.cand.map((c, i) => [c[0], i])), winCand = D.cand.findIndex((c) => c[1] === 'cruel');
 let play = 0;
@@ -225,7 +261,7 @@ document.querySelectorAll('#cover h2').forEach((h) => seen(h, () => h.classList.
 // On a Mac and on phones no bar shows that the page goes on. This sign says so until the visitor scrolls.
 const down = () => $('down').classList.toggle('on', scrollY < innerHeight * .15);
 addEventListener('scroll', down, { passive: true }); down();
-$('skip').onclick = () => $('jobs').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+$('skip').onclick = () => $('cover').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 
 // Beside the list there is always an answer, so the open question does not close on a wide page.
 for (const x of document.querySelectorAll('#faq summary')) x.addEventListener('click', (e) => { if (!phone.matches && x.parentElement.open) e.preventDefault(); });

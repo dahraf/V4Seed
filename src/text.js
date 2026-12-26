@@ -514,6 +514,32 @@ export const INFO = /* @__PURE__ */ withMore({
 // The home page of the website. Every heading is a question of the visitor and our answer.
 export const HOME = /* @__PURE__ */ withMore({
   slogan: ['ما راهش رو بلدیم', 'We know the way'],
+  // What a visitor still has: the four doors of the home page. [name, the note below, [[task, name]]]
+  haveQ: ['بگو چی ازش داری:', 'What do you still have?'],
+  have: [[
+    ['کلمه‌هام', 'توی خود ابزار، آفلاین هم کار می‌کنه.', [['find', 'موجودیم رو توی کیف پول نمی‌بینم'], ['repair', 'یه کلمه‌م کمه یا اشتباهه'], ['assets', 'نمی‌دونم کلمه‌هام چی توشونه']]],
+    ['یه آدرس', 'آنلاینه، ولی فقط آدرس می‌خواد، نه کلمه و کلید.', [['check', 'موجودیش رو ببینم'], ['check', 'ببینم پولش کجا رفته', 'path'], ['check', 'ببینم آدرس خطرناکیه یا نه', 'warn']]],
+    ['کلید یا فایل', 'توی خود ابزار، آفلاین هم کار می‌کنه.', [['keystore', 'فایل قفل‌شده کیف پول دارم'], ['fixkey', 'چند حرف Private Key ناخواناست'], ['multisig', 'کیف پولم چند امضا لازم داره']]],
+    ['کیف پول نو', 'توی خود ابزار، آفلاین هم کار می‌کنه.', [['create', 'یه کیف پول تازه بسازم'], ['shares', 'پشتیبانم رو چند تکه کنم'], ['bip85', 'از یه عبارت چند کیف پول بسازم']]],
+  ], [
+    ['My words', 'The tool does this itself and also works offline.', [['find', 'My wallet does not show my balance'], ['repair', 'A word is missing or wrong'], ['assets', 'I don’t know what my words hold']]],
+    ['An address', 'This needs internet, but only the address. No words, no key.', [['check', 'See what it holds'], ['check', 'See where its money went', 'path'], ['check', 'See if the address is flagged', 'warn']]],
+    ['A key or file', 'The tool does this itself and also works offline.', [['keystore', 'I have a MetaMask, Phantom or keystore file'], ['fixkey', 'Some letters of my private key are unreadable'], ['multisig', 'My wallet needs several signatures']]],
+    ['Nothing yet', 'The tool does this itself and also works offline.', [['create', 'Make a new wallet'], ['shares', 'Split my backup into parts'], ['bip85', 'Make several wallets from one phrase']]],
+  ]],
+  haveLead: ['کیف پولت خالیه یا یه تیکه‌ش گم شده؟', 'Your wallet looks empty, or a piece of it is lost?'],
+  allJobsHere: [(n) => `همه ${n} تا کار`, (n) => `All ${n} jobs`],
+  traceQ: ['پول از آدرست رفته؟', 'Did the money leave your address?'], traceA: ['ردش رو می‌گیریم', 'We follow it'],
+  trace1: ['ریشه می‌گه از کجا اومده، شاخه می‌گه کجا رفته. با <b>+</b> یه قدم جلوتر برو و با <b>−</b> ببندش.', 'The root shows where it came from, the branches show where it went. Press <b>+</b> to go one step on and <b>−</b> to close it.'],
+  trace2: ['این نمونه واقعیه: ۱۰٬۰۰۰ بیت‌کوینی که سال ۲۰۱۰ برای دو تا پیتزا دادن. ده دقیقه بعد دو تیکه شد و ۴۵ روز بعد دوباره یه جا جمع شد.', 'This example is real: the 10,000 bitcoin paid for two pizzas in 2010. Ten minutes later they were split, and 45 days later they met again.'],
+  traceGood: ['اگه آدرسی مسدود یا تحریم شده باشه، همون‌جا می‌بینی.', 'If an address is frozen or sanctioned, you see it right there.'],
+  traceLimit: ['ردیابی پول رو برنمی‌گردونه. هر کی گفت «پول بده تا برش گردونم»، کلاهبرداره.', 'Following money does not bring it back. Whoever asks for a fee to return it is a scammer.'],
+  traceButton: ['بررسی یه آدرس', 'Check an address'], traceOpen: ['قدم بعدی', 'Next step'], traceShut: ['بستن', 'Close'],
+  traceRoles: [{ buyer: 'خریدار پیتزا', seller: 'فروشنده', met: 'دوباره یه جا' }, { buyer: 'Bought the pizzas', seller: 'Sold them', met: 'Together again' }],
+  formsQ: ['پشتیبانت شکل عجیبی داره؟', 'Does your backup look unusual?'], formsA: ['احتمالاً می‌شناسیمش', 'We probably know it'],
+  formsLead: ['شکلش رو پیدا کن و روش بزن. همه نمونه‌های اینجا عمومی‌ان.', 'Find its shape and press it. All samples here are public.'],
+  forms: [{ words: ['۱۲ تا ۲۴ کلمه', 'بیشتر کیف پول‌ها'], polyseed: ['۱۶ کلمه', 'Monero: Feather و Cake Wallet'], seedqr: ['کد QR یا یه ردیف عدد', 'SeedQR'], xaman: ['۸ گروه عدد', 'XRP: کیف پول Xaman'], vault: ['فایل قفل‌شده', 'MetaMask، Phantom، Keystore'], parts: ['چند دسته کلمه', 'تکه‌های SLIP39'], bip38: ['کلیدی که با 6P شروع می‌شه', 'BIP38، با رمز'], multisig: ['متن با چند کلید', 'کیف پول چندامضایی'] },
+    { words: ['12 to 24 words', 'Most wallets'], polyseed: ['16 words', 'Monero: Feather and Cake Wallet'], seedqr: ['A QR code or a row of digits', 'SeedQR'], xaman: ['8 groups of numbers', 'XRP: the Xaman wallet'], vault: ['A locked file', 'MetaMask, Phantom, keystore'], parts: ['Several sets of words', 'SLIP39 shares'], bip38: ['A key that starts with 6P', 'BIP38, with a password'], multisig: ['Text with several keys', 'Wallet with several signers'] }],
   lead: ['کلمه‌های بازیابی رو داری ولی کیف پولت خالیه؟ V4Seed از همون کلمه‌ها شروع می‌کنه و راه رسیدن به آدرست رو پیدا می‌کنه.', 'You have your recovery words, but the wallet is empty? V4Seed starts from the same words and finds the way to your address.'],
   more: ['تعمیر کلمه‌ها، ساخت کیف پول تازه و انتقال BEP2 هم با ماست.', 'It also repairs words, makes new wallets and moves BEP2 tokens.'],
   compare: ["نصب یا دانلود؟ فرقشون رو ببین", "Install or download? See the difference"],

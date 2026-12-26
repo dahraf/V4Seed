@@ -122,12 +122,32 @@ const chain = (y, color, link) => [0, 1, 2, 3, 4].map((n) => `${n ? `<path d="M$
 const move = (i) => `<svg class="moving" viewBox="0 0 400 214" direction="ltr" role="img" aria-label="${HOME.moveLabel[i]}"><text x="20" y="28">BNB Beacon Chain</text><text class="dim" x="380" y="28" text-anchor="end">${HOME.oldChain[i]}</text>${chain(40, '#33416f', '#26325a')}${chain(148, '#f3ba2f', '#fff0c2').replace(/fill="#f3ba2f"\/>$/, 'fill="#f3ba2f" class="fresh"/>')}<text x="20" y="138">BNB Smart Chain</text><text class="lit" x="380" y="138" text-anchor="end">${HOME.newChain[i]}</text><g class="run">${picture(pictures[LOGOS['BSC Binance Smart Chain']], 'token').replace('<svg ', '<svg x="26" y="46" width="32" height="32" ')}</g></svg>`;
 // The two long groups stand side by side, the two short ones below them.
 const jobGroups = (i) => [0, 3, 1, 2].map((n) => GROUPS[n]).map(([g, jobs]) => `<div data-g="${g}"><h3>${TEXT[g][i]}</h3>${g === 'gOld' ? move(i) : ''}<ul>${items(jobs.map((k) => `<a href="${open(k, i)}"><i class="cube">${sign(k)}</i><span><b>${HOME.jobs[i][k][0]}</b><small>${HOME.jobs[i][k][1]}</small></span></a>`))}</ul></div>`).join('');
+// The four doors at the top: what a visitor still has, and the tasks behind each. The first room is open without a script.
+const DOORS = [['words', 'columns'], ['address', 'link'], ['key', 'key'], ['fresh', 'more']];
+const have = (i) => HOME.have[i] ?? HOME.have[1];
+const doors = (i) => have(i).map(([name], n) => `<button type="button" role="tab" id="door-${DOORS[n][0]}" data-door="${DOORS[n][0]}" aria-controls="room-${DOORS[n][0]}" aria-selected="${!n}"${n ? ' tabindex="-1"' : ''}>${sign(DOORS[n][1])}<span>${name}</span></button>`).join('');
+const rooms = (i) => have(i).map(([, note, list], n) => `<div class="room" role="tabpanel" id="room-${DOORS[n][0]}" data-door="${DOORS[n][0]}" aria-labelledby="door-${DOORS[n][0]}"${n ? ' hidden' : ''}><ul>${items(list.map(([k, name, own]) => `<a href="${open(k, i)}">${sign(own ?? k)}<span>${name}</span><i></i></a>`))}</ul><p>${sign(n === 1 ? 'check' : 'lock')}${note}</p></div>`).join('\n      ');
+// How each kind of backup looks. All samples are published ones, see test/vectors.js.
+const { default: encodeQR } = await import('./vendor/qr/src/index.ts');
+const chips = (words, more = '') => `<span class="chips">${words.map((w) => `<b>${w}</b>`).join('')}${more}</span>`;
+const code = encodeQR('073318950739065415961602009907670428187212261116', 'raw', { ecc: 'low' });
+const FORMS = {
+  words: ['find', chips(STORY.words)],
+  polyseed: ['keys', chips('raven tail swear infant grief assist regular lamp duck valid someone little harsh puppy airport language'.split(' '))],
+  seedqr: ['keys', `<svg class="code" viewBox="0 0 ${code.length} ${code.length}" shape-rendering="crispEdges"><path d="${code.flatMap((r, y) => r.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join('')}"/></svg><span class="mono">0733 1895 0739<br>0654 1596 1602<br>0099 0767 0428<br>1872 1226 1116</span>`],
+  xaman: ['key', `<span class="rows">${'399150 474506 009147 088773 432160 282843 253738 605430'.split(' ').map((x, n) => `<b><i>${'ABCDEFGH'[n]}</i>${x}</b>`).join('')}</span>`],
+  vault: ['keystore', `${sign('keystore')}<span class="mono">{"data":"…",<br>&nbsp;"iv":"…",<br>&nbsp;"salt":"…"}</span>`],
+  parts: ['shares', `<span class="sets">${[0, 1, 2].map((n) => `<b>${n + 1}</b>`).join('')}</span>`],
+  bip38: ['bip38', '<span class="mono big"><b>6P</b>RVWUbkzzsbcVac2qwfssoUJAN1Xhrg6bNk8J7Nzm5H7kxEbn2Nh2ZoGg</span>'],
+  multisig: ['multisig', '<span class="mono">wsh(sortedmulti(<b>2</b>,<br>&nbsp;[b7868815/48\'/0\'…]xpub6FA5…,<br>&nbsp;[eedff89a/48\'/0\'…]xpub6EhJ…))</span>'],
+};
+const formList = (i) => Object.entries(FORMS).map(([k, [job, look]]) => { const [name, whose] = (HOME.forms[i] ?? HOME.forms[1])[k]; return `<li><a href="${open(job, i)}"><span class="look" dir="ltr" aria-hidden="true">${look}</span><b>${name}</b><small>${whose}</small></a></li>`; }).join('');
 const homeCss = '\n' + font + '\n' + cubes + readFileSync(`${root}/src/site.css`, 'utf8').split('\n').filter((l) => /^(\.menu|@media \(hover:hover\)\{\.menu)/.test(l)).join('\n') + '\n' + readFileSync(`${root}/src/home.css`, 'utf8');
 const home = await page('home.js', 'home.html', homeCss, "'none'", [], true, themeJs);
 const fill = (html, words, t) => { const [head, script = ''] = html.split('<script>\n'); return head.replace(/%sign:([\w-]+)%/g, (_, k) => sign(k)).replace(/%(\w+)%/g, (_, k) => words[k] ?? t(k)) + (script && '<script>\n' + script); };
 for (const i of LANGS.keys()) {
   const { id: lang, dir, num } = LANGS[i], number = (n) => n.toLocaleString(num);
-  const pick = (...from) => (k) => { const v = from.find((x) => x[k])?.[k]; if (!v?.[i]) throw Error(`no text: ${k}`); return v[i]; };
+  const pick = (...from) => (k) => { const v = from.find((x) => x[k])?.[k]; if (!v?.[i]) if (process.env.PREVIEW && v) return v[1]; else throw Error(`no text: ${k}`); return v[i]; };
   const t = pick(HOME, SITE, TEXT);
   const jobCount = number(GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs).length);
   const common = {
@@ -139,6 +159,7 @@ for (const i of LANGS.keys()) {
     etherAddress: STORY.nets.find((n) => n.k === 'eth').a, etherKey: STORY.nets.find((n) => n.k === 'eth').priv,
     roundOne: t('round')(number(1)), jobsA: t('jobsA')(jobCount), jobGroups: jobGroups(i), word1: t('word1')(number(STORY.cand.length)), netsA: t('netsA')(number(NETWORKS.length)),
     modeList: SITE.modes[i].map(([mark, name, kind, rows], n) => `<li${n === 1 ? ' class="best"' : ''}><i class="cube" data-g="${['gStart', 'gFix', 'gMake'][n]}">${sign(mark)}</i><h3>${name}</h3><p>${kind}</p><dl>${rows.map(([k, v], r) => `<div>${sign(['copy', 'lock', 'star'][r])}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="acts"><a class="btn${n === 1 ? '' : ' quiet'}" href="${[`v4seed.html${inHash(i)}`, 'v4seed.html" download="v4seed.html', `app.html${inHash(i)}`][n]}">${name}</a></p></li>`).join(''),
+    doors: doors(i), rooms: rooms(i), formList: formList(i), allHere: t('allJobsHere')(jobCount),
     faq: questions(i), headNav: headNav(i, true),
   }, t);
   writeFileSync(`${root}/site/${siteFile('index', i)}`, front.replace('%ASK%', ''));
