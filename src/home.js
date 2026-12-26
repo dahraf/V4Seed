@@ -97,7 +97,9 @@ function frame(now) {
 
   for (const p of pins) {
     const inn = p.i === 0 ? 1 : step(p.i - (phone.matches ? .34 : .3), p.i - (phone.matches ? .06 : .04), q), outt = phone.matches ? step(p.i + .5, p.i + .62, q) : step(p.i + .52, p.i + .74, q);
-    const o = inn * (1 - outt); p.say.style.opacity = o; p.say.style.visibility = o < .01 ? 'hidden' : 'visible'; p.say.classList.toggle('on', o > .55);
+    // On a phone a text is gone before it reaches the picture above it. The last one stays, there the picture gives way.
+    const left = phone.matches && p.i && p.i < 5 ? clamp(1 + p.say.parentElement.getBoundingClientRect().top / 45) : 1;
+    const o = inn * (1 - outt) * left; p.say.style.opacity = o; p.say.style.visibility = o < .01 ? 'hidden' : 'visible'; p.say.classList.toggle('on', o > .55);
     p.say.style.transform = still ? '' : `translateY(${(1 - inn) * 26 - outt * 26}px)`;
   }
 
@@ -141,9 +143,8 @@ function frame(now) {
   const at = clamp(Math.floor(q), 0, 5);
   const a = phone.matches ? free(at) : beside(at), b = end ? (phone.matches ? m7 : d7) : phone.matches ? free(at + 1) : beside(at + 1), k = end ? 1 : step(.5, 1, q - at);
   if (phone.matches) {
-    // A text that scrolls away moves up over the picture. The picture ends above it, and the labels in the picture go.
-    const texts = pins.filter((p) => p.i && +p.say.style.opacity > .02).map((p) => p.say.getBoundingClientRect().top - 6 + (1 - +p.say.style.opacity) * vh * .3);
-    $('scene').style.setProperty('--cut', Math.min(lerp(a.cut ?? vh, b.cut ?? vh, k), ...texts) + 'px');
+    const last = pins[5].say, top = +last.style.opacity > .5 ? last.getBoundingClientRect().top - 6 : vh;
+    $('scene').style.setProperty('--cut', Math.min(lerp(a.cut ?? vh, b.cut ?? vh, k), top) + 'px');
     const gone = at ? -pins[at].say.parentElement.getBoundingClientRect().top : 0;
     if (gone > 0) $('tags').style.opacity = Math.min(+$('tags').style.opacity, clamp(1 - gone / 60));
   }
