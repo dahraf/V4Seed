@@ -179,6 +179,26 @@ for (const [name, id] of [['Ethereum', 'ETH Ethereum'], ['Cardano', 'ADA Cardano
     expect(await answer('form-repair')).toContain('520');
   }, LIMIT);
 
+browser('SeedQR digits become words, and Polyseed words open Monero', async () => {
+  await open('keys');
+  const at = LANGS.findIndex((l) => l.id === 'en');
+  const [digits, words] = v.SEEDQR[1];
+  await press('#phrase');
+  await page.type(digits); // arrives in one piece, as from a scanner or the clipboard
+  await until(`document.getElementById('phrase').value === ${JSON.stringify(words)}`);
+  await read("(() => { const n = document.getElementById('phrase'); n.value = ''; n.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  await type('phrase', v.POLYSEED_KEY[0]);
+  await press('#network');
+  await read("(() => { const n = document.querySelector('#nets input'); n.value = 'Monero'; n.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  await press('#nets-list button');
+  await press('#more summary');
+  await type('pass', 'x');
+  await press('#form-keys button[type=submit]');
+  await until(`document.body.innerText.includes(${JSON.stringify(TEXT.polyPlain[at])})`);
+  await read("(() => { const n = document.getElementById('pass'); n.value = ''; n.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  expect(await answer('form-keys')).toContain('45JNjbM6CbzTAsyYXUsJ6xNQi6LBcAs1aZ61SJKnDNSQejUPkHoLt9GJHzFF3PtxqY9oV8HdyJuTQ713bHzD7ujKJNVtAi9');
+}, LIMIT);
+
 // Every task has a file of its own in src/app/. Each one runs once here, on the public sample that the practice button fills in.
 for (const [task, form, title] of [['find', 'form-find', 'found'], ['assets', 'form-assets', 'assetsTitle'], ['repair', 'form-repair', 'fixed'], ['fixkey', 'form-fixkey', 'keyFixed'], ['create', 'form-create', 'made'],
   ['keys', 'form-keys', 'tableTitle'], ['bep2', 'form-tool', 'bep2Done'], ['shares', 'form-shares', 'joined'], ['bip38', 'form-tool', 'result'], ['keystore', 'form-tool', 'result'], ['bip85', 'form-tool', 'result'], ['key', 'form-tool', 'result']])

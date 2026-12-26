@@ -221,14 +221,14 @@ export const HELP = /* @__PURE__ */ withMore({
     ], button: ['keys', 'Open Algorand words'],
   }],
   monero: [{
-    title: 'کلمه‌های Monero: ۲۵ یا ۱۳ کلمه', lead: 'Monero فهرست کلمه‌های خودش رو داره. ۲۵ کلمه مال کیف پول‌های معمولی و ۱۳ کلمه مال MyMonero است.',
+    title: 'کلمه‌های Monero: ۲۵، ۱۶ یا ۱۳ کلمه', lead: 'Monero فهرست کلمه‌های خودش رو داره. ۲۵ کلمه مال کیف پول‌های معمولی، ۱۶ کلمه (Polyseed) مال کیف پول‌هایی مثل Feather و Cake Wallet و ۱۳ کلمه مال MyMonero است.',
     parts: [
       ['دیدن آدرس و کلید', ['«آدرس‌ها و کلیدها» رو باز کن و اینترنت رو قطع کن.', 'شبکه Monero رو انتخاب کن و کلمه‌ها رو بنویس.', 'جدول رو بساز. آدرس اصلی کیف پول میاد که با 4 شروع می‌شه.']],
       ['اگه کیف پول خالی نشون می‌ده', 'موقع بازیابی، کیف پول Monero تاریخ یا شماره بلوک شروع (Restore height) رو می‌پرسه. اگه عددی بعد از اولین دریافت بنویسی، دریافت‌های قدیمی دیده نمی‌شه. تاریخی قبل از ساختن کیف پول بده.'],
       ['چه چیزی اینجا نیست؟', 'آدرس‌های فرعی (Subaddress) که با 8 شروع می‌شن نشون داده نمی‌شن و تعمیر کلمه‌های Monero هم ممکن نیست. کلمه‌های ۱۲ یا ۲۴تایی که بعضی کیف پول‌ها برای Monero می‌دن، روش خود اون کیف پوله و اینجا باز نمی‌شه.'],
     ], button: ['keys', 'باز کردن کلمه‌های Monero'],
   }, {
-    title: 'Monero words: 25 or 13', lead: 'Monero has a word list of its own. 25 words belong to the usual wallets, 13 to MyMonero.',
+    title: 'Monero words: 25, 16 or 13', lead: 'Monero has a word list of its own. 25 words belong to the usual wallets, 16 (Polyseed) to wallets such as Feather and Cake Wallet, 13 to MyMonero.',
     parts: [
       ['Seeing the address and key', ['Open Addresses and keys and turn the internet off.', 'Choose the Monero network and type the words.', 'Make the table. It shows the main address of the wallet, which starts with 4.']],
       ['If the wallet looks empty', 'When you restore, a Monero wallet asks for a date or block number to start from (restore height). With a number after your first payment, older payments do not show. Give a date before the wallet was made.'],

@@ -81,9 +81,16 @@ export function drawWords() {
   }));
 }
 
+// What Polyseed words say about their wallet: since when it can exist, and that a wrong password shows no error.
+/** @param {{ born?: number, locked?: boolean }} src */
+export const bornNotes = ({ born, locked }) => [
+  locked ? el('p', { className: 'warn' }, t('polyWrong')) : null,
+  born ? el('p', { className: 'hint' }, t('polyBorn', `\u2066${new Date(born * 1000).toISOString().slice(0, 10)}\u2069`)) : null, // the marks keep the date in one piece in a text from right to left
+].filter(Boolean);
+
 // Returns { tree, phrase, seed, form, depth } or null after showing what is wrong.
 // kinds: which words the job can use. fits(kind) says so for the chosen network or address.
-/** @returns {Promise<{ tree: Tree, form?: string, phrase?: string, seed?: Uint8Array, depth: number, kind?: string, more?: any[] } | null>} */
+/** @returns {Promise<{ tree: Tree, form?: string, phrase?: string, seed?: Uint8Array, depth: number, kind?: string, more?: any[], born?: number, locked?: boolean } | null>} */
 export async function openSource(mine, net, fits = (kind) => kind === 'bip39') {
   const kind = app.view === 'repair' ? 'phrase' : $('src-kind').value;
   if (kind === 'xkey') {
@@ -110,9 +117,9 @@ export async function openSource(mine, net, fits = (kind) => kind === 'bip39') {
     // Words made for this network come first; a phrase can by chance be valid in two ways.
     if (open.length && (!check.ok || !fits('bip39') || net?.type === 'ton')) {
       const tree = await core.openWords(open[0], phrase, $('pass').value);
-      if (!tree) { if (app.run === mine) error('pass', t('aezeedPass')); return null; }
+      if (!tree) { if (app.run === mine) error('pass', t(open[0] !== 'polyseed' ? 'aezeedPass' : core.readPolyseed(phrase).locked ? 'polyLocked' : 'polyPlain')); return null; }
       if (app.run !== mine) { core.wipeTree(tree); return null; }
-      return { tree, phrase: '', depth: 0, kind: open[0] };
+      return { tree, phrase: '', depth: 0, kind: open[0], ...(open[0] === 'polyseed' && { born: core.polyseedBorn(phrase), locked: core.readPolyseed(phrase).locked }) };
     }
     if (!check.ok && others.length) { error('phrase', others[0] === 'electrum2fa' ? t('kind2fa') : others[0] === 'slip39' ? t('kindShare') : t('kindWrong', t('kindNames')[others[0]])); return null; }
     if (!check.ok) { error('phrase', check.reason === 'checksum' ? t('checksum') : check.reason === 'word' ? t('word', list(check.badWords.map(num))) : t('count', num(check.count))); return null; }

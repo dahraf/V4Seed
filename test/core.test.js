@@ -19,6 +19,7 @@ import slip39 from './slip39.json';
 import { OLD_WORDS } from '../src/electrum-words.js';
 import { openAezeed } from '../src/other-words.js';
 import { MONERO_WORDS } from '../src/monero-words.js';
+import { openPolyseed } from '../src/polyseed.js';
 import * as shim from '../src/slip39-crypto.js';
 import * as nodeCrypto from 'node:crypto';
 
@@ -961,6 +962,53 @@ test('Monero words, with published addresses', async () => {
   expect(() => c.rowAt(trust, net('XMR Monero'), 'legacy', 'm')).toThrow();
   const text = readFileSync(new URL('../vendor/monero-python/wordlists/english.py', import.meta.url), 'utf8');
   expect(MONERO_WORDS).toEqual([...text.slice(text.indexOf('word_list')).matchAll(/^\s*"([a-z]+)",?$/gm)].map((m) => m[1]));
+});
+test('Polyseed: published words, the same wallet in 25 words, and a password', async () => {
+  for (const [words, secret, born] of v.POLYSEED) {
+    const seed = c.readPolyseed(c.normalizePhrase(words));
+    expect([hexOf(seed.secret), seed.locked]).toEqual([secret, false]);
+    const from = c.polyseedBorn(c.normalizePhrase(words));
+    expect(from <= born && born < from + 2629746).toBe(true);
+    expect(c.phraseKinds(words)).toContain('polyseed');
+  }
+  const [words, key, old] = v.POLYSEED_KEY;
+  const monero = net('XMR Monero');
+  expect(hexOf(openPolyseed(words, ''))).toBe(key);
+  const row = c.rowAt(await c.openWords('polyseed', words, ''), monero, 'legacy', 'm');
+  expect(row).toEqual(c.rowAt(await c.openWords('monero', old, ''), monero, 'legacy', 'm'));
+  expect([c.kindFits('polyseed', monero, 'legacy'), c.kindFits('polyseed', net('BTC Bitcoin'), 'segwit')]).toEqual([true, false]);
+  expect(await c.openWords('polyseed', words, 'x')).toBeNull(); // these words have no password
+  // Four letters are enough, more or fewer are not; a changed word and words of another coin are refused.
+  expect(c.readPolyseed('rave tail swea infan grie assi regul lamp ' + v.POLYSEED[0][0].split(' ').slice(8).join(' '))).not.toBeNull();
+  expect(c.readPolyseed(v.POLYSEED[0][0].replace('raven', 'ravexxx'))).toBeNull();
+  expect(c.readPolyseed(v.POLYSEED[0][0].replace('raven', 'rat'))).toBeNull();
+
+  // Locks the words the way the published code does, with Node's own PBKDF2, and opens them again.
+  const list = c.LANGUAGES.english.words;
+  const lock = (password) => {
+    const n = words.split(' ').map((w) => list.indexOf(w));
+    const { secret } = c.readPolyseed(words);
+    const mask = nodeCrypto.pbkdf2Sync(password.normalize('NFKD'), Buffer.concat([Buffer.from('POLYSEED mask'), Buffer.from([0, 255, 255])]), 10000, 32, 'sha256');
+    const bits = [...secret].map((b, i) => ((b ^ mask[i]) & (i === 18 ? 63 : 255)).toString(2).padStart(i === 18 ? 6 : 8, '0')).join('');
+    for (let i = 1; i < 16; i++) n[i] = parseInt(bits.slice(i * 10 - 10, i * 10), 2) * 2 + (n[i] & 1);
+    n[1] ^= 1; // the highest of the five features: locked
+    return list.map((_, first) => [first, ...n.slice(1)].map((x) => list[x]).join(' ')).find((x) => c.readPolyseed(x));
+  };
+  for (const password of ['CakeWallet', 'contraseña']) {
+    const locked = lock(password);
+    expect(c.readPolyseed(locked).locked).toBe(true);
+    expect(openPolyseed(locked, '')).toBeNull();
+    expect(hexOf(openPolyseed(locked, password))).toBe(key);
+    expect(hexOf(openPolyseed(locked, 'wrong'))).not.toBe(key);
+  }
+});
+test('SeedQR: the published digits and words', () => {
+  for (const [digits, words] of v.SEEDQR) {
+    expect(c.seedQr(words)).toBe(digits);
+    expect(c.readSeedQr(` ${digits}\n`)).toBe(words);
+  }
+  for (const bad of ['', '0115', v.SEEDQR[1][0].slice(4) + '2048', v.SEEDQR[1][0].slice(4) + '0000', v.SEEDQR[1][0] + '1']) expect(c.readSeedQr(bad)).toBeNull();
+  expect(c.seedQr('あいこくしん '.repeat(11) + 'あおぞら')).toBeNull();
 });
 test('addresses with a wrong checksum are refused', () => {
   for (const [id, , , address] of v.TRUST.slice(-28)) {
