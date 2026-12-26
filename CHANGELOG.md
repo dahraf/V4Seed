@@ -2,6 +2,9 @@
 
 ## Not published yet
 
+- The online address check also asks about Tron (with USDT), Solana, Polygon and Base. PublicNode answers for them. The page may reach four more of its hosts.
+- For Bitcoin and Tron the address check lists the latest transactions, and a press on an address follows it. Transactions of Tron come from TronGrid. Transfers of nothing and false USDT are left out, since they are used as bait.
+- Every result links to the explorer of its network.
 - New help page: wallets that made words which can be guessed (Coldcard, Trust Wallet, Bexo and others), and what to do.
 - Corrected: Solana addresses of the Exodus wallet were not found, not even with their path typed by hand, because Exodus makes these keys in its own way.
 
