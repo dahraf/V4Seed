@@ -1,5 +1,9 @@
 # Changelog
 
+## Not published yet
+
+- New help page: wallets that made words which can be guessed (Coldcard, Trust Wallet, Bexo and others), and what to do.
+
 ## 0.15 - 26 December 2026
 
 - Corrected: on the page for installing, the button "Open the tool" was empty once the tool was ready. Its text had the colour of the button.
