@@ -66,20 +66,22 @@ export const HELP = /* @__PURE__ */ withMore({
     ], button: ['repair', 'Open Repair the words'],
   }],
   'keystore': [{
-    title: 'فایل Keystore یا دیتای MetaMask دارم و کلمه‌ها ندارم',
-    lead: 'فایل JSON کیف پول‌های Ethereum، یا دیتای ذخیره‌شده MetaMask، با رمز خودش باز می‌شه و عبارت یا Private Key رو می‌ده.',
+    title: 'فایل Keystore یا دیتای MetaMask یا Phantom دارم و کلمه‌ها ندارم',
+    lead: 'فایل JSON کیف پول‌های Ethereum، یا دیتای ذخیره‌شده MetaMask یا Phantom، با رمز خودش باز می‌شه و عبارت یا Private Key رو می‌ده.',
     parts: [
       ['این فایل چیه؟', 'فایلی که نامش معمولاً با UTC شروع می‌شه و داخلش کلمه crypto و ciphertext هست. کیف پول‌هایی مثل Geth و MyEtherWallet اون رو می‌ساختن.'],
       ['دیتای MetaMask', 'MetaMask عبارت و کلیدها رو قفل‌شده با رمزت توی حافظه مرورگر نگه می‌داره. اگه رمز MetaMask رو داری ولی به خودِ افزونه دسترسی نداری، می‌تونی اون دیتا (مثلاً یه فایل .log از پوشه ذخیره‌سازی مرورگر، یا متنی که با iv و data شروع می‌شه) رو اینجا بده تا عبارت و کلیدهای داخلش باز بشه.'],
+      ['دیتای Phantom', 'افزونه Phantom هم همین کار رو می‌کنه. توی Chrome، پوشه Local Extension Settings و داخلش پوشه bfnaelmomeimhlpmgjnjophhpkkoljpa رو پیدا کن و همه فایل‌های log و ldb رو با هم انتخاب کن، چون کلید اصلی و کلمه‌ها جدا از هم ذخیره می‌شن.'],
       ['قدم‌ها', ['از فایل یه کپی نگه دار.', 'ابزار رو باز کن و اینترنت رو قطع کن.', 'فایل رو انتخاب کن و رمز زمان ساختن اون رو بنویس.', 'Private Key رو توی کیف پول خودت وارد کن و دارایی رو به یه کیف پول تازه بفرست.']],
       ['اگه رمز رو نمی‌دونی', 'توی «رمز رو دقیق یادم نیست» چند حدس یا تکه‌های رمز رو بنویس تا ابزار امتحانشون کنه. این قفل عمداً کُنده و برای تعداد کمی حدس جواب می‌ده. فایل رو به کسی که قول باز کردنش رو می‌ده نفرست.'],
     ], button: ['keystore', 'باز کردن «فایل Keystore»'],
   }, {
-    title: 'I have a Keystore file or MetaMask data and no words',
-    lead: 'The JSON file of an Ethereum wallet, or the stored data of MetaMask, opens with its own password and gives the phrase or private key.',
+    title: 'I have a Keystore file, MetaMask or Phantom data and no words',
+    lead: 'The JSON file of an Ethereum wallet, or the stored data of MetaMask or Phantom, opens with its own password and gives the phrase or private key.',
     parts: [
       ['What is this file?', 'A file whose name usually starts with UTC, with the words crypto and ciphertext inside. Wallets such as Geth and MyEtherWallet made it.'],
       ['MetaMask data', 'MetaMask keeps your phrase and keys locked with your password in the browser storage. If you have the MetaMask password but not the extension itself, you can give that data here (for example a .log file from the browser storage folder, or text that starts with iv and data) to open the phrase and keys inside.'],
+      ['Phantom data', 'The Phantom extension does the same. In Chrome, find the folder Local Extension Settings and in it the folder bfnaelmomeimhlpmgjnjophhpkkoljpa, and choose all .log and .ldb files together, because the main key and the words are stored apart.'],
       ['The steps', ['Keep a copy of the file.', 'Open the tool and turn the internet off.', 'Choose the file and type the password from the time it was made.', 'Import the private key in your own wallet and move the funds to a new wallet.']],
       ['If you do not know the password', 'Type some guesses, or pieces of the password, under “I am not sure of the password” and the tool tries them. This lock is slow on purpose, so it works for a small number of guesses. Do not send the file to anyone who promises to open it.'],
     ], button: ['keystore', 'Open the Keystore task'],

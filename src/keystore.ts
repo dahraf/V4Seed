@@ -5,8 +5,12 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { ctr, gcm } from '@noble/ciphers/aes.js';
+import { xsalsa20poly1305 } from '@noble/ciphers/salsa.js';
+import { ed25519 } from '@noble/curves/ed25519.js';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
-import { base64 } from '@scure/base';
+import { base58, base64 } from '@scure/base';
+import { entropyToMnemonic } from '@scure/bip39';
+import { wordlist as english } from '@scure/bip39/wordlists/english.js';
 import { checkPhrase, normalizePhrase } from './phrase.js';
 
 // The parts of a file. kdf: how the password becomes the key, scrypt or PBKDF2.
@@ -130,6 +134,105 @@ export async function openMetaMask(text: string, password: string, onProgress?: 
   throw new Error('password');
 }
 
+// ---------- data of the Phantom extension ----------
+
+// Phantom keeps sealed parts { encrypted, iterations, kdf, nonce, salt } in its browser storage, written in base58: PBKDF2-SHA-256 or scrypt, then XSalsa20-Poly1305.
+// One part holds a random main key and opens with the password. The others hold words or private keys and open, in the same way, with the main key.
+// The values are recognised by their order and length, so that other data around them does no harm.
+const PHANTOM_ROUNDS = 10000;
+const PHANTOM_SCRYPT = { N: 4096, r: 8, p: 1 }; // the file does not say it
+const LONGEST = 8192;
+type Kdf = 'pbkdf2' | 'scrypt';
+export interface Part { sealed: Uint8Array; nonce: Uint8Array; salt: Uint8Array; kdfs: Kdf[]; rounds: number; main: boolean; text: string }
+const unbase = (word: string) => { try { return base58.decode(word); } catch { return new Uint8Array(); } };
+
+// All parts in the text, the newest first.
+export function readPhantom(text: string): Part[] {
+  const found = new Map<string, Part>();
+  const words: { at: number, word: string }[] = [];
+  for (const m of text.matchAll(/[1-9A-HJ-NP-Za-km-z]{20,}/g)) {
+    words.push({ at: m.index, word: m[0] });
+    if (words.length > 3) words.shift();
+    const [a, b, c] = words;
+    if (!c || a.word.length < 60 || a.word.length > LONGEST || b.word.length < 30 || b.word.length > 35 || c.word.length > 24) continue;
+    const names = text.slice(a.at + a.word.length, b.at);
+    if (names.length > 120 || c.at - b.at - b.word.length > 24) continue;
+    const sealed = unbase(a.word), nonce = unbase(b.word), salt = unbase(c.word);
+    if (nonce.length !== 24 || salt.length !== 16 || sealed.length < 32) continue;
+    const said = Number(/iterations\D{1,8}(\d{1,8})/.exec(names)?.[1]);
+    if (said > 1e7) continue;
+    const kdf = (/scrypt|pbkdf2/.exec(names)?.[0] ?? null) as Kdf | null;
+    const id = a.word + b.word;
+    found.delete(id);
+    found.set(id, { sealed, nonce, salt, kdfs: kdf ? [kdf] : ['pbkdf2', 'scrypt'], rounds: said || PHANTOM_ROUNDS, main: sealed.length === 48,
+      text: JSON.stringify({ encrypted: a.word, ...(said && { iterations: said }), ...(kdf && { kdf }), nonce: b.word, salt: c.word }) });
+  }
+  const parts = [...found.values()].reverse();
+  return [...parts.filter((x) => x.main).slice(0, MAX_VAULTS), ...parts.filter((x) => !x.main).slice(0, MAX_PARTS)];
+}
+export const MAX_PARTS = 100;
+
+async function unseal(word: Uint8Array, { sealed, nonce, salt, kdfs, rounds }: Part): Promise<Uint8Array | null> {
+  for (const kdf of kdfs) {
+    const key = kdf === 'scrypt' ? await scryptAsync(word, salt, { ...PHANTOM_SCRYPT, dkLen: 32, asyncTick: 20 }) : await stretch(word, { salt, kdf: { c: rounds }, length: 32 });
+    try { return xsalsa20poly1305(key, nonce).decrypt(sealed); } catch { /* the other way */ } finally { key.fill(0); }
+  }
+  return null;
+}
+
+// Bytes are written as a list, as { data: [...] } or as { 0: …, 1: … }.
+const listed = (x: any) => {
+  const all = Object.values(x?.data ?? x ?? {});
+  return all.length <= 64 && all.every((b) => Number.isInteger(b) && (b as number) >= 0 && (b as number) < 256) ? Uint8Array.from(all as number[]) : new Uint8Array();
+};
+function phantomSecret(plain: Uint8Array): PhantomSecret {
+  let box;
+  try { box = JSON.parse(new TextDecoder().decode(plain)); } catch { return { other: '?' }; }
+  const entropy = listed(box?.entropy);
+  if (entropy.length % 4 === 0 && entropy.length >= 16 && entropy.length <= 32) return { phrase: entropyToMnemonic(entropy, english) };
+  const key = listed(box?.privateKey);
+  if (key.length === 64) {
+    // The way Solana wallets write a key: the secret half, then the public half.
+    const own = ed25519.getPublicKey(key.slice(0, 32));
+    if (own.every((b, i) => b === key[32 + i])) return { key: base58.encode(key), address: base58.encode(own) };
+  }
+  if (key.length === 32) return { key: bytesToHex(key) };
+  return { other: String(box?.chainType ?? box?.type ?? '?').slice(0, 60) };
+}
+
+export interface PhantomSecret { phrase?: string; key?: string; address?: string; other?: string }
+// Throws Error('format'), Error('password'), or Error('part') when the main key or everything it opens is missing here.
+export async function openPhantom(text: string, password: string, onProgress?: Progress): Promise<PhantomSecret[]> {
+  const parts = readPhantom(text);
+  if (!parts.length) throw new Error('format');
+  const mains = parts.filter((x) => x.main);
+  if (!mains.length) throw new Error('part');
+  const word = utf8ToBytes(password);
+  let opened = false;
+  const out = new Map<string, PhantomSecret>();
+  for (const [i, main] of mains.entries()) {
+    onProgress?.(i / mains.length);
+    const key = await unseal(word, main);
+    if (key?.length !== 32) continue;
+    opened = true;
+    for (const part of parts) {
+      if (part === main) continue;
+      const plain = await unseal(key, part);
+      if (!plain) continue;
+      const secret = phantomSecret(plain);
+      plain.fill(0);
+      out.set(JSON.stringify(secret), secret);
+    }
+    key.fill(0);
+  }
+  if (!opened) throw new Error('password');
+  if (!out.size) throw new Error('part');
+  return [...out.values()];
+}
+
+// Which of the three the text is, or null.
+export const vaultKind = (text: string) => (readKeystore(text) ? 'keystore' : readMetaMask(text).length ? 'metamask' : readPhantom(text).length ? 'phantom' : null);
+
 // The public example of the Web3 Secret Storage document.
 export const SAMPLE_KEYSTORE = Object.freeze({
   password: 'testpassword',
@@ -142,4 +245,12 @@ export const SAMPLE_META = Object.freeze({
   password: 'TestingOneTwoThree',
   file: '{"data":"KonoqdY9cIxAzd2RP+BGxrlMYrMcgF0WgfsTrD4YjilJSIyEMwXaWT7xvtDRjZs/0KFZvhiiwgG7xffWH93NJGUAbwUNL4g081pAN7t4uHIwdYL1l3KYFiUts4Q+2An5o41U6TB3tqFkzmHJfNprmMXSM/P+e3Euytvg6gY3i3c3/UZ/AFF/3Gq/BO5Iub1dQfCJWF6HRFNqQ3vcXzEGoUw2CSiv+i8UC8QaJapN5AaX1FZ193a4agUYp96iHNsurIvWtpcc3xPX40MP4Nl4nXf8kIXb3SiE+UTRLOc3Kj2jMdbZUoVSGVqdUFpX5F1OqqOd6D0tzxkIrFD1RlwPIlFciNZBt2aCJ9TM13ydFvAwEzblOyneDJSoR+IeFlP6sSRnXJ1cdXqApBZW52gUr+Y24mLCjliJnEiGwjaMe9cTcq1U2CaQH17OY2LJY0KeyiBtq8KiCXvdp8eB9DAe2OVFuhdK9XBCq/e23iNi2j6ILXSvnejqcu3xXWOwg8kJ3tEpo9BSs/jt+WPEhpCRWegCREvWZlsRfP9A3DECbimZET8mcZy0Haj4X9crj2k7hHjFl9tYPJpwr9fL21VRljE1K1IYZLnlFumAb6BX662TkVZaIkNZEC/JMO+L7ndsJVXC4PrjiwaPcVWRoTM+MWqSeKwgby21HsieFz3bviafvVfbo0o74JD6dpRcn7lZrDQbxxsFDAHlEP5o/stVFnmHjx5kllI=","iv":"UvT0TFm3ccTHFDl4vrwwyQ==","keyMetadata":{"algorithm":"PBKDF2","params":{"iterations":900000}},"salt":"T+VS3rYgPIH/pvJSF82DvNKdNWA0PM3fShGkSKO9ttE="}',
   key: 'cbf4b9f70470856bb4f40f80b87edb90865997ffee6df315ab166d713af433a5',
+});
+
+// Data built like that of Phantom, made with tweetnacl and Node. It holds the public sample phrase and a Solana key of the bytes 0 to 31.
+export const SAMPLE_PHANTOM = Object.freeze({
+  password: 'TestingOneTwoThree',
+  file: '[{"encryptedKey":{"digest":"sha256","encrypted":"7T2PJLuqtWw7gkw8i6xGBaEYCytez4AgLHT9uLZFKx5bEnBvy6oR4Qwf8b71rKJ7ZN","iterations":10000,"kdf":"scrypt","nonce":"7c6Gvq1imAPh7nNCGyPoEMVznUTMqPA7C","salt":"AuwZGJFzzVVCwYMov2Co1M"},"version":1},{"content":{"digest":"sha256","encrypted":"V17DppBWddvkqcbqNasHdcLjou7TnDrfnX6L41tTRkf91irsinTWTUERHiPvWkR7bKYzHUVYFwX373WA6vBe45ZvGMKUj9cy2tcWsciMH9rbJSUa6uWQL25JvjugRYDkGegnB4vSnL22bNFaqgsxXwogdDZv7tSB3m3cwkAgsxgicr9tVa8ysW7Xt4RPDFf65ny5iJ2om3nH643xT5CasrYQUgsZVvJYrebyStr3Pj2yasLidSscrDpSCJNCJTv7JD85vnnRZshdBLbhhoza7tbdCQ9kXfSmf1HzMu32KfxUJ7g3GwJy6kRyqQ9vJRNCDewhZaY7Eg3nHUH1gg7QnjoXf77qvQhpHHcY9RXKpJa4Y3NLoduoCbVMqf","iterations":10000,"kdf":"scrypt","nonce":"2W2Rmoswm31xi28scbRkUAty6beFwGhWY","salt":"LrVtzT316Ar9ib4UJA9PQv"},"version":1},{"content":{"digest":"sha256","encrypted":"6exTR34tKCsHhF8ddGBtSCjKJCTF1sNSUyUzwRc7c8fkNUjJfHUzaWMKdthV6nyXmVoR8MnhTj1E51v4ugmxGuySv4wV9Co3KJMNLE2PdheraU1BCKmrVxLjW7RHqvGMjMgMhXLw3gEDhgUmr34mwezwyEDdHuWfjYXgnY8Kb94ueWqBwdqVfpH6dLM86YnFtfX8qijksGTzHHEGuq7LNvUQn","iterations":10000,"kdf":"scrypt","nonce":"BrgRR4VWZQhdFjf5nsUxnkhPjiPQ2E97U","salt":"Ep7LHQbFEq8PyxWpJYPFob"},"version":1}]',
+  address: 'FAe4sisG95oZ42w7buUn5qEE4TAnfTTFPiguZUHmhiF',
+  key: '1GMkH3brNXiNNs1tiFZHu4yZSRrzJwxi5wB9bHFtMikjwpAW9DMZzU2Pqakc5it8X3N5vPmqdN7KF4CCUpmKhq',
 });

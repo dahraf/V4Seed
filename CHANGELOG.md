@@ -2,6 +2,7 @@
 
 ## Not published yet
 
+- The Keystore task also opens the stored data of the Phantom extension with its password and shows the words and keys inside. Several files can be chosen together, and the compressed storage files of Chrome (.ldb) are now read in full, also for MetaMask.
 - "Convert a key" also reads the secrets of XRP: the eight groups of numbers of Xaman and the family seed that starts with s. It shows both accounts they open and names a group that is wrong. The online address check clears such secrets.
 - The penetration test runs with every change: 18 ways to send data out and five ways to run foreign code, on the tool and the website. Other security checks were repeated on the current version, see SECURITY.md.
 - The online address check also asks about Tron (with USDT), Solana, Polygon and Base. PublicNode answers for them. The page may reach four more of its hosts.

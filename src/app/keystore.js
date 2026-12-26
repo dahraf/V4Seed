@@ -1,4 +1,4 @@
-// Task: open a keystore file or a MetaMask vault.
+// Task: open a keystore file, or the stored data of MetaMask or Phantom.
 import * as core from '../core.js';
 import { el, error, value } from './elements.js';
 import { $, app, num, t } from './state.js';
@@ -6,13 +6,17 @@ import { guess, hex, right, show } from './tool-parts.js';
 import { finish } from './work.js';
 
 export async function openVault(mine) {
-  const isMeta = !core.readKeystore($('vault').value) && core.readMetaMask($('vault').value).length > 0;
-  if (!isMeta && !core.readKeystore($('vault').value)) return error('vault', t('vaultErr'));
+  const text = $('vault').value;
+  const kind = core.vaultKind(text);
+  if (!kind) return error('vault', t('vaultErr'));
   let box;
-  try { box = await guess(mine, (word, say) => (isMeta ? core.openMetaMask($('vault').value, word, say).then((rings) => ({ rings })) : core.openKeystore($('vault').value, word, say))); } catch (e) {
+  try {
+    box = await guess(mine, (word, say) => (kind === 'keystore' ? core.openKeystore(text, word, say)
+      : kind === 'metamask' ? core.openMetaMask(text, word, say).then((rings) => ({ rings })) : core.openPhantom(text, word, say).then((secrets) => ({ secrets }))));
+  } catch (e) {
     if (app.run !== mine) return;
-    if (e.message !== 'format') throw e;
-    return error('vault', t('vaultErr'));
+    if (e.message !== 'format' && e.message !== 'part') throw e;
+    return error('vault', t(e.message === 'part' ? 'vaultPart' : 'vaultErr'));
   }
   if (!box || app.run !== mine) return;
   if (box.rings) {
@@ -25,10 +29,18 @@ export async function openVault(mine) {
       ...other.map((r) => el('p', { className: 'note' }, t('vaultSkip', r.other))),
       el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
   }
+  if (box.secrets) {
+    const other = box.secrets.filter((r) => r.other);
+    return finish({ draw: () => [el('h2', {}, t('result')), ...right(box).length ? [el('dl', {}, ...right(box))] : [],
+      ...box.secrets.filter((r) => r.phrase).map((r) => el('dl', {}, ...value(t('phrase'), r.phrase, { secret: true, words: true }))),
+      ...box.secrets.filter((r) => r.key).map((r) => el('dl', {}, ...r.address ? value(`${t('address')} Solana`, r.address) : [], ...value(t('priv'), r.key, { secret: true }))),
+      ...other.map((r) => el('p', { className: 'note' }, t('vaultSkip', r.other))),
+      el('p', { className: 'warn' }, t('keyWarn'))] });
+  }
   if (box.phrase) return show(() => right(box), () => value(t('phrase'), box.phrase, { secret: true, words: true }));
   const { address } = core.keyRow(core.findNetwork('ETH Ethereum'), 'legacy', box.priv);
-  const text = '0x' + hex(box.priv);
+  const priv = '0x' + hex(box.priv);
   box.priv.fill(0);
   return finish({ draw: () => [el('h2', {}, t('result')), box.same === false ? el('p', { className: 'warn' }, t('vaultOther')) : null,
-    el('dl', {}, ...right(box), ...value(t('address'), address), ...value(t('priv'), text, { secret: true })), el('p', { className: 'note' }, t('vaultNext')), el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
+    el('dl', {}, ...right(box), ...value(t('address'), address), ...value(t('priv'), priv, { secret: true })), el('p', { className: 'note' }, t('vaultNext')), el('p', { className: 'warn' }, t('keyWarn'))].filter(Boolean) });
 }
