@@ -90,11 +90,11 @@ function deriveEd25519(seed: Uint8Array, path: string): Uint8Array {
   return I.slice(0, 32);
 }
 
-// Two old Solana forms are not SLIP-0010. solana-keygen without a path uses the first half of the seed, written here as "m".
-// The old Sollet wallet used a BIP32 key, which its unhardened steps show.
+// Three Solana forms are not SLIP-0010. solana-keygen without a path uses the first half of the seed, written here as "m".
+// Exodus and the old Sollet wallet use a BIP32 key, which their unhardened steps show.
 function edKey(tree: Tree, net: Network, path: string): Uint8Array {
   if (net.type === 'sol' && path === 'm') return tree.seed!.slice(0, 32);
-  if (net.type === 'sol' && /^m\/501'\/\d+'\/\d+\/\d+$/.test(path)) {
+  if (net.type === 'sol' && /^m(\/44')?\/501'\/\d+'\/\d+\/\d+$/.test(path)) {
     const node = tree.root!.derive(path);
     const key = node.privateKey!.slice();
     node.wipePrivateData();
