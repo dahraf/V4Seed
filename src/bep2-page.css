@@ -164,3 +164,4 @@ html[dir=rtl] .ends i::after{transform:rotate(-135deg)}
 .credit{margin:1.5rem 0 0;text-align:center}
 .risk .owner{display:block;color:var(--ink,inherit)}.node small bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .moves>button.second{margin:.5rem .5rem .75rem 0}.moves>button.second:dir(rtl){margin:.5rem 0 .75rem .5rem}
+.risk .why{display:block;color:var(--ink,inherit)}.risk .why>span{display:block;padding-inline-start:.9rem}.risk .why>span::before{content:"•";margin-inline:-.9rem .4rem}

@@ -91,8 +91,9 @@ function pretend() {
   const word = (n) => '0x' + n.toString(16).padStart(64, '0');
   window.fetch = async (url, { body } = {}) => {
     const asked = body && JSON.parse(body);
+    if (url.includes('/danger')) return { ok: false };
     if (url.includes('/past')) return { ok: !!window.relay, json: async () => ({ result: [] }) };
-    const answer = url.includes('/risk') ? { known: asked.addresses.filter((a) => a.startsWith('T')).map((address) => ({ address, score: address === me ? 12 : 88, level: address === me ? 'LOW' : 'HIGH', name: address === me ? undefined : 'A shop with a rather long name', kind: 'cex' })), unknown: asked.addresses.filter((a) => !a.startsWith('T')) }
+    const answer = url.includes('/risk') ? { known: asked.addresses.filter((a) => a.startsWith('T')).map((address) => ({ address, score: address === me ? 12 : 88, level: address === me ? 'LOW' : 'HIGH', name: address === me ? undefined : 'A shop with a rather long name', kind: 'cex', why: address === me ? [] : [{ kind: 'sanction', hops: 0 }, { kind: 'hack', name: 'A theft with a rather long name in 2026', hops: 3 }] })), unknown: asked.addresses.filter((a) => !a.startsWith('T')) }
       : url.includes('gettransactionbyid') ? { ret: [{ contractRet: 'SUCCESS' }], raw_data: { timestamp: 1766700000000, contract: [{ type: 'TransferContract', parameter: { value: { owner_address: '41' + '0'.repeat(40), to_address: '41a614f803b6fd780986a42c78ec9c7f77e6ded13c', amount: 5 } } }] } }
       : url.includes('trongrid') ? { data: Array.from({ length: 12 }, (_, i) => ({ type: 'Transfer', transaction_id: id(i), block_timestamp: 1766700000000 - i, from: i % 2 ? me : other, to: i % 2 ? other : me, value: String(10 ** i), token_info: { address: other } })), meta: { fingerprint: 'x' } }
       : url.includes('gopluslabs') ? { code: 1, result: { sanctioned: '1', data_source: 'SlowMist' } }
@@ -107,6 +108,7 @@ browser('address check: a traced address can be read in every state and language
     await run(`(${pretend})()`);
     await check('T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb');
     await until("document.querySelector('.node.bad') && !document.getElementById('run').disabled");
+    await until("document.getElementById('goplus')");
     await look('next to a flagged address');
     await run("document.getElementById('goplus').click()");
     await until("document.querySelector('.verdict.bad') && !document.getElementById('goplus')");

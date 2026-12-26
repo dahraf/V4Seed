@@ -13,7 +13,7 @@ export const RELAY = 'https://v4seed-relay.emarekaw.workers.dev';
 export const TRACE_HOSTS = [TRON_PAST, ETHERSCAN, GOPLUS, RELAY];
 
 // The networks whose past Etherscan gives with a free key: [number, name, main coin, explorer]. From its own list (api.etherscan.io/v2/chainlist),
-// the coins from viem 2.40.0, both read on 26 December 2026. BNB, Base, OP and Avalanche need a paid plan there. Stable is left out: its coin is in no source.
+// the coins from viem 2.40.0, both read on 26 December 2026. BNB, Base, OP and Avalanche need a paid plan there, see OTHERS. Stable is left out: its coin is in no source.
 export const CHAINS = /** @type {[number, string, string, string][]} */ ([
   [1, 'Ethereum', 'ETH', 'https://etherscan.io'], [137, 'Polygon', 'POL', 'https://polygonscan.com'], [42161, 'Arbitrum One', 'ETH', 'https://arbiscan.io'],
   [2741, 'Abstract', 'ETH', 'https://abscan.org'], [80094, 'Berachain', 'BERA', 'https://berascan.com'], [199, 'BitTorrent Chain', 'BTT', 'https://bttcscan.com'],
@@ -22,6 +22,13 @@ export const CHAINS = /** @type {[number, string, string, string][]} */ ([
   [4352, 'Memecore', 'M', 'https://memecorescan.io'], [143, 'Monad', 'MON', 'https://monadscan.com'], [9745, 'Plasma', 'XPL', 'https://plasmascan.to'],
   [1329, 'Sei', 'SEI', 'https://seiscan.io'], [146, 'Sonic', 'S', 'https://sonicscan.org'], [167000, 'Taiko', 'ETH', 'https://taikoscan.io'],
   [130, 'Unichain', 'ETH', 'https://uniscan.xyz'], [480, 'World', 'ETH', 'https://worldscan.org'], [50, 'XDC', 'XDC', 'https://xdcscan.com'],
+]);
+// Those come from Alchemy, only through the relay. Tokens that check.js does not have: USDC from Circle's list, the two USDT of OP from Kraken's notice
+// about the old one, USDT of Avalanche by its symbol on the chain, all read on 26 December 2026.
+export const OTHERS = /** @type {[number, string, string, string, [string, string, number][]?][]} */ ([
+  [56, 'BNB Smart Chain', 'BNB', 'https://bscscan.com'], [8453, 'Base', 'ETH', 'https://basescan.org'],
+  [10, 'OP Mainnet', 'ETH', 'https://optimistic.etherscan.io', [['USDC', '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', 6], ['USDT0', '0x01bFF41798a0BcF287b996046Ca68b395DbC1071', 6], ['USDT', '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58', 6]]],
+  [43114, 'Avalanche', 'AVAX', 'https://snowtrace.io', [['USDT', '0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7', 6], ['USDC', '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E', 6]]],
 ]);
 const named = (name) => SERVICES.find((s) => s.name === name);
 const TRON = named('Tron'), SOLANA = named('Solana'), MAIN = named('Ethereum');
@@ -34,19 +41,16 @@ export const WAYS = [
   plain(named('Litecoin'), 'https://litecoinspace.org/tx/'),
   { id: 'tron', name: 'Tron', kind: 'tron', assets: [{ symbol: 'USDT', digits: 6, token: USDT_TRON }, { symbol: 'TRX', digits: 6 }], tx: 'https://tronscan.org/#/transaction/' },
   { id: 'sol', name: 'Solana', kind: 'sol', url: SOLANA.url, assets: [...SOLANA.tokens.map(([symbol, token, digits]) => ({ symbol, digits, token })), { symbol: 'SOL', digits: 9 }], tx: 'https://solscan.io/tx/' },
-  ...CHAINS.map(([chain, name, coin, site]) => ({ id: `evm${chain}`, name, kind: 'evm', chain, assets: [{ symbol: coin, digits: 18 }, ...(named(name)?.tokens ?? []).filter(([symbol]) => /^USD[TC]/.test(symbol)).map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: `${site}/tx/` })),
+  ...[...CHAINS.slice(0, 1), ...OTHERS, ...CHAINS.slice(1)].map(([chain, name, coin, site, tokens]) => ({ id: `evm${chain}`, name, kind: 'evm', chain, relayOnly: OTHERS.some((x) => x[0] === chain), assets: [{ symbol: coin, digits: 18 }, ...(tokens ?? named(name)?.tokens ?? []).filter(([symbol]) => /^USD[TC]/.test(symbol)).map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: `${site}/tx/` })),
 ];
-// Networks where only a transaction can be read, at PublicNode, and an address cannot be followed for free.
-const LOOK_ONLY = ['BNB Smart Chain', 'Base'].map(named).map((s) => ({ id: s.name, name: s.name, kind: 'evm', closed: true, assets: [{ symbol: s.coin, digits: 18 }, ...s.tokens.map(([symbol, token, digits]) => ({ symbol, digits, token }))], tx: s.name === 'Base' ? 'https://basescan.org/tx/' : 'https://bscscan.com/tx/' }));
 export const waysOf = (kind) => WAYS.filter((w) => w.kind === kind);
 
 // A key of Etherscan: 34 letters and digits. A private key never has this form, so one pasted by mistake is refused and sent nowhere.
 // Pages that open only when they are pressed.
-export const LINKS = { goplus: 'https://gopluslabs.io', publicAml: 'https://publicaml.org', etherscan: 'https://etherscan.io', apiKey: 'https://etherscan.io/myapikey' };
-// Public AML's own page about an address, with its score and its owner. It does not let other pages read its answers (tried on 26 December 2026), so those come through the relay.
+export const LINKS = { goplus: 'https://gopluslabs.io', etherscan: 'https://etherscan.io', apiKey: 'https://etherscan.io/myapikey' };
+// The networks that Public AML knows. It does not let other pages read its answers (tried on 26 December 2026), so those come through the relay.
 const AML = { btc: 'bitcoin', tron: 'tron', sol: 'solana', evm: 'ethereum' };
 export const amlChain = (way) => (way.name === 'BNB Smart Chain' ? 'bsc' : AML[way.kind]); // undefined: a network it does not know
-export const amlPage = (way, address) => amlChain(way) && `${LINKS.publicAml}/address/${amlChain(way)}/${encodeURIComponent(address)}/`;
 export const isApiKey = (text) => /^[A-Za-z0-9]{34}$/.test(text);
 
 const wrong = () => { throw new Error('answer'); };
@@ -140,12 +144,12 @@ export async function readPast(get, way, asset, address, { from = undefined, key
     }
     if (ids.length === 20) next = ids.at(-1);
   } else {
-    const page = from ?? 1;
-    const got = await (key ? get(`${ETHERSCAN}/v2/api?chainid=${way.chain}&module=account&action=${asset.token ? `tokentx&contractaddress=${asset.token}` : 'txlist'}&address=${e(address)}&page=${page}&offset=100&sort=desc&apikey=${e(key)}`) : get(`${RELAY}/past`, { chain: way.chain, address, page, ...(asset.token ? { token: asset.token } : {}) }));
+    const own = key && !way.relayOnly, page = from ?? 1;
+    const got = await (own ? get(`${ETHERSCAN}/v2/api?chainid=${way.chain}&module=account&action=${asset.token ? `tokentx&contractaddress=${asset.token}` : 'txlist'}&address=${e(address)}&page=${page}&offset=100&sort=desc&apikey=${e(key)}`) : get(`${RELAY}/past`, { chain: way.chain, address, ...(way.relayOnly ? (from ? { more: from } : {}) : { page }), ...(asset.token ? { token: asset.token } : {}) }));
     if (!Array.isArray(got?.result)) { if (/api key/i.test(String(got?.result))) throw new Error('key'); wrong(); }
     const me = address.toLowerCase();
     list = got.result.filter((x) => (asset.token ? x.contractAddress?.toLowerCase() === asset.token.toLowerCase() : x.isError === '0' && x.to)).map((x) => between(me, x.hash, Number(digits(x.timeStamp)) * 1000, x.from?.toLowerCase(), x.to?.toLowerCase(), digits(x.value)));
-    if (got.result.length === 100 && page < 100) next = page + 1;
+    if (way.relayOnly) { list.sort((a, b) => b.time - a.time); next = got.more; } else if (got.result.length === 100 && page < 100) next = page + 1;
   }
   return { moves: list.filter((x) => x?.amount), next }; // transfers of nothing are bait
 }
@@ -173,13 +177,13 @@ const PLACES = /** @type {[string, string][]} */ ([
   ['ltc', `litecoinspace\\.org/${LANG}tx/${HASH}`], ['ltc', `blockchair\\.com/litecoin/transaction/${HASH}`],
   ['tron', `tronscan\\.(?:org|io)/(?:\\?[^#]*)?#/transaction/${HASH}`],
   ['sol', `(?:solscan\\.io|explorer\\.solana\\.com)/tx/([1-9A-HJ-NP-Za-km-z]{85,90})`],
-  ['evm1', `(?:www\\.)?etherscan\\.io/tx/${HASH_0X}`], ['evm137', `polygonscan\\.com/tx/${HASH_0X}`], ['evm42161', `arbiscan\\.io/tx/${HASH_0X}`], ['BNB Smart Chain', `bscscan\\.com/tx/${HASH_0X}`], ['Base', `basescan\\.org/tx/${HASH_0X}`],
+  ['evm1', `(?:www\\.)?etherscan\\.io/tx/${HASH_0X}`], ['evm137', `polygonscan\\.com/tx/${HASH_0X}`], ['evm42161', `arbiscan\\.io/tx/${HASH_0X}`], ['evm56', `bscscan\\.com/tx/${HASH_0X}`], ['evm8453', `basescan\\.org/tx/${HASH_0X}`],
 ]);
 // { way, id } if the text is the link of a transaction that this page can read, else undefined.
 export function readLink(text) {
   for (const [name, place] of PLACES) {
     const id = text.trim().match(new RegExp(`^(?:https://)?${place}(?:[/?#][^\\s]*)?$`, 'i'))?.[1];
-    if (id) return { way: [...WAYS, ...LOOK_ONLY].find((w) => w.id === name), id: name === 'sol' ? id : id.toLowerCase() };
+    if (id) return { way: WAYS.find((w) => w.id === name), id: name === 'sol' ? id : id.toLowerCase() };
   }
 }
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
@@ -276,13 +280,15 @@ export async function readFlags(get, kind, addresses) {
   return flags;
 }
 
-// GoPlus names kinds of danger, only when the visitor asks. It does not know Bitcoin and Litecoin.
+// GoPlus names kinds of danger. It does not know Bitcoin and Litecoin.
 // Its names, put together into the few that a visitor needs, in the order of CHECK_TEXT.dangers.
 const DANGERS = [['sanctioned'], ['stealing_attack'], ['phishing_activities'], ['money_laundering'], ['financial_crime', 'cybercrime', 'darkweb_transactions', 'malicious_mining_activities'], ['blackmail_activities'], ['mixer'], ['fake_kyc', 'honeypot_related_address', 'fake_token', 'fake_standard_interface'], ['blacklist_doubt', 'gas_abuse', 'reinit']];
 export const knowsGoPlus = (way) => ['evm', 'tron', 'sol'].includes(way.kind);
 // { dangers, sources }. `dangers`: places in DANGERS.
-export async function readDangers(get, way, address) {
-  const got = await get(`${GOPLUS}/api/v1/address_security/${e(address)}?chain_id=${way.kind === 'tron' ? 'tron' : way.kind === 'sol' ? 'solana' : 1}`);
+// `direct`: asked without the relay, so that GoPlus sees the visitor. Only when the visitor presses the button.
+export async function readDangers(get, way, address, direct = false) {
+  const chain = way.kind === 'tron' ? 'tron' : way.kind === 'sol' ? 'solana' : 'ethereum';
+  const got = await (direct ? get(`${GOPLUS}/api/v1/address_security/${e(address)}?chain_id=${chain === 'ethereum' ? 1 : chain}`) : get(`${RELAY}/danger`, { chain, address }));
   const x = got?.result;
   if (got?.code !== 1 || !x || DANGERS.flat().some((k) => !['0', '1', undefined].includes(x[k])) || !('sanctioned' in x)) wrong();
   return { dangers: [...DANGERS.keys()].filter((i) => DANGERS[i].some((k) => x[k] === '1')), sources: typeof x.data_source === 'string' ? x.data_source.slice(0, 80) : '' };
@@ -290,9 +296,12 @@ export async function readDangers(get, way, address) {
 
 // ---------- score and owner, from Public AML through the relay ----------
 export const SCORES = 20; // addresses in one question
-export const HIGH_SCORE = 60; // from here on Public AML calls a risk high
+export const HIGH_SCORE = 60, MEDIUM_SCORE = 25; // from here on Public AML calls a risk high or medium
+const cut = (x) => (typeof x !== 'string' ? '' : x.length < 60 ? x : `${x.slice(0, 59).trim()}…`); // the relay gives 60 letters at most
+// Its names for what counts against an address, put together, in the order of CHECK_TEXT.amlWhy. The last text there is for any other name.
+const WHY = [['sanction', 'terrorism'], ['issuer-freeze'], ['hack', 'exploit', 'theft'], ['mixer', 'coinjoin'], ['scam', 'fraud', 'phishing'], ['ransomware'], ['darknet'], ['gambling']];
 const KINDS = ['cex', 'dex', 'bridge', 'mixer', 'gambling']; // in the order of CHECK_TEXT.amlKinds
-// Map of address to { score, high, name, kind } or null if Public AML does not know it. `score`: 0 to 100, or null without one. `kind`: a place in KINDS or -1.
+// Map of address to { score, high, name, kind, why } or null if Public AML does not know it. `score`: 0 to 100, or null without one. `kind`: a place in KINDS or -1.
 // Where it knows no owner it describes the group of an address instead ("sends to unnamed collector …"), which is no name.
 // An address it gave no answer about is missing from the map, so that silence never looks like "no risk".
 export async function readScores(get, way, addresses) {
@@ -303,7 +312,8 @@ export async function readScores(get, way, addresses) {
     const x = got.known.find((y) => y?.address === a);
     if (x) {
       if (x.score !== null && !(x.score >= 0 && x.score <= 100)) wrong();
-      scores.set(a, { score: x.score === null ? null : Math.round(x.score), high: x.score >= HIGH_SCORE || x.level === 'CRITICAL', name: typeof x.name === 'string' && !/\bunnamed\b|\bgroup of\b/i.test(x.name) ? x.name.slice(0, 60) : '', kind: KINDS.indexOf(x.kind) });
+      scores.set(a, { score: x.score === null ? null : Math.round(x.score), high: x.score >= HIGH_SCORE || x.level === 'CRITICAL', name: typeof x.name === 'string' && !/\bunnamed\b|\bgroup of\b/i.test(x.name) ? cut(x.name) : '', kind: KINDS.indexOf(x.kind),
+        why: (Array.isArray(x.why) ? x.why : []).slice(0, 3).map((w) => ({ kind: (WHY.findIndex((k) => k.includes(w?.kind)) + WHY.length + 1) % (WHY.length + 1), name: cut(w?.name), hops: Number.isInteger(w?.hops) ? w.hops : 0 })) });
     } else if (got.unknown.includes(a)) scores.set(a, null);
   }
   return scores;

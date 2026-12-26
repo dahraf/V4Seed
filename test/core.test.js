@@ -14,8 +14,8 @@ import parity from './parity.json';
 import bip39 from './bip39.json';
 import bep2 from './bep2.json';
 import { HOSTS, MAX_ADDRESSES, OLD, SERVICES, question, readAddresses, readAnswer, units } from '../src/check.js';
-import { CHAINS, RELAY, SCORES, TRACE_HOSTS, WAYS, amlPage, isApiKey, listsOf, readDangers, readFlags, readLink, readPast, readScores, readTx, sides, waysOf } from '../src/trace.js';
-import relay, { MOST, PAST_CHAINS } from '../relay/worker.js';
+import { CHAINS, OTHERS, RELAY, SCORES, TRACE_HOSTS, WAYS, amlChain, isApiKey, listsOf, readDangers, readFlags, readLink, readPast, readScores, readTx, sides, waysOf } from '../src/trace.js';
+import relay, { ALCHEMY, MOST, PAST_CHAINS } from '../relay/worker.js';
 import { START, buildGraph, close, layout, spread } from '../src/graph.js';
 import entropy from './entropy.json';
 import slip39 from './slip39.json';
@@ -855,8 +855,7 @@ test('tracing: networks of Etherscan, with the key of the visitor', async () => 
   expect((await readPast(answers({ status: '0', message: 'No transactions found', result: [] }), way('evm1'), eth, me)).moves).toEqual([]);
   await expect(readPast(answers({ status: '0', result: 'Missing/Invalid API Key' }), way('evm1'), eth, me, { key: 'K' })).rejects.toThrow('key');
   await expect(readPast(answers({ status: '0', result: 'Max calls per sec rate limit reached (3/sec)' }), way('evm1'), eth, me)).rejects.toThrow('answer');
-  expect(amlPage(way('evm1'), me)).toBe(`https://publicaml.org/address/ethereum/${me}/`);
-  expect(amlPage(way('ltc'), me)).toBeUndefined();
+  expect(['evm1', 'evm56', 'evm8453', 'ltc'].map((id) => amlChain(way(id)))).toEqual(['ethereum', 'bsc', 'ethereum', undefined]);
   // No form of a private key passes as a key of Etherscan.
   expect(isApiKey('A1'.repeat(17))).toBe(true);
   for (const k of ['1'.repeat(64), `0x${'1'.repeat(64)}`, '5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ', '2'.repeat(88), 'abandon ability able', '']) expect(isApiKey(k)).toBe(false);
@@ -867,15 +866,21 @@ test('tracing: without a key the relay is asked, with public data only', async (
   await readPast(get, way('evm1'), eth, me);
   await readPast(get, way('evm1'), usdt, me, { from: 2 });
   expect(get.asked).toEqual([[`${RELAY}/past`, { chain: 1, address: me, page: 1 }], [`${RELAY}/past`, { chain: 1, address: me, page: 2, token: usdt.token }]]);
-  const [a, b, d, f] = ['a', 'b', 'd', 'f'], score = answers({ known: [{ address: a, score: 71.6, level: 'HIGH', name: 'Shop', kind: 'cex' }, { address: b, score: null, level: null, name: 'sends to unnamed collector 0x1…, group of 9 addresses' }, { address: 'other', score: 1 }], unknown: [d] });
+  // The networks that Etherscan sells never go there, even with a key, and the newest stands first.
+  const row = (n) => ({ hash: `0x${hash(n)}`, timeStamp: String(n), from: '0x' + '1'.repeat(40), to: me.toLowerCase(), value: '1', isError: '0' }), far = answers({ result: [row(1), row(2)], more: ['k', null] }, { result: [] });
+  const first = await readPast(far, way('evm56'), way('evm56').assets[0], me, { key: 'K' });
+  expect([first.moves.map((x) => x.time), first.next]).toEqual([[2000, 1000], ['k', null]]);
+  expect((await readPast(far, way('evm56'), way('evm56').assets[0], me, { from: first.next })).next).toBeUndefined();
+  expect(far.asked).toEqual([[`${RELAY}/past`, { chain: 56, address: me }], [`${RELAY}/past`, { chain: 56, address: me, more: ['k', null] }]]);
+  const [a, b, d, f] = ['a', 'b', 'd', 'f'], score = answers({ known: [{ address: a, score: 71.6, level: 'HIGH', name: 'Shop', kind: 'cex', why: [{ kind: 'sanction', hops: 0 }, { kind: 'coinjoin', name: 'Mix', hops: 3 }, { kind: 'new' }] }, { address: b, score: null, level: null, name: 'sends to unnamed collector 0x1…, group of 9 addresses' }, { address: 'other', score: 1 }], unknown: [d] });
   const got = await readScores(score, way('btc'), [a, b, d, f]);
   expect(score.asked[0]).toEqual([`${RELAY}/risk`, { chain: 'bitcoin', addresses: [a, b, d, f] }]);
   // No answer about f, and an unknown address, never look like a score of 0.
-  expect([...got]).toEqual([[a, { score: 72, high: true, name: 'Shop', kind: 0 }], [b, { score: null, high: false, name: '', kind: -1 }], [d, null]]);
+  expect([...got]).toEqual([[a, { score: 72, high: true, name: 'Shop', kind: 0, why: [{ kind: 0, name: '', hops: 0 }, { kind: 3, name: 'Mix', hops: 3 }, { kind: 8, name: '', hops: 0 }] }], [b, { score: null, high: false, name: '', kind: -1, why: [] }], [d, null]]);
   for (const bad of [{}, { known: [{ address: a, score: 101 }], unknown: [] }, { known: [{ address: a }], unknown: [] }]) await expect(readScores(answers(bad), way('btc'), [a])).rejects.toThrow('answer');
 });
 test('relay: answers the website only, two fixed questions, and never gives a key away', async () => {
-  expect([PAST_CHAINS, MOST]).toEqual([CHAINS.map(([n]) => n), SCORES]);
+  expect([PAST_CHAINS, MOST, Object.keys(ALCHEMY).map(Number).sort()]).toEqual([CHAINS.map(([n]) => n), SCORES, OTHERS.map(([n]) => n).sort()]);
   const me = c.SAMPLE.ethereum, env = { PUBLICAML_KEY: 'secret-a', ETHERSCAN_KEY: 'secret-e', LIMIT: { limit: async () => ({ success: true }) } }, real = globalThis.fetch, asked = [];
   const ask = async (path, body, { origin = 'https://dahraf.github.io', method = 'POST', use = env } = {}) => {
     const text = JSON.stringify(body), r = await relay.fetch(new Request(`${RELAY}${path}`, { method, headers: { ...(origin ? { origin } : {}), 'content-length': String(text?.length) }, ...(method === 'POST' ? { body: text } : {}) }), use);
@@ -890,21 +895,38 @@ test('relay: answers the website only, two fixed questions, and never gives a ke
     expect((await ask('/past', undefined, { method: 'GET' }))[0]).toBe(405);
     expect((await ask('/other', past))[0]).toBe(404);
     expect((await ask('/past', past, { use: { ...env, LIMIT: { limit: async () => ({ success: false }) } } }))[0]).toBe(429);
-    for (const q of [null, { ...past, chain: 56 }, { ...past, address: `${me}&module=x` }, { ...past, page: 0 }, { ...past, page: '1' }, { ...past, token: 'x' }]) expect((await ask('/past', q))[0]).toBe(400);
+    for (const q of [null, { ...past, chain: 100 }, { ...past, address: `${me}&module=x` }, { ...past, page: 0 }, { ...past, page: '1' }, { ...past, token: 'x' }]) expect((await ask('/past', q))[0]).toBe(400);
     for (const q of [{ ...risk, chain: 'constructor' }, { ...risk, addresses: [] }, { ...risk, addresses: Array(21).fill(me) }, { ...risk, addresses: ['abandon ability able'] }, { chain: 'bitcoin', addresses: ['1'.repeat(64)] }]) expect((await ask('/risk', q))[0]).toBe(400);
     expect((await ask('/past', { ...past, more: 'x'.repeat(5000) }))[0]).toBe(413);
     for (const [path, q] of [['/past', past], ['/risk', risk]]) expect((await ask(path, q, { use: { LIMIT: env.LIMIT } }))[0]).toBe(503);
     expect(asked).toEqual([]); // nothing of all that left the relay
     next = () => Response.json({ result: [{ hash: '0x1', from: me, input: 'long' }] });
     expect(await ask('/past', past)).toEqual([200, JSON.stringify({ result: [{ hash: '0x1', from: me }] }), 'https://dahraf.github.io']);
-    next = () => Response.json({ entities: [{ wallet_address: me, risk: { score: 0, level: 'LOW', scored: true }, label: 'x', axes: { business: { category: 'cex', brand: { display_name: 'Shop' } } } }, { wallet_address: 'y', risk: { score: null, scored: false } }], not_found: [{ wallet_address: 'z', reason: 'address_not_found' }, { wallet_address: 'w', reason: 'history_not_read' }] });
-    expect(JSON.parse((await ask('/risk', risk))[1])).toEqual({ known: [{ address: me, score: 0, level: 'LOW', name: 'Shop', kind: 'cex' }, { address: 'y', score: null, level: null }], unknown: ['z'] });
+    next = () => Response.json({ entities: [{ wallet_address: me, risk: { score: 0, level: 'LOW', scored: true, breakdown: { direct_attribution: { category: 'sanction', score: 90 }, propagated_sources: [{ category: 'sanction', hops: 0, score: 100, scored: true }, { category: 'hack', src_label: 'H', hops: 4, score: 30, scored: true }, { category: 'hack', src_label: 'H', hops: 2, score: 30, scored: true }, { category: 'mixer', hops: 1, score: 50, scored: false }] } }, label: 'x', axes: { business: { category: 'cex', brand: { display_name: 'Shop' } } } }, { wallet_address: 'y', risk: { score: null, scored: false } }], not_found: [{ wallet_address: 'z', reason: 'address_not_found' }, { wallet_address: 'w', reason: 'history_not_read' }] });
+    expect(JSON.parse((await ask('/risk', risk))[1])).toEqual({ known: [{ address: me, score: 0, level: 'LOW', name: 'Shop', kind: 'cex', why: [{ kind: 'sanction', hops: 0 }, { kind: 'hack', name: 'H', hops: 2 }] }, { address: 'y', score: null, level: null, why: [] }], unknown: ['z'] });
+    next = () => Response.json({ code: 1, result: { sanctioned: '1', data_source: 'S', contract_address: '-1', other: { x: 1 } } });
+    expect(JSON.parse((await ask('/danger', { chain: 'ethereum', address: me }))[1])).toEqual({ code: 1, result: { sanctioned: '1', data_source: 'S' } });
+    for (const q of [{ chain: 'bitcoin', address: me }, { chain: 'ethereum', address: `${me}/../x` }]) expect((await ask('/danger', q))[0]).toBe(400);
+    // Alchemy: two lists, what came and what went, each with its own way on.
+    const far = { chain: 8453, address: me, token: me }, use = { ...env, ALCHEMY_KEY: 'secret-l' }, before = asked.length;
+    expect((await ask('/past', far))[0]).toBe(503);
+    for (const more of [['a'], 'x', ['../', null], [1, 2]]) expect((await ask('/past', { ...far, more }, { use }))[0]).toBe(400);
+    expect(asked.length).toBe(before);
+    next = () => Response.json({ result: { transfers: [{ hash: '0x2', from: 'a', to: 'b', rawContract: { value: '0x10', address: me }, metadata: { blockTimestamp: '2026-01-01T00:00:00.000Z' } }], ...(asked.length % 2 ? { pageKey: 'k' } : {}) } });
+    const got = JSON.parse((await ask('/past', far, { use }))[1]);
+    expect(got.result[0]).toEqual({ hash: '0x2', timeStamp: '1767225600', from: 'a', to: 'b', value: '16', isError: '0', contractAddress: me });
+    expect([got.result.length, got.more.filter(Boolean)]).toEqual([2, ['k']]);
+    expect(asked.slice(-2).map(([url, x]) => [url, Object.keys(JSON.parse(x.body).params[0]).filter((k) => /Address$/.test(k))])).toEqual([['https://base-mainnet.g.alchemy.com/v2/secret-l', ['toAddress']], ['https://base-mainnet.g.alchemy.com/v2/secret-l', ['fromAddress']]]);
+    await ask('/past', { ...far, more: [null, 'k'] }, { use });
+    expect([asked.length, JSON.parse(asked.at(-1)[1].body).params[0].pageKey]).toEqual([before + 3, 'k']);
+    next = () => Response.json({ result: { transfers: [{ hash: '0x2', metadata: {} }] } });
+    expect((await ask('/past', far, { use }))[0]).toBe(500);
     for (const [make, status] of /** @type {[() => Response, number][]} */ ([[() => Response.json({ result: 'Missing/Invalid API Key secret-e' }), 503], [() => Response.json({ result: 'Max calls per sec rate limit reached' }), 429], [() => new Response('secret-e', { status: 500 }), 502], [() => new Response('no json secret-e'), 502], [() => { throw new Error('secret-e'); }, 502]])) {
       next = make;
       const [got, text] = await ask('/past', past);
       expect([got, text.includes('secret')]).toEqual([status, false]);
     }
-    expect(new Set(asked.map(([url]) => new URL(url).origin))).toEqual(new Set(['https://api.etherscan.io', 'https://intelapi.publicaml.org']));
+    expect(new Set(asked.map(([url]) => new URL(url).origin))).toEqual(new Set(['https://api.etherscan.io', 'https://intelapi.publicaml.org', 'https://api.gopluslabs.io', 'https://base-mainnet.g.alchemy.com']));
   } finally { globalThis.fetch = real; }
 });
 test('tracing: only the link of a transaction is taken, never its bare number', () => {
@@ -912,7 +934,7 @@ test('tracing: only the link of a transaction is taken, never its bare number', 
   for (const [text, want] of [
     [`https://mempool.space/tx/${id}`, ['btc', id]], [`https://mempool.space/de/tx/${id}#vin=0`, ['btc', id]], [`blockstream.info/tx/${id.toUpperCase()}`, ['btc', id]], [`https://www.blockchain.com/explorer/transactions/btc/${id}`, ['btc', id]],
     [`https://blockchair.com/litecoin/transaction/${id}?x=1`, ['ltc', id]], [` https://tronscan.org/#/transaction/${id} `, ['tron', id]], [`https://solscan.io/tx/${sig}`, ['sol', sig]],
-    [`https://etherscan.io/tx/0x${id}`, ['evm1', `0x${id}`]], [`https://basescan.org/tx/0x${id}`, ['Base', `0x${id}`]], [`https://bscscan.com/tx/0x${id}#eventlog`, ['BNB Smart Chain', `0x${id}`]],
+    [`https://etherscan.io/tx/0x${id}`, ['evm1', `0x${id}`]], [`https://basescan.org/tx/0x${id}`, ['evm8453', `0x${id}`]], [`https://bscscan.com/tx/0x${id}#eventlog`, ['evm56', `0x${id}`]],
   ]) { expect([text, read(text)]).toEqual([text, want]); expect(readAddresses(text).secret).toBeUndefined(); }
   for (const text of [id, `0x${id}`, sig, `https://etherscan.io.evil.example/tx/0x${id}`, `https://evil.example/etherscan.io/tx/0x${id}`, `http://etherscan.io/tx/0x${id}`, `https://etherscan.io/tx/0x${id}ff`, `https://etherscan.io/tx/0x${id} ${id}`, `https://etherscan.io/address/0x${id.slice(24)}`]) expect([text, read(text)]).toEqual([text, undefined]);
   for (const text of [id, `0x${id}`, sig]) expect(readAddresses(text).secret).toBe(true);
