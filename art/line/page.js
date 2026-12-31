@@ -32,7 +32,7 @@ function thread(pts, far, color, w, a = 1) {
 const down = (y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((x, i) => g.addColorStop(i / (s.length - 1), x)); return g; };
 
 function words(t) { // twelve words, each with a thread of its own to the middle
-  const k = ease(0, .9, t), top = H * .215, row = mix(H * .062, H * .088, k), addr = mix(H * .665, H * .845, k), size = mix(16.5, 18, k), gap = 93 * u;
+  const k = tight ? 1 : ease(0, .9, t), top = H * .215, row = mix(H * .062, H * .088, k), addr = mix(H * .665, H * .845, k), size = mix(16.5, 18, k), gap = 93 * u;
   const gone = ease(.25, .7, t) * (1 - ease(1.84, 1.9, t)), n = clamp((t - 1.12) / .74) * (TRIES.show.length - 1), pick = Math.floor(n), trying = t >= 1.12 && t < 1.86, found = t < .4 || t >= 1.86;
   const away = 1 - ease(2.35, 2.75, t), full = 1 - ease(.3, .7, t) * (1 - ease(1.1, 1.2, t)); // the last piece to the address
   STORY.words.forEach((word, i) => {
@@ -104,27 +104,34 @@ function firstLook(t) { // below the words on the first screen: the same theft, 
 }
 
 function draw(t) {
-  const d = Math.min(devicePixelRatio || 1, 2.5); W = cv.clientWidth; H = cv.clientHeight; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-  X = W / 2; u = clamp(Math.min(W / 384, H / 430), .62, 1.75); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
-  const cam = H * (CAM * ease(2.15, 2.95, t) + (C0 - CAM) * ease(3.05, 3.85, t) + (D0 - C0) * ease(4.05, 4.75, t)); c.save(); c.translate(0, -cam);
+  const d = Math.min(devicePixelRatio || 1, 2.5); const h = cv.clientHeight; W = cv.clientWidth; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(W * d); cv.height = Math.round(h * d); } const [y0, y1] = room(t, h); H = y1 - y0;
+  X = W / 2; u = clamp(Math.min(W / 384, H / (tight ? mix(320, 430, ease(0, .6, t)) : 430)), .7, 1.75); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, h); c.translate(0, y0);
+  const cam = H * (CAM * ease(2.15, 2.95, t) + (C0 - CAM) * ease(3.05, 3.85, t) + (D0 - C0) * ease(4.05, 4.75, t)); c.save(); c.beginPath(); c.rect(0, -y0, W, y1 + 4); c.clip(); c.translate(0, -cam);
   if (t < 3.6) { words(t); networks(t); } if (t > 3.2 && t < 4.7) money(t); if (t > 4.2) theft(t);
   if (t > 3 && t < 4) { const y = H * (C0 - .1); c.strokeStyle = '#7f9cf580'; c.lineWidth = 1; c.beginPath(); c.moveTo(X - 172 * u, y); c.lineTo(X + 172 * u, y); c.stroke(); say('روی دستگاه خودت', X, y - 13 * u, 12, '#a9b9ea', 'center', 500); say('روی بلاکچین', X, y + 14 * u, 12, '#a9b9ea', 'center', 500); }
-  c.restore(); firstLook(t);
+  c.restore(); if (!tight) firstLook(t);
 }
 
-const steps = [...document.querySelectorAll('.step')]; let now = -1;
+// The scene stays in its place and the page scrolls behind it: at every point there is a picture and one text, never a gap.
+const film = $('#film'), steps = [...document.querySelectorAll('.step')], one = matchMedia('(max-width:599px),(max-width:820px) and (min-height:521px)'), head = $('header'); let now = -1, tall = [];
+const measure = () => { const h = cv.clientHeight; tall = steps.map((s) => s.offsetHeight + (parseFloat(getComputedStyle(s).bottom) || 0)); const [a, b] = room(0, h); tight = one.matches && b - a < 350; };
+// Where the picture may stand: beside the text, or between the header and the text. A tenth of it is air at the top.
+const between = (t, f) => { const i = Math.min(4, Math.floor(t)); return mix(f(i), f(i + 1), ease(.05, .4, t - i)); };
+function room(t, h) { if (!one.matches && h > 560) return [0, h]; const y0 = head.offsetHeight, y1 = one.matches ? h - between(t, (i) => tall[i]) - 4 : h - 8, H = (y1 - y0) / .9; return [y1 - H, y1]; }
+let tight = false; // too low for the second picture on the first screen: then the words take all of it
+const MOVE = .66; // the share of each step that moves; the rest is quiet, for reading
 function place() { // where the page stands, as a number: 0 the first screen, 5 the risk
-  const vh = innerHeight; let t = 0;
-  steps.forEach((s, i) => { if (!i) return; const b = s.firstElementChild, st = parseFloat(getComputedStyle(b).top) || 0, start = s.getBoundingClientRect().top - st, stay = Math.max(1, s.offsetHeight - b.offsetHeight - parseFloat(getComputedStyle(s).paddingBottom)), k = clamp((vh * .4 - start) / (vh * .4 + stay * .55)); if (k > 0) t = i - 1 + k; });
-  return t;
+  const p = clamp(-film.getBoundingClientRect().top / (film.offsetHeight - innerHeight)) * 5, i = Math.min(4, Math.floor(p)); return i + clamp((p - i) / MOVE);
 }
+const turn = (t) => steps.forEach((s, i) => { const a = (i ? ease(i - 1 + .2, i - 1 + .34, t) : 1) * (1 - (i < 5 ? ease(i + .06, i + .2, t) : 0)); s.style.opacity = a; s.style.pointerEvents = a > .5 ? 'auto' : 'none'; });
+const goTo = (i, soft = true) => scrollTo({ top: scrollY + film.getBoundingClientRect().top + (film.offsetHeight - innerHeight) * (i ? i - 1 + MOVE + .1 : 0) / 5, behavior: soft && !still.matches ? 'smooth' : 'auto' });
 const bar = $('#bar'), dots = [...bar.children]; let lit = -1;
-const head = $('header');
 const mark = (t) => { head.classList.toggle('solid', scrollY > 12); const n = Math.min(5, Math.floor(t + .45)); if (n === lit) return; lit = n; bar.className = n ? 'on' : ''; dots.forEach((d, i) => { d.className = i < n ? 'on' : ''; }); };
 let on = false;
-function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
+function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); turn(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
 const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
-addEventListener('scroll', wake, { passive: true }); new ResizeObserver(wake).observe(cv); $('#how').onclick = () => { const s = steps[1], b = s.firstElementChild, st = parseFloat(getComputedStyle(b).top) || 0; scrollTo({ top: scrollY + s.getBoundingClientRect().top - st + s.offsetHeight * .3, behavior: still.matches ? 'auto' : 'smooth' }); }; wake();
+addEventListener('scroll', wake, { passive: true }); new ResizeObserver(() => { measure(); draw(Math.max(0, now)); wake(); }).observe(cv); $('#how').onclick = () => goTo(1);
+steps.forEach((s, i) => s.addEventListener('focusin', () => { if (Math.abs(now - i) > .4) goTo(i, false); })); measure(); wake();
 // What is left? One press shows the tools for it.
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const pick = (tab) => { for (const t of tabs) { const mine = t === tab; t.setAttribute('aria-selected', mine); t.tabIndex = mine ? 0 : -1; $(`#${t.getAttribute('aria-controls')}`).hidden = !mine; } };
