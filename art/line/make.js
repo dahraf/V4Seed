@@ -1,4 +1,4 @@
-// Makes the still of the first screen as one file: bun art/line/make.js <folder>
+// Makes the moving sample of the home page as one file: bun art/line/make.js <folder>
 import { readFileSync, writeFileSync } from 'node:fs';
 const here = new URL('.', import.meta.url).pathname, root = `${here}../../`, out = process.argv[2];
 const r = await Bun.build({ entrypoints: [`${here}page.js`], minify: true, plugins: [{ name: 'three', setup(b) { b.onResolve({ filter: /^three$/ }, () => ({ path: new URL('../../vendor/three/build/three.module.js', import.meta.url).pathname })); } }] });

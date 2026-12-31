@@ -1,28 +1,124 @@
-// The first screen as a still, drawn from real data only: twelve public sample words that lead to one address, and a famous theft that leads to a flagged one.
-// Words and address: src/story.js. Theft: Ronin bridge, 23 March 2022, 173,600 ETH to 0x098B…2f96, on the US sanctions list since 14 April 2022
-// (blockworks.com, elliptic.co; isSanctioned of the Chainalysis contract said yes on 31 December 2026).
+// The moving sample: threads run from twelve words to an address, to the networks, along real money and to a flagged address.
+// Nothing plays by itself: the place on the page alone says what is drawn. All data is real, see story.js, money.js and tries.json.
+// Theft: Ronin bridge, 23 March 2022, 173,600 ETH to 0x098B…2f96 (blockworks.com, elliptic.co). Lists asked on 31 December 2026:
+// Chainalysis' sanctions contract, the blocked lists of USDT and USDC, and GoPlus (stealing_attack, sanctioned).
 import STORY from '../../src/story.js';
-const phone = innerWidth <= 820, W = innerWidth, H = innerHeight, NS = 'http://www.w3.org/2000/svg', svg = document.querySelector('#art'), box = document.querySelector('#marks');
-await document.fonts.ready; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const g = phone ? { x: 20, w: 350, top: 98, row: 25.5, colL: 92, colR: 278, addr: 294, cut: 332, flow: 388, mid: 185 } : { x: 88, w: 640, top: 158, row: 46, colL: 232, colR: 584, addr: 526, cut: 606, flow: 718, mid: 408 };
-const path = (d, color, w, o, blur) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', color); p.setAttribute('stroke-width', w); p.setAttribute('opacity', o); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); if (blur) p.setAttribute('filter', 'url(#soft)'); svg.append(p); };
-const mark = (html, x, y, c, how = 'center') => { const e = document.createElement('div'); e.className = c; e.innerHTML = html; box.append(e); e.style.left = `${x - (how === 'center' ? e.offsetWidth / 2 : how === 'end' ? e.offsetWidth : 0)}px`; e.style.top = `${y - e.offsetHeight / 2}px`; return e; };
-const lost = 6, net = STORY.nets.find((n) => n.k === 'btc'), address = net.a ?? net.address;
+import { MONEY } from '../../src/money.js';
+import TRIES from './tries.json';
+const $ = (q) => document.querySelector(q), cv = $('canvas'), c = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)');
+const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const GOLD = '#ffd067', THREAD = '#eab54a', GREEN = '#6fe9b1', RED = '#ff5d70', BLUE = '#8ea6ff', DIM = '#93a3d3', WHITE = '#fff', LOST = 6;
+const short = (a, n = 6, m = 4) => (a.length <= n + m + 1 ? a : `${a.slice(0, n)}…${a.slice(-m)}`), net = (k) => STORY.nets.find((n) => n.k === k).a;
+const pics = Object.fromEntries(await Promise.all(Object.entries(LOGO).map(async ([k, src]) => { const i = new Image(); i.src = src; await i.decode(); return [k, i]; })));
+await Promise.all([500, 700].map((w) => document.fonts.load(`${w} 20px Vazirmatn`, 'tooth آدرس')));
 
-// the words: six on each side, each with a thread of its own to the middle, all together down to the address
-STORY.words.forEach((word, i) => {
-  const left = i < 6, y = g.top + (i % 6) * g.row, x = left ? g.colL : g.colR, found = i === lost, dir = left ? 1 : -1, slot = (left ? -1 : 1) * (6 - (i % 6)) * (phone ? 1.5 : 2.6) + (left ? .8 : -.8), end = g.mid + slot;
-  mark(left ? `<small>${i + 1}</small>${word}` : `${word}<small>${i + 1}</small>`, x, y, `word${found ? ' found' : ''}`, left ? 'end' : 'start');
-  const a = x + dir * (phone ? 8 : 14), turn = y + g.row * .95, d = `M${a} ${y}C${a + (end - a) * .72} ${y} ${end} ${y + g.row * .1} ${end} ${turn}V${g.addr - g.row * 1.5}C${end} ${g.addr - g.row * .9} ${g.mid} ${g.addr - g.row * .9} ${g.mid} ${g.addr - (phone ? 15 : 27)}`;
-  const c = found ? '#5fe3aa' : '#f3bd4e'; path(d, c, phone ? 3 : 6, found ? .5 : .2, true); path(d, c, found ? (phone ? 1.6 : 2.2) : phone ? .9 : 1.3, found ? 1 : .8);
-});
-mark(phone ? 'کلمه‌ی ۷ پیدا شد' : 'کلمه‌ی گم‌شده پیدا شد', g.colR, g.top - g.row * (phone ? .9 : .8), 'note ok', 'start');
-mark(`<img src="${LOGO.btc}" alt=""><b>${phone ? `${address.slice(0, 12)}…${address.slice(-8)}` : address}</b>`, g.mid, g.addr, 'addr');
-mark('روی دستگاه خودت', g.x + g.w, g.cut - (phone ? 9 : 15), 'side', 'end'); mark('روی بلاکچین', g.x + g.w, g.cut + (phone ? 10 : 16), 'side', 'end'); path(`M${g.x} ${g.cut}H${g.x + g.w}`, '#7f9cf5', 1, .35);
+let W, H, u, X;
+const font = (s, w = 700) => { c.font = `${w} ${s * u}px Vazirmatn, sans-serif`; };
+const say = (t, x, y, s, color, align = 'center', w = 700, rtl = false) => { font(s, w); c.direction = rtl ? 'rtl' : 'ltr'; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); return c.measureText(t).width; };
+const logo = (k, x, y, s) => { c.save(); c.beginPath(); c.arc(x, y, s / 2, 0, 7); c.clip(); c.drawImage(pics[k], x - s / 2, y - s / 2, s, s); c.restore(); };
+const show = (a, f) => { if (a <= .004) return; c.save(); c.globalAlpha *= a; f(); c.restore(); };
+const pill = (x, y, w, h, line) => { c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#0a1330'; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 1.2 * u; c.stroke(); } };
+// One thread through some points, straight down at each of them, drawn as far as `far` (0 to 1).
+function thread(pts, far, color, w, a = 1) {
+  if (far <= 0 || a <= .004) return;
+  const n = pts.length - 1, N = 22; c.beginPath(); c.moveTo(...pts[0]);
+  for (let s = 0; s < n; s++) {
+    const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], f = clamp(far * n - s); if (f <= 0) break;
+    if (x0 === x1) { c.lineTo(x0, mix(y0, y1, f)); continue; }
+    for (let i = 1; i <= N; i++) { const k = i / N * f, h = (y1 - y0) * .55, q = 1 - k; c.lineTo(q * q * q * x0 + 3 * q * q * k * x0 + 3 * q * k * k * x1 + k * k * k * x1, q * q * q * y0 + 3 * q * q * k * (y0 + h) + 3 * q * k * k * (y1 - h) + k * k * k * y1); }
+  }
+  const o = c.globalAlpha; c.strokeStyle = color; c.lineCap = 'round'; c.globalAlpha = o * a * .13; c.lineWidth = w * 5; c.stroke(); c.globalAlpha = o * a; c.lineWidth = w; c.stroke(); c.globalAlpha = o;
+}
+const down = (y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((x, i) => g.addColorStop(i / (s.length - 1), x)); return g; };
 
-// the money: many threads from one address to the other, as wide as the only payment there is
-const a = mark('<b>Ronin Bridge</b>', g.x, g.flow, 'end', 'start'), b = mark(`<img src="${LOGO.eth}" alt=""><b>0x098B…2f96</b>`, g.x + g.w, g.flow, 'end bad', 'end'), from = g.x + a.offsetWidth + 6, to = g.x + g.w - b.offsetWidth - 6, n = phone ? 11 : 21, mid = (from + to) / 2;
-for (let i = 0; i < n; i++) { const k = i / (n - 1) * 2 - 1, near = k * (phone ? 9 : 17), far = k * (phone ? 15 : 34), d = `M${from} ${g.flow + near}C${from + (mid - from) * .5} ${g.flow + near} ${from + (mid - from) * .5} ${g.flow + far} ${mid} ${g.flow + far}S${to - (to - mid) * .5} ${g.flow + near} ${to} ${g.flow + near}`; path(d, 'url(#money)', phone ? 1 : 1.3, .35 + .5 * (1 - Math.abs(k))); if (i % 4 === 0) path(d, 'url(#money)', 7, .14, true); }
-mark(`<b>173,600 ETH</b>${'<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'}`, mid, g.flow, 'sum');
-mark('توی فهرست تحریم آمریکا', g.x + g.w, g.flow + (phone ? 31 : 52), 'note bad', 'end'); mark('سرقت واقعی، مارس ۲۰۲۲', g.x, g.flow + (phone ? 31 : 52), 'note', 'start');
+function words(t) { // twelve words, each with a thread of its own to the middle
+  const k = ease(0, .9, t), top = mix(H * .215, H * .2, k), row = mix(H * .062, H * .088, k), addr = mix(H * .665, H * .845, k), size = mix(16.5, 18, k), gap = 93 * u;
+  const gone = ease(.25, .7, t) * (1 - ease(1.84, 1.9, t)), n = clamp((t - 1.12) / .74) * (TRIES.show.length - 1), pick = Math.floor(n), trying = t >= 1.12 && t < 1.86, found = t < .4 || t >= 1.86;
+  const away = 1 - ease(2.35, 2.75, t), full = 1 - ease(.3, .7, t) * (1 - ease(1.1, 1.2, t)); // the last piece to the address
+  STORY.words.forEach((word, i) => {
+    const left = i < 6, y = top + (i % 6) * row, d = left ? 1 : -1, me = i === LOST, color = me ? (found ? GREEN : trying ? WHITE : DIM) : GOLD, x = X - d * gap, now = me ? (trying ? TRIES.show[pick][0] : word) : word;
+    show(away, () => {
+      let w; if (me && !found && !trying) { w = 58 * u; c.strokeStyle = '#c3cff3'; c.lineWidth = 1.4 * u; c.setLineDash([5 * u, 4 * u]); c.beginPath(); c.roundRect(x, y - 12 * u, w, 23 * u, 6 * u); c.stroke(); c.setLineDash([]); say('?', x + w / 2, y + u, 15, WHITE); } else w = say(now, x, y, size, color, left ? 'end' : 'start');
+      say(String(i + 1), x - d * (w + 9 * u), y + u, 10.5, DIM, left ? 'end' : 'start', 500);
+    });
+    const lane = (left ? -1 : 1) * ((6 - (i % 6)) * 1.5 + .5) * u, a = x + d * 8 * u, join = y + row * .95, low = addr - 42 * u, bottom = addr - 15 * u, o = me && !found ? (trying ? .9 : 0) : 1;
+    if (o) {
+      const color2 = me && found ? GREEN : me ? WHITE : THREAD, g = c.globalAlpha; c.beginPath(); c.moveTo(a, y); c.bezierCurveTo(mix(a, X + lane, .72), y, X + lane, y + row * .1, X + lane, join); c.lineTo(X + lane, Math.max(join, low));
+      if (full > .5) c.bezierCurveTo(X + lane, addr - 26 * u, X, addr - 26 * u, X, bottom); const dim = me ? 1 : mix(.82, .5, gone * (trying ? .3 : 1)), w = (me ? 1.7 : 1) * u;
+      c.strokeStyle = color2; c.lineCap = 'round'; c.globalAlpha = g * o * .13; c.lineWidth = w * 5; c.stroke(); c.globalAlpha = g * o * dim; c.lineWidth = w; c.stroke(); c.globalAlpha = g;
+    }
+  });
+  show((H > 370) * (1 - ease(0, .3, t)), () => say('کلمه‌ی ۷ پیدا شد', X + gap, top - row * .95, 11.5, GREEN, 'start', 600, false));
+  show((H > 370) * ease(1.86, 1.93, t) * (1 - ease(2.1, 2.35, t)), () => say('کلمه‌ی ۷ پیدا شد', X + gap, top - 23 * u, 11.5, GREEN, 'start', 600));
+  // what comes out of these words
+  const go = ease(2.25, 2.95, t), to = fan(0), x = mix(X, to[0], go), y = mix(addr, to[1], go), whole = W > 560, len = Math.round(mix(whole ? 21 : 12, 6, ease(2.15, 2.6, t))), tail = Math.round(mix(whole ? 21 : 8, 4, ease(2.15, 2.6, t)));
+  if (!found && !trying) { say('آدرس: ؟', X, addr, 15, DIM, 'center', 600, true); return; }
+  const text = trying ? TRIES.show[pick][1] : net('btc'), s = mix(whole ? 12.6 : 15, 12.5, go); font(s, 600); const w = c.measureText(short(text, len, tail)).width, pic = 19 * u;
+  show(1 - ease(2.25, 2.5, t), () => logo('btc', x - w / 2 - 8 * u, y, pic)); say(short(text, len, tail), x + mix(pic / 2 + 2 * u, 0, go), y, s, trying ? '#a7b4dd' : WHITE, 'center', 600);
+  if (trying) say('آدرس تو نیست', X, addr + 21 * u, 11.5, DIM, 'center', 500, true); else show(ease(1.86, 1.95, t) * (1 - ease(2.1, 2.4, t)), () => say('همون آدرسیه که داشتی', X, addr + 21 * u, 11.5, GREEN, 'center', 600, true));
+}
+
+const FAN = [['btc', 'btc', '#f7931a', 'Native SegWit'], ['btcw', 'btc', '#f7931a', 'SegWit'], ['btct', 'btc', '#f7931a', 'Taproot'], ['eth', 'eth', '#8198f2', 'Ethereum'], ['trx', 'trx', '#ff4058', 'Tron']];
+const CAM = .665, fan = (i) => [X + (i < 3 ? (i - 1) * 123 : i === 3 ? -62 : 62) * u, H * (CAM + (i < 3 ? .53 : .855))];
+function networks(t) { // the same words, more addresses
+  const go = ease(2.2, 2.95, t), top = H * .845 - 15 * u; if (go <= 0) return;
+  FAN.forEach(([k, pic, color, name], i) => {
+    const [x, y] = fan(i), end = y - 46 * u, paint = down(top, end, THREAD, color);
+    for (let j = 0; j < 7; j++) thread([[X + (j - 3) * .5 * u, top], ...(i > 2 ? [[x + (j - 3) * 1.7 * u, fan(0)[1] - 34 * u]] : []), [x + (j - 3) * (i > 2 ? 1.7 : 2.3) * u, end]], go, paint, u, .75);
+    show(ease(2.72, 2.95, t), () => { logo(pic, x, y - 30 * u, 28 * u); say(name, x, y + 18 * u, 10.5, DIM, 'center', 500); if (i) say(short(net(k)), x, y, 12.5, WHITE, 'center', 600); });
+  });
+  show(ease(2.5, 2.8, t), () => { pill(X, top - 20 * u, 104 * u, 25 * u, '#ffd06766'); say('همون ۱۲ کلمه', X, top - 19 * u, 12, GOLD, 'center', 600, true); });
+}
+
+const C0 = 1.78, D0 = 2.86;
+function money(t) { // two pizzas, 22 May 2010
+  const go = clamp((t - 3.45) / .5), N = 18, L = 10; if (go <= 0) return;
+  const P = MONEY.map((m) => [X + (m.at[0] - 50) * 3.5 * u, H * (C0 + .19 + (92 - m.at[1]) / 84 * .73)]), lane = (i, a, b) => (i - (a + b - 1) / 2) * 2.3 * u;
+  const paint = down(P[0][1], P[5][1], '#f7931a', '#ffb968');
+  for (let i = 0; i < N; i++) { const o = lane(i, 0, N), l = i < L, s = l ? lane(i, 0, L) : lane(i, L, N), way = l ? [2, 4] : [3]; thread([[P[0][0] + o, P[0][1]], [P[1][0] + o, P[1][1]], ...way.map((n) => [P[n][0] + s, P[n][1]]), ...(l ? [] : [[P[3][0] + s, P[4][1]]]), [P[5][0] + o, P[5][1]]], go, paint, u, .72); }
+  const at = [0, .25, .5, .5, .75, .95];
+  MONEY.forEach((m, i) => show(ease(at[i] - .04, at[i] + .05, go + .001), () => { pill(...P[i], 98 * u, 25 * u, '#f7931a88'); say(short(m.id), P[i][0], P[i][1] + u, 12, WHITE, 'center', 600); }));
+  const sum = (x, y, n, a, side) => show(ease(a, a + .06, go), () => say(`${n} BTC`, x, y, 12, '#ffc98a', side, 700));
+  sum(P[0][0] + 30 * u, (P[0][1] + P[1][1]) / 2, '10,000', .12, 'start'); sum(P[2][0] - 20 * u, (P[2][1] + P[4][1]) / 2, '5,777', .6, 'end'); sum(P[3][0] + 17 * u, (P[2][1] + P[4][1]) / 2, '4,223', .6, 'start');
+  show(ease(0, .1, go), () => say('خریدار پیتزا', P[0][0] - 58 * u, P[0][1], 11.5, DIM, 'end', 500, false)); show(ease(.22, .3, go), () => say('فروشنده', P[1][0] - 58 * u, P[1][1], 11.5, DIM, 'end', 500, false)); show(ease(.92, 1, go), () => say('دوباره یکی شدن', P[5][0] - 58 * u, P[5][1], 11.5, DIM, 'end', 500, false));
+}
+
+const BAD = '0x098B716B8Aaf21512996dC57EB0615e2383E2f96', SAYS = [['فهرست تحریم آمریکا', 'تحریم شده'], ['Tether و Circle', 'مسدود شده'], ['GoPlus', 'سرقت، تحریم']];
+function theft(t) {
+  const go = clamp((t - 4.4) / .35), y0 = H * (D0 + .2), y1 = H * (D0 + .5), n = 24; if (go <= 0) return; const paint = down(y0, y1, BLUE, BLUE, RED);
+  for (let i = 0; i < n; i++) { const k = i / (n - 1) * 2 - 1, a = X + k * 24 * u, b = X + k * 52 * u; thread([[a, y0], [b, (y0 + y1) / 2], [a, y1]], go, paint, u, .4 + .5 * (1 - Math.abs(k))); }
+  pill(X, y0, 116 * u, 27 * u, `${BLUE}99`); say('Ronin Bridge', X, y0 + u, 13, WHITE);
+  show(ease(.4, .6, go), () => { pill(X, (y0 + y1) / 2, 112 * u, 27 * u); say('173,600 ETH ↓', X, (y0 + y1) / 2 + u, 13.5, WHITE); });
+  show(ease(.85, 1, go), () => { pill(X, y1, 158 * u, 31 * u, RED); logo('eth', X - 62 * u, y1, 20 * u); say(short(BAD), X + 10 * u, y1 + u, 14, '#ff9aa6'); });
+  SAYS.forEach(([who, what], i) => show(ease(4.74 + i * .07, 4.82 + i * .07, t), () => { const y = y1 + (46 + i * 34) * u, w = 145 * u; if (i) { c.strokeStyle = '#7f9cf53d'; c.lineWidth = 1; c.beginPath(); c.moveTo(X - w, y - 17 * u); c.lineTo(X + w, y - 17 * u); c.stroke(); } say(who, X + w, y, 13.5, '#dbe4ff', 'right', 500, true); say(what, X - w + 14 * u, y, 13.5, '#ff9aa6', 'left', 700, true); c.beginPath(); c.arc(X - w + 4 * u, y, 3.6 * u, 0, 7); c.fillStyle = RED; c.fill(); }));
+}
+function firstLook(t) { // below the words on the first screen: the same theft, small
+  const a = 1 - ease(0, .45, t); show(a, () => {
+    const y = H * .865, l = X - 172 * u, r = X + 172 * u, e = H * .75; c.strokeStyle = '#7f9cf55c'; c.lineWidth = 1; c.beginPath(); c.moveTo(l, e); c.lineTo(r, e); c.stroke();
+    say('روی دستگاه خودت', r, e - 10 * u, 10.5, '#a9b9ea', 'right', 500); say('روی بلاکچین', r, e + 11 * u, 10.5, '#a9b9ea', 'right', 500);
+    const w = say('Ronin Bridge', l, y, 13, WHITE, 'left'), v = say('0x098B…2f96', r, y, 13, '#ff8b98', 'right'), from = l + w + 6 * u, to = r - v - 26 * u, m = (from + to) / 2, g = c.createLinearGradient(from, 0, to, 0); g.addColorStop(0, BLUE); g.addColorStop(.5, BLUE); g.addColorStop(1, RED); logo('eth', r - v - 14 * u, y, 18 * u);
+    for (let i = 0; i < 13; i++) { const k = i / 6 - 1, n = y + k * 9 * u, f = y + k * 15 * u, o = c.globalAlpha; c.beginPath(); c.moveTo(from, n); c.bezierCurveTo(mix(from, m, .5), n, mix(from, m, .5), f, m, f); c.bezierCurveTo(mix(m, to, .5), f, mix(m, to, .5), n, to, n); c.strokeStyle = g; c.lineWidth = u; c.globalAlpha = o * (.35 + .5 * (1 - Math.abs(k))); c.stroke(); c.globalAlpha = o; }
+    pill(m, y, 104 * u, 21 * u); say('173,600 ETH →', m, y + u, 12, WHITE); say('سرقت واقعی، مارس ۲۰۲۲', l, y + 30 * u, 11, '#c9d5fb', 'left', 500); say('توی فهرست تحریم آمریکا', r, y + 30 * u, 11, '#ff8b98', 'right', 600);
+  });
+}
+
+function draw(t) {
+  const d = Math.min(devicePixelRatio || 1, 2.5); W = cv.clientWidth; H = cv.clientHeight; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  X = W / 2; u = clamp(Math.min(W / 384, H / 430), .62, 1.75); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+  const cam = H * (CAM * ease(2.15, 2.95, t) + (C0 - CAM) * ease(3.05, 3.85, t) + (D0 - C0) * ease(4.05, 4.75, t)); c.save(); c.translate(0, -cam);
+  if (t < 3.6) { words(t); networks(t); } if (t > 3.2 && t < 4.7) money(t); if (t > 4.2) theft(t);
+  if (t > 3 && t < 4) { const y = H * (C0 - .1); c.strokeStyle = '#7f9cf580'; c.lineWidth = 1; c.beginPath(); c.moveTo(X - 172 * u, y); c.lineTo(X + 172 * u, y); c.stroke(); say('روی دستگاه خودت', X, y - 13 * u, 12, '#a9b9ea', 'center', 500); say('روی بلاکچین', X, y + 14 * u, 12, '#a9b9ea', 'center', 500); }
+  c.restore(); firstLook(t);
+}
+
+const steps = [...document.querySelectorAll('.step')]; let now = -1;
+function place() { // where the page stands, as a number: 0 the first screen, 5 the risk
+  const vh = innerHeight; let t = 0;
+  steps.forEach((s, i) => { if (!i) return; const b = s.firstElementChild, st = parseFloat(getComputedStyle(b).top) || 0, start = s.getBoundingClientRect().top - st, stay = Math.max(1, s.offsetHeight - b.offsetHeight - parseFloat(getComputedStyle(s).paddingBottom)), k = clamp((vh * .4 - start) / (vh * .4 + stay * .55)); if (k > 0) t = i - 1 + k; });
+  return t;
+}
+let on = false;
+function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
+const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
+addEventListener('scroll', wake, { passive: true }); new ResizeObserver(wake).observe(cv); $('#how').onclick = () => steps[1].firstElementChild.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'end' }); wake();
 document.body.dataset.ready = '1';
