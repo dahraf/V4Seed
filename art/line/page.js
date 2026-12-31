@@ -120,5 +120,5 @@ function place() { // where the page stands, as a number: 0 the first screen, 5 
 let on = false;
 function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
 const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
-addEventListener('scroll', wake, { passive: true }); new ResizeObserver(wake).observe(cv); $('#how').onclick = () => steps[1].firstElementChild.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'end' }); wake();
+addEventListener('scroll', wake, { passive: true }); new ResizeObserver(wake).observe(cv); $('#how').onclick = () => { const s = steps[1], b = s.firstElementChild, st = parseFloat(getComputedStyle(b).top) || 0; scrollTo({ top: scrollY + s.getBoundingClientRect().top - st + s.offsetHeight * .3, behavior: still.matches ? 'auto' : 'smooth' }); }; wake();
 document.body.dataset.ready = '1';
