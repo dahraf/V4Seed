@@ -32,7 +32,7 @@ function thread(pts, far, color, w, a = 1) {
 const down = (y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((x, i) => g.addColorStop(i / (s.length - 1), x)); return g; };
 
 function words(t) { // twelve words, each with a thread of its own to the middle
-  const k = ease(0, .9, t), top = mix(H * .215, H * .2, k), row = mix(H * .062, H * .088, k), addr = mix(H * .665, H * .845, k), size = mix(16.5, 18, k), gap = 93 * u;
+  const k = ease(0, .9, t), top = H * .215, row = mix(H * .062, H * .088, k), addr = mix(H * .665, H * .845, k), size = mix(16.5, 18, k), gap = 93 * u;
   const gone = ease(.25, .7, t) * (1 - ease(1.84, 1.9, t)), n = clamp((t - 1.12) / .74) * (TRIES.show.length - 1), pick = Math.floor(n), trying = t >= 1.12 && t < 1.86, found = t < .4 || t >= 1.86;
   const away = 1 - ease(2.35, 2.75, t), full = 1 - ease(.3, .7, t) * (1 - ease(1.1, 1.2, t)); // the last piece to the address
   STORY.words.forEach((word, i) => {
@@ -51,17 +51,18 @@ function words(t) { // twelve words, each with a thread of its own to the middle
   show((H > 370) * (1 - ease(0, .3, t)), () => say('کلمه‌ی ۷ پیدا شد', X + gap, top - row * .95, 11.5, GREEN, 'start', 600, false));
   show((H > 370) * ease(1.86, 1.93, t) * (1 - ease(2.1, 2.35, t)), () => say('کلمه‌ی ۷ پیدا شد', X + gap, top - 23 * u, 11.5, GREEN, 'start', 600));
   // what comes out of these words
-  const go = ease(2.25, 2.95, t), to = fan(0), x = mix(X, to[0], go), y = mix(addr, to[1], go), whole = W > 560, len = Math.round(mix(whole ? 21 : 12, 6, ease(2.15, 2.6, t))), tail = Math.round(mix(whole ? 21 : 8, 4, ease(2.15, 2.6, t)));
+  const go = ease(2.34, 2.66, t), to = fan(0), x = mix(X, to[0], go), y = mix(addr, to[1], go), whole = W > 560, len = Math.round(mix(whole ? 21 : 12, 6, ease(2.15, 2.6, t))), tail = Math.round(mix(whole ? 21 : 8, 4, ease(2.15, 2.6, t)));
   if (!found && !trying) { say('آدرس: ؟', X, addr, 15, DIM, 'center', 600, true); return; }
   const text = trying ? TRIES.show[pick][1] : net('btc'), s = mix(whole ? 12.6 : 15, 12.5, go); font(s, 600); const w = c.measureText(short(text, len, tail)).width, pic = 19 * u;
-  show(1 - ease(2.25, 2.5, t), () => logo('btc', x - w / 2 - 8 * u, y, pic)); say(short(text, len, tail), x + mix(pic / 2 + 2 * u, 0, go), y, s, trying ? '#a7b4dd' : WHITE, 'center', 600);
-  if (trying) say('آدرس تو نیست', X, addr + 21 * u, 11.5, DIM, 'center', 500, true); else show(ease(1.86, 1.95, t) * (1 - ease(2.1, 2.4, t)), () => say('همون آدرسیه که داشتی', X, addr + 21 * u, 11.5, GREEN, 'center', 600, true));
+  show(1 - ease(2.16, 2.32, t), () => logo('btc', x - w / 2 - 8 * u, y, pic)); // it goes out before the threads grow through its place, and comes back in the row
+  show(1 - ease(2.16, 2.32, t) + ease(2.72, 2.95, t), () => say(short(text, len, tail), x + mix(pic / 2 + 2 * u, 0, go), y, s, trying ? '#a7b4dd' : WHITE, 'center', 600));
+  if (trying) say('آدرس تو نیست', X, addr + 21 * u, 11.5, DIM, 'center', 500, true); else show(ease(1.86, 1.95, t) * (1 - ease(2.1, 2.24, t)), () => say('همون آدرسیه که داشتی', X, addr + 21 * u, 11.5, GREEN, 'center', 600, true));
 }
 
 const FAN = [['btc', 'btc', '#f7931a', 'Native SegWit'], ['btcw', 'btc', '#f7931a', 'SegWit'], ['btct', 'btc', '#f7931a', 'Taproot'], ['eth', 'eth', '#8198f2', 'Ethereum'], ['trx', 'trx', '#ff4058', 'Tron']];
-const CAM = .665, fan = (i) => [X + (i < 3 ? (i - 1) * 123 : i === 3 ? -62 : 62) * u, H * (CAM + (i < 3 ? .53 : .855))];
+const CAM = .59, fan = (i) => [X + (i < 3 ? (i - 1) * 123 : i === 3 ? -62 : 62) * u, H * (CAM + (i < 3 ? .53 : .855))];
 function networks(t) { // the same words, more addresses
-  const go = ease(2.2, 2.95, t), top = H * .845 - 15 * u; if (go <= 0) return;
+  const go = ease(2.28, 2.95, t), top = H * .845 - 15 * u; if (go <= 0) return;
   FAN.forEach(([k, pic, color, name], i) => {
     const [x, y] = fan(i), end = y - 46 * u, paint = down(top, end, THREAD, color);
     for (let j = 0; j < 7; j++) thread([[X + (j - 3) * .5 * u, top], ...(i > 2 ? [[x + (j - 3) * 1.7 * u, fan(0)[1] - 34 * u]] : []), [x + (j - 3) * (i > 2 ? 1.7 : 2.3) * u, end]], go, paint, u, .75);
@@ -118,10 +119,14 @@ function place() { // where the page stands, as a number: 0 the first screen, 5 
   return t;
 }
 const bar = $('#bar'), dots = [...bar.children]; let lit = -1;
-const head = $('header'), after = $('#back');
-const mark = (t) => { head.classList.toggle('solid', after.getBoundingClientRect().top < 70); const n = Math.min(5, Math.floor(t + .45)); if (n === lit) return; lit = n; bar.className = n ? 'on' : ''; dots.forEach((d, i) => { d.className = i < n ? 'on' : ''; }); };
+const head = $('header');
+const mark = (t) => { head.classList.toggle('solid', scrollY > 12); const n = Math.min(5, Math.floor(t + .45)); if (n === lit) return; lit = n; bar.className = n ? 'on' : ''; dots.forEach((d, i) => { d.className = i < n ? 'on' : ''; }); };
 let on = false;
 function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
 const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
 addEventListener('scroll', wake, { passive: true }); new ResizeObserver(wake).observe(cv); $('#how').onclick = () => { const s = steps[1], b = s.firstElementChild, st = parseFloat(getComputedStyle(b).top) || 0; scrollTo({ top: scrollY + s.getBoundingClientRect().top - st + s.offsetHeight * .3, behavior: still.matches ? 'auto' : 'smooth' }); }; wake();
+// What is left? One press shows the tools for it.
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const pick = (tab) => { for (const t of tabs) { const mine = t === tab; t.setAttribute('aria-selected', mine); t.tabIndex = mine ? 0 : -1; $(`#${t.getAttribute('aria-controls')}`).hidden = !mine; } };
+tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = (e) => { const go = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!go) return; e.preventDefault(); const next = tabs.at((i + go) % tabs.length); pick(next); next.focus(); }; });
 document.body.dataset.ready = '1';
