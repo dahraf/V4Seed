@@ -185,7 +185,8 @@ Send only the named coins, and only on the named network. A transaction cannot b
 | `src/core.ts` | Input checks, CSV, QR, self-test |
 | `src/app.js`, `src/app/`, `src/text.js` | The page, with one file per task, and its texts |
 | `src/icons.js`, `src/logos.js` | The task groups and their drawings; which logo belongs to which network |
-| `src/home.*`, `src/scene.js`, `src/mosaic.js`, `src/story.js` | The home page of the website, its 3D picture and the sample data in it, written by `art/story.js`. Not in `v4seed.html` |
+| `src/home.*`, `src/home-tools.js`, `src/home-data.js`, `src/money.js` | The home page of the website: its scene that follows the scroll, the cards of the tools and the sample data in them, written by `art/home-data.js`. Not in `v4seed.html` |
+| `src/learn.*`, `src/scene.js`, `src/mosaic.js`, `src/story.js` | The page that teaches how a wallet works, its 3D picture and the sample data in it, written by `art/story.js`. Not in `v4seed.html` |
 | `src/about.html`, `src/site.css`, `src/blocks.js` | The page about trust, the look of the help pages, and the Bitcoin blocks on one of them |
 | `src/tree-art.js` | The seed and its tree as a drawing |
 | `docs/` | Pictures for this page and link previews |

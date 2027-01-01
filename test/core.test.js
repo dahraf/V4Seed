@@ -5,7 +5,8 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { readFileSync } from 'node:fs';
-import { ABOUT, BEP2_TEXT, CHAIN_TEXT, CHECK_TEXT, DONATE_TEXT, HOME, INFO, INSTALL_TEXT, SITE, TEXT, VERSION, versionIn } from '../src/text.js';
+import { ABOUT, BEP2_TEXT, CHAIN_TEXT, CHECK_TEXT, DONATE_TEXT, HOME, INFO, LEARN, INSTALL_TEXT, SITE, TEXT, VERSION, versionIn } from '../src/text.js';
+import { GROUPS } from '../src/icons.js';
 import { langIn, LANGS, siteFile, themed } from '../src/lang.js';
 import { BRAND_LOGOS, LOGOS, logoFile } from '../src/logos.js';
 import * as v from './vectors.js';
@@ -547,7 +548,7 @@ test('every text exists in every language, in the same shape as in English', asy
   const { ICONS, SIGNS } = await import('../src/icons.js');
   const names = new Set([...Object.keys(ICONS), ...Object.keys(SIGNS), ...Object.keys(BRAND_LOGOS), ...Object.keys(HELP).map((s) => `help-${s}`), 'btc', 'about', '#ways', 'gFix', 'gMake', 'gOld', 'good', 'bad', '']);
   const fixed = (x) => (Array.isArray(x) ? x.map(fixed) : x && typeof x === 'object' ? Object.values(x).map(fixed) : names.has(x) || /^https:/.test(x) ? x : 0);
-  for (const [group, all] of Object.entries({ TEXT, SITE, HOME, ABOUT, CHAIN_TEXT, BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INSTALL_TEXT, INFO, HELP })) for (const [k, list] of Object.entries(all)) {
+  for (const [group, all] of Object.entries({ TEXT, SITE, HOME, LEARN, ABOUT, CHAIN_TEXT, BEP2_TEXT, CHECK_TEXT, DONATE_TEXT, INSTALL_TEXT, INFO, HELP })) for (const [k, list] of Object.entries(all)) {
     expect([group, k, list.length]).toEqual([group, k, LANGS.length]);
     list.forEach((v, i) => {
       expect([group, k, LANGS[i].id, !!v]).toEqual([group, k, LANGS[i].id, true]);
@@ -560,7 +561,7 @@ test('the version is shown as written, 0.10 is not 0.1', () => {
   expect(versionIn(1)).toBe(VERSION);
   expect(versionIn(0).replace('٫', '.').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).toBe(VERSION);
 });
-test('the picture of the home page shows what the tool itself computes', async () => {
+test('the picture of the page that teaches shows what the tool itself computes', async () => {
   const { default: story } = await import('../src/story.js');
   const seed = await c.fastSeed(story.words.join(' '), '', 2048);
   expect(Buffer.from(seed).toString('hex')).toBe(story.seed);
@@ -571,6 +572,24 @@ test('the picture of the home page shows what the tool itself computes', async (
   const [path, address] = story.tries[story.lost - 1];
   expect(c.rowAt(tree, c.findNetwork(eth.id), eth.form, path).address).toBe(address);
   for (const b of story.blocks.slice(1)) expect(b.prev).toBe(story.blocks[b.n - 1].hash);
+});
+
+test('the pictures of the home page show what the tool itself computes', async () => {
+  const { facts, tries } = await import('../art/home-data.js'), { FACTS, TRIES } = await import('../src/home-data.js');
+  expect(tries()).toEqual(TRIES);
+  const { lock, parts, ...rest } = await facts(), { lock: shown, parts: shares, ...known } = FACTS;
+  expect(rest).toEqual(known); // the locked key and the SLIP39 parts hold random numbers
+  expect([shown.slice(0, 2), lock.length, shares.length]).toEqual(['6P', shown.length, parts.length]);
+  expect(Buffer.from((await c.bip38Decrypt(shown, 'V4Seed', net('BTC Bitcoin'))).priv).toString('hex')).toBe(FACTS.hex);
+});
+test('every tool has a card on the home page', async () => {
+  const { BACK, toolCards } = await import('../src/home-tools.js'), all = GROUPS.slice(0, 4).flatMap(([, jobs]) => jobs);
+  for (const i of LANGS.keys()) {
+    const t = Object.fromEntries(Object.entries(HOME).map(([k, v]) => [k, v[i]])), html = toolCards(t, (k) => `#${k}`, all);
+    for (const k of all) expect(html).toContain(`href="#${k}"`);
+    expect(t.backYes.length + t.backNo.length).toBe(BACK.length);
+  }
+  expect(() => toolCards({ have: [], kinds: [], tools: {}, draw: { lists: [[]] } }, String, [...all, 'new'])).toThrow();
 });
 
 test('paths and numbers as people type them', () => {

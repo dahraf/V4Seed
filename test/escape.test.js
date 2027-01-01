@@ -68,7 +68,7 @@ const site = new URL('../site/', import.meta.url);
 const pages = () => ['../v4seed.html', ...readdirSync(site).filter((n) => n.endsWith('.html')).map((n) => `../site/${n}`)];
 browser('nothing gets out of any page, and no foreign code runs', async () => {
   const all = pages();
-  const names = ['../v4seed.html', ...['v4seed', 'index', 'app', 'bep2', 'check', 'donate', 'about', 'help'].map((n) => `../site/${n}.html`)];
+  const names = ['../v4seed.html', ...['v4seed', 'index', 'learn', 'app', 'bep2', 'check', 'donate', 'about', 'help'].map((n) => `../site/${n}.html`)];
   for (const n of names) expect(all).toContain(n);
   for (let i = 0; i < names.length; i += 3) await Promise.all(names.slice(i, i + 3).map(async (n) => {
     // One server is watched for all of them, so any arrival fails the test.

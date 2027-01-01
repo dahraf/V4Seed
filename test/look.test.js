@@ -152,8 +152,32 @@ browser('donation: the text beside each code has room', async () => {
   }, { width, height: 900 });
 }, LIMIT);
 
+// The scene of the home page stays while its texts change: at no place of the scroll may the visitor see none, or one cut off.
+browser('home page: every place of the scroll has its text, and every choice can be read', async () => {
+  const sizes = [[390, 844], [360, 640], [411, 745], [1280, 800], [844, 390]];
+  await Promise.all(LANGS.map(({ id }, n) => visit(`${home}${siteFile('index', n)}?${themes[n % 2]}`, async ({ run, until, look }) => {
+    await until("document.body.dataset.ready");
+    for (let i = 0; i <= 16; i++) {
+      await run(`scrollTo({ top: (document.getElementById('film').offsetHeight - innerHeight) * ${i} / 16, behavior: 'instant' })`);
+      await Bun.sleep(450); // the scene follows the scroll softly
+      const bad = await run("(() => { const seen = [...document.querySelectorAll('.step')].filter((s) => +s.style.opacity > .3).map((s) => s.getBoundingClientRect()), top = document.querySelector('header').offsetHeight; return !seen.length ? 'no text' : seen.some((r) => r.top < top - 1 || r.bottom > innerHeight + 1) ? `cut off at ${innerWidth}x${innerHeight}: ${seen.map((r) => [r.top, r.bottom].map(Math.round))}` : ''; })()");
+      expect([id, i, bad]).toEqual([id, i, '']);
+    }
+    for (let i = 0; i < 5; i++) {
+      await run(`document.querySelectorAll('[role=tab]')[${i}].click()`);
+      expect(await run("document.querySelectorAll('.panel:not([hidden])').length")).toBe(1);
+      await look(`tools ${i}`);
+    }
+    const before = await run("document.getElementById('addr').textContent");
+    await run("document.getElementById('pass').click()");
+    expect(await run("document.getElementById('addr').textContent")).not.toBe(before);
+    await run("document.querySelectorAll('.faq details').forEach((n) => { n.open = true; })");
+    await look('all open');
+  }, { width: sizes[n % 5][0], height: sizes[n % 5][1] })));
+}, LIMIT);
+
 browser('website: every page can be read in every language, dark and light', async () => {
-  for (const { id } of LANGS) for (const name of ['about', 'help', 'help-zero-balance']) await visit(`${home}${siteFile(name, LANGS.findIndex((l) => l.id === id))}`, async ({ run, look }) => {
+  for (const { id } of LANGS) for (const name of ['index', 'learn', 'about', 'help', 'help-zero-balance']) await visit(`${home}${siteFile(name, LANGS.findIndex((l) => l.id === id))}`, async ({ run, look }) => {
     await run("document.documentElement.dataset.theme = 'dark'");
     await look('dark');
   });
