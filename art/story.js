@@ -1,4 +1,4 @@
-// Usage: bun art/story.js   -> writes src/story.js, the data of the picture on the home page.
+// Usage: bun art/story.js   -> writes src/story.js, the data of the picture on the page that teaches (learn.html).
 import {phraseToSeed,checkPhrase,LANGUAGES,isWord} from '../src/phrase.js';
 import {treeFromSeed,rowAt,pathTemplate,fillPath,formsOf} from '../src/engine.js';
 import * as C from '../src/core.js';

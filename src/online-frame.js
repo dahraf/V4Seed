@@ -1,6 +1,6 @@
 // The menu, header, footer and QR code of the online pages. They look like the tool, so that all pages read as one. Not in v4seed.html.
 import encodeQR from 'qr';
-import { ABOUT, TEXT, versionIn } from './text.js';
+import { ABOUT, HOME, TEXT, versionIn } from './text.js';
 import { ALL, GROUPS, HOUSE, ICONS } from './icons.js';
 import { draft, facts, label, langMenu, menuBox, menuSign, pictureOf, sign, themeButton } from './draw.js';
 import { LANGS, at, langIn, siteFile, themed } from './lang.js';
@@ -72,7 +72,7 @@ export function drawFrame({ page, texts, lang, theme }) {
   const i = at(lang), house = themed(siteFile('index', i), theme), about = (part = '') => themed(siteFile('about', i) + part, theme), give = themed(`donate.html#${lang}`, theme);
   for (const id of ['nav', 'menu-list']) {
     $(id).setAttribute('aria-label', t('menu'));
-    $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs')), way(themed(siteFile('help', i), theme), sign('guide'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate'), way(place('app', lang, theme), sign('phone'), t('siteInstall'), page === 'app'), way(about('#contact'), sign('chat'), t('contact'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))))));
+    $(id).replaceChildren(set('gStart', way(house, HOUSE, t('siteHome')), item('home', ALL, t('allJobs')), way(themed(siteFile('learn', i), theme), ICONS.terms, HOME.navLearn[i]), way(themed(siteFile('help', i), theme), sign('guide'), t('siteHelp')), way(give, sign('heart'), t('siteGive'), page === 'donate'), way(place('app', lang, theme), sign('phone'), t('siteInstall'), page === 'app'), way(about('#contact'), sign('chat'), t('contact'))), ...GROUPS.map(([g, jobs]) => set(g, ...jobs.map((j) => item(j, ICONS[j], t(j))))));
   }
   $('foot').replaceChildren(el('p', { className: 'ask' }, t('neverAsk')), el('ul', {}, way(house, HOUSE, t('siteHome')), ...[el('a', { href: about() }, sign('trust'), ABOUT.nav[i]), el('a', { href: give }, sign('heart'), t('siteGive')),
     el('a', { href: about('#contact') }, sign('chat'), t('contact')), out('https://github.com/dahraf/V4Seed', 'github', t('source1')), el('a', { href: 'licenses.txt' }, sign('license'), t('licenses'))].map((x) => el('li', {}, x))), el('p', {}, `${t('version')} ${versionIn(i)}. ${t('footer')}`));

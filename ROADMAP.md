@@ -90,6 +90,11 @@ Rules for all six:
 - A test looks at every page before and after its buttons are pressed.
 - The home page says that it goes on below.
 
+## Next release - a new home page
+- The home page starts from the question of the visitor, “Where is your money?”, and shows recovery, tracing and risk with real data that follows the scroll. Every tool has a card with a picture of what it does.
+- The seed and its tree moved to a page of their own, `learn.html`, that teaches how a wallet works.
+- Open: three to five people who have not seen it try it on their phones before it is published.
+
 ## 0.16 - more proof and real devices
 - Published vectors or sources for the 43 networks that are only compared with the older tool.
 - One real BEP2 recovery from start to end.
