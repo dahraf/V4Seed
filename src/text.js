@@ -582,44 +582,6 @@ export const LEARN = /* @__PURE__ */ withMore({
   lostQ: ['آدرست گم شده؟', 'Lost your address?'], lostA: ['شاخه به شاخه می‌گردیم', 'We search branch by branch'],
   lost1: ['کلمه‌هات درسته، ولی کیف پول جدیدت شاید یه شاخه دیگه رو نگاه می‌کنه. آدرس قدیمیت رو بده تا V4Seed شاخه‌ش رو پیدا کنه.', 'Your words are right, but the new wallet may be looking at another branch. Give your old address, and V4Seed finds its branch.'],
   target: ['دنبال این می‌گردیم', 'We are looking for'], nth: [(n) => `شاخه ${n}`, (n) => `Branch ${n}`], got: ['پیداش کردیم! حساب هفتم، آدرس اول.', 'Found it! Seventh account, first address.'],
-  wordQ: ['یه کلمه یادت نیست؟', 'Forgot one word?'], wordA: ['با آدرست پیداش می‌کنیم', 'Your address reveals it'],
-  word1: [(n) => `این ۲۰۴۸ نقطه، همه کلمه‌هایی‌ان که ممکنه جا افتاده باشن. Checksum همون اول بیشترشون رو رد می‌کنه و فقط <b>${n}</b> تا می‌مونه. اون‌ها رو یکی‌یکی با آدرست مقایسه می‌کنیم.`, (n) => `These 2048 dots are all the words it could be. The checksum rules out most of them at once, and only <b>${n}</b> are left. We compare those with your address, one by one.`],
-  wordGot: [(w, a) => `<b>پیداش کردیم!</b> با کلمه <bdi>${w}</bdi> به همون آدرس می‌رسیم: <bdi dir="ltr">${a}</bdi>`, (w, a) => `<b>Found it!</b> The word <bdi>${w}</bdi> leads to the same address: <bdi dir="ltr">${a}</bdi>`],
-  replay: ['دوباره ببین', 'Watch again'], dotsLabel: ['۲۰۴۸ نقطه، یکی برای هر کلمه فهرست BIP39', '2048 dots, one for each word of the BIP39 list'],
-  netsQ: ['دنبال کدوم ارزی؟', 'Which coin are you after?'], netsA: [(n) => `${n} شبکه رو می‌شناسیم`, (n) => `We know ${n} networks`],
-  nets1: ['روی هر کدوم بزن تا راه و آدرس اولش رو ببینی. بعد <b>Passphrase</b> رو روشن کن: کلمه‌ها همونن، ولی یه کیف پول دیگه باز می‌شه.', 'Press one to see its path and first address. Then turn on the <b>passphrase</b>: the words are the same, but another wallet opens.'],
-  nets2: ['اتریوم و BNB Smart Chain یه آدرس دارن، ولی حسابشون جداست. پولت رو نمی‌بینی؟ شاید روی اون یکی شبکه‌ست.', 'Ethereum and BNB Smart Chain share one address but keep separate accounts. Money not showing? It may be on the other network.'], seedLabel: ['۵۱۲ بیت Seed', 'The 512 bits of the seed'],
-  faqQ: ['هنوز سؤال داری؟', 'Still have a question?'], faqA: ['سؤالت رو بزن، جوابش میاد', 'Press it and see the answer'],
-  // [group, colour, [[question, sign, answer, tiles, one more line, place of the button, its name]]]. A tile: [sign, or btc for the logo, name, text, good or bad].
-  faq: [[
-    ['موجودی و آدرس', 'gFix', [
-      ['موجودیم چرا ناپدید شده؟', 'wallet', 'معمولاً سر جاشه، کیف پولت یه جای دیگه رو نگاه می‌کنه', [['wallet', 'کیف پول تازه', 'این شاخه رو می‌بینه: خالی', ''], ['yes', 'پولت', 'روی یه شاخه دیگه‌ست', 'good']], 'هر شاخه یه Derivation Path داره. بلدش نیستی؟ «نمی‌دونم» رو نگه دار تا همه راه‌های رایج رو بگردیم.', 'find', 'پیدا کردن دارایی گم‌شده'],
-      ['چرا بیت‌کوین چند شکل آدرس داره؟', 'btc', 'چهار نوع آدرس داره، با چهار موجودی جدا', [['btc', '1…', 'خالی', ''], ['btc', '3…', 'خالی', ''], ['btc', 'bc1q…', 'پولت اینجاست', 'good'], ['btc', 'bc1p…', 'کیف پولت اینجا رو می‌بینه', '']], 'این یه مثاله. هر چهار تا از همون کلمه‌ها درمیان و ما همه رو می‌گردیم.', 'find', 'پیدا کردن دارایی گم‌شده'],
-      ['آدرس قدیمیم رو ندارم. چی کار کنم؟', 'find', 'از روی کلمه‌هات بسازش، بعد موجودیش رو ببین', [['assets', '۱. آدرس‌ها رو بساز', 'با کلمه‌هات، بدون اینترنت', ''], ['trash', '۲. صفحه رو پاک کن', 'فقط آدرس‌ها رو نگه دار', ''], ['check', '۳. موجودی رو ببین', 'آنلاین، فقط با آدرس', 'good']], 'توی سابقه صرافی، ایمیل‌ها و عکس‌های قدیمی هم دنبال آدرست بگرد.', 'assets', 'ساختن آدرس‌ها'],
-    ]],
-    ['کلمه‌ها', 'gOld', [
-      ['کلمه‌هام رو ندارم. برمی‌گرده؟', 'repair', 'بستگی داره چی برات مونده', [['yes', 'چند کلمه کمه', 'تا سه کلمه رو می‌گردیم', 'good'], ['yes', 'Private Key داری', 'همون آدرس باز می‌شه', 'good'], ['no', 'هیچ‌کدوم نمونده', 'هیچ ابزاری نمی‌تونه', 'bad']], 'کسی که بدون کلمه و کلید قول برگردوندن پول می‌ده، معمولاً کلاهبرداره.', 'repair', 'تعمیر کلمه‌ها'],
-      ['چه پولی برنمی‌گرده؟', 'again', 'پولی که از کیف پولت رفته باشه', [['no', 'دزدیده شده', 'دزد باید خودش پسش بده', 'bad'], ['no', 'اشتباه فرستاده شده', 'فقط گیرنده می‌تونه برگردونه', 'bad']], 'تراکنش بلاکچین دکمه برگشت نداره. نه ما، نه کس دیگه‌ای نمی‌تونه لغوش کنه.', 'help-scams', 'شناختن کلاهبردارها'],
-    ]],
-    ['خود V4Seed', 'gMake', [
-      ['کیف پوله؟ پولی می‌گیرید؟', 'help', 'نه کیف پوله، نه پولی می‌گیره', [['yes', 'آدرس و کلید می‌سازه', 'از کلمه‌های خودت', 'good'], ['yes', 'رایگانه', 'همه کارهاش، برای همه', 'good'], ['no', 'پول نگه نمی‌داره', 'پولت روی بلاکچینه', ''], ['no', 'کلمه‌هات رو نمی‌خواد', 'توی تلگرام هم نه', '']], '', 'about', 'درباره V4Seed'],
-      ['آنلاین یا آفلاین؟', 'plane', 'هر چی مبلغ بیشتره، آفلاین‌تر', [['check', 'نسخه آنلاین', 'تمرین و مبلغ کم', ''], ['download', 'فایل آفلاین', 'مبلغ زیاد', 'good']], 'هر کی کلمه‌هات رو ببینه، همه پولت رو می‌بره. بدون اینترنت، راهی برای فرستادنشون نیست.', '#ways', 'دیدن هر سه راه'],
-    ]],
-  ], [
-    ['Balance and address', 'gFix', [
-      ['Why did my balance disappear?', 'wallet', 'It is usually still there. Your wallet looks somewhere else', [['wallet', 'The new wallet', 'Looks at this branch: empty', ''], ['yes', 'Your money', 'Is on another branch', 'good']], 'Every branch has a derivation path. You do not know yours? Keep “I do not know” and we search every common one.', 'find', 'Find missing funds'],
-      ['Why does Bitcoin have several kinds of address?', 'btc', 'It has four kinds, each with its own balance', [['btc', '1…', 'Empty', ''], ['btc', '3…', 'Empty', ''], ['btc', 'bc1q…', 'Your money is here', 'good'], ['btc', 'bc1p…', 'Your wallet looks here', '']], 'This is an example. All four come from the same words, and we search them all.', 'find', 'Find missing funds'],
-      ['I do not have my old address. What now?', 'find', 'Make it from your words, then look at its balance', [['assets', '1. Make the addresses', 'From your words, offline', ''], ['trash', '2. Clear the page', 'Keep only the addresses', ''], ['check', '3. See the balance', 'Online, with the address only', 'good']], 'Search exchange records, e-mails and old screenshots for your address too.', 'assets', 'Make the addresses'],
-    ]],
-    ['The words', 'gOld', [
-      ['I do not have my words. Can I get it back?', 'repair', 'That depends on what you still have', [['yes', 'A few words are missing', 'We search for up to three', 'good'], ['yes', 'You have a private key', 'It opens that one address', 'good'], ['no', 'Nothing is left', 'No tool can do it', 'bad']], 'Someone who promises to recover money without words or a key is usually a scammer.', 'repair', 'Repair the words'],
-      ['Which money cannot come back?', 'again', 'Money that has left your wallet', [['no', 'It was stolen', 'Only the thief could return it', 'bad'], ['no', 'It was sent by mistake', 'Only the receiver can return it', 'bad']], 'A blockchain transaction has no undo button. Nobody can cancel it, and neither can we.', 'help-scams', 'How to spot a scammer'],
-    ]],
-    ['V4Seed itself', 'gMake', [
-      ['Is it a wallet? Does it cost money?', 'help', 'It is not a wallet and it takes no money', [['yes', 'Makes addresses and keys', 'From your own words', 'good'], ['yes', 'Is free', 'All of it, for everyone', 'good'], ['no', 'Holds no money', 'Your money is on the blockchain', ''], ['no', 'Never asks for your words', 'Not on Telegram either', '']], '', 'about', 'About V4Seed'],
-      ['Online or offline?', 'plane', 'The larger the amount, the more offline', [['check', 'Online version', 'Practice and small amounts', ''], ['download', 'Offline file', 'Large amounts', 'good']], 'Anyone who sees your words can take all your money. Without internet there is no way to send them.', '#ways', 'See all three ways'],
-    ]],
-  ]],
 }, ar.LEARN, pt.LEARN, es.LEARN, tr.LEARN, ru.LEARN);
 
 // The page about the project and why to check it (site/about.html).
@@ -647,7 +609,6 @@ export const CHAIN_TEXT = /* @__PURE__ */ withMore({
 // The introduction page of the website copy.
 export const SITE = /* @__PURE__ */ withMore({
   oldChain: ['خاموش شده', 'Switched off'], newChain: ['روشن و در حال کار', 'Up and running'], moveLabel: ['توکن از BNB Beacon Chain به BNB Smart Chain می‌ره', 'A token moves from BNB Beacon Chain to BNB Smart Chain'],
-  gapButton: ['تعمیر کلمه‌ها', 'Repair the words'],
   // [sign, action, kind, [[question, answer]...]]. The actions carry the names of the buttons at the top of the page.
   modes: [[
     ['check', 'باز کردن ابزار', 'نسخه آنلاین، توی همین مرورگر', [['نسخه', 'هر بار از سایت میاد.'], ['کادر کلمه‌ها', 'با قطع اینترنت، یا بعد از قبول کردن هشدار.'], ['مناسب', 'تمرین و مبلغ کم.']]],

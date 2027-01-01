@@ -1,11 +1,11 @@
-// The page that teaches how a wallet works: the picture that follows the scroll, and the parts below it. All values come from story.js, which V4Seed's own code computed.
+// The page that teaches how a wallet works: the picture that follows the scroll. All values come from story.js, which V4Seed's own code computed.
 import D from './story.js';
 import LOGOS from 'home-logos';
 import { LEARN } from './text.js';
 import { at } from './lang.js';
 import { CLOSED } from './icons.js';
 import { makeScene } from './scene.js';
-import { bitsOf, clamp, lerp, morph, paint, settle, step, still } from './mosaic.js';
+import { clamp, lerp, settle, step, still } from './mosaic.js';
 
 const $ = (id) => document.getElementById(id);
 const lang = at(document.documentElement.lang);
@@ -19,9 +19,6 @@ const net = Object.fromEntries(D.nets.map((n) => [n.k, n]));
 const logo = (k) => `<span class="logo">${LOGOS[k].replace(/ id="([^"]+)"/g, ` id="$1-${++uid}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${uid})`)}</span>`;
 let uid = 0;
 const HEX = '0123456789abcdef', B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-
-// Gold is for the recovery words everywhere on the page, green only for something found.
-const PAL = { past: '#ecd9a4', left: '#e0a100', now: '#8a5a00' };
 
 // ---------- hero ----------
 const heroNets = ['btc', 'eth', 'bnb', 'sol', 'trx', 'ton', 'xrp', 'doge', 'ltc'];
@@ -68,15 +65,13 @@ const pins = [...document.querySelectorAll('.pin')].map((el) => ({ el, i: +el.da
 const menu = document.querySelector('.menu');
 document.addEventListener('click', (e) => { if (!menu.contains(/** @type {any} */ (e.target))) menu.open = false; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
-const cover = $('cover'), last = $('last'), head = document.querySelector('header');
-let vh = innerHeight, vw = innerWidth, q = 0, aimQ = 0, covered = false, lastY = 0;
+const last = $('last'), head = document.querySelector('header');
+let vh = innerHeight, vw = innerWidth, q = 0, aimQ = 0, lastY = 0;
 
 // Scroll position as one number: 2.0 to 2.5 is inside chapter 2, 2.5 to 3.0 is the way to chapter 3.
 function readScroll() {
   vh = innerHeight; vw = document.documentElement.clientWidth;
-  const c = cover.getBoundingClientRect();
-  covered = c.top <= 0 && c.bottom >= vh;
-  if (c.top < vh * .1) { if (covered || c.bottom < vh) return void (q = aimQ = 6); }
+  if (last.getBoundingClientRect().top < vh * .42) return void (aimQ = 6);
   aimQ = 0;
   for (const p of pins) {
     const r = p.el.getBoundingClientRect(), f = -r.top / (r.height - vh);
@@ -93,10 +88,8 @@ function frame(now) {
   t0 ||= now; const t = (now - t0) / 1000, dt = Math.min(.05, (now - prev) / 1000 || .016); prev = now;
   readScroll();
   const y = scrollY;
-  head.classList.toggle('light', cover.getBoundingClientRect().top < 60 && cover.getBoundingClientRect().bottom > 60);
   if (Math.abs(y - lastY) > 6) { head.classList.toggle('away', y > lastY && y > vh * .12 && !menu.open); lastY = y; }
-  if (covered) { $('tags').style.opacity = 0; $('skip').classList.remove('on'); return; }
-  $('tags').style.opacity = cover.getBoundingClientRect().top < vh * .8 ? 0 : 1;
+  $('tags').style.opacity = last.getBoundingClientRect().top < vh * .8 ? 0 : 1;
   q = still ? aimQ : Math.abs(aimQ - q) > 2.2 ? aimQ : q + (aimQ - q) * (1 - Math.exp(-dt * 6.5));
   const f = (i) => clamp((q - i) * 2); // progress inside chapter i
   const intro = still ? 1 : clamp(t / 1.7), grown = still ? 1 : clamp((t - .7) / 2.6);
@@ -143,7 +136,7 @@ function frame(now) {
   // the part of the screen that belongs to the picture
   // on a wide screen: everything beside the text, from the edge of the window to the edge of the text
   const beside = (i) => { const r = pins[Math.min(5, i)].say.getBoundingClientRect(), gap = Math.min(56, vw * .03), x0 = ltr ? r.right + gap : gap, x1 = ltr ? vw - gap : r.left - gap, top = 74, low = vh - 22; return { x: (x0 + x1) / 2 / vw - .5, y: (top + low) / 2 / vh - .5, w: (x1 - x0) / vw, h: (low - top) / vh }; };
-  const foot7 = document.querySelector('footer').offsetHeight / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
+  const foot7 = (last.getBoundingClientRect().bottom - document.querySelector('.next').getBoundingClientRect().top) / vh, m7 = { x: 0, y: (.07 + (1 - foot7)) / 2 - .5, w: .95, h: Math.max(.3, .86 - foot7) }, d7 = { ...m7, w: .9 };
   // on a phone the picture gets whatever the text of that chapter leaves free
   const free = (i) => { const r = pins[Math.min(5, i)].say.offsetHeight; if (!i) { const top = r + 88, left = Math.max(vh * .3, vh - top); return { x: 0, y: (vh - left / 2) / vh - .5, w: .97, h: left / vh * .9 }; } const left = pins[Math.min(5, i)].say.parentElement.offsetHeight - r - 40, head = 58; return { x: 0, y: (head + left) / 2 / vh - .5, w: .94, h: Math.min(.5, (left - head) / vh * .92), cut: left }; };
   const at = clamp(Math.floor(q), 0, 5);
@@ -184,46 +177,8 @@ if (S3) {
 // Read or jump without the picture ready: the page itself never waits for it.
 requestAnimationFrame(frame);
 
-// ---------- one missing word ----------
-const seen = (el, fn, amount = .35) => { const o = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: amount }); o.observe(el); };
-$('phrase').innerHTML = D.words.map((w, i) => `<li${i === 7 ? ' class="q"' : ''}><span>${i === 7 ? '?' : w}</span></li>`).join('');
-const gap = $('phrase').querySelector('.q'), okWords = new Map(D.cand.map((c, i) => [c[0], i])), winCand = D.cand.findIndex((c) => c[1] === 'cruel');
-let play = 0;
-function drawDots(k) { const P = PAL; // k: seconds since the start
-  const [x, w] = paint($('dots')), c = w / 64, night = document.documentElement.dataset.theme === 'dark';
-  const cut = clamp((k - .5) / 1.5), at = Math.min(winCand, Math.floor((k - 2.5) * 17)), won = k - 2.5 > winCand / 17 + .1;
-  for (let i = 0; i < 2048; i++) {
-    const cx = (i % 64 + .5) * c, cy = (Math.floor(i / 64) + .5) * c, j = okWords.get(i);
-    const gone = step(0, 1, clamp(cut * 2.2 - (i % 64) / 64 * 1.2));
-    let r = c * .3, col = night ? '#8fb0ff' : '#12307f';
-    if (j === undefined) { r *= 1 - gone * .5; if (gone > .5) col = night ? '#3d5096' : '#a3b2dd'; }
-    else { r *= 1 + gone * .35; if (gone > .5) col = j < at ? P.past : P.left; if (j === at && !won) { r = c * .75; col = night ? '#fff' : P.now; } if (won) { col = j === winCand ? (night ? '#3fd394' : '#0c8a57') : P.past; if (j === winCand) r = c * (.9 + .5 * Math.exp(-(k - 2.5 - winCand / 17) * 3)); } }
-    x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
-  }
-  gap.firstChild.textContent = won ? 'cruel' : at >= 0 ? /** @type {string} */ (D.cand[at][1]) : '?'; gap.classList.toggle('ok', won);
-  $('verdict').innerHTML = won ? say('wordGot', 'cruel', D.cand[winCand][2]) : at >= 0 ? `<bdi dir="ltr">${D.cand[at][1]}</bdi><br><bdi dir="ltr">${D.cand[at][2]}</bdi>` : '';
-  return won && k > 2.5 + winCand / 17 + 1.5;
-}
-function playDots() { const id = ++play, from = performance.now(); if (still) return void drawDots(99); const go = () => { if (id === play && !drawDots((performance.now() - from) / 1000)) requestAnimationFrame(go); }; go(); }
-drawDots(still ? 99 : 0); seen($('dots'), playDots); $('again').onclick = playDots; 
-addEventListener('resize', () => { drawDots(99); play++; });
-addEventListener('theme', () => { if (play) { drawDots(99); play++; } });
-
-// ---------- networks ----------
-$('nets').innerHTML = D.nets.filter((n) => !/^btc./.test(n.k)).map((n) => `<button type="button" data-k="${n.k}">${logo(n.k)}<span>${nameOf(n.k)}</span></button>`).join('');
-let chosen = 'btc';
-function showNet() { const n = net[chosen]; for (const b of $('nets').children) b.setAttribute('aria-pressed', b.dataset.k === chosen); $('npath').textContent = n.path; settle($('naddr'), $('pass').checked ? n.b : n.a); }
-$('nets').onclick = (e) => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.k; showNet(); } };
-const showSeed = () => morph($('seedmap'), bitsOf($('pass').checked ? D.seed2 : D.seed), 32, '#ffffff', '#3f61c4');
-$('pass').onchange = () => { showSeed(); showNet(); };
-showNet(); showSeed();
-
 if (still || !S3) document.querySelectorAll('.say').forEach((e) => e.classList.add('on'));
-document.querySelectorAll('#cover h2').forEach((h) => seen(h, () => h.classList.add('on'), .8));
 // On a Mac and on phones no bar shows that the page goes on. This sign says so until the visitor scrolls.
 const down = () => $('down').classList.toggle('on', scrollY < innerHeight * .15);
 addEventListener('scroll', down, { passive: true }); down();
-$('skip').onclick = () => $('missing').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-
-// Beside the list there is always an answer, so the open question does not close on a wide page.
-for (const x of document.querySelectorAll('#faq summary')) x.addEventListener('click', (e) => { if (!phone.matches && x.parentElement.open) e.preventDefault(); });
+$('skip').onclick = () => $('last').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'end' });

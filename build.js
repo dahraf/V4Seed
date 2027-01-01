@@ -112,10 +112,7 @@ const chainDemo = (i) => `<section class="card" data-g="gMake"><h2 class="head">
 const menuList = (i) => items([[siteFile('index', i), HOUSE, TEXT.siteHome[i], 'gStart'], [`${siteFile('index', i)}#jobs`, ALL, HOME.navAll[i], 'gFix'], [siteFile('learn', i), ICONS.terms, HOME.navLearn[i], 'gMake'], [helpFile('', i), SIGNS.guide, TEXT.siteHelp[i], 'gMake'], [`app.html${inHash(i)}`, SIGNS.phone, TEXT.siteInstall[i], 'gFix'], [aboutFile(i), SIGNS.trust ?? ICONS.trust, ABOUT.nav[i], 'gLearn'], [`${aboutFile(i)}#contact`, SIGNS.chat, TEXT.contact[i], 'gLearn'], ...(DONATIONS.length ? [[`donate.html${inHash(i)}`, SIGNS.heart, DONATE_TEXT.footLink[i], 'gExpert']] : [])].map(([href, d, name, g]) => `<a href="${href}" data-g="${g}"><i class="cube">${line(d)}</i><span>${name}</span></a>`));
 // The same links on top of every page of the website. The home page shows its own part about safety instead of its tools, which have the button.
 const headNav = (i, here) => [[siteFile('learn', i), HOME.navLearn[i]], here ? ['#safe', HOME.navSafe[i]] : [`${siteFile('index', i)}#jobs`, SITE.navJobs[i]], [helpFile('', i), SITE.navHow[i]], [`app.html${inHash(i)}`, TEXT.siteInstall[i], 1], ...(here ? [] : [[aboutFile(i), SITE.navTrust[i]]]), [`${aboutFile(i)}#contact`, TEXT.contact[i], 1], ...(DONATIONS.length ? [[`donate.html${inHash(i)}`, TEXT.siteGive[i]]] : [])].map(([href, name, wide]) => `<a${wide ? ' class="wide"' : ''} href="${href}">${name}</a>`).join('');
-// The questions of the page that teaches. Each answer is a picture of few words with the way to go on.
-const goTo = (k, i) => (k[0] === '#' ? siteFile('index', i) + k : k === 'about' ? aboutFile(i) : k.startsWith('help-') ? helpFile(k.slice(5), i) : open(k, i));
 const face = (k) => (k === 'btc' ? coin('BTC Bitcoin') : sign(k));
-const questions = (i) => LEARN.faq[i].map(([group, g, list], a) => `<div class="ask" data-g="${g}"><h3>${group}</h3>${list.map(([q, mark, answer, tiles, more, to, name], b) => `<details name="faq"${a + b ? '' : ' open'}><summary><i class="cube">${face(mark)}</i>${q}</summary><div class="ans"><p class="big">${answer}</p><ul>${tiles.map(([m, x, y, state]) => `<li class="${state}">${face(m)}<div><b><bdi>${x}</bdi></b><span>${y}</span></div></li>`).join('')}</ul>${more ? `<p>${more}</p>` : ''}<a class="btn" href="${goTo(to, i)}">${name}</a></div></details>`).join('')}</div>`).join('');
 const donateItem = (i) => (DONATIONS.length ? `<li><a href="donate.html${inHash(i)}">${sign('heart')}${DONATE_TEXT.footLink[i]}</a></li>` : '');
 // A token leaves the chain that is switched off, for the one that runs.
 const chain = (y, color, link) => [0, 1, 2, 3, 4].map((n) => `${n ? `<path d="M${n * 78 - 14} ${y + 22}h34" stroke="${link}" stroke-width="5"/>` : ''}<rect x="${20 + n * 78}" y="${y}" width="44" height="44" rx="7" fill="${color}"/>`).join('');
@@ -165,7 +162,7 @@ for (const i of LANGS.keys()) {
   writeFileSync(`${root}/site/${siteFile('learn', i)}`, fill(learn, {
     ...common, selfPath: siteFile('learn', i), ask: '', langs: langs('learn', i), draft: draft('learn', i), alternates: alternates('learn'), treeArt: treeArt(), headNav: headNav(i),
     etherAddress: STORY.nets.find((n) => n.k === 'eth').a, etherKey: STORY.nets.find((n) => n.k === 'eth').priv,
-    roundOne: LEARN.round[i](number(1)), word1: LEARN.word1[i](number(STORY.cand.length)), netsA: LEARN.netsA[i](number(NETWORKS.length)), faq: questions(i),
+    roundOne: LEARN.round[i](number(1)), nextQ: HOME.have[i][0],
   }, pick(LEARN, HOME, SITE, TEXT)));
   // Who made it, what was checked and how to check it. No script.
   writeFileSync(`${root}/site/${aboutFile(i)}`, fill(readFileSync(`${root}/src/about.html`, 'utf8'), {

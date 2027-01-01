@@ -30,10 +30,6 @@ for(const [k,id,form0] of L){const n=find(id);if(!n){console.error('no',id);cont
  nets.push({k,id,name:id.split(' ').slice(1).join(' '),form,path:p,a:a.address,b:b.address,...(k==='eth'&&{priv:a.privateKey,pub:a.publicKey})})}
 const eth=find('ETH Ethereum'),paths=likelyPaths(eth,'legacy').slice(0,29).map(x=>x.path);
 const lost=26,tries=paths.map(p=>[p,rowAt(t,eth,'legacy',p).address]);console.error(paths.join(' '),tries[lost-1]);
-// word 8 missing
-const list=LANGUAGES.english.words,cand=[];
-for(let i=0;i<2048;i++){const w=[...words];w[7]=list[i];if(checkPhrase(w.join(' ')).ok){const tt=treeFromSeed(phraseToSeed(w.join(' '),''));cand.push([i,list[i],rowAt(tt,eth,'legacy',paths[0]).address])}}
-console.error(cand.length,cand.find(c=>c[1]==='cruel'));
 // blocks
 const rev=x=>Buffer.from(x,'hex').reverse(),le=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b};
 const d=b=>createHash('sha256').update(createHash('sha256').update(b).digest()).digest();
@@ -43,4 +39,4 @@ for(const [i,[p,m,time,nonce]] of B.entries()){const pr=p??prev,head=Buffer.conc
 if(blocks[1].hash!=='00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048')throw 'b1';
 blocks.push({n:2,prev:blocks[1].hash,time:1231469744,nonce:1639830024,hash:'000000006a625f06636b8bb6ac7b960a8d03705d1ace08b1a19da3fdcc99ddbd'});
 const bits=[...chk.indexes].map(n=>n.toString(2).padStart(11,'0'));
-fs.writeFileSync(import.meta.dir+'/../src/story.js','// Written by art/story.js. Every value was computed by V4Seed itself from the public sample words below. Never use these words or keys for real money.\nexport default '+JSON.stringify({words,indexes:chk.indexes,bits,seed,seed2,master,master2,rounds,nets,lost,tries,cand,blocks},null,1)+';\n');
+fs.writeFileSync(import.meta.dir+'/../src/story.js','// Written by art/story.js. Every value was computed by V4Seed itself from the public sample words below. Never use these words or keys for real money.\nexport default '+JSON.stringify({words,indexes:chk.indexes,bits,seed,master,master2,rounds,nets,lost,tries,blocks},null,1)+';\n');
