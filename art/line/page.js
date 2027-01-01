@@ -114,7 +114,7 @@ function draw(t) {
 
 // The scene stays in its place and the page scrolls behind it: at every point there is a picture and one text, never a gap.
 const film = $('#film'), steps = [...document.querySelectorAll('.step')], one = matchMedia('(max-width:599px),(max-width:820px) and (min-height:521px)'), head = $('header'); let now = -1, tall = [];
-const measure = () => { const h = cv.clientHeight; tall = steps.map((s) => s.offsetHeight + (parseFloat(getComputedStyle(s).bottom) || 0)); const [a, b] = room(0, h); tight = one.matches && b - a < 350; };
+const measure = () => { const h = cv.clientHeight, free = h - head.offsetHeight; film.classList.remove('low'); film.classList.toggle('low', one.matches ? steps[0].offsetHeight > free - 200 : steps.some((s) => s.offsetHeight > free - 24)); tall = steps.map((s) => s.offsetHeight + (parseFloat(getComputedStyle(s).bottom) || 0)); const [a, b] = room(0, h); tight = one.matches && b - a < 350; };
 // Where the picture may stand: beside the text, or between the header and the text. A tenth of it is air at the top.
 const between = (t, f) => { const i = Math.min(4, Math.floor(t)); return mix(f(i), f(i + 1), ease(.05, .4, t - i)); };
 function room(t, h) { if (!one.matches && h > 560) return [0, h]; const y0 = head.offsetHeight, y1 = one.matches ? h - between(t, (i) => tall[i]) - 4 : h - 8, H = (y1 - y0) / .9; return [y1 - H, y1]; }
@@ -130,10 +130,10 @@ const mark = (t) => { head.classList.toggle('solid', scrollY > 12); const n = Ma
 let on = false;
 function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); turn(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
 const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
-addEventListener('scroll', wake, { passive: true }); new ResizeObserver(() => { measure(); draw(Math.max(0, now)); wake(); }).observe(cv); $('#how').onclick = () => goTo(1);
+addEventListener('scroll', wake, { passive: true }); const seen = new ResizeObserver(() => { measure(); draw(Math.max(0, now)); wake(); }); [cv, ...steps].forEach((e) => seen.observe(e)); $('#how').onclick = () => goTo(1);
 steps.forEach((s, i) => s.addEventListener('focusin', () => { if (Math.abs(now - i) > .4) goTo(i, false); })); measure(); wake();
 // What is left? One press shows the tools for it.
 const tabs = [...document.querySelectorAll('[role=tab]')];
-const pick = (tab) => { for (const t of tabs) { const mine = t === tab; t.setAttribute('aria-selected', mine); t.tabIndex = mine ? 0 : -1; $(`#${t.getAttribute('aria-controls')}`).hidden = !mine; } };
+const pick = (tab) => { tab.parentNode.style.setProperty('--at', tabs.indexOf(tab)); for (const t of tabs) { const mine = t === tab; t.setAttribute('aria-selected', mine); t.tabIndex = mine ? 0 : -1; const box = $(`#${t.getAttribute('aria-controls')}`); box.hidden = !mine; box.classList.toggle('new', mine); } };
 tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = (e) => { const go = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!go) return; e.preventDefault(); const next = tabs.at((i + go) % tabs.length); pick(next); next.focus(); }; });
 document.body.dataset.ready = '1';
