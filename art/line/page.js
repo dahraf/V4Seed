@@ -13,11 +13,12 @@ const pics = Object.fromEntries(await Promise.all(Object.entries(LOGO).map(async
 await Promise.all([500, 700].map((w) => document.fonts.load(`${w} 20px Vazirmatn`, 'tooth آدرس')));
 
 let W, H, u, X;
-const font = (s, w = 700) => { c.font = `${w} ${s * u}px Vazirmatn, sans-serif`; };
+const LEAST = 11, grow = (s) => Math.max(1, LEAST / (s * u)); // no letter in the picture is smaller than this
+const font = (s, w = 700) => { c.font = `${w} ${Math.max(LEAST, s * u)}px Vazirmatn, sans-serif`; };
 const say = (t, x, y, s, color, align = 'center', w = 700, rtl = false) => { font(s, w); c.direction = rtl ? 'rtl' : 'ltr'; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); return c.measureText(t).width; };
 const logo = (k, x, y, s) => { c.save(); c.beginPath(); c.arc(x, y, s / 2, 0, 7); c.clip(); c.drawImage(pics[k], x - s / 2, y - s / 2, s, s); c.restore(); };
 const show = (a, f) => { if (a <= .004) return; c.save(); c.globalAlpha *= a; f(); c.restore(); };
-const pill = (x, y, w, h, line) => { c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#0a1330'; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 1.2 * u; c.stroke(); } };
+const pill = (x, y, w, h, line) => { w *= grow(12); h *= grow(12); c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#0a1330'; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 1.2 * u; c.stroke(); } };
 // One thread through some points, straight down at each of them, drawn as far as `far` (0 to 1).
 function thread(pts, far, color, w, a = 1) {
   if (far <= 0 || a <= .004) return;
@@ -81,7 +82,7 @@ function money(t) { // two pizzas, 22 May 2010
   MONEY.forEach((m, i) => show(ease(at[i] - .04, at[i] + .05, go + .001), () => { pill(...P[i], 98 * u, 25 * u, '#f7931a88'); say(short(m.id), P[i][0], P[i][1] + u, 12, WHITE, 'center', 600); }));
   const sum = (x, y, n, a, side) => show(ease(a, a + .06, go), () => say(`${n} BTC`, x, y, 12, '#ffc98a', side, 700));
   sum(P[0][0] + 30 * u, (P[0][1] + P[1][1]) / 2, '10,000', .12, 'start'); sum(P[2][0] - 20 * u, (P[2][1] + P[4][1]) / 2, '5,777', .6, 'end'); sum(P[3][0] + 17 * u, (P[2][1] + P[4][1]) / 2, '4,223', .6, 'start');
-  show(ease(0, .1, go), () => say('خریدار پیتزا', P[0][0] - 58 * u, P[0][1], 11.5, DIM, 'end', 500, false)); show(ease(.22, .3, go), () => say('فروشنده', P[1][0] - 58 * u, P[1][1], 11.5, DIM, 'end', 500, false)); show(ease(.92, 1, go), () => say('دوباره یکی شدن', P[5][0] - 58 * u, P[5][1], 11.5, DIM, 'end', 500, false));
+  show(ease(0, .1, go), () => say('خریدار پیتزا', P[0][0] - (49 * grow(12) + 9) * u, P[0][1], 11.5, DIM, 'end', 500, false)); show(ease(.22, .3, go), () => say('فروشنده', P[1][0] - (49 * grow(12) + 9) * u, P[1][1], 11.5, DIM, 'end', 500, false)); show(ease(.92, 1, go), () => say('دوباره یکی شدن', P[5][0] - (49 * grow(12) + 9) * u, P[5][1], 11.5, DIM, 'end', 500, false));
 }
 
 const BAD = '0x098B716B8Aaf21512996dC57EB0615e2383E2f96', SAYS = [['فهرست تحریم آمریکا', 'تحریم شده'], ['Tether و Circle', 'مسدود شده'], ['GoPlus', 'سرقت، تحریم']];
@@ -115,25 +116,39 @@ function draw(t) {
 // The scene stays in its place and the page scrolls behind it: at every point there is a picture and one text, never a gap.
 const film = $('#film'), steps = [...document.querySelectorAll('.step')], one = matchMedia('(max-width:599px),(max-width:820px) and (min-height:521px)'), head = $('header'); let now = -1, tall = [];
 const measure = () => { const h = cv.clientHeight, free = h - head.offsetHeight; film.classList.remove('low'); film.classList.toggle('low', one.matches ? steps[0].offsetHeight > free - 200 : steps.some((s) => s.offsetHeight > free - 24)); tall = steps.map((s) => s.offsetHeight + (parseFloat(getComputedStyle(s).bottom) || 0)); const [a, b] = room(0, h); tight = one.matches && b - a < 350; };
+// The picture's time at which each text rests. The second text tells two parts of the picture: the gap and the word that fits.
+const AT = [0, 2, 3, 4, 5], LONG = [1.55, 1, 1, 1], ALL = LONG.reduce((a, b) => a + b);
 // Where the picture may stand: beside the text, or between the header and the text. A tenth of it is air at the top.
-const between = (t, f) => { const i = Math.min(4, Math.floor(t)); return mix(f(i), f(i + 1), ease(.05, .4, t - i)); };
+const between = (t, f) => { const i = Math.max(0, AT.findLastIndex((a) => a <= t)), n = Math.min(AT.length - 1, i + 1); return mix(f(i), f(n), ease(.05, .4, t - AT[i])); };
 function room(t, h) { if (!one.matches && h > 560) return [0, h]; const y0 = head.offsetHeight, y1 = one.matches ? h - between(t, (i) => tall[i]) - 4 : h - 8, H = (y1 - y0) / .9; return [y1 - H, y1]; }
 let tight = false; // too low for the second picture on the first screen: then the words take all of it
 const MOVE = .66; // the share of each step that moves; the rest is quiet, for reading
 function place() { // where the page stands, as a number: 0 the first screen, 5 the risk
-  const p = clamp(-film.getBoundingClientRect().top / (film.offsetHeight - innerHeight)) * 5, i = Math.min(4, Math.floor(p)); return i + clamp((p - i) / MOVE);
+  let p = clamp(-film.getBoundingClientRect().top / (film.offsetHeight - innerHeight)) * ALL, i = 0; while (i < LONG.length - 1 && p >= LONG[i]) p -= LONG[i++];
+  return mix(AT[i], AT[i + 1], clamp(p / LONG[i] / (i ? MOVE : .74)));
 }
-const turn = (t) => steps.forEach((s, i) => { const a = (i ? ease(i - 1 + .2, i - 1 + .34, t) : 1) * (1 - (i < 5 ? ease(i + .06, i + .2, t) : 0)); s.style.opacity = a; s.style.pointerEvents = a > .5 ? 'auto' : 'none'; });
-const goTo = (i, soft = true) => scrollTo({ top: scrollY + film.getBoundingClientRect().top + (film.offsetHeight - innerHeight) * (i ? i - 1 + MOVE + .1 : 0) / 5, behavior: soft && !still.matches ? 'smooth' : 'auto' });
+const turn = (t) => steps.forEach((s, i) => { const a = (i ? ease(AT[i - 1] + .2, AT[i - 1] + .34, t) : 1) * (1 - (i < AT.length - 1 ? ease(AT[i] + .06, AT[i] + .2, t) : 0)); s.style.opacity = a; s.style.pointerEvents = a > .5 ? 'auto' : 'none'; });
+const goTo = (i, soft = true) => scrollTo({ top: scrollY + film.getBoundingClientRect().top + (film.offsetHeight - innerHeight) * (i ? LONG.slice(0, i - 1).reduce((a, b) => a + b, 0) + LONG[i - 1] * .84 : 0) / ALL, behavior: soft && !still.matches ? 'smooth' : 'auto' });
 const bar = $('#bar'), dots = [...bar.children]; let lit = -1;
-const mark = (t) => { head.classList.toggle('solid', scrollY > 12); const n = Math.min(5, Math.floor(t + .45)); if (n === lit) return; lit = n; bar.className = n ? 'on' : ''; dots.forEach((d, i) => { d.className = i < n ? 'on' : ''; }); };
+const mark = (t) => { head.classList.toggle('solid', scrollY > 12); const n = t < .55 ? 0 : Math.max(1, AT.findLastIndex((a) => a <= t + .45)); if (n === lit) return; lit = n; bar.className = n ? 'on' : ''; dots.forEach((d, i) => { d.className = i < n ? 'on' : ''; }); };
 let on = false;
-function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? Math.round(want) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); turn(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
+function tick() { const want = place(); if (now < 0 || still.matches) now = still.matches ? AT.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a)) : want; else now += (want - now) * .2; if (Math.abs(want - now) < .0015) now = want; draw(now); turn(now); mark(now); if (now !== want && !still.matches) requestAnimationFrame(tick); else on = false; }
 const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
-addEventListener('scroll', wake, { passive: true }); const seen = new ResizeObserver(() => { measure(); draw(Math.max(0, now)); wake(); }); [cv, ...steps].forEach((e) => seen.observe(e)); $('#how').onclick = () => goTo(1);
-steps.forEach((s, i) => s.addEventListener('focusin', () => { if (Math.abs(now - i) > .4) goTo(i, false); })); measure(); wake();
+addEventListener('scroll', wake, { passive: true }); const seen = new ResizeObserver(() => { measure(); draw(Math.max(0, now)); wake(); }); [cv, ...steps].forEach((e) => seen.observe(e)); $('#how').onclick = () => scrollTo({ top: scrollY + film.getBoundingClientRect().top + (film.offsetHeight - innerHeight) * .74 * .5 * LONG[0] / ALL, behavior: still.matches ? 'auto' : 'smooth' });
+steps.forEach((s, i) => s.addEventListener('focusin', () => { if (Math.abs(now - AT[i]) > .4) goTo(i, false); })); measure(); wake();
 // What is left? One press shows the tools for it.
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const pick = (tab) => { tab.parentNode.style.setProperty('--at', tabs.indexOf(tab)); for (const t of tabs) { const mine = t === tab; t.setAttribute('aria-selected', mine); t.tabIndex = mine ? 0 : -1; const box = $(`#${t.getAttribute('aria-controls')}`); box.hidden = !mine; box.classList.toggle('new', mine); } };
 tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = (e) => { const go = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!go) return; e.preventDefault(); const next = tabs.at((i + go) % tabs.length); pick(next); next.focus(); }; });
+// Try it: one network, with or without the passphrase. The same words, another wallet.
+let chosen = 'btc'; const nets = [...document.querySelectorAll('.nets button')], pass = $('#pass');
+function joinUp() {
+  const n = STORY.nets.find((x) => x.k === chosen), on = pass.checked, line = (x, d, color, w = 1.4) => `<path d="M${x} 36C${x} 74 ${180 + d} 58 ${180 + d} 104" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+  const box = (x, w, text, color, off) => `<rect x="${x - w / 2}" y="6" width="${w}" height="30" rx="15" fill="#0a1330" stroke="${color}"${off ? ' stroke-dasharray="4 4"' : ''}/><text x="${x}" y="26" text-anchor="middle" direction="rtl" fill="${color}">${text}</text>`;
+  $('#join').innerHTML = Array.from({ length: 12 }, (_, i) => line(252 + (i - 5.5) * 6, (i - 5.5) * 1.2, '#eab54a')).join('') + (on ? line(92, -10, '#a9c0ff', 3) : '') + box(252, 116, '۱۲ کلمه', '#ffd067') + box(92, 132, 'Passphrase', on ? '#dbe4ff' : '#93a5dc', !on) + `<use href="#c-${chosen}" transform="translate(158 102) scale(1.833)"/>`;
+  $('#path').textContent = n.path; $('#addr').textContent = on ? n.b : n.a; for (const b of nets) b.setAttribute('aria-pressed', b.dataset.k === chosen);
+}
+nets.forEach((b) => { b.onclick = () => { chosen = b.dataset.k; joinUp(); }; }); pass.onchange = joinUp; joinUp();
+$('#look').onclick = () => { const d = document.documentElement.dataset; d.look = d.look === 'dark' ? 'light' : 'dark'; };
+addEventListener('click', (e) => { const m = $('#lang'); if (m.open && !m.contains(e.target)) m.open = false; }); addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lang').open = false; });
 document.body.dataset.ready = '1';
